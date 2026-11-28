@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Instrument Sales</title>
+<title>Instrument Catalog</title>
 <link rel="icon" type="image/png" sizes="32x32" href="brand/emblem-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="brand/emblem-64.png">
 <link rel="apple-touch-icon" href="brand/emblem-180.png">
@@ -64,7 +64,11 @@ th:first-child{background:#FAF8FF;z-index:3}
 .cat{font:600 12px var(--f);color:var(--ink4);text-transform:uppercase;letter-spacing:.06em;margin-top:16px}
 .nm{font:700 26px/1.15 var(--f);color:var(--ink);letter-spacing:-.01em;margin:2px 0 10px}
 .pr b{font:700 30px var(--f);color:var(--v)}.pr s{margin-left:12px;color:var(--ink2);font:500 18px var(--f);text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:rgba(74,68,102,.65)}
-.dl{font-size:12px;color:var(--ink3);margin-top:3px}
+.dl{font-size:12.5px;font-style:italic;color:var(--ink3);margin-top:4px}
+.assure{display:flex;align-items:center;gap:14px;margin-top:16px;max-width:780px;padding:14px 20px 14px 16px;border-radius:16px;background:linear-gradient(90deg,#F3EEFF,#FBF8FF);border:1px solid #E4DAFB;font-size:16px;line-height:1.45;color:var(--ink2)}
+.assure b{color:var(--ink);font-weight:700}
+.assure i{flex:none;width:40px;height:40px;border-radius:12px;background:#12935B;display:grid;place-items:center}
+.assure svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .save b{font-weight:800}
 .save{display:inline-block;margin-top:10px;font:600 13px var(--f);color:#0F7B4B;background:#E3F6EC;padding:6px 12px;border-radius:99px}
 .foot{margin-top:22px;color:var(--ink3);font-size:13px;display:flex;gap:24px;flex-wrap:wrap}
@@ -103,7 +107,7 @@ th:first-child{background:#FAF8FF;z-index:3}
 </head>
 <body>
 <div class="hero">
-  <div><h1>Instrument Sales.</h1><div class="sub" id="sub">Pricing 2026-27</div></div>
+  <div><h1>Artium Academy Instrument Catalog.</h1><div class="sub" id="sub">Pricing 2026-27</div></div>
   <div class="right"><span class="badge" id="badge"></span>
     <button class="sw" id="sw" type="button" aria-pressed="false"></button>
   </div>
@@ -228,7 +232,8 @@ function render(){
   sw.innerHTML='<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg>'+(VIEW==='cus'?'Catalog view':'Switch to catalog');
   $('#badge').hidden=VIEW==='cus';$('#badge').textContent='Internal only. Do not show customers';
   try{parent.document.documentElement.classList.toggle('cat-mode',VIEW==='cus');}catch(e){}
-  $('#sub').textContent=VIEW==='int'?'Pricing 2026-27. Every figure, for the team only.':'Genuine Yamaha instruments, procured directly from Yamaha’s official distributor, always from the latest production batch.';
+  $('#sub').className=VIEW==='int'?'sub':'assure';
+  $('#sub').innerHTML=VIEW==='int'?'Pricing 2026-27. Every figure, for the team only.':'<i><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg></i><span><b>100% genuine Yamaha instruments.</b> Procured directly from Yamaha’s official distributor, always from the latest production batch.</span>';
   pills();
   const out=$('#out');out.innerHTML='';
   if(!ROWS.length){out.innerHTML='<div class="msg">No prices found.</div>';return;}
