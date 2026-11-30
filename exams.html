@@ -321,6 +321,7 @@ body.f1 .n{font-style:italic}
 body.f1 table.calm tr.sum td{font-style:italic;font-weight:800}
 .pw.fpw{margin:4px 24px 14px}
 .pw .pwl{font:800 italic 11px var(--f);letter-spacing:.14em;text-transform:uppercase;color:#8a84b3;padding:0 10px 0 8px}
+.pw .r1>.pwl,.pw .r2>.pwl,.pw .r3>.pwl{flex:none;width:104px;white-space:nowrap}
 .pw .per{box-shadow:none;border:0;background:#fff;padding:4px 6px}
 body.f1 .xt{transform:skewX(-12deg);font-style:italic;border-radius:4px}
 body.f1 .xt.age{background:#b1286a;color:#fff}body.f1 .xt.tr{background:#2f4db8;color:#fff}
@@ -364,7 +365,7 @@ body.f1 .kc .k.cq:before{background:conic-gradient(var(--ink) 25%,#fff 0 50%,var
 .pw .xs{margin:0}.pw .xs input{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff;width:290px}.pw .xs input::placeholder{color:#8a84b3}.pw .xs svg{stroke:#8a84b3}
 .pw .ac{display:inline-flex;background:rgba(255,255,255,.08);border-radius:10px;padding:3px}.pw .ac button{border:0;cursor:pointer;background:none;padding:6px 12px;border-radius:8px;font:700 12.5px var(--f);color:#b9b3d6}.pw .ac button[aria-pressed="true"]{background:#fff;color:var(--ink)}
 .pw .r2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding:8px;border-radius:12px;background:#15124a;position:relative}
-.pw .r2:before{content:"";position:absolute;left:46px;top:-8px;border:8px solid transparent;border-bottom-color:#15124a;border-top:0}
+.pw .r2:before{content:"";position:absolute;left:150px;top:-8px;border:8px solid transparent;border-bottom-color:#15124a;border-top:0}
 .pw .r2 button{display:inline-flex;align-items:center;gap:10px;cursor:pointer;padding:8px 14px 8px 10px;border-radius:9px;font:700 13px var(--f);color:#cfcae8;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
 .pw .r2 button[aria-pressed="true"]{background:#fff;color:var(--ink);border-color:#fff}
 .pw .r2 button small{font:800 11px var(--f);color:#8a84b3}.pw .r2 button[aria-pressed="true"] small{color:var(--violet2)}
@@ -460,6 +461,9 @@ td.acts{white-space:nowrap}td.acts .bk{display:block;margin:6px auto 0;border:0;
 .intro .chq{position:absolute;left:0;right:0;top:0;height:22px;background:conic-gradient(#01073C 25%,#FBFAFF 0 50%,#01073C 0 75%,#FBFAFF 0);background-size:22px 22px;opacity:.12;animation:kb2 .7s linear forwards}
 @keyframes kb2{to{background-position:88px 0}}
 
+.pw .r3{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;padding:6px 8px}
+.pw .r3 button{cursor:pointer;border:1px dashed rgba(255,255,255,.18);background:none;border-radius:999px;padding:6px 13px;font:700 12.5px var(--f);color:#cfcae8}
+.pw .r3 button small{font:800 11px var(--f);color:#8a84b3;margin-left:2px}.pw .r3 button[aria-pressed="true"]{background:#9B5CFF;border:1px solid #9B5CFF;color:#fff}.pw .r3 button[aria-pressed="true"] small{color:#fff}
 .fnote{padding:12px 24px 16px;font-size:12.5px;line-height:1.55;color:var(--ink4)}
 </style>
 </head>
@@ -657,6 +661,10 @@ const DELAY=['Slow learning pace','Low attendance by the learner','Lack of pract
 const NOWHY=['Not interested','Underprepared','Low attendance'];
 const BAND=s=>s==null||s===''?null:s<60?['Below Pass','bp']:s<75?['Pass','p1']:s<87?['Merit','p2']:['Distinction','p3'];
 
+/* The exam window by course: instruments (guitar, keyboard and the rest) 8 months, with check-ins at days 90 and 150 and the readiness check from day 210;
+   vocals (Western and Indian) 11 months, with check-ins at days 90 and 240 and the readiness check from day 300 */
+const VOCAL=/vocal|carnatic|hindustani|pfm|bollywood|singing|sufi|ghazal|devotional/i;
+const winOf=L=>VOCAL.test(L.course||'')?{m2:240,rd:300,end:330,kind:'Vocals'}:{m2:150,rd:210,end:240,kind:'Instruments'};
 /* The races of a learner, oldest first */
 function racesOf(id){return Object.keys(PREP.r).filter(k=>k.split('|')[0]===id).sort().map(k=>Object.assign({key:k},PREP.r[k]));}
 /* Where a learner stands: the start of their current 8-month window, what has been recorded in it, and the next step */
@@ -672,18 +680,19 @@ function stateOf(L){
   const verdict=vsrc?vsrc.verdict:'';
   const inRace=lr&&!(lr.res&&lr.res.at&&lr.res.at<=S)&&!lr.out&&lr.start>=S;
   const out=lr&&lr.out&&lr.start>=S;
-  const st={L,S,src,key,Q,day:dBetween(S,TODAY),ext,end:240+30*ext,fam,verdict,crit:verdict==='crit'||ext>=2,inRace,out,race:lr};
+  const W=winOf(L);
+  const st={L,S,src,key,Q,W,day:dBetween(S,TODAY),ext,end:W.end+30*ext,fam,verdict,crit:verdict==='crit'||ext>=2,inRace,out,race:lr};
   const said90=Q.d90&&Q.d90.go==='yes'&&Q.d90.fam==='yes';
   let n;
   if(inRace)n={k:'race',l:'In the race'};
   else if(!Q.d90)n={k:'d90',l:'90-day check-in',due:addD(S,90)};
-  else if(!Q.d150)n={k:'d150',l:'150-day check-in',due:addD(S,150)};
+  else if(!Q.d150)n={k:'d150',l:W.m2+'-day check-in',due:addD(S,W.m2)};
   else if(!said90&&Q.d150.fam!=='yes'&&!(Q.d360&&Q.d360.fam==='yes')){
     if(!Q.d360)n={k:'d360',l:'Exam conversation at day 360',due:addD(S,360),parked:1};
     else n={k:'none',l:'Not taking the exam',parked:1};}
   else if(out)n={k:'d360',l:'Opted out at the race start',due:addD(S,360),parked:1};
   else{const last=checks[checks.length-1];
-    const first=Q.d360&&Q.d360.fam==='yes'?addD(Q.d360.at,60):addD(S,210);
+    const first=Q.d360&&Q.d360.fam==='yes'?addD(Q.d360.at,60):addD(S,W.rd);
     n={k:'chk',l:ext?'30-day recheck':'Readiness check',due:last?addD(last.at,30):first};
     if(ext>=2)n.sub=ordinal(ext)+' extension';}
   st.next=n;return st;
@@ -745,7 +754,7 @@ function openCheck(st){
     return;}
   if(k==='d150'||k==='d360'){
     const said=Q.d90&&Q.d90.go==='yes'&&Q.d90.fam==='yes',ask=k==='d360'||!said;
-    const prev=k==='d360'?(Q.d150?{lab:'150-day check-in',fam:'no',at:Q.d150.at}:null):Q.d90?{lab:'90-day check-in',fam:Q.d90.fam,at:Q.d90.at}:null;
+    const prev=k==='d360'?(Q.d150?{lab:st.W.m2+'-day check-in',fam:'no',at:Q.d150.at}:null):Q.d90?{lab:'90-day check-in',fam:Q.d90.fam,at:Q.d90.at}:null;
     dialog(head+whoBox(st,famLine(prev))+(ask?q('Does the family want the learner to take the exam now?','To be answered by the parents, or by the learner if they are an adult. Worth saying: the exam follows the same syllabus the learner is already studying.',yn('fam','')):'')
       +`<div class="vwrap">${verdictBlock({},true)}</div>`+q('Notes','Optional.',ta('note','Anything worth remembering from the conversation.'),'noq')+btns,dl=>{
       const v=wire(dl,v=>{const go=!ask||v.fam==='yes';show(dl,'.vwrap',go);show(dl,'.noq',ask&&v.fam==='no');
@@ -753,7 +762,7 @@ function openCheck(st){
         dl.querySelector('[data-save]').disabled=!(ask&&v.fam==='no'||go&&v.verdict&&(!late||v.reasons.length));});
       dl.querySelector('[data-save]').onclick=()=>{const r=Object.assign({at:TODAY},ask?{fam:v.fam}:{fam:'yes'});
         if(!ask||v.fam==='yes')Object.assign(r,pickV(v,['verdict','noteL','noteP']),v.verdict!=='ok'?pickV(v,['reasons','other']):{});else Object.assign(r,pickV(v,['note']));
-        Q[k]=r;closeDlg();saveRec('q',st.key,L,Q,(k==='d150'?'150-day check-in':'Exam conversation')+' saved.');};});
+        Q[k]=r;closeDlg();saveRec('q',st.key,L,Q,(k==='d150'?st.W.m2+'-day check-in':'Exam conversation')+' saved.');};});
     return;}
   if(k==='chk'){
     const last=(Q.checks||[])[Q.checks?Q.checks.length-1:0];
@@ -780,7 +789,7 @@ function openDrop(st){
 function openHistory(st){
   const Q=st.Q||{},L=st.L,row=(t,r)=>r?`<div class="hi"><b>${t}</b><span>${dTxt(r.at)}</span><div>${[r.go?'Teacher’s go-ahead: '+(r.go==='yes'?'Yes':'No'):'',r.fam?'Family wants the exam: '+(r.fam==='yes'?'Yes':'No'):'',r.ready?'Exam ready: '+(r.ready==='yes'?'Yes':'No'):'',r.verdict?'Verdict: '+VERD[r.verdict][0]:'',(r.why||[]).length?'Why not: '+r.why.join(', '):'',(r.reasons||[]).length?'Reasons: '+r.reasons.join(', '):'',r.other,r.noteL?'For the learner: '+r.noteL:'',r.noteP?'For the parents: '+r.noteP:'',r.note].filter(Boolean).map(esc).join('<br>')}</div></div>`:'';
   dialog(`<h4>${esc(L.nm)}</h4><div class="sb2">${esc(L.id)} · ${esc(L.c)} · Day ${Math.max(0,st.day)} of ${st.end}.</div>`+whoBox(st)
-    +(row('90-day check-in',Q.d90)+row('150-day check-in',Q.d150)+row('Exam conversation at day 360',Q.d360)+(Q.checks||[]).map((c,i)=>row(i?'Recheck '+i:'Readiness check',c)).join('')||'<div class="empty">Nothing recorded yet.</div>')
+    +(row('90-day check-in',Q.d90)+row(st.W.m2+'-day check-in',Q.d150)+row('Exam conversation at day 360',Q.d360)+(Q.checks||[]).map((c,i)=>row(i?'Recheck '+i:'Readiness check',c)).join('')||'<div class="empty">Nothing recorded yet.</div>')
     +`<div class="da"><button type="button" class="btn g" data-x>Close</button>${st.next.due||st.next.k==='chk'?'<button type="button" class="btn" data-go>Record '+esc(st.next.l.toLowerCase())+'</button>':''}</div>`,dl=>{const g=dl.querySelector('[data-go]');if(g)g.onclick=()=>openCheck(st);});
 }
 
@@ -836,11 +845,12 @@ function renderQual(out){
   const dueOf=k=>due.filter(s=>s.next.k===k),late=a=>a.filter(s=>s.next.due<TODAY).length;
   const card=(t,v,sub,cls,tag)=>`<div class="k${cls?' '+cls:''}"><div class="tg">${tag}</div><div class="t">${t}</div><div class="v">${num(v)}</div><div class="s">${sub}</div></div>`;
   const per=mode==='month'?'by the end of '+full(endM):'by '+dTxt(p1);
-  const cards=`<section class="sec"><div class="kc">${card('In qualifying',inWin.length,'Active learners being tracked','','GRID')}${card('90-day check-ins due',dueOf('d90').length,`<b>${late(dueOf('d90'))}</b> overdue`,'','Q1')}${card('150-day check-ins due',dueOf('d150').length+dueOf('d360').length,`<b>${late(dueOf('d150').concat(dueOf('d360')))}</b> overdue`,'','Q2')}${card('Readiness checks due',dueOf('chk').length,`<b>${late(dueOf('chk'))}</b> overdue`,'','Q3')}${card('Critical',crit.length,'Critical, or second extension or more','rf','RED FLAG')}${card('Dropped off',drop.length,`<b>${drop.filter(s=>!(s.Q.drop)).length}</b> without a reason yet`,'','DNF')}</div></section>`;
+  const cards=`<section class="sec"><div class="kc">${card('In qualifying',inWin.length,'Active learners being tracked','','GRID')}${card('90-day check-ins due',dueOf('d90').length,`<b>${late(dueOf('d90'))}</b> overdue`,'','Q1')}${card('150 / 240-day check-ins due',dueOf('d150').length+dueOf('d360').length,`<b>${late(dueOf('d150').concat(dueOf('d360')))}</b> overdue`,'','Q2')}${card('Readiness checks due',dueOf('chk').length,`<b>${late(dueOf('chk'))}</b> overdue`,'','Q3')}${card('Critical',crit.length,'Critical, or second extension or more','rf','RED FLAG')}${card('Dropped off',drop.length,`<b>${drop.filter(s=>!(s.Q.drop)).length}</b> without a reason yet`,'','DNF')}</div></section>`;
   /* To do: everything due within the next 7 days or already late, in four bands */
   const lateBy=s=>dBetween(s.next.due,TODAY);
-  const todo=inWin.filter(s=>s.next.due&&s.next.due<=addD(TODAY,7));
-  const BANDS=[['today','Due today','',s=>s.next.due===TODAY],['over','Overdue','1 to 3 days late',s=>lateBy(s)>=1&&lateBy(s)<=3],
+  const M0=Math.floor(TODAY/100)*100+1,M1=Math.floor(TODAY/100)*100+31,inMonth=s=>s.next.due>=M0&&s.next.due<=M1;
+  const todo=inWin.filter(s=>s.next.due&&(s.next.due<=addD(TODAY,7)||inMonth(s)));
+  const BANDS=[['month','This month','',inMonth],['today','Due today','',s=>s.next.due===TODAY],['over','Overdue','1 to 3 days late',s=>lateBy(s)>=1&&lateBy(s)<=3],
     ['late','Delayed','more than 3 days late',s=>lateBy(s)>3],['up','Upcoming','due in the next 7 days',s=>s.next.due>TODAY]];
   const TABS2=[['due','To do',todo],['all','All in qualifying',inWin],['crit','Critical',crit],['park','Parked till day 360',parked],['drop','DNF · Dropped off',drop]];
   TABS2.forEach(x=>x[2]=x[2].filter(s=>hit(s.L)));
@@ -848,15 +858,15 @@ function renderQual(out){
   const fam=s=>s.fam==='yes'?'Yes':s.fam==='no'?'No':s.fam==='maybe'?'Maybe':'Not asked';
   const STEPC={d90:'s90',d150:'s150',d360:'s360',chk:'schk'};
   const cols=[{k:'lr',l:'Learner',v:s=>s.L.nm,sv:s=>s.L.nm},{k:'c',l:'Centre',v:s=>s.L.c},{k:'cl',l:'Course and level',v:s=>[s.L.course,s.L.level].filter(Boolean).join(' · ')},{k:'t',l:'Teacher',v:s=>s.L.teacher},
-    {k:'w',l:'Window',v:s=>s.day<=90?'Day 0–90':s.day<=150?'Day 91–150':s.day<=210?'Day 151–210':s.day<=s.end?'Day 211–'+s.end:'Past day '+s.end,sv:s=>s.day},
+    {k:'w',l:'Window',v:s=>s.day<=90?'Day 0–90':s.day<=s.W.m2?'Day 91–'+s.W.m2:s.day<=s.W.rd?'Day '+(s.W.m2+1)+'–'+s.W.rd:s.day<=s.end?'Day '+(s.W.rd+1)+'–'+s.end:'Past day '+s.end,sv:s=>s.day},
     {k:'n',l:T[0]==='drop'?'Reason':'Next step',v:s=>T[0]==='drop'?(s.Q.drop?'Recorded':'Not recorded yet'):s.next.l,sv:s=>s.next.due||99999999},
     {k:'f',l:'Wants the exam',v:fam},{k:'v',l:'Teacher’s verdict',v:s=>s.verdict?VERD[s.verdict][0]:''}].concat(QACT==='all'?[{k:'a',l:'Status',v:s=>s.L.active?'Active':'Inactive'}]:[]);
   const userSort=!!(FILT['q'+T[0]]||{}).s;
   const rows=applyCols('q'+T[0],T[2],cols);if(!userSort)rows.sort((a,b)=>(a.next.due||99999999)-(b.next.due||99999999));
   const bar=s=>{const e=s.end,d=Math.max(0,s.day);let h='';
-    [[0,90],[90,150],[150,e]].forEach(([a,b])=>{const w=Math.max(0,Math.min(1,(d-a)/(b-a)))*100;h+=`<span class="${w>=100?'done':''}" style="flex:${b-a}"><i style="width:${w}%"></i></span>`;});
-    h+=[[0,'Q1'],[90,'Q2'],[150,'Q3']].map(([a,l])=>`<em style="left:${a/e*100}%">${l}</em>`).join('');
-    return`<div class="dn">Day ${d} <small>of ${e}</small></div><div class="sect">${h}</div><div class="frm">From ${dTxt(s.S)} · ${s.src.toLowerCase()}</div>`;};
+    [[0,90],[90,s.W.m2],[s.W.m2,e]].forEach(([a,b])=>{const w=Math.max(0,Math.min(1,(d-a)/(b-a)))*100;h+=`<span class="${w>=100?'done':''}" style="flex:${b-a}"><i style="width:${w}%"></i></span>`;});
+    h+=[[0,'Q1'],[90,'Q2'],[s.W.m2,'Q3']].map(([a,l])=>`<em style="left:${a/e*100}%">${l}</em>`).join('');
+    return`<div class="dn">Day ${d} <small>of ${e}</small></div><div class="sect">${h}</div><div class="frm">From ${dTxt(s.S)} · ${s.src.toLowerCase()} · ${s.W.kind==='Vocals'?'11':'8'}-month window</div>`;};
   const nextCell=s=>{if(T[0]==='drop')return`<b>Left on ${dTxt(s.L.end)}</b><small>${s.Q.drop?esc((s.Q.drop.reasons||[]).join(', ')):'No reason recorded yet'}</small>`;
     const n=s.next,QB={d90:'Q1',d150:'Q2',d360:'Q2',chk:'Q3'},tag=QB[n.k]?`<span class="qtag"><b class="${QB[n.k].toLowerCase()}">${QB[n.k]}</b>${n.l}</span>`:`<span class="qtag">${n.l}</span>`;
     const lt=n.due?dBetween(n.due,TODAY):0,gap=!n.due?'':lt>3?`<span class="gap r">+${lt} days late</span>`:lt>0?`<span class="gap y">+${lt} day${lt>1?'s':''} late</span>`:lt===0?'<span class="gap v">Due today</span>':`<span class="gap b">In ${-lt} day${lt<-1?'s':''}</span>`;
@@ -868,17 +878,22 @@ function renderQual(out){
   const CC={'Alwarpet':'#6601fd','Thoraipakkam':'#dd30b1','Borewell Road':'#2f4db8'};
   const tr=(s,i)=>`<tr><td class="pc0"><span class="tp"><span>P${i+1}</span></span></td><td><div class="drv"><i style="background:${CC[s.L.c]||'#9a94b3'}"></i><div><b>${esc(s.L.nm)}</b><small>${esc(s.L.id)}${s.L.active?'':' · <span class="ina">Inactive</span>'}</small></div></div></td><td>${esc(s.L.c)}</td><td>${esc(s.L.course||'–')}${s.L.level?' · '+esc(s.L.level):''}</td><td>${esc(s.L.teacher||'–')}</td><td>${bar(s)}</td><td class="ns">${nextCell(s)}</td><td><span class="chip ${s.fam==='yes'?'y':'n'}">${fam(s)}</span></td><td>${vcell(s)}${s.ext>=2?' <span class="chip crit">'+ordinal(s.ext)+' ext.</span>':''}</td>${QACT==='all'?`<td><span class="chip ${s.L.active?'y':'n'}">${s.L.active?'Active':'Inactive'}</span></td>`:''}<td class="r">${act(s)}</td></tr>`;
   const SUB=BANDS.map(b=>{let l=rows.filter(b[3]);if(!userSort&&(b[0]==='over'||b[0]==='late'))l=l.slice().sort((x,y)=>lateBy(x)-lateBy(y));return[b[0],b[1],b[2],l];});
-  const sub=SUB.find(b=>b[0]===QSUB)||SUB[0];
-  const list=T[0]==='due'?sub[3]:rows;
+  const sub=SUB.find(b=>b[0]===QSUB)||SUB[1];
+  /* Due for: which check-in — the 90-day, the 150-day (240-day for vocals, and the day-360 conversation), or exam readiness */
+  const FOR=[['all','All',s=>true],['d90','90-day check-in',s=>s.next.k==='d90'],['d150','150 / 240-day check-in',s=>s.next.k==='d150'||s.next.k==='d360'],['chk','Exam readiness',s=>s.next.k==='chk']];
+  const fr=FOR.find(f=>f[0]===QFOR)||FOR[0];
+  const list=T[0]==='due'?sub[3].filter(fr[2]):rows;
   const body=list.slice(0,QSHOW).map(tr).join('');
   const more=list.length>QSHOW?`<div class="more"><button type="button" class="btn g" data-more>Show all ${num(list.length)}</button></div>`:'';
-  const FLAG={today:'#6601fd',over:'#E0A100',late:'#D9504A',up:'#3d6bff'};
-  const r2=T[0]==='due'?`<div class="r2">${SUB.map(b=>`<button type="button" data-qs="${b[0]}" aria-pressed="${b[0]===sub[0]}"><span class="flg"><i style="background:${FLAG[b[0]]}"></i></span>${b[1]}${b[2]?` <em>${b[2].replace('1 to 3 days late','1–3 days').replace('more than 3 days late','4+ days').replace('due in the next 7 days','next 7 days')}</em>`:''}<small>${num(b[3].length)}</small></button>`).join('')}</div>`:'';
+  const FLAG={month:'#F1B6FA',today:'#6601fd',over:'#E0A100',late:'#D9504A',up:'#3d6bff'};
+  const r2=T[0]==='due'?`<div class="r2"><span class="pwl">Due status</span>${SUB.map(b=>`<button type="button" data-qs="${b[0]}" aria-pressed="${b[0]===sub[0]}"><span class="flg"><i style="background:${FLAG[b[0]]}"></i></span>${b[1]}${b[2]?` <em>${b[2].replace('1 to 3 days late','1–3 days').replace('more than 3 days late','4+ days').replace('due in the next 7 days','next 7 days')}</em>`:''}<small>${num(b[3].length)}</small></button>`).join('')}</div>`:'';
+  const r3=T[0]==='due'?`<div class="r3"><span class="pwl">Due for</span>${FOR.map(f=>`<button type="button" data-qf="${f[0]}" aria-pressed="${f[0]===fr[0]}">${f[1]} <small>${num(sub[3].filter(f[2]).length)}</small></button>`).join('')}</div>`:'';
   const act2=`<span class="ac" role="group" aria-label="Learners"><button type="button" data-qa="active" aria-pressed="${QACT==='active'}">Active</button><button type="button" data-qa="all" aria-pressed="${QACT==='all'}">All</button></span>`;
-  out.innerHTML=cards+`<section class="sec pws"><div class="pw"><div class="r1">${TABS2.map(x=>`<button type="button" data-qt="${x[0]}" aria-pressed="${x[0]===T[0]}"><span>${x[1]} <small>${num(x[2].length)}</small></span></button>`).join('')}<div class="pos">${searchBox()}${T[0]==='drop'?'':act2}</div></div>${r2}</div>
+  out.innerHTML=cards+`<section class="sec pws"><div class="pw"><div class="r1"><span class="pwl">Show</span>${TABS2.map(x=>`<button type="button" data-qt="${x[0]}" aria-pressed="${x[0]===T[0]}"><span>${x[1]} <small>${num(x[2].length)}</small></span></button>`).join('')}<div class="pos">${searchBox()}${T[0]==='drop'?'':act2}</div></div>${r2}${r3}</div>
     <div class="tw"><table class="lt qt"><thead><tr><th>Pos</th>${thHtml('q'+T[0],cols,'<th></th>')}</tr></thead><tbody>${body}</tbody></table></div>${list.length?'':'<div class="empty">No learners here.</div>'}${more}
-    <div class="fnote">${T[0]==='due'?'To do: check-ins due today, those 1 to 3 days late (Overdue), those more than 3 days late (Delayed), and those due in the next 7 days (Upcoming).':'The window runs 8 months (240 days) from the first class, or from the last exam, plus 30 days for each extension.'} ${QACT==='all'?'All includes learners whose membership has ended.':'Only active learners are shown: those whose membership has not ended more than 15 days ago and who are not marked discontinued.'}</div></section>`;
+    <div class="fnote">${T[0]==='due'?'To do: every check-in due this month, those due today, those 1 to 3 days late (Overdue), those more than 3 days late (Delayed), and those due in the next 7 days (Upcoming). Due for narrows it to one check-in. Guitar, keyboard and other instruments have an 8-month window (check-ins at days 90 and 150, readiness from day 210); vocals have an 11-month window (check-ins at days 90 and 240, readiness from day 300).':'The window runs from the first class, or from the last exam: 8 months for instruments and 11 months for vocals, plus 30 days for each extension.'} ${QACT==='all'?'All includes learners whose membership has ended.':'Only active learners are shown: those whose membership has not ended more than 15 days ago and who are not marked discontinued.'}</div></section>`;
   out.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{QSUB=b.dataset.qs;save('artium_ex_qsub',QSUB);QSHOW=60;render();});
+  out.querySelectorAll('[data-qf]').forEach(b=>b.onclick=()=>{QFOR=b.dataset.qf;save('artium_ex_qfor',QFOR);QSHOW=60;render();});
   out.querySelectorAll('[data-qt]').forEach(b=>b.onclick=()=>{QTAB=b.dataset.qt;save('artium_ex_qtab',QTAB);QSHOW=60;QMORE={};render();});
   bindSearch(out);
   out.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>{QACT=b.dataset.qa;save('artium_ex_qact',QACT);render();});
@@ -893,7 +908,7 @@ let XQ='';
 const hit=(L,extra)=>{const q=XQ.trim().toLowerCase();return!q||[L.nm,L.id,L.teacher,L.course,L.level,L.c,L.ph].concat(extra||[]).some(x=>String(x||'').toLowerCase().indexOf(q)>=0);};
 const searchBox=n=>`<span class="xs"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="xq" placeholder="Search name, ID, teacher or course" value="${esc(XQ)}"></span>`;
 function bindSearch(out){const i=out.querySelector('#xq');if(!i)return;i.oninput=()=>{XQ=i.value;const p=i.selectionStart;QMORE={};render();const n=document.getElementById('xq');if(n){n.focus();n.setSelectionRange(p,p);}};}
-let QSUB=ls('artium_ex_qsub','today',v=>['today','over','late','up'].includes(v)),QSHOW=60,QMORE={},QACT=ls('artium_ex_qact','active',v=>['active','all'].includes(v));
+let QSUB=ls('artium_ex_qsub','today',v=>['month','today','over','late','up'].includes(v)),QFOR=ls('artium_ex_qfor','all',v=>['all','d90','d150','chk'].includes(v)),QSHOW=60,QMORE={},QACT=ls('artium_ex_qact','active',v=>['active','all'].includes(v));
 
 /* ── Racetrack ── */
 /* The steps, in order. S1 the video, S2 TLM (the fee is collected once the moderator approves), S3 the podium */
