@@ -312,6 +312,19 @@ table.lt th .sa{font:800 12px var(--f)}table.lt th .fa{display:inline-grid;place
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin:14px 0 16px}.ff span{display:block;font:600 12.5px var(--f);color:var(--ink2);margin-bottom:6px}
 .dt2{grid-template-columns:1fr 1fr}.bandl{margin-top:10px;min-height:24px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:95;background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;font:600 13.5px var(--f);box-shadow:0 14px 30px -12px rgba(0,0,0,.5)}.toast.bad{background:var(--bad)}.toast[hidden]{display:none}
+/* F1: Exam fee collections */
+body.v-fees .sec{position:relative}
+body.v-fees .sec:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;z-index:3;background:repeating-linear-gradient(-55deg,var(--violet2) 0 8px,#fff 8px 16px);border-radius:24px 24px 0 0}
+body.f1 .lb{transform:skewX(-12deg);background:var(--ink)!important;border-radius:5px;font:800 italic 12px var(--f)!important;width:30px}
+body.f1 .sh .st b,body.f1 .cmph b{font-style:italic;font-weight:800}
+body.f1 .n{font-style:italic}
+body.f1 table.calm tr.sum td{font-style:italic;font-weight:800}
+.pw.fpw{margin:4px 24px 14px}
+.pw .pwl{font:800 italic 11px var(--f);letter-spacing:.14em;text-transform:uppercase;color:#8a84b3;padding:0 10px 0 8px}
+.pw .per{box-shadow:none;border:0;background:#fff;padding:4px 6px}
+body.f1 .xt{transform:skewX(-12deg);font-style:italic;border-radius:4px}
+body.f1 .xt.age{background:#b1286a;color:#fff}body.f1 .xt.tr{background:#2f4db8;color:#fff}
+
 /* ── F1 theme: Qualifying and Racetrack ── */
 .f1o{display:none}body.f1 .f1o{display:block}body.f1 .kick.f1o{display:inline-flex}body.f1 .upd .lv.f1o{display:inline-flex}
 .hero{position:relative;overflow:hidden}
@@ -477,9 +490,9 @@ function centreToggle(){
 function render(){
   document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===VIEW));
   document.getElementById('xtype').parentElement.hidden=VIEW!=='fees';document.getElementById('per-top').hidden=VIEW==='race';
-  document.body.classList.toggle('f1',VIEW!=='fees');
-  document.getElementById('htitle').innerHTML=VIEW==='qual'?'Qualifying<em>.</em>':VIEW==='race'?'Racetrack<em>.</em>':'Examinations';
-  document.getElementById('kick').innerHTML=VIEW==='qual'?'<span class="sk"><span>Q</span></span>Exam season · Qualifying':VIEW==='race'?'<span class="sk"><span>RACE</span></span>Exam season · Race day<span class="lights"><i></i><i></i><i></i><i></i><i></i></span>':'';
+  document.body.classList.add('f1');document.body.classList.toggle('v-fees',VIEW==='fees');
+  document.getElementById('htitle').innerHTML=VIEW==='qual'?'Qualifying<em>.</em>':VIEW==='race'?'Racetrack<em>.</em>':'Exam fee collections<em>.</em>';
+  document.getElementById('kick').innerHTML=VIEW==='qual'?'<span class="sk"><span>Q</span></span>Exam season · Qualifying':VIEW==='race'?'<span class="sk"><span>RACE</span></span>Exam season · Race day<span class="lights"><i></i><i></i><i></i><i></i><i></i></span>':'<span class="sk"><span>₹ FEES</span></span>Exam season · Collections';
   if(VIEW==='fees')return renderFees();
   centreToggle();
   const pt=document.getElementById('per-top');pt.innerHTML=perHtml();bindPer(pt);
@@ -518,7 +531,7 @@ function renderFees(){
   const lead=k=>parseFloat(k),order=D.k==='age'?((a,b)=>(isNaN(lead(a))?99:lead(a))-(isNaN(lead(b))?99:lead(b))):D.k==='c'?((a,b)=>CENTRES.findIndex(c=>c.name===a)-CENTRES.findIndex(c=>c.name===b)):((a,b)=>names[b]-names[a]||a.localeCompare(b));
   const list=Object.keys(names).sort((a,b)=>((a==='Not recorded')-(b==='Not recorded'))||order(a,b));
   const pc=(n,N,cls)=>{if(!N)return`<td class="pc${cls||''}"><div class="n z">–</div></td>`;const p=n/N*100;return`<td class="pc${cls||''}"><div class="n${n?'':' z'}">${Math.round(p)}<em>%</em></div><div class="s2">${num(n)} of ${num(N)}</div><div class="bar6"><i style="width:${Math.min(100,p)}%"></i></div></td>`;};
-  const dimBar=`<div class="lsr"><div class="per" style="margin-left:0"><div class="t" role="group" aria-label="Split by">`+DIMS.map(d=>`<button type="button" data-dim="${d.k}" aria-pressed="${d.k===dim}">${d.l}<small>(${num(view.filter(r=>String(d.f(r)||'').trim()).length)})</small></button>`).join('')+'</div></div></div>';
+  const dimBar=`<div class="pw fpw"><div class="r1" role="group" aria-label="Split by"><span class="pwl">Split by</span>`+DIMS.map(d=>`<button type="button" data-dim="${d.k}" aria-pressed="${d.k===dim}"><span>${d.l} <small>${num(view.filter(r=>String(d.f(r)||'').trim()).length)}</small></span></button>`).join('')+'</div></div>';
   const t2=dimBar+(list.length?`<div class="tw"><table class="calm">${thead(cs,D.l)}<tbody>`
     +list.map(k=>`<tr><th scope="row">${D.k==='teacher'&&TINFO[k]?`<b class="tn">${esc(k)}</b><small class="tm">${esc([TINFO[k].course,selCentre==='All'?TINFO[k].c:''].filter(Boolean).join(' · '))}</small>`:esc(k)}</th>${pc(names[k],tR,' at')}`+per.map((a,i)=>pc(a.filter(r=>valOf(r)===k).length,reg[i])).join('')+'</tr>').join('')
     +line('All registrations',reg,tR,num,'sum')+'</tbody></table></div>'
@@ -529,7 +542,7 @@ function renderFees(){
   const shown=view.filter(r=>!q||[r.nm,r.id,r.course,r.c,r.ph,r.inst,r.tg,r.ag,r.teacher].some(x=>String(x||'').toLowerCase().indexOf(q)>=0)).sort((a,b)=>b.d-a.d||a.nm.localeCompare(b.nm));
   const ok=x=>x&&!/^na$/i.test(String(x).trim()),grade=r=>{const t=typeOf(r),g=t==='tr'?(ok(r.tg)?r.tg:r.ag):(ok(r.ag)?r.ag:r.tg);return ok(g)?g:'–';};
   const ref=s=>/^https?:\/\//i.test(s||'')?`<a href="${esc(s)}" target="_blank" rel="noopener">Open link</a>`:esc(s||'–');
-  const t3=`<div class="lsr"><input type="search" id="q" placeholder="Search name, student ID, course or mobile" value="${esc(QUERY)}"><span>${num(shown.length)} of ${num(view.length)} receipts</span><div class="per">${perHtml()}</div></div>`
+  const t3=`<div class="pw fpw"><div class="r1"><span class="pwl">${num(shown.length)} of ${num(view.length)} receipts</span><div class="pos"><span class="xs"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="q" placeholder="Search name, ID, course or mobile" value="${esc(QUERY)}"></span><div class="per">${perHtml()}</div></div></div></div>`
     +(shown.length?`<div class="tw"><table class="lt"><thead><tr><th>Date</th><th>Learner</th><th>Centre</th><th>Course</th><th>Exam</th><th>Grade</th><th class="r">Exam fee</th><th class="r">Total collected</th><th>Mobile</th><th>Gender</th><th>Age group</th><th>Payment reference</th></tr></thead><tbody>`
     +shown.map(r=>{const t=typeOf(r);return`<tr><td>${dTxt(r.d)}</td><td><b>${esc(r.nm||'–')}</b><small>${esc(r.id||'')}</small></td><td>${esc(r.c)}</td><td>${esc(r.course||'–')}</td><td><span class="xt ${t}">${t==='oth'?esc(r.inst||'Other'):TYPE[t]}</span></td><td>${esc(grade(r))}</td><td class="r">${inr(r.fee)}</td><td class="r"><b>${inr(r.tot)}</b></td><td>${esc(r.ph||'–')}</td><td>${esc(r.g||'–')}</td><td>${esc(r.age||'–')}</td><td>${ref(r.ref)}</td></tr>`;}).join('')+`</tbody><tfoot><tr><td colspan="6">Total · ${num(shown.length)} receipt${shown.length===1?'':'s'}</td><td class="r">${inr(shown.reduce((s,r)=>s+r.fee,0))}</td><td class="r">${inr(shown.reduce((s,r)=>s+r.tot,0))}</td><td colspan="4"></td></tr></tfoot></table></div>`
     :'<div class="empty">No receipts match.</div>');
