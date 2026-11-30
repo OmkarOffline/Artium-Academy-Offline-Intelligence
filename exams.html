@@ -226,6 +226,21 @@ table.calm td.at.pc{background:#FAF8FE}
 .xt.age{background:var(--tpbg);color:var(--tpfg)}.xt.tr{background:var(--tvbg);color:var(--tvfg)}.xt.oth{background:#F1EFF6;color:var(--ink3)}
 table.lt td.r,table.lt th.r{text-align:right}
 table.lt a{color:var(--violet2);font-weight:600;text-decoration:none}
+.per .m:disabled{opacity:.35;cursor:default}
+.lsr .per{margin-left:auto;box-shadow:none;background:#F7F4FD;border-color:var(--edge)}
+.per .t button small{font-weight:500;color:var(--ink4);margin-left:3px}.per .t button[aria-pressed="true"] small{color:var(--violet2)}
+table.lt tfoot td{background:#F5F0FF;color:var(--ink);font-weight:700;border-bottom:0;padding:14px 24px}table.lt tfoot td.r{color:#4101f7}
+.sec.cmp table.calm{width:100%;min-width:760px}
+.sec.cmp table.calm th,.sec.cmp table.calm td{padding:9px 18px}
+.sec.cmp table.calm th[scope=row],.sec.cmp table.calm thead th:first-child{position:static;width:340px;min-width:300px;max-width:340px}
+.sec.cmp table.calm .at{position:static;width:128px;min-width:128px}
+.sec.cmp table.calm td:not(.at),.sec.cmp table.calm thead th:not(.at):not(:first-child){width:auto;min-width:96px}
+.sec.cmp table.calm thead th{vertical-align:bottom;padding-top:14px;padding-bottom:10px}
+.sec.cmp table.calm thead th:first-child{padding:16px 18px 10px 24px;vertical-align:middle}
+.sec.cmp table.calm tbody th[scope=row]{padding-left:24px}
+.cmph{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit}
+.cmph .st{display:flex;flex-direction:column;gap:2px}.cmph b{font:800 19px var(--f);color:var(--ink);letter-spacing:-.01em}.cmph .nt{font:400 13px var(--f);color:var(--ink3)}
+.cmph .cv{margin-left:8px}.sec.cmp.closed .cmph .cv{transform:rotate(-90deg)}
 .fnote{padding:12px 24px 16px;font-size:12.5px;line-height:1.55;color:var(--ink4)}
 </style>
 </head>
@@ -238,9 +253,7 @@ table.lt a{color:var(--violet2);font-weight:600;text-decoration:none}
 <div class="bar"><nav class="seg" id="centre-toggle" aria-label="Centre"></nav>
 <div class="ctl">
  <div class="per"><div class="t" id="xtype" role="group" aria-label="Exam"><button type="button" data-t="age" aria-pressed="false" title="Artium Graded Exams">AGE</button><button type="button" data-t="tr" aria-pressed="false">Trinity</button><button type="button" data-t="all" aria-pressed="true">All</button></div></div>
- <div class="per"><div class="t" id="mode" role="group" aria-label="Period"><button type="button" data-m="month" aria-pressed="true">Month</button><button type="button" data-m="range" aria-pressed="false">Date range</button></div>
-  <span id="pmonth" style="display:flex;align-items:center;gap:6px"><button class="m" id="prev" aria-label="Earlier">‹</button><div class="l" id="mlabel">—</div><button class="m" id="next" aria-label="Later">›</button></span>
-  <span id="prange" class="range" hidden><input type="date" id="from" aria-label="From"><span>to</span><input type="date" id="to" aria-label="To"></span></div>
+ <div class="per" id="per-top"></div>
 </div></div>
 <div id="out"></div>
 </div>
@@ -292,12 +305,23 @@ function pick(){
   if(!DATA)return[];
   return DATA.filter(r=>(selCentre==='All'||r.c===selCentre)&&(xtype==='all'||typeOf(r)===xtype));
 }
-function section(key,n,title,note,body){
-  return`<section class="sec${fold(key)?' closed':''}" data-s="${key}"><button type="button" class="sh"><span class="lb">${n}</span><span class="st"><b>${title}</b><span class="nt">${note}</span></span>${CHEV}</button><div class="sb">${body}</div></section>`;
+function section(key,n,title,note,body,cls){
+  return`<section class="sec${cls?' '+cls:''}${fold(key)?' closed':''}" data-s="${key}"><button type="button" class="sh"><span class="lb">${n}</span><span class="st"><b>${title}</b><span class="nt">${note}</span></span>${CHEV}</button><div class="sb">${body}</div></section>`;
 }
 function thead(cs,first){
   return`<thead><tr><th>${first||''}</th><th class="at">Total<small>${cs.length} month${cs.length>1?'s':''}</small></th>`+cs.map(c=>`<th>${c.lab}${c.cur?'<em>So far</em>':''}${c.sub?`<small>${c.sub}</small>`:''}</th>`).join('')+'</tr></thead>';
 }
+const perHtml=()=>`<div class="t" role="group" aria-label="Period"><button type="button" data-pm="month" aria-pressed="${mode==='month'}">Month</button><button type="button" data-pm="range" aria-pressed="${mode==='range'}">Date range</button></div>`
+  +(mode==='month'?`<button class="m" data-pv="-1" aria-label="Earlier">‹</button><div class="l">${full(endM)}</div><button class="m" data-pv="1" aria-label="Later"${endM>=CUR?' disabled':''}>›</button>`
+  :`<span class="range"><input type="date" data-pf="from" value="${isoOf(Math.min(FROM,TO))}" aria-label="From"><span>to</span><input type="date" data-pf="to" value="${isoOf(Math.max(FROM,TO))}" aria-label="To"></span>`);
+function bindPer(root){
+  root.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{mode=b.dataset.pm;save('artium_ex_mode',mode);render();});
+  root.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{const k=+b.dataset.pv;if(k>0&&endM>=CUR)return;endM=addM(endM,k);render();});
+  root.querySelectorAll('[data-pf]').forEach(i=>i.onchange=()=>{const v=ofIso(i.value);if(!v)return;if(i.dataset.pf==='from')FROM=v;else TO=v;render();});
+}
+/* What the breakdown table can be split by */
+const DIMS=[{k:'course',l:'Course',f:r=>r.course},{k:'age',l:'Age group',f:r=>r.age},{k:'c',l:'Centre',f:r=>r.c},{k:'teacher',l:'Teacher',f:r=>r.teacher}];
+let dim=ls('artium_ex_dim','course',v=>DIMS.some(d=>d.k===v));
 function centreToggle(){
   const el=document.getElementById('centre-toggle');
   el.innerHTML=[{name:'All',label:'All centres',city:CENTRES.length+' centres'}].concat(CENTRES.map(c=>({name:c.name,label:c.name,city:c.city})))
@@ -309,12 +333,7 @@ function render(){
   if(DATA&&selCentre!=='All'&&!HAS[selCentre])selCentre='All';
   centreToggle();
   document.querySelectorAll('#xtype button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===xtype));
-  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
-  document.getElementById('pmonth').hidden=mode!=='month';document.getElementById('prange').hidden=mode!=='range';
-  document.getElementById('pmonth').style.display=mode==='month'?'flex':'none';
-  document.getElementById('mlabel').textContent=full(endM);
-  document.getElementById('next').disabled=endM>=CUR;
-  document.getElementById('from').value=isoOf(Math.min(FROM,TO));document.getElementById('to').value=isoOf(Math.max(FROM,TO));
+  const pt=document.getElementById('per-top');pt.innerHTML=perHtml();bindPer(pt);
   const cs=cols();
   document.getElementById('psub').textContent='Exam fee collections and registrations, '+(mode==='month'?cs[cs.length-1].name+' to '+cs[0].name:dTxt(Math.min(FROM,TO))+' to '+dTxt(Math.max(FROM,TO)))+'.';
   const out=document.getElementById('out');
@@ -323,52 +342,52 @@ function render(){
   const inCol=c=>rows.filter(r=>r.d>=c.a&&r.d<=c.b),view=rows.filter(r=>r.d>=lo&&r.d<=hi);
   const per=cs.map(inCol);
   const sum=a=>a.reduce((s,r)=>s+r.tot,0);
-  const who=(xtype==='all'?'All exams':TYPE[xtype]+' exams')+', '+(selCentre==='All'?'all centres':selCentre);
+  const who=selCentre==='All'?'All centres':selCentre;
 
   /* 1 · Collections, registrations and ATV */
   const coll=per.map(sum),reg=per.map(a=>a.length),tC=sum(view),tR=view.length;
   const line=(l,v,t,f,cls)=>`<tr class="${cls||''}"><th scope="row">${l}</th><td class="at">${f(t)}</td>`+v.map(x=>`<td>${f(x)}</td>`).join('')+'</tr>';
-  const t1=`<div class="tw"><table class="calm">${thead(cs)}<tbody>`
+  const t1head=`<button type="button" class="cmph" data-fold="s1"><span class="lb">1</span><span class="st"><b>Exam fee collections</b><span class="nt">${who}.</span></span>${CHEV}</button>`;
+  const t1=fold('s1')?`<div class="tw"><table class="calm"><thead><tr><th>${t1head}</th></tr></thead></table></div>`
+    :`<div class="tw"><table class="calm">${thead(cs,t1head)}<tbody>`
     +line('Collections – exam fees',coll,tC,inr,'sum')
     +line('Number of registrations',reg,tR,num)
     +line('ATV',coll.map((c,i)=>reg[i]?c/reg[i]:null),tR?tC/tR:null,inr,'mut')+'</tbody></table></div>';
 
-  /* 2 · Registrations by course: each course's share of the month's registrations */
-  const courseOf=r=>r.course||'Not recorded',names={};view.forEach(r=>names[courseOf(r)]=(names[courseOf(r)]||0)+1);
-  const list=Object.keys(names).sort((a,b)=>((a==='Not recorded')-(b==='Not recorded'))||names[b]-names[a]||a.localeCompare(b));
+  /* 2 · Registrations breakdown: each value's share of the month's registrations, split by course, age group, centre or teacher */
+  const D=DIMS.find(d=>d.k===dim),valOf=r=>String(D.f(r)||'').trim()||'Not recorded',names={};view.forEach(r=>names[valOf(r)]=(names[valOf(r)]||0)+1);
+  const lead=k=>parseFloat(k),order=D.k==='age'?((a,b)=>(isNaN(lead(a))?99:lead(a))-(isNaN(lead(b))?99:lead(b))):D.k==='c'?((a,b)=>CENTRES.findIndex(c=>c.name===a)-CENTRES.findIndex(c=>c.name===b)):((a,b)=>names[b]-names[a]||a.localeCompare(b));
+  const list=Object.keys(names).sort((a,b)=>((a==='Not recorded')-(b==='Not recorded'))||order(a,b));
   const pc=(n,N,cls)=>{if(!N)return`<td class="pc${cls||''}"><div class="n z">–</div></td>`;const p=n/N*100;return`<td class="pc${cls||''}"><div class="n${n?'':' z'}">${Math.round(p)}<em>%</em></div><div class="s2">${num(n)} of ${num(N)}</div><div class="bar6"><i style="width:${Math.min(100,p)}%"></i></div></td>`;};
-  const t2=list.length?`<div class="tw"><table class="calm">${thead(cs,'Course')}<tbody>`
-    +list.map(k=>`<tr><th scope="row">${esc(k)}</th>${pc(names[k],tR,' at')}`+per.map((a,i)=>pc(a.filter(r=>courseOf(r)===k).length,reg[i])).join('')+'</tr>').join('')
+  const dimBar=`<div class="lsr"><div class="per" style="margin-left:0"><div class="t" role="group" aria-label="Split by">`+DIMS.map(d=>`<button type="button" data-dim="${d.k}" aria-pressed="${d.k===dim}">${d.l}<small>(${num(view.filter(r=>String(d.f(r)||'').trim()).length)})</small></button>`).join('')+'</div></div></div>';
+  const t2=dimBar+(list.length?`<div class="tw"><table class="calm">${thead(cs,D.l)}<tbody>`
+    +list.map(k=>`<tr><th scope="row">${esc(k)}</th>${pc(names[k],tR,' at')}`+per.map((a,i)=>pc(a.filter(r=>valOf(r)===k).length,reg[i])).join('')+'</tr>').join('')
     +line('All registrations',reg,tR,num,'sum')+'</tbody></table></div>'
-    :'<div class="empty">No exam registrations in this period.</div>';
+    :'<div class="empty">No exam registrations in this period.</div>');
 
   /* 3 · Every receipt in the period */
   const q=QUERY.trim().toLowerCase();
-  const shown=view.filter(r=>!q||[r.nm,r.id,r.course,r.c,r.ph,r.inst,r.tg,r.ag].some(x=>String(x||'').toLowerCase().indexOf(q)>=0)).sort((a,b)=>b.d-a.d||a.nm.localeCompare(b.nm));
+  const shown=view.filter(r=>!q||[r.nm,r.id,r.course,r.c,r.ph,r.inst,r.tg,r.ag,r.teacher].some(x=>String(x||'').toLowerCase().indexOf(q)>=0)).sort((a,b)=>b.d-a.d||a.nm.localeCompare(b.nm));
   const ok=x=>x&&!/^na$/i.test(String(x).trim()),grade=r=>{const t=typeOf(r),g=t==='tr'?(ok(r.tg)?r.tg:r.ag):(ok(r.ag)?r.ag:r.tg);return ok(g)?g:'–';};
   const ref=s=>/^https?:\/\//i.test(s||'')?`<a href="${esc(s)}" target="_blank" rel="noopener">Open link</a>`:esc(s||'–');
-  const t3=`<div class="lsr"><input type="search" id="q" placeholder="Search name, student ID, course or mobile" value="${esc(QUERY)}"><span>${num(shown.length)} of ${num(view.length)} receipts</span></div>`
+  const t3=`<div class="lsr"><input type="search" id="q" placeholder="Search name, student ID, course or mobile" value="${esc(QUERY)}"><span>${num(shown.length)} of ${num(view.length)} receipts</span><div class="per">${perHtml()}</div></div>`
     +(shown.length?`<div class="tw"><table class="lt"><thead><tr><th>Date</th><th>Learner</th><th>Centre</th><th>Course</th><th>Exam</th><th>Grade</th><th class="r">Exam fee</th><th class="r">Total collected</th><th>Mobile</th><th>Gender</th><th>Age group</th><th>Payment reference</th></tr></thead><tbody>`
-    +shown.map(r=>{const t=typeOf(r);return`<tr><td>${dTxt(r.d)}</td><td><b>${esc(r.nm||'–')}</b><small>${esc(r.id||'')}</small></td><td>${esc(r.c)}</td><td>${esc(r.course||'–')}</td><td><span class="xt ${t}">${t==='oth'?esc(r.inst||'Other'):TYPE[t]}</span></td><td>${esc(grade(r))}</td><td class="r">${inr(r.fee)}</td><td class="r"><b>${inr(r.tot)}</b></td><td>${esc(r.ph||'–')}</td><td>${esc(r.g||'–')}</td><td>${esc(r.age||'–')}</td><td>${ref(r.ref)}</td></tr>`;}).join('')+'</tbody></table></div>'
+    +shown.map(r=>{const t=typeOf(r);return`<tr><td>${dTxt(r.d)}</td><td><b>${esc(r.nm||'–')}</b><small>${esc(r.id||'')}</small></td><td>${esc(r.c)}</td><td>${esc(r.course||'–')}</td><td><span class="xt ${t}">${t==='oth'?esc(r.inst||'Other'):TYPE[t]}</span></td><td>${esc(grade(r))}</td><td class="r">${inr(r.fee)}</td><td class="r"><b>${inr(r.tot)}</b></td><td>${esc(r.ph||'–')}</td><td>${esc(r.g||'–')}</td><td>${esc(r.age||'–')}</td><td>${ref(r.ref)}</td></tr>`;}).join('')+`</tbody><tfoot><tr><td colspan="6">Total · ${num(shown.length)} receipt${shown.length===1?'':'s'}</td><td class="r">${inr(shown.reduce((s,r)=>s+r.fee,0))}</td><td class="r">${inr(shown.reduce((s,r)=>s+r.tot,0))}</td><td colspan="4"></td></tr></tfoot></table></div>`
     :'<div class="empty">No receipts match.</div>');
 
-  const note='<div class="fnote">Collections are the Total Fees Collected on each receipt. For Trinity exams the Exam Fee column on the sheet holds only the convenience fee, so the total is what counts here. ATV is collections divided by registrations.'+(Object.keys(HAS).filter(c=>!HAS[c]).length?' '+CENTRES.map(c=>c.name).filter(c=>!HAS[c]).join(' and ')+' does not record exam fees yet.':'')+'</div>';
-  out.innerHTML=section('s1',1,'Exam fee collections',who+', by month.',t1+note)
-    +section('s2',2,'Registrations by course','Each course’s share of the month’s registrations: the percentage, and registrations of the month’s total.',t2)
+  out.innerHTML=`<section class="sec cmp${fold('s1')?' closed':''}" data-s="s1">${t1}</section>`
+    +section('s2',2,'Registrations breakdown','Each row’s share of the month’s registrations: the percentage, and registrations of the month’s total. The number beside each option is how many receipts have it recorded.',t2)
     +section('s3',3,'All receipts','Every exam fee receipt in the period, latest first, with the learner’s details.',t3);
   out.querySelectorAll('section[data-s]>.sh').forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.s;setFold(k,!fold(k));render();});
+  bindPer(out);
+  out.querySelectorAll('[data-fold]').forEach(b=>b.onclick=()=>{const k=b.dataset.fold;setFold(k,!fold(k));render();});
+  out.querySelectorAll('[data-dim]').forEach(b=>b.onclick=()=>{dim=b.dataset.dim;save('artium_ex_dim',dim);render();});
   const qi=document.getElementById('q');
   if(qi)qi.oninput=()=>{QUERY=qi.value;const p=qi.selectionStart;render();const n=document.getElementById('q');if(n){n.focus();n.setSelectionRange(p,p);}};
 }
 
 /* ── Controls ── */
 document.querySelectorAll('#xtype button').forEach(b=>b.onclick=()=>{xtype=b.dataset.t;save('artium_ex_type',xtype);render();});
-document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;save('artium_ex_mode',mode);render();});
-document.getElementById('prev').onclick=()=>{endM=addM(endM,-1);render();};
-document.getElementById('next').onclick=()=>{if(endM<CUR){endM=addM(endM,1);render();}};
-document.getElementById('from').onchange=e=>{const v=ofIso(e.target.value);if(v){FROM=v;render();}};
-document.getElementById('to').onchange=e=>{const v=ofIso(e.target.value);if(v){TO=v;render();}};
-
 async function load(){
   render();
   try{
