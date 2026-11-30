@@ -399,6 +399,20 @@ tr.sgr th.sg3{background:var(--ink)!important;background-image:conic-gradient(rg
 .cb.res{display:inline-flex;align-items:center;gap:6px}.cb.res .sc{font:800 italic 16px var(--f)}
 .pod{display:inline-block;transform:skewX(-12deg);padding:3px 9px;border-radius:4px;font:800 italic 11px var(--f);background:#4101f7;color:#fff}
 .pod.bp{background:#FDECEB;color:var(--bad)}.pod.p1{background:#F1EAFE;color:#6b3fc7}.pod.p2{background:#E4D9FD;color:#4f22c9}.pod.p3{background:#4101f7;color:#fff}
+/* Racetrack v2 */
+.stt{display:inline-block;transform:skewX(-12deg);padding:3px 9px;border-radius:4px;font:800 italic 11px var(--f);white-space:nowrap}.stt.ys{background:#F1EFF6;color:var(--ink3)}.stt.ir{background:#4101f7;color:#fff}.stt.fn{background:var(--ink);color:#fff}
+table.lt td.nxs{min-width:190px;max-width:230px;white-space:normal;font:600 13px var(--f);color:var(--ink)}
+.dchip{display:inline-block;padding:3px 9px;border-radius:999px;font:700 11.5px var(--f);background:#E6F5EC;color:#1f7a4d;white-space:nowrap}
+table.lt.rt td.c small.dv{color:var(--ink3)}table.lt.rt td.c small.od{color:var(--bad);font-weight:700}
+.lk{color:var(--violet2);font:700 12px var(--f);text-decoration:none}.ed{border:0;background:none;color:var(--ink4);cursor:pointer;font-size:12px;margin-left:4px}.ed:hover{color:var(--violet2)}
+.na{font-size:11.5px;color:var(--ink4)}
+.tipw{position:relative}.tipw:hover:after{content:attr(data-tip);position:absolute;z-index:20;left:50%;top:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:#fff;border-radius:9px;padding:8px 11px;font:600 12px var(--f);box-shadow:0 12px 26px -12px rgba(0,0,0,.6)}
+td.acts{white-space:nowrap}td.acts .bk{display:block;margin:6px auto 0;border:0;background:none;color:var(--ink4);font:600 11.5px var(--f);cursor:pointer}td.acts .bk:hover{color:var(--bad)}
+.acts2{display:flex;gap:6px;justify-content:flex-end}
+.btn.warn{background:var(--bad)}.pq{font-size:14px;line-height:1.55;color:var(--ink2);margin:14px 0 18px}
+.dlg.wide{width:680px}.shimg{margin:14px 0 16px;border:1px solid var(--edge);border-radius:14px;overflow:hidden;background:#F7F4FD;display:grid;place-items:center;padding:12px}.shimg img{width:100%;max-width:600px;border-radius:10px;box-shadow:0 10px 30px -16px rgba(18,14,43,.5)}
+.payf[hidden]{display:none}
+
 .fnote{padding:12px 24px 16px;font-size:12.5px;line-height:1.55;color:var(--ink4)}
 </style>
 </head>
@@ -625,6 +639,7 @@ function dialog(html,onReady){
 function closeDlg(){const d=document.getElementById('dlg');if(d)d.remove();}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDlg();closeMenu();}});
 const whoBox=(st,extra)=>{const L=st.L;return`<div class="who"><div><small>Course</small>${esc(L.course||'–')}</div><div><small>Level</small>${esc(L.level||'–')}</div><div><small>Teacher</small>${esc(L.teacher||'–')}</div><div><small>First class</small>${dTxt(L.first)}</div>${extra?`<div class="full">${extra}</div>`:''}</div>`;};
+const yn3=(name,v)=>`<div class="yn" data-yn="${name}">${['yes','no','maybe'].map(o=>`<button type="button" data-v="${o}" aria-pressed="${v===o}">${o[0].toUpperCase()+o.slice(1)}</button>`).join('')}</div>`;
 const yn=(name,v)=>`<div class="yn" data-yn="${name}"><button type="button" data-v="yes" aria-pressed="${v==='yes'}">Yes</button><button type="button" data-v="no" aria-pressed="${v==='no'}">No</button></div>`;
 const chips=(name,list,sel,multi)=>`<div class="opt" data-ch="${name}"${multi?' data-multi="1"':''}>`+list.map(x=>`<button type="button" data-v="${esc(x)}" aria-pressed="${sel.includes(x)}">${esc(x)}</button>`).join('')+'</div>';
 const verdictChips=(v,allowOk)=>`<div class="opt" data-ch="verdict">`+Object.keys(VERD).filter(k=>allowOk||k!=='ok').map(k=>`<button type="button" data-v="${k}" aria-pressed="${v===k}" class="vb"><span class="dot2 ${VERD[k][1]}"></span>${VERD[k][0]}<span class="tip">${VERD[k][2]}</span></button>`).join('')+'</div>';
@@ -649,13 +664,13 @@ const pickV=(v,ks)=>{const o={};ks.forEach(k=>{if(v[k]!=null&&v[k]!==''&&!(Array
 function openCheck(st){
   const L=st.L,Q=JSON.parse(JSON.stringify(st.Q||{})),k=st.next.k,head=`<h4>${st.next.l}</h4><div class="sb2">${esc(L.nm)} · ${esc(L.id)} · ${esc(L.c)} · Day ${Math.max(0,st.day)} of ${st.end}.</div>`;
   const btns=`<div class="da"><button type="button" class="btn g" data-x>Cancel</button><button type="button" class="btn" data-save disabled>Save check-in</button></div>`;
-  const famLine=a=>a?`<small>${a.lab}</small><span class="chip ${a.fam==='yes'?'y':'n'}">${a.fam==='yes'?'Yes':'No'}</span>&nbsp; ${a.fam==='yes'?'The family wants the exam.':'The family did not want the exam then.'} Recorded on ${dTxt(a.at)}.`:'';
+  const famLine=a=>a?`<small>${a.lab}</small><span class="chip ${a.fam==='yes'?'y':'n'}">${a.fam==='yes'?'Yes':a.fam==='maybe'?'Maybe':'No'}</span>&nbsp; ${a.fam==='yes'?'The family wants the exam.':a.fam==='maybe'?'The family was not sure yet.':'The family did not want the exam then.'} Recorded on ${dTxt(a.at)}.`:'';
   if(k==='d90'){
     dialog(head+whoBox(st)+q('Has the teacher given the go-ahead to talk to the family about the exam?','To be answered by the teacher.',yn('go',''))
-      +q('Does the family want the learner to take the exam?','To be answered by the parents, or by the learner if they are an adult.',yn('fam',''),'famq')
+      +q('Does the family want the learner to take the exam?','To be answered by the parents, or by the learner if they are an adult.',yn3('fam',''),'famq')
       +q('Why not?','Pick all that apply.',chips('why',NOWHY,[],1),'whyq')+q('Notes','Optional.',ta('note','Anything worth remembering from the conversation.'))+btns,dl=>{
-      const v=wire(dl,v=>{show(dl,'.famq',v.go==='yes');const no=v.go==='no'||v.fam==='no';show(dl,'.whyq',no);
-        dl.querySelector('[data-save]').disabled=!(v.go==='no'?v.why.length:v.go==='yes'&&(v.fam==='yes'||(v.fam==='no'&&v.why.length)));});
+      const v=wire(dl,v=>{show(dl,'.famq',v.go==='yes');const no=v.go==='no'||v.fam==='no'||v.fam==='maybe';show(dl,'.whyq',no);
+        dl.querySelector('[data-save]').disabled=!(v.go==='no'?v.why.length:v.go==='yes'&&(v.fam==='yes'||v.fam==='maybe'||(v.fam==='no'&&v.why.length)));});
       dl.querySelector('[data-save]').onclick=()=>{Q.d90=Object.assign({at:TODAY},pickV(v,['go','why','note']));if(v.go==='yes')Q.d90.fam=v.fam;else Q.d90.fam='no';closeDlg();saveRec('q',st.key,L,Q,'90-day check-in saved.');};});
     return;}
   if(k==='d150'||k==='d360'){
@@ -760,7 +775,7 @@ function renderQual(out){
   const TABS2=[['due','To do',todo],['all','All in qualifying',inWin],['crit','Critical',crit],['park','Parked till day 360',parked],['drop','DNF · Dropped off',drop]];
   TABS2.forEach(x=>x[2]=x[2].filter(s=>hit(s.L)));
   const T=TABS2.find(x=>x[0]===QTAB)||TABS2[0];
-  const fam=s=>s.fam==='yes'?'Yes':s.fam==='no'?'No':'Not asked';
+  const fam=s=>s.fam==='yes'?'Yes':s.fam==='no'?'No':s.fam==='maybe'?'Maybe':'Not asked';
   const STEPC={d90:'s90',d150:'s150',d360:'s360',chk:'schk'};
   const cols=[{k:'lr',l:'Learner',v:s=>s.L.nm,sv:s=>s.L.nm},{k:'c',l:'Centre',v:s=>s.L.c},{k:'cl',l:'Course and level',v:s=>[s.L.course,s.L.level].filter(Boolean).join(' · ')},{k:'t',l:'Teacher',v:s=>s.L.teacher},
     {k:'w',l:'Window',v:s=>s.day<=90?'Day 0–90':s.day<=150?'Day 91–150':s.day<=210?'Day 151–210':s.day<=s.end?'Day 211–'+s.end:'Past day '+s.end,sv:s=>s.day},
@@ -777,8 +792,9 @@ function renderQual(out){
     const lt=n.due?dBetween(n.due,TODAY):0,gap=!n.due?'':lt>3?`<span class="gap r">+${lt} days late</span>`:lt>0?`<span class="gap y">+${lt} day${lt>1?'s':''} late</span>`:lt===0?'<span class="gap v">Due today</span>':`<span class="gap b">In ${-lt} day${lt<-1?'s':''}</span>`;
     return`${tag}${gap}<small>${n.due?(n.due<=TODAY?'Due ':'Due ')+dTxt(n.due):''}</small>${n.sub?`<small class="xt2">${n.sub}</small>`:''}`;};
   const vcell=s=>s.verdict?`<span class="chip ${VERD[s.verdict][1]}">${VERD[s.verdict][0]}</span>`:'<span class="mut">–</span>';
-  const act=s=>T[0]==='drop'?`<button type="button" class="btn${s.Q.drop?' g':''}" data-drop="${s.L.id}">${s.Q.drop?'Edit reason':'Record reason'}</button>`
-    :s.next.due&&s.next.due<=addD(TODAY,7)&&s.L.active?`<button type="button" class="btn sk" data-rec="${s.L.id}"><span>Record</span></button>`:`<button type="button" class="btn g sk" data-open="${s.L.id}"><span>Open</span></button>`;
+  const recBtn=s=>s.next.due&&s.next.due<=addD(TODAY,7)?`<button type="button" class="btn sk" data-rec="${s.L.id}"><span>Record</span></button>`:`<button type="button" class="btn g sk" data-open="${s.L.id}"><span>Open</span></button>`;
+  const act=s=>T[0]==='drop'?`<div class="acts2"><button type="button" class="btn${s.Q.drop?' g':''}" data-drop="${s.L.id}">${s.Q.drop?'Edit reason':'Record reason'}</button>${s.next.due?recBtn(s):''}</div>`
+    :s.next.due&&s.next.due<=addD(TODAY,7)?`<button type="button" class="btn sk" data-rec="${s.L.id}"><span>Record</span></button>`:`<button type="button" class="btn g sk" data-open="${s.L.id}"><span>Open</span></button>`;
   const CC={'Alwarpet':'#6601fd','Thoraipakkam':'#dd30b1','Borewell Road':'#2f4db8'};
   const tr=(s,i)=>`<tr><td class="pc0"><span class="tp"><span>P${i+1}</span></span></td><td><div class="drv"><i style="background:${CC[s.L.c]||'#9a94b3'}"></i><div><b>${esc(s.L.nm)}</b><small>${esc(s.L.id)}${s.L.active?'':' · <span class="ina">Inactive</span>'}</small></div></div></td><td>${esc(s.L.c)}</td><td>${esc(s.L.course||'–')}${s.L.level?' · '+esc(s.L.level):''}</td><td>${esc(s.L.teacher||'–')}</td><td>${bar(s)}</td><td class="ns">${nextCell(s)}</td><td><span class="chip ${s.fam==='yes'?'y':'n'}">${fam(s)}</span></td><td>${vcell(s)}${s.ext>=2?' <span class="chip crit">'+ordinal(s.ext)+' ext.</span>':''}</td>${QACT==='all'?`<td><span class="chip ${s.L.active?'y':'n'}">${s.L.active?'Active':'Inactive'}</span></td>`:''}<td class="r">${act(s)}</td></tr>`;
   const SUB=BANDS.map(b=>{let l=rows.filter(b[3]);if(!userSort&&(b[0]==='over'||b[0]==='late'))l=l.slice().sort((x,y)=>lateBy(x)-lateBy(y));return[b[0],b[1],b[2],l];});
@@ -810,100 +826,242 @@ function bindSearch(out){const i=out.querySelector('#xq');if(!i)return;i.oninput
 let QSUB=ls('artium_ex_qsub','today',v=>['today','over','late','up'].includes(v)),QSHOW=60,QMORE={},QACT=ls('artium_ex_qact','active',v=>['active','all'].includes(v));
 
 /* ── Racetrack ── */
-const STEPS=[['fam','Family says yes'],['rec','Video recorded'],['drive','On Drive'],['mod','Sent to moderator'],['rev','Moderator review'],['det','Learner details'],['tlm','On TLM'],['res','Result received'],['score','Result'],['dcert','Digital certificate'],['pcert','Physical certificate'],['hand','Handed over'],['photo','Photo']];
-/* The current recording round: the first, or the latest rework round */
+/* The steps, in order. S1 the video, S2 TLM (the fee is collected once the moderator approves), S3 the podium */
+const STEPS=[['fam','Family says yes'],['rec','Video recorded'],['drive','Drive link'],['mod','Sent for moderation'],['rev','Moderator review'],
+  ['fee','Exam fee'],['det','Learner details'],['tlm','Submitted to TLM'],['res','Results announced'],['score','Result'],
+  ['dcert','Digital certificate'],['pfee','Physical certificate fee (Trinity)'],['pcert','Physical certificate in centre'],['hand','Handed over'],['photo','Photo']];
+const SI=k=>STEPS.findIndex(s=>s[0]===k);
+const NEXT={fam:'Discuss the exam with the family',rec:'Teacher to record the exam video',drive:'Upload the video to Google Drive',mod:'Send the video to the moderator',rev:'Moderator to review the video',
+  fee:'Collect the exam fee',det:'Fill in the learner’s details',tlm:'Submit to TLM',res:'Wait for the TLM results',score:'Enter the score',dcert:'Share the digital certificate',
+  pfee:'Ask about a physical certificate (₹500)',pcert:'Wait for the physical certificate',hand:'Hand over the certificate',photo:'Upload the handover photo'};
 const roundOf=R=>(R.rounds&&R.rounds.length)?R.rounds[R.rounds.length-1]:R;
 const reviewed=R=>(R.reviews||[]).length>(R.rounds||[]).length;
+const boardOf=(R,L)=>(R.det&&R.det.board)||'';
+const trinity=R=>/trinity/i.test((R.det&&R.det.board)||'');
+const noPhys=R=>!!(R.pfee&&R.pfee.no);
 function stepDone(R,k){const c=roundOf(R);
-  switch(k){case'fam':return!!(R.fam&&R.fam.v==='yes');case'rec':case'drive':case'mod':return!!c[k];case'rev':{const v=(R.reviews||[]).slice(-1)[0];return reviewed(R)&&v&&v.v==='ok';}
+  switch(k){case'fam':return!!(R.fam&&R.fam.v==='yes');case'rec':case'drive':case'mod':return!!c[k];
+    case'rev':{const v=(R.reviews||[]).slice(-1)[0];return reviewed(R)&&v&&v.v==='ok';}
+    case'pfee':return R.det?(!trinity(R)||!!R.pfee):false;
+    case'pcert':case'hand':case'photo':return noPhys(R)||!!R[k];
     default:return!!R[k];}}
 const curStep=R=>STEPS.findIndex(s=>!stepDone(R,s[0]));
+/* When a step is due: recording 15 days from the family's yes (or the rework request), the digital certificate 7 days after the results,
+   the physical certificate 2 months after the ₹500 fee for Trinity, or 15 days after the results for other boards */
+function dueOf(R,k){
+  if(k==='rec'){const from=(R.rounds&&R.rounds.length)?((R.reviews||[]).slice(-1)[0]||{}).at:(R.fam||{}).at;return from?addD(from,15):0;}
+  if(k==='dcert')return R.res?addD(R.res.at,7):0;
+  if(k==='pcert'){if(trinity(R))return R.pfee&&R.pfee.at?yOf((d=>{d.setMonth(d.getMonth()+2);return d;})(dOf(R.pfee.at))):0;return R.res?addD(R.res.at,15):0;}
+  return 0;
+}
+const statusOf=R=>R.out?'out':(R.photo||(noPhys(R)&&R.dcert))?'done':stepDone(R,'fam')?'run':'yet';
+const STAT={yet:['Yet to start','ys'],run:['In the race','ir'],done:['Finished','fn'],out:['Opted out','ys']};
+const payTip=p=>p?`${inr(p.amt)} · ${dTxt(p.at)} · ${p.mode}${p.ref?' · Ref '+p.ref:''}`:'';
 function renderRace(out){
   const inC=L=>selCentre==='All'||L.c===selCentre,LB={};PREP.learners.forEach(L=>LB[L.id]=L);
-  const races=Object.keys(PREP.r).map(k=>{const R=Object.assign({key:k},PREP.r[k]),L=LB[R.id]||{id:R.id,c:'',nm:R.id};return{R,L,cur:curStep(R)};}).filter(x=>inC(x.L));
-  const run=races.filter(x=>!x.R.out&&!x.R.photo),done=races.filter(x=>x.R.photo),opt=races.filter(x=>x.R.out);
-  const recDue=x=>{const c=roundOf(x.R),from=(x.R.rounds&&x.R.rounds.length)?(x.R.reviews.slice(-1)[0]||{}).at:(x.R.fam||{}).at;return from?addD(from,15):0;};
-  const overdue=run.filter(x=>x.cur===1&&recDue(x)&&recDue(x)<TODAY);
-  const atMod=run.filter(x=>x.cur===4||(x.cur>=1&&x.cur<=3&&x.R.rounds&&x.R.rounds.length)),rew=run.filter(x=>x.R.rounds&&x.R.rounds.length&&x.cur<=4);
-  const yr=NOW.getFullYear(),fin=done.filter(x=>Math.floor(x.R.photo.at/10000)===yr),bands=b=>fin.filter(x=>(BAND(x.R.score&&x.R.score.v)||[])[0]===b).length;
+  const races=Object.keys(PREP.r).map(k=>{const R=Object.assign({key:k},PREP.r[k]),L=LB[R.id]||{id:R.id,c:'',nm:R.id,active:false};const cur=curStep(R);return{R,L,cur,ck:cur<0?'':STEPS[cur][0],st:statusOf(R)};}).filter(x=>inC(x.L));
+  const run=races.filter(x=>x.st==='run'),yet=races.filter(x=>x.st==='yet'),done=races.filter(x=>x.st==='done'),opt=races.filter(x=>x.st==='out');
+  const overdue=run.filter(x=>x.ck==='rec'&&dueOf(x.R,'rec')&&dueOf(x.R,'rec')<TODAY);
+  const atMod=run.filter(x=>['mod','rev'].includes(x.ck)||(x.R.rounds&&x.R.rounds.length&&['rec','drive'].includes(x.ck))),rew=run.filter(x=>x.R.rounds&&x.R.rounds.length&&SI(x.ck)<=SI('rev'));
+  const yr=NOW.getFullYear(),fin=done.filter(x=>{const a=(x.R.photo||x.R.dcert||{}).at||0;return Math.floor(a/10000)===yr;}),bands=b=>fin.filter(x=>(BAND(x.R.score&&x.R.score.v)||[])[0]===b).length;
   const card=(t,v,sub,tag,cls)=>`<div class="k${cls?' '+cls:''}"><div class="tg">${tag}</div><div class="t">${t}</div><div class="v">${num(v)}</div><div class="s">${sub}</div></div>`;
-  const cards=`<section class="sec"><div class="kc">${card('In the race',run.length,'Marked Exam ready','GRID')}${card('Recording overdue',overdue.length,'Past the 15-day window','OFF PACE','yf')}${card('With the moderator',atMod.length,`<b>${rew.length}</b> in rework`,'PIT LANE')}${card('Awaiting TLM result',run.filter(x=>x.cur===7).length,'Uploaded to TLM','STEWARDS')}${card('Certificates to hand over',run.filter(x=>x.cur===11).length,'Physical certificate received','PODIUM')}${card('Chequered flag',fin.length,`<b>${bands('Distinction')}</b> Distinction · <b>${bands('Merit')}</b> Merit · ${yr}`,'FINISH','cq')}</div></section>`;
-  const TABS3=[['run','In the race',run],['done','🏁 Finished',done],['out','DNF · Opted out',opt]].map(x=>[x[0],x[1],x[2].filter(y=>hit(y.L,[y.R.det&&y.R.det.course,y.R.det&&y.R.det.board]))]),T=TABS3.find(x=>x[0]===RTAB)||TABS3[0];
+  const cards=`<section class="sec"><div class="kc">${card('In the race',run.length,`<b>${yet.length}</b> yet to start`,'GRID')}${card('Recording overdue',overdue.length,'Past the 15-day window','OFF PACE','yf')}${card('With the moderator',atMod.length,`<b>${rew.length}</b> in rework`,'PIT LANE')}${card('Fee to collect',run.filter(x=>x.ck==='fee').length,'Approved by the moderator','BOX BOX')}${card('Awaiting TLM result',run.filter(x=>x.ck==='res').length,'Submitted to TLM','STEWARDS')}${card('Chequered flag',fin.length,`<b>${bands('Distinction')}</b> Distinction · <b>${bands('Merit')}</b> Merit · ${yr}`,'FINISH','cq')}</div></section>`;
+  const srch=x=>hit(x.L,[x.R.det&&x.R.det.course,x.R.det&&x.R.det.board]);
+  const TABS3=[['run','In the race',run],['yet','Yet to start',yet],['done','🏁 Finished',done],['out','DNF · Opted out',opt]].map(x=>[x[0],x[1],x[2].filter(srch)]),T=TABS3.find(x=>x[0]===RTAB)||TABS3[0];
   const cg=x=>{const d=x.R.det;return d?[d.course,d.grade,d.board].filter(Boolean).join(' · '):[x.L.course,x.L.level].filter(Boolean).join(' · ');};
-  const sv=(x,k,i)=>stepDone(x.R,k)?'Yes':i===x.cur?'No':'–';
-  const cols=[{k:'lr',l:'Learner',v:x=>x.L.nm},{k:'c',l:'Centre',v:x=>x.L.c},{k:'cg',l:'Course · grade · board',v:cg}].concat(STEPS.map((s,i)=>({k:s[0],l:s[1],cls:'c',v:s[0]==='score'?(x=>(BAND(x.R.score&&x.R.score.v)||['–'])[0]):s[0]==='rev'?(x=>{const v=(x.R.reviews||[]).slice(-1)[0];return reviewed(x.R)?(v.v==='ok'?'Ready for TLM':'Requires rework'):i===x.cur?'Waiting':'–';}):(x=>sv(x,s[0],i))})));
+  const nextTxt=x=>{if(x.st==='out')return'Opted out';if(x.st==='done')return'Race complete';const k=x.ck,d=dueOf(x.R,k);let t=NEXT[k];if(k==='rev'&&x.R.rounds&&x.R.rounds.length)t+=' (round '+(x.R.rounds.length+1)+')';
+    if(k==='pcert'&&!trinity(x.R))t='Wait for the physical certificate';return t+(d?(d<TODAY?` · ${dBetween(d,TODAY)} day${dBetween(d,TODAY)>1?'s':''} late`:d===TODAY?' · due today':` · due ${dShort(d)}`):'');};
+  const sv=(x,k,i)=>stepDone(x.R,k)?'Done':i===x.cur?'Next':'Not yet';
+  const cols=[{k:'lr',l:'Learner',v:x=>x.L.nm},{k:'st',l:'Status',v:x=>STAT[x.st][0]},{k:'nx',l:'Next step',v:x=>x.st==='done'||x.st==='out'?STAT[x.st][0]:NEXT[x.ck]},{k:'c',l:'Centre',v:x=>x.L.c},{k:'cg',l:'Course · grade · board',v:cg},{k:'rd',l:'Exam ready on',cls:'c',v:x=>dShort(x.R.start),sv:x=>x.R.start}]
+    .concat(STEPS.map((s,i)=>({k:s[0],l:s[1],cls:'c',v:s[0]==='score'?(x=>(BAND(x.R.score&&x.R.score.v)||['–'])[0]):(x=>sv(x,s[0],i))})));
   const rows=applyCols('r'+T[0],T[2],cols);
-  const cell=(x,s,i)=>{const R=x.R,k=s[0],done=stepDone(R,k),now=i===x.cur&&T[0]==='run',c=roundOf(R),rn=(R.rounds||[]).length;
-    const tag=rn&&['rec','drive','mod'].includes(k)?`<small class="rd">Round ${rn+1}</small>`:'';
-    if(k==='fam'&&R.out)return`<td class="c"><span class="chip n">No</span></td>`;
+  const dchip=(k,a,R,extra)=>`<td class="c"><button type="button" class="cb" data-s="${k}" data-k="${R.key}" title="Done on ${dTxt(a)}. Click to change the date or undo."><span class="dchip">${dShort(a)}</span></button>${extra||''}</td>`;
+  const dueTag=(d)=>d?`<small class="${d<TODAY?'od':d<=addD(TODAY,2)?'dl':'dv'}">${d<TODAY?dBetween(d,TODAY)+(dBetween(d,TODAY)>1?' days late':' day late'):d===TODAY?'Due today':'Due '+dShort(d)}</small>`:'';
+  const cell=(x,s,i)=>{const R=x.R,k=s[0],done=stepDone(R,k),now=i===x.cur&&x.st!=='out'&&x.st!=='done',c=roundOf(R),rn=(R.rounds||[]).length,tag=rn&&['rec','drive','mod'].includes(k)?`<small class="rd">Round ${rn+1}</small>`:'';
+    const nb=(lab)=>`<td class="c"><button type="button" class="btn sm sk" data-s="${k}" data-k="${R.key}"><span>${lab}</span></button>${tag}${dueTag(dueOf(R,k))}</td>`;
+    if(k==='fam'){if(R.out)return`<td class="c"><span class="chip n">No</span></td>`;return done?`<td class="c"><button type="button" class="cb" data-s="fam" data-k="${R.key}" title="Recorded on ${dTxt(R.fam.at)}. Click to change."><span class="chip y">Yes</span></button></td>`:now?nb('Discuss'):'<td class="c mut">–</td>';}
     if(k==='rev'){const v=(R.reviews||[]).slice(-1)[0];
       if(reviewed(R)&&v.v==='ok')return`<td class="c"><button type="button" class="cb" data-s="rev" data-k="${R.key}"><span class="chip y">Ready for TLM</span></button>${rn?`<small class="rd">After ${rn} rework${rn>1?'s':''}</small>`:''}</td>`;
-      if(rn&&!now)return`<td class="c"><span class="chip eff">Rework · round ${rn+1}</span><small class="cm">${esc((R.reviews.slice(-1)[0]||{}).comment||'')}</small></td>`;
-      return now?`<td class="c"><button type="button" class="btn sm" data-s="rev" data-k="${R.key}">Review</button>${rn?`<small class="rd">Round ${rn+1}</small>`:''}</td>`:'<td class="c mut">–</td>';}
-    if(k==='det')return R.det?`<td class="c"><button type="button" class="btn g sm" data-s="det" data-k="${R.key}">Open details</button></td>`:now?`<td class="c"><button type="button" class="btn sm" data-s="det" data-k="${R.key}">Update learner details</button></td>`:'<td class="c mut">–</td>';
-    if(k==='score'){const b=BAND(R.score&&R.score.v);return b?`<td class="c"><button type="button" class="cb res" data-s="score" data-k="${R.key}"><b class="sc">${R.score.v}</b><span class="pod ${b[1]}">${b[0].toUpperCase()}</span></button></td>`:now?`<td class="c"><button type="button" class="btn sm" data-s="score" data-k="${R.key}">Enter score</button></td>`:'<td class="c mut">–</td>';}
-    if(k==='dcert'&&R.dcert)return`<td class="c"><span class="chip y">Yes</span>${R.dcert.link?`<small><a href="${esc(R.dcert.link)}" target="_blank" rel="noopener">Open link</a></small>`:''}</td>`;
+      if(rn&&!now)return`<td class="c"><span class="chip eff">Rework · round ${rn+1}</span><small class="cm">${esc(v&&v.comment||'')}</small></td>`;
+      return now?nb('Review'):'<td class="c mut">–</td>';}
+    if(k==='drive'){if(c.drive)return`<td class="c">${c.drive.link?`<a class="lk" href="${esc(c.drive.link)}" target="_blank" rel="noopener">Open link</a>`:'<span class="dchip">'+dShort(c.drive.at)+'</span>'}<button type="button" class="ed" data-s="drive" data-k="${R.key}" title="Change the link or undo">✎</button>${tag}</td>`;return now?nb('Add link'):'<td class="c mut">–</td>';}
+    if(k==='fee'||(k==='pfee'&&R.pfee&&!R.pfee.no)){const p=R[k];if(p)return`<td class="c"><button type="button" class="cb tipw" data-s="${k}" data-k="${R.key}" data-tip="${esc(payTip(p))}"><span class="dchip">${dShort(p.at)}</span></button><small class="dv">${inr(p.amt)} · ${esc(p.mode)}</small></td>`;}
+    if(k==='fee')return now?nb('Record payment'):'<td class="c mut">–</td>';
+    if(k==='pfee'){if(R.det&&!trinity(R))return`<td class="c"><span class="na">Not needed for ${esc(boardOf(R)||'this board')}</span></td>`;if(noPhys(R))return`<td class="c"><button type="button" class="cb" data-s="pfee" data-k="${R.key}"><span class="chip n">Not requested</span></button></td>`;return now?nb('Ask learner'):'<td class="c mut">–</td>';}
+    if(['pcert','hand','photo'].includes(k)&&noPhys(R))return'<td class="c"><span class="na">Not needed</span></td>';
+    if(k==='det')return R.det?`<td class="c"><button type="button" class="btn g sm" data-s="det" data-k="${R.key}">Open details</button></td>`:now?nb('Update learner details'):'<td class="c mut">–</td>';
+    if(k==='score'){const b=BAND(R.score&&R.score.v);return b?`<td class="c"><button type="button" class="cb res" data-s="score" data-k="${R.key}"><b class="sc">${R.score.v}</b><span class="pod ${b[1]}">${b[0].toUpperCase()}</span></button></td>`:now?nb('Enter score'):'<td class="c mut">–</td>';}
+    if(k==='dcert'&&R.dcert)return dchip('dcert',R.dcert.at,R,R.dcert.link?`<small><a class="lk" href="${esc(R.dcert.link)}" target="_blank" rel="noopener">Open link</a></small>`:'');
     if(k==='photo'&&R.photo)return`<td class="c"><a class="btn g sm" href="${esc(R.photo.url)}" target="_blank" rel="noopener">View photo</a></td>`;
     if(k==='photo'&&now)return`<td class="c"><label class="btn sm up">Upload photo<input type="file" accept="image/*" data-photo="${R.key}" hidden></label></td>`;
-    if(done)return`<td class="c"><button type="button" class="cb" data-s="${k}" data-k="${R.key}" title="Done on ${dTxt((k==='fam'?R.fam:['rec','drive','mod'].includes(k)?c[k]:R[k]).at)}. Click to undo."><span class="chip y">Yes</span></button>${tag}</td>`;
-    if(now){const due=k==='rec'?recDue(x):0;return`<td class="c"><button type="button" class="cb" data-s="${k}" data-k="${R.key}" title="Click to mark done."><span class="chip n">No</span></button>${tag}${due?`<small class="${due<TODAY?'od':'dl'}">${due<TODAY?dBetween(due,TODAY)+' days late':dBetween(TODAY,due)+' of 15 days left'}</small>`:''}</td>`;}
+    if(done){const a=(['rec','mod'].includes(k)?c[k]:R[k]).at;return dchip(k,a,R,tag);}
+    if(now)return nb({rec:'Mark recorded',mod:'Mark sent',tlm:'Mark submitted',res:'Mark announced',dcert:'Mark received',pcert:'Mark received',hand:'Mark handed over'}[k]||'Mark done');
     return'<td class="c mut">–</td>';};
-  const CC={'Alwarpet':'#6601fd','Thoraipakkam':'#dd30b1','Borewell Road':'#2f4db8'};
-  const lapN=x=>x.cur<0?STEPS.length:x.cur;
-  const body=rows.map((x,i)=>`<tr><td class="pc0"><span class="tp"><span>P${i+1}</span></span></td><td><div class="drv"><i style="background:${CC[x.L.c]||'#9a94b3'}"></i><div><b>${esc(x.L.nm)}</b><small>${esc(x.L.id)} · Ready ${dShort(x.R.start)}</small><div class="mini"><i style="width:${lapN(x)/STEPS.length*100}%"></i><u></u></div><div class="lap">${x.cur<0?'FINISHED':'LAP '+(x.cur+1)}<span> / ${STEPS.length}</span></div></div></div></td><td>${esc(x.L.c)}</td><td>${esc(cg(x)||'–')}</td>${STEPS.map((s,i)=>cell(x,s,i)).join('')}</tr>`).join('');
+  const CC={'Alwarpet':'#6601fd','Thoraipakkam':'#dd30b1','Borewell Road':'#2f4db8'},N=STEPS.length,lapN=x=>x.cur<0?N:x.cur;
+  const body=rows.map((x,i)=>`<tr><td class="pc0"><span class="tp"><span>P${i+1}</span></span></td><td><div class="drv"><i style="background:${CC[x.L.c]||'#9a94b3'}"></i><div><b>${esc(x.L.nm)}</b><small>${esc(x.L.id)}${x.L.active===false?' · <span class="ina">Inactive</span>':''}</small><div class="mini"><i style="width:${lapN(x)/N*100}%"></i><u></u></div><div class="lap">${x.cur<0||x.st==='done'?'FINISHED':'LAP '+(x.cur+1)}<span> / ${N}</span></div></div></div></td>
+    <td><span class="stt ${STAT[x.st][1]}">${STAT[x.st][0].toUpperCase()}</span></td><td class="nxs">${esc(nextTxt(x))}</td><td>${esc(x.L.c)}</td><td>${esc(cg(x)||'–')}</td><td class="c"><span class="dchip">${dShort(x.R.start)}</span></td>${STEPS.map((s,i)=>cell(x,s,i)).join('')}
+    <td class="c acts"><button type="button" class="btn g sm" data-share="${x.R.key}">Share status</button><button type="button" class="bk" data-back="${x.R.key}" title="Marked Exam ready by mistake? Send the learner back to Qualifying.">↩ Send back</button></td></tr>`).join('');
   out.innerHTML=cards+`<section class="sec pws"><div class="pw"><div class="r1">${TABS3.map(x=>`<button type="button" data-rt="${x[0]}" aria-pressed="${x[0]===T[0]}"><span>${x[1]} <small>${num(x[2].length)}</small></span></button>`).join('')}<div class="pos">${searchBox()}</div></div></div>
-    <div class="tw"><table class="lt rt"><thead><tr class="sgr"><th colspan="4"></th><th class="sg sg1" colspan="5">SECTOR 1 · THE VIDEO</th><th class="sg sg2" colspan="4">SECTOR 2 · TLM</th><th class="sg sg3" colspan="4">SECTOR 3 · THE PODIUM</th></tr><tr><th>Pos</th>${thHtml('r'+T[0],cols)}</tr></thead><tbody>${body}</tbody></table></div>${rows.length?'':'<div class="empty">No learners here yet. A learner joins the race when their readiness check is marked Exam ready on Qualifying.</div>'}
-    <div class="fnote">Click No to mark a step done, and Yes to undo it. Each step opens once the one before it is done. A rework round repeats recording, Drive, and sending to the moderator. Result: 0–59 Below Pass, 60–74 Pass, 75–86 Merit, 87–100 Distinction.</div></section>`;
+    <div class="tw"><table class="lt rt"><thead><tr class="sgr"><th colspan="7"></th><th class="sg sg1" colspan="5">SECTOR 1 · THE VIDEO</th><th class="sg sg2" colspan="5">SECTOR 2 · TLM</th><th class="sg sg3" colspan="5">SECTOR 3 · THE PODIUM</th><th></th></tr><tr><th>Pos</th>${thHtml('r'+T[0],cols)}<th></th></tr></thead><tbody>${body}</tbody></table></div>${rows.length?'':'<div class="empty">No learners here yet. A learner joins the race when their readiness check is marked Exam ready on Qualifying.</div>'}
+    <div class="fnote">Each step opens once the one before it is done; click a date to change it or undo the step. The exam fee is collected once the moderator approves the video. Recording is due 15 days after the family says yes, the digital certificate 7 days after the results, and the physical certificate 2 months after the ₹500 fee for Trinity (15 days after the results for other boards). Result: 0–59 Below Pass, 60–74 Pass, 75–86 Merit, 87–100 Distinction.</div></section>`;
   bindSearch(out);
   out.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{RTAB=b.dataset.rt;save('artium_ex_rtab',RTAB);render();});
   const find=k=>races.find(x=>x.R.key===k);
   out.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>raceStep(find(b.dataset.k),b.dataset.s));
   out.querySelectorAll('[data-photo]').forEach(i=>i.onchange=()=>uploadPhoto(find(i.dataset.photo),i.files[0]));
+  out.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>shareStatus(find(b.dataset.share)));
+  out.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>sendBack(find(b.dataset.back)));
   bindMenus(out,'r'+T[0],T[2],cols);
 }
 const clone=o=>JSON.parse(JSON.stringify(o));
 function raceSave(x,R,msg){const o=clone(R);delete o.key;saveRec('r',x.R.key,x.L,o,msg);}
+const btns=(save,extra)=>`<div class="da">${extra||''}<button type="button" class="btn g" data-x>Cancel</button><button type="button" class="btn" data-save>${save}</button></div>`;
+const head=(t,x)=>`<h4>${t}</h4><div class="sb2">${esc(x.L.nm)} · ${esc(x.L.id)} · ${esc(x.L.c)}.</div>`;
+/* A dated step: mark it done on a chosen date, change the date, or undo it */
+function dateStep(x,k,label){
+  const R=clone(x.R),c=roundOf(R),tgt=['rec','mod'].includes(k)?c:R,cur=tgt[k];
+  dialog(head(label,x)+q('Date','Defaults to today.',`<input class="in" type="date" data-d value="${isoOf(cur?cur.at:TODAY)}" max="${isoOf(TODAY)}">`)+btns(cur?'Save date':'Mark done',cur?'<button type="button" class="btn g" data-undo style="margin-right:auto">Undo this step</button>':''),dl=>{
+    dl.querySelector('[data-save]').onclick=()=>{const v=ofIso(dl.querySelector('[data-d]').value);if(!v)return;tgt[k]=Object.assign({},cur||{},{at:v});closeDlg();raceSave(x,R,'Saved.');};
+    const u=dl.querySelector('[data-undo]');if(u)u.onclick=()=>{delete tgt[k];closeDlg();raceSave(x,R,'Undone.');};});
+}
+/* Record a payment: amount, date, mode and reference */
+function payDialog(x,k){
+  const R=clone(x.R),p=R[k]&&!R[k].no?R[k]:null,phys=k==='pfee';
+  const form=`<div class="fgrid"><label class="ff"><span>Amount (₹)</span><input class="in" type="number" min="1" data-amt value="${p?p.amt:phys?500:''}"></label><label class="ff"><span>Date received</span><input class="in" type="date" data-d value="${isoOf(p?p.at:TODAY)}" max="${isoOf(TODAY)}"></label></div>
+    ${q('Mode of payment','',`<div class="opt" data-ch="mode">${['Razorpay','POS','Cash'].map(m=>`<button type="button" data-v="${m}" aria-pressed="${p&&p.mode===m}">${m}</button>`).join('')}</div>`)}
+    <label class="ff"><span>Reference number</span><input class="in" type="text" data-ref value="${esc(p?p.ref:'')}" placeholder="${phys?'Optional':'e.g. pay_RPNfqUrpZ6Losa'}"></label>`;
+  const intro=phys?q('Has the learner asked for a physical certificate?','Trinity charges ₹500 for it. It reaches the centre about 2 months after this fee is paid.',`<div class="yn" data-yn="want"><button type="button" data-v="yes" aria-pressed="${!!p}">Yes</button><button type="button" data-v="no" aria-pressed="${!!(R.pfee&&R.pfee.no)}">No</button></div>`):'';
+  dialog(head(phys?'Physical certificate · Trinity':'Record payment · Exam fee',x)+intro+`<div class="payf">${form}</div>`+btns('Save',p||R[k]?'<button type="button" class="btn g" data-undo style="margin-right:auto">Clear</button>':''),dl=>{
+    const sv=dl.querySelector('[data-save]');let v={};
+    const check=()=>{const want=!phys||v.want==='yes';show(dl,'.payf',want);
+      const amt=+dl.querySelector('[data-amt]').value,d=ofIso(dl.querySelector('[data-d]').value);
+      sv.disabled=phys&&v.want==='no'?false:!(want&&amt>0&&d&&v.mode);};
+    v=wire(dl,vv=>{v=vv;check();});
+    dl.querySelectorAll('[data-amt],[data-d],[data-ref]').forEach(e=>e.oninput=check);check();
+    sv.onclick=()=>{if(phys&&v.want==='no'){R.pfee={no:true,at:TODAY};closeDlg();return raceSave(x,R,'Saved. No physical certificate needed.');}
+      const amt=+dl.querySelector('[data-amt]').value,d=ofIso(dl.querySelector('[data-d]').value);if(!(amt>0&&d&&v.mode)){toast('Fill in the amount, date and mode.',1);return;}
+      R[k]={amt,at:d,mode:v.mode,ref:dl.querySelector('[data-ref]').value.trim(),saved:TODAY};closeDlg();raceSave(x,R,'Payment recorded.');};
+    const u=dl.querySelector('[data-undo]');if(u)u.onclick=()=>{delete R[k];closeDlg();raceSave(x,R,'Cleared.');};});
+}
 function raceStep(x,k){
-  const R=clone(x.R),done=stepDone(R,k),L=x.L;
+  const R=clone(x.R),L=x.L;
   if(k==='fam'){
-    if(done){R.fam=null;delete R.out;return raceSave(x,R,'Undone.');}
-    dialog(`<h4>Does the family want to go ahead with the exam?</h4><div class="sb2">${esc(L.nm)} · ${esc(L.id)} · ${esc(L.c)} · marked Exam ready on ${dTxt(R.start)}.</div>`
-      +q('The teacher says the learner is now exam ready. Do they want to proceed with the exam?','To be answered by the parents, or by the learner if they are an adult.',yn('fam',''))
-      +q('Notes','Optional.',ta('note','Anything worth remembering from the conversation.'))+`<div class="xnote fy">Yes starts the 15-day window for recording the exam video.</div><div class="da"><button type="button" class="btn g" data-x>Cancel</button><button type="button" class="btn" data-save disabled>Save</button></div>`,dl=>{
+    dialog(head('Does the family want to go ahead with the exam?',x)
+      +q('The teacher says the learner is now exam ready. Do they want to proceed with the exam?','To be answered by the parents, or by the learner if they are an adult.',yn('fam',R.fam?R.fam.v:''))
+      +q('Notes','Optional.',ta('note','Anything worth remembering from the conversation.',R.fam&&R.fam.note))+`<div class="xnote fy">Yes starts the 15-day window for recording the exam video.</div>`+btns('Save'),dl=>{
       const v=wire(dl,v=>{dl.querySelector('[data-save]').disabled=!v.fam;show(dl,'.fy',v.fam==='yes');});
-      dl.querySelector('[data-save]').onclick=()=>{R.fam={v:v.fam,at:TODAY,note:v.note||''};if(v.fam==='no')R.out={at:TODAY};else delete R.out;closeDlg();raceSave(x,R,v.fam==='yes'?'Saved. Recording window starts today.':'Saved. The learner has opted out.');};});
+      dl.querySelector('[data-save]').onclick=()=>{R.fam={v:v.fam,at:R.fam&&R.fam.v===v.fam?R.fam.at:TODAY,note:v.note||''};if(v.fam==='no')R.out={at:TODAY};else delete R.out;closeDlg();raceSave(x,R,v.fam==='yes'?'Saved. Recording window starts today.':'Saved. The learner has opted out.');};});
     return;}
-  if(['rec','drive','mod'].includes(k)){const c=roundOf(R);if(c[k])delete c[k];else c[k]={at:TODAY};return raceSave(x,R,done?'Undone.':'Saved.');}
+  if(k==='drive'){const c=roundOf(R),cur=c.drive;
+    dialog(head('Exam video on Google Drive',x)+q('Link to the video','Paste the Google Drive link.',`<input class="in" type="url" data-ln placeholder="https://drive.google.com/…" value="${esc(cur&&cur.link||'')}">`)+btns('Save',cur?'<button type="button" class="btn g" data-undo style="margin-right:auto">Undo this step</button>':''),dl=>{
+      const ln=dl.querySelector('[data-ln]'),sv=dl.querySelector('[data-save]'),up=()=>sv.disabled=!/^https?:\/\/\S+$/.test(ln.value.trim());ln.oninput=up;up();ln.focus();
+      sv.onclick=()=>{c.drive={at:cur?cur.at:TODAY,link:ln.value.trim()};closeDlg();raceSave(x,R,'Drive link saved.');};
+      const u=dl.querySelector('[data-undo]');if(u)u.onclick=()=>{delete c.drive;closeDlg();raceSave(x,R,'Undone.');};});
+    return;}
   if(k==='rev'){
     const rn=(R.rounds||[]).length,last=(R.reviews||[]).slice(-1)[0];
-    dialog(`<h4>Moderator review${rn?' · round '+(rn+1):''}</h4><div class="sb2">${esc(L.nm)} · ${esc(L.id)} · ${esc(L.c)}.</div>`
+    dialog(head(`Moderator review${rn?' · round '+(rn+1):''}`,x)
       +q('Is the video good to go?','To be answered by the first moderator.',`<div class="opt" data-ch="v"><button type="button" data-v="ok" aria-pressed="${reviewed(R)&&last.v==='ok'}">Ready to submit to TLM</button><button type="button" data-v="rework" aria-pressed="false">Requires rework</button></div>`)
-      +q('Comments for the teacher','What to fix before re-recording.',ta('comment','e.g. Tempo drifts in bar 12; re-record with a metronome.'),'cq')
-      +`<div class="da"><button type="button" class="btn g" data-x>Cancel</button><button type="button" class="btn" data-save disabled>Save review</button></div>`,dl=>{
-      const v=wire(dl,v=>{show(dl,'.cq',v.v==='rework');dl.querySelector('[data-save]').disabled=!(v.v==='ok'||v.v==='rework'&&v.comment.trim());});
-      dl.querySelector('[data-save]').onclick=()=>{R.reviews=R.reviews||[];
-        if(reviewed(R))R.reviews.pop();   // changing the latest verdict
+      +q('Comments for the teacher','What to fix before re-recording.',ta('comment','e.g. Tempo drifts in bar 12; re-record with a metronome.'),'cq')+`<div class="xnote okn">Next: the Centre Manager collects the exam fee.</div>`+btns('Save review'),dl=>{
+      const v=wire(dl,v=>{show(dl,'.cq',v.v==='rework');show(dl,'.okn',v.v==='ok');dl.querySelector('[data-save]').disabled=!(v.v==='ok'||v.v==='rework'&&(v.comment||'').trim());});
+      dl.querySelector('[data-save]').onclick=()=>{R.reviews=R.reviews||[];if(reviewed(R))R.reviews.pop();
         R.reviews.push({at:TODAY,v:v.v,comment:v.v==='rework'?v.comment.trim():''});
         if(v.v==='rework')R.rounds=(R.rounds||[]).concat([{}]);
-        closeDlg();raceSave(x,R,v.v==='ok'?'Ready to submit to TLM.':'Rework requested. Round '+(R.rounds.length+1)+' starts.');};});
+        closeDlg();raceSave(x,R,v.v==='ok'?'Ready to submit to TLM. Collect the exam fee next.':'Rework requested. Round '+(R.rounds.length+1)+' starts.');};});
     return;}
+  if(k==='fee'||k==='pfee')return payDialog(x,k);
   if(k==='det')return openDetails(x,R);
   if(k==='score'){
-    dialog(`<h4>Result</h4><div class="sb2">${esc(L.nm)} · ${esc(L.id)} · ${esc(L.c)}.</div>`+q('Score from TLM','Out of 100.',`<input class="in" type="number" min="0" max="100" data-sc value="${R.score?R.score.v:''}"><div class="bandl" data-bl></div>`)
-      +`<div class="da"><button type="button" class="btn g" data-x>Cancel</button>${R.score?'<button type="button" class="btn g" data-clear>Clear</button>':''}<button type="button" class="btn" data-save disabled>Save result</button></div>`,dl=>{
+    dialog(head('Result',x)+q('Score from TLM','Out of 100.',`<input class="in" type="number" min="0" max="100" data-sc value="${R.score?R.score.v:''}"><div class="bandl" data-bl></div>`)
+      +btns('Save result',R.score?'<button type="button" class="btn g" data-clear style="margin-right:auto">Clear</button>':''),dl=>{
       const i=dl.querySelector('[data-sc]'),bl=dl.querySelector('[data-bl]'),sv=dl.querySelector('[data-save]');
-      const up=()=>{const n=i.value===''?null:+i.value,ok=n!=null&&n>=0&&n<=100&&Math.round(n)===n,b=ok?BAND(n):null;sv.disabled=!ok;bl.innerHTML=b?`<span class="chip ${b[1]}">${b[0]}</span>`:'';};
+      const up=()=>{const n=i.value===''?null:+i.value,ok=n!=null&&n>=0&&n<=100&&Math.round(n)===n,b=ok?BAND(n):null;sv.disabled=!ok;bl.innerHTML=b?`<span class="pod ${b[1]}">${b[0].toUpperCase()}</span>`:'';};
       i.oninput=up;up();i.focus();
       sv.onclick=()=>{R.score={v:+i.value,at:TODAY};closeDlg();raceSave(x,R,'Result saved.');};
       const cl=dl.querySelector('[data-clear]');if(cl)cl.onclick=()=>{delete R.score;closeDlg();raceSave(x,R,'Result cleared.');};});
     return;}
-  if(k==='dcert'){
-    if(done){delete R.dcert;return raceSave(x,R,'Undone.');}
-    dialog(`<h4>Digital certificate received</h4><div class="sb2">${esc(L.nm)} · ${esc(L.id)} · ${esc(L.c)}.</div>`+q('Link to the digital certificate','Paste the link from TLM or Google Drive.',`<input class="in" type="url" data-ln placeholder="https://">`)
-      +`<div class="da"><button type="button" class="btn g" data-x>Cancel</button><button type="button" class="btn" data-save>Save</button></div>`,dl=>{
-      dl.querySelector('[data-save]').onclick=()=>{R.dcert={at:TODAY,link:dl.querySelector('[data-ln]').value.trim()};closeDlg();raceSave(x,R,'Saved.');};});
+  if(k==='dcert'){const cur=R.dcert;
+    dialog(head('Digital certificate received',x)+q('Date','Defaults to today.',`<input class="in" type="date" data-d value="${isoOf(cur?cur.at:TODAY)}" max="${isoOf(TODAY)}">`)+q('Link to the digital certificate','Optional. Paste the link from TLM or Google Drive.',`<input class="in" type="url" data-ln placeholder="https://" value="${esc(cur&&cur.link||'')}">`)
+      +btns('Save',cur?'<button type="button" class="btn g" data-undo style="margin-right:auto">Undo this step</button>':''),dl=>{
+      dl.querySelector('[data-save]').onclick=()=>{const d=ofIso(dl.querySelector('[data-d]').value);if(!d)return;R.dcert={at:d,link:dl.querySelector('[data-ln]').value.trim()};closeDlg();raceSave(x,R,'Saved.');};
+      const u=dl.querySelector('[data-undo]');if(u)u.onclick=()=>{delete R.dcert;closeDlg();raceSave(x,R,'Undone.');};});
     return;}
-  if(R[k])delete R[k];else R[k]={at:TODAY};raceSave(x,R,done?'Undone.':'Saved.');
+  return dateStep(x,k,{rec:'Exam video recorded',mod:'Sent for moderation',tlm:'Submitted to TLM',res:'Results announced',pcert:'Physical certificate received in the centre',hand:'Certificate handed over to the learner'}[k]||STEPS[SI(k)][1]);
+}
+/* Marked Exam ready by mistake: remove the race and undo the readiness check, so the learner is back on Qualifying */
+function sendBack(x){
+  dialog(`<h4>Send back to Qualifying?</h4><div class="sb2">${esc(x.L.nm)} · ${esc(x.L.id)} · ${esc(x.L.c)}.</div><p class="pq">This removes ${esc(x.L.nm.split(' ')[0])} from the Racetrack, along with every step recorded here, and undoes the Exam ready mark. Their next step on Qualifying will be the readiness check again.</p>`
+    +`<div class="da"><button type="button" class="btn g" data-x>Cancel</button><button type="button" class="btn warn" data-save>Send back</button></div>`,dl=>{
+    dl.querySelector('[data-save]').onclick=async()=>{closeDlg();
+      const L=PREP.learners.find(l=>l.id===x.L.id)||x.L,key=x.R.key,before=PREP.r[key];delete PREP.r[key];
+      const st=stateOf(L),Q=clone(st.Q||{});
+      if(Q.checks&&Q.checks.length&&Q.checks[Q.checks.length-1].ready==='yes')Q.checks.pop();
+      render();
+      try{const j=await ArtiumAuth.call('saveExam',{kind:'r',key,id:L.id,c:L.c,nm:L.nm,del:true});if(j.error)throw new Error(j.error);
+        await saveRec('q',st.key,L,Q,'Sent back to Qualifying.');}
+      catch(e){PREP.r[key]=before;render();toast('Not saved: '+e.message,1);}};});
+}
+/* Share status: a picture of the learner's race, to copy into WhatsApp */
+function statusLines(x){
+  const R=x.R,c=roundOf(R),T=trinity(R),bd=(R.det&&R.det.board)||'',L=[];
+  const at=(o)=>o&&o.at?dShort(o.at):'';
+  L.push(['Family confirmed the exam',R.fam&&R.fam.v==='yes'?at(R.fam):'']);
+  L.push(['Exam video recorded',at(c.rec)]);L.push(['Sent for moderation',at(c.mod)]);
+  L.push(['Approved by the moderator',stepDone(R,'rev')?at((R.reviews||[]).slice(-1)[0]):'']);
+  L.push(['Exam fee received',at(R.fee)]);L.push(['Submitted to '+(bd||'the exam board'),at(R.tlm)]);L.push(['Results announced',at(R.res)]);
+  L.push(['Digital certificate shared',at(R.dcert)]);
+  if(T&&!noPhys(R))L.push(['Physical certificate requested',at(R.pfee)]);
+  if(!noPhys(R)){L.push(['Physical certificate at the centre',at(R.pcert)]);L.push(['Certificate handed over',at(R.hand)]);}
+  const ix=L.findIndex(l=>!l[1]);
+  return L.map((l,i)=>({t:l[0],d:l[1],state:l[1]?'done':i===ix?'now':'todo'}));
+}
+function nextNote(x){
+  const R=x.R,k=x.ck,d=dueOf(R,k);
+  const m={fam:'We will confirm the exam plan with you shortly.',rec:'The exam video will be recorded in class'+(d?' by '+dTxt(d):'')+'.',drive:'The exam video is being prepared for review.',mod:'The exam video will be sent for review shortly.',rev:'The exam video is with our moderator for review.',
+    fee:'The exam fee is due now. Please complete the payment with the centre.',det:'We will confirm your details for registration.',tlm:'Your entry will be submitted to the exam board shortly.',res:'Your entry has been submitted. Results usually take a few weeks.',
+    score:'Results have been announced. The centre will share them shortly.',dcert:d&&d<TODAY?'The digital certificate is on its way. We are following up and will share it as soon as it arrives.':'The digital certificate is expected'+(d?' by '+dTxt(d):' soon')+'.',pfee:'Let the centre know if you would like a physical certificate (₹500 for Trinity).',
+    pcert:d&&d<TODAY?'The physical certificate is on its way. We are following up and will let you know as soon as it reaches the centre.':'The physical certificate should reach the centre'+(d?' by '+dTxt(d):' soon')+'. We will let you know as soon as it arrives.',hand:'The certificate is at the centre. Please collect it at your next class.',photo:'The certificate has been handed over. Congratulations!'};
+  return x.st==='done'?'The exam journey is complete. Congratulations!':m[k]||'';
+}
+async function drawStatus(x){
+  const R=x.R,L=x.L,W=600,S=2,F='Onest, system-ui, sans-serif',lines=statusLines(x),b=BAND(R.score&&R.score.v);
+  try{await document.fonts.load('800 italic 26px Onest');await document.fonts.load('500 14px Onest');}catch(e){}
+  const meas=document.createElement('canvas').getContext('2d');
+  const wrap=(t,font,w)=>{meas.font=font;const out=[];let cur='';t.split(' ').forEach(wd=>{const s=cur?cur+' '+wd:wd;if(meas.measureText(s).width>w&&cur){out.push(cur);cur=wd;}else cur=s;});if(cur)out.push(cur);return out;};
+  const note=wrap(nextNote(x),'500 13px '+F,W-72);
+  const H=110+64+16+lines.length*34+20+(note.length*19+46)+44;
+  const cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;const c=cv.getContext('2d');c.scale(S,S);
+  const rr=(x0,y0,w,h,r)=>{c.beginPath();c.moveTo(x0+r,y0);c.arcTo(x0+w,y0,x0+w,y0+h,r);c.arcTo(x0+w,y0+h,x0,y0+h,r);c.arcTo(x0,y0+h,x0,y0,r);c.arcTo(x0,y0,x0+w,y0,r);c.closePath();};
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  const g=c.createLinearGradient(0,0,W,110);g.addColorStop(0,'#160240');g.addColorStop(1,'#01064c');c.fillStyle=g;c.fillRect(0,0,W,110);
+  c.globalAlpha=.16;c.fillStyle='#fff';for(let yy=0;yy<110;yy+=12)for(let xx=W-150;xx<W;xx+=12)if(((xx+yy)/12)%2===0)c.fillRect(xx,yy,12,12);c.globalAlpha=1;
+  c.fillStyle='#F1B6FA';c.font='italic 800 11px '+F;c.fillText('ARTIUM ACADEMY · EXAM STATUS',24,32);
+  c.fillStyle='#fff';c.font='italic 800 26px '+F;c.fillText(L.nm||L.id,24,66);
+  c.fillStyle='#cec8ea';c.font='500 13.5px '+F;const cgx=R.det?[R.det.course,R.det.grade,R.det.board].filter(Boolean).join(' · '):[L.course,L.level].filter(Boolean).join(' · ');c.fillText(cgx,24,90);
+  c.fillStyle='#FAF8FE';c.fillRect(0,110,W,64);c.fillStyle='#ECE4FF';c.fillRect(0,174,W,1);
+  [['CENTRE',L.c||'–'],['EXAM READY',dTxt(R.start)],['RESULT',b?R.score.v+' · '+b[0]:'Awaited']].forEach((m,i)=>{const xx=24+i*190;c.fillStyle='#8A84A3';c.font='700 9.5px '+F;c.fillText(m[0],xx,134);c.fillStyle='#01073C';c.font='700 14px '+F;c.fillText(m[1],xx,156);});
+  let y=174+16;
+  lines.forEach((l,i)=>{const cy=y+17;
+    if(l.state==='done'){c.fillStyle='#1f7a4d';c.beginPath();c.arc(33,cy,9,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(29,cy);c.lineTo(32,cy+3);c.lineTo(37,cy-3);c.stroke();}
+    else if(l.state==='now'){c.strokeStyle='#4101f7';c.lineWidth=2.5;c.beginPath();c.arc(33,cy,8,0,7);c.stroke();}
+    else{c.fillStyle='#EEE8FB';c.beginPath();c.arc(33,cy,9,0,7);c.fill();}
+    c.fillStyle=l.state==='now'?'#4101f7':'#4A4466';c.font=(l.state==='now'?'700 ':'500 ')+'14px '+F;c.fillText(l.t,52,cy+5);
+    c.textAlign='right';c.fillStyle='#01073C';c.font='700 14px '+F;c.fillText(l.d||'–',W-24,cy+5);c.textAlign='left';
+    if(i<lines.length-1){c.strokeStyle='#EEE8FB';c.setLineDash([3,3]);c.lineWidth=1;c.beginPath();c.moveTo(24,y+34);c.lineTo(W-24,y+34);c.stroke();c.setLineDash([]);}
+    y+=34;});
+  y+=20;const nh=note.length*19+46;c.fillStyle='#F6F2FF';rr(24,y,W-48,nh,12);c.fill();
+  c.fillStyle='#4f22c9';c.font='italic 800 11.5px '+F;c.fillText('NEXT STEP',40,y+24);c.font='500 13px '+F;note.forEach((t,i)=>c.fillText(t,40,y+44+i*19));
+  y+=nh+16;c.fillStyle='#ECE4FF';c.fillRect(0,y,W,1);c.fillStyle='#8A84A3';c.font='500 11px '+F;c.fillText('Shared on '+dTxt(TODAY),24,y+20);c.textAlign='right';c.fillText('Artium Academy · '+(L.c||''),W-24,y+20);c.textAlign='left';
+  return cv;
+}
+async function shareStatus(x){
+  const cv=await drawStatus(x),url=cv.toDataURL('image/png');
+  dialog(`<h4>Share exam status</h4><div class="sb2">${esc(x.L.nm)} · ${esc(x.L.id)}. Copy the picture and paste it into WhatsApp.</div><div class="shimg"><img src="${url}" alt="Exam status"></div>
+    <div class="da"><button type="button" class="btn g" data-x>Close</button><button type="button" class="btn g" data-dl>Download</button><button type="button" class="btn" data-cp>Copy image</button></div>`,dl=>{
+    dl.classList.add('wide');
+    dl.querySelector('[data-dl]').onclick=()=>{const a=document.createElement('a');a.href=url;a.download=(x.L.nm||x.L.id)+' – exam status.png';a.click();};
+    dl.querySelector('[data-cp]').onclick=async()=>{try{if(!(navigator.clipboard&&window.ClipboardItem))throw 0;const p=new Promise(ok=>cv.toBlob(ok,'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':p})]);toast('Copied. Paste it into WhatsApp.');}
+      catch(e){toast('Copying is not supported in this browser. Use Download instead.',1);}};});
 }
 const DET_F=[['first','First name','text'],['last','Last name','text'],['dob','Date of birth','date'],['gender','Gender',['M','F']],['cat','Category',['Guitar','Keyboard','Western Vocals','Indian Vocals']],
   ['course','Course name',['Acoustic Guitar','Rock & Pop Guitar','Electronic Keyboard','Rock & Pop Keyboards','Rock & Pop Vocals','Hindustani Classical','Carnatic Classical']],['grade','Grade',['Initial'].concat([1,2,3,4,5,6,7,8].map(n=>'Grade '+n))],['board','Exam board',['AGE','Trinity','ABRSM','RSL']]];
