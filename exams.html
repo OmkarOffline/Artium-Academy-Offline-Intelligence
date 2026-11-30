@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examinations</title>
+<link rel="icon" type="image/png" sizes="32x32" href="brand/emblem-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="brand/emblem-64.png">
+<link rel="apple-touch-icon" href="brand/emblem-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="auth.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pink:#dd30b1;--violet:#6601fd;--violet2:#4101f7;--purple:#7b2cf0;--deep:#2B0256;--navy:#01064c;--magenta:#ff319f;--lilac:#ECE7F8;
+  --ink:#120e2b;--ink2:#4a4466;--ink3:#6a6488;--ink4:#7a7196;--line:#dcd5ee;--edge:#ece4ff;
+  --tvbg:#f1eafe;--tvfg:#6b3fc7;--tpbg:#fde8f1;--tpfg:#b1286a;--tbbg:#eaf0ff;--tbfg:#2f4db8;--rose:#fce2e5;
+  --ok:#1f7a4d;--okbg:#e6f5ec;--bad:#B4443A;
+  --f:'Onest',system-ui,sans-serif;
+  --sh:0 1px 2px rgba(18,14,43,.04),0 18px 40px -26px rgba(65,1,247,.35);
+}
+body{font-family:var(--f);background:#F6F3FC;color:var(--ink2);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.hero{background:radial-gradient(120% 140% at 85% -20%,#4101f7 0%,rgba(65,1,247,0) 55%),linear-gradient(135deg,#2B0256 0%,#160240 55%,#01064c 100%);padding:34px 48px 92px;color:#fff}
+.hin{max-width:1504px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.eb{font:700 11px var(--f);letter-spacing:.18em;text-transform:uppercase;color:#cec8ea;margin-bottom:10px}
+h1{font:800 46px/1.05 var(--f);letter-spacing:-.02em;background:linear-gradient(90deg,#FFFFFF 0%,#F1B6FA 45%,#9BB6FF 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font:400 16px/24px var(--f);color:#cec8ea;margin-top:10px}
+.hr{display:flex;flex-direction:column;align-items:flex-end;gap:14px}
+.upd{font-size:13px;color:#cec8ea;display:flex;align-items:center;gap:8px}.upd i{width:8px;height:8px;border-radius:50%;background:#4ade80}
+.vt{display:inline-flex;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:4px}
+.vt b{display:flex;align-items:center;gap:8px;padding:9px 18px;border-radius:10px;font:600 14px var(--f);color:#cec8ea}
+.vt b.on{background:#fff;color:var(--violet2)}
+.vt svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.page{max-width:1600px;margin:-64px auto 0;padding:0 48px 64px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.seg{display:inline-flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:5px;box-shadow:var(--sh)}
+.seg .c{padding:9px 20px 10px;border-radius:13px}.seg .c small{display:block;font:700 9.5px var(--f);letter-spacing:.14em;text-transform:uppercase;color:var(--ink4);margin-bottom:3px}
+.seg .c span{font:700 15px var(--f);color:var(--ink)}
+.seg .c.on{background:linear-gradient(135deg,var(--violet),var(--violet2));box-shadow:0 8px 18px -10px rgba(65,1,247,.8)}.seg .c.on span{color:#fff}.seg .c.on small{color:#d9ccff}
+.per{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:7px;box-shadow:var(--sh)}
+.per .t{display:inline-flex;background:#F4F1FB;border-radius:11px;padding:3px}.per .t b{padding:7px 13px;border-radius:9px;font:600 13px var(--f);color:var(--ink2)}.per .t b.on{background:#fff;color:var(--violet2);box-shadow:0 1px 3px rgba(18,14,43,.12)}
+.per .m{width:34px;height:36px;border-radius:10px;background:#F4F1FB;display:grid;place-items:center;color:var(--ink2)}
+.per .l{min-width:150px;text-align:center;font:700 15px var(--f);color:var(--ink)}
+.sec{background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh);margin-bottom:18px;overflow:hidden}
+.sh{display:flex;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px solid var(--edge)}
+.sh b{font:800 19px var(--f);color:var(--ink);letter-spacing:-.01em}.sh span{font-size:13px;color:var(--ink4)}
+.cv{margin-left:auto;width:30px;height:30px;border-radius:999px;border:1px solid var(--line);display:grid;place-items:center;color:var(--ink3);flex:none;background:#fff}
+.cv svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.rw{padding:16px 24px 18px}.rw+.rw{border-top:1px solid var(--edge);background:linear-gradient(180deg,#FAF8FE,#fff)}
+.rl{font:700 10.5px var(--f);letter-spacing:.16em;text-transform:uppercase;color:var(--ink4);margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.k{border:1px solid var(--edge);border-radius:16px;padding:15px 18px;background:#fff;min-height:112px;display:flex;flex-direction:column}
+.k .t{font:600 13px var(--f);color:var(--ink3)}
+.k .v{font:800 30px/1.1 var(--f);color:var(--ink);margin-top:8px;letter-spacing:-.02em}
+.k .s{font-size:13px;color:var(--ink3);margin-top:auto;padding-top:10px}.k .s b{color:var(--ink)}.k .s .bd{color:var(--bad);font-weight:700}
+.pg{margin-top:auto;padding-top:10px}.pg .x{display:flex;justify-content:space-between;font-size:13px;color:var(--ink3);margin-bottom:7px}.pg .x b{color:var(--tvfg);font-weight:800}
+.pg .tr{height:6px;border-radius:6px;background:#EEE8FB;overflow:hidden}.pg .tr i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--purple),var(--pink))}
+.k.rr{background:linear-gradient(140deg,#6601fd 0%,#4101f7 60%,#2B0256 130%);border:0;color:#fff;box-shadow:0 14px 30px -18px rgba(65,1,247,.9)}
+.k.rr .t{color:#d9ccff}.k.rr .v{color:#fff}.k.rr .eq{font-size:12.5px;color:#cec8ea;margin-top:6px}
+.k.rr .pg .x{color:#d9ccff}.k.rr .pg .x b{color:#fff}.k.rr .pg .tr{background:rgba(255,255,255,.2)}.k.rr .pg .tr i{background:linear-gradient(90deg,#F1B6FA,#fff)}
+.wvb{padding:18px;display:flex;flex-direction:column;gap:14px;background:#FAF8FE}
+.wc{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.wh{display:flex;align-items:center;gap:12px;padding:14px 18px}.wc:not(.closed) .wh{border-bottom:1px solid var(--edge)}
+.lb{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--violet),var(--violet2));color:#fff;display:grid;place-items:center;font:800 12px var(--f);flex:none}
+.wt{font:700 15.5px var(--f);color:var(--ink)}
+.ws{display:flex;gap:16px;margin-left:14px;font-size:13px;color:var(--ink3)}.ws b{color:var(--ink);font-weight:700;margin-left:3px}
+.wc:not(.closed) .ws{display:none}.wc.closed .wb{display:none}.wc.closed .cv{transform:rotate(-90deg)}
+.wb table,table.lt{width:100%;border-collapse:collapse}
+.wb th,.wb td{padding:11px 18px;text-align:right;border-bottom:1px solid #F1EDF9;font:400 14px var(--f);color:var(--ink2)}
+.wb tr:last-child th,.wb tr:last-child td{border-bottom:0}
+.wb thead th{padding:12px 18px 10px;background:#FBFAFE;border-bottom:1px solid var(--edge);vertical-align:bottom}
+.wb thead th b{font:700 13px var(--f);color:var(--ink)}.wb thead th small{display:block;font:400 11.5px var(--f);color:var(--ink4);margin-top:2px}
+.wb thead th em{display:inline-block;font:700 9.5px var(--f);font-style:normal;color:var(--tpfg);background:var(--tpbg);border-radius:5px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.wb th[scope=row],.wb thead th:first-child{text-align:left;width:300px;white-space:nowrap;font-weight:500;color:var(--ink2)}
+.wb .cw{background:#F8F4FF}.wb td.tt,.wb th.tt{background:#F4F1FB;font-weight:700;color:var(--ink)}
+.wb tr.key th,.wb tr.key td{font-weight:700;color:var(--ink)}
+.wb tr.acc td{color:var(--tvfg)}.wb tr.strong th,.wb tr.strong td{font-weight:800}.wb tr.strong th{color:var(--ink)}
+.wb tr.tline th,.wb tr.tline td{border-top:1px solid var(--line)}
+.wb tr.ytr th,.wb tr.ytr td{font-weight:600;color:var(--ink)}
+.wb tr.grp2 th{text-align:left;padding:16px 18px 6px;font:700 10px var(--f);letter-spacing:.15em;text-transform:uppercase;color:var(--ink4);background:#fff;border-bottom:0}
+.wb tr.wnr th,.wb tr.wnr td{color:var(--bad);background:#FDF3F4}.wb tr.wnr td.cw{background:#FBECEE}.wb tr.wnr td.tt{background:var(--rose);font-weight:700}
+.wb tr.ytc th,.wb tr.ytc td{color:var(--ink2);background:#F5F4F8;font-weight:500}.wb tr.ytc td.cw{background:#EFEDF4}.wb tr.ytc td.tt{background:#EAE8F0;font-weight:700}
+.dt{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:9px;vertical-align:1px}.dt.r{background:#D9665B}.dt.g{background:#9a94b3}
+table.lt th{text-align:left;padding:13px 24px 11px;font:700 10.5px var(--f);letter-spacing:.14em;text-transform:uppercase;color:var(--ink4);background:#FBFAFE;border-bottom:1px solid var(--edge)}
+table.lt td{padding:15px 24px;border-bottom:1px solid #F1EDF9;font:400 14px var(--f);color:var(--ink2);vertical-align:top}
+table.lt tr:last-child td{border-bottom:0}
+table.lt td b{font-weight:700;color:var(--ink)}table.lt td small{display:block;font-size:12px;color:var(--ink4);margin-top:3px}
+table.lt th,table.lt td{white-space:nowrap}table.lt td.ds{white-space:pre-line;max-width:440px;line-height:1.5;color:var(--ink)}table.lt td.ex{color:var(--tbfg);font-weight:600}
+.tg{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:6px;font:800 10px var(--f);letter-spacing:.06em;vertical-align:1px}
+.tg.ft{background:var(--tpbg);color:var(--tpfg)}.tg.rr{background:var(--tbbg);color:var(--tbfg)}
+.sh .ct{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 7px;border-radius:999px;font:800 12px var(--f)}
+.ct.r{background:var(--rose);color:var(--bad)}.ct.b{background:var(--tbbg);color:var(--tbfg)}
+
+button{font:inherit}
+.seg .c{border:0;background:none;cursor:pointer;text-align:left}
+.ct-btn{display:flex;flex-direction:column;align-items:flex-start;border:0;background:none;border-radius:13px;padding:9px 20px 10px;cursor:pointer;white-space:nowrap;text-align:left}
+.ct-btn small{display:block;font:700 9.5px var(--f);letter-spacing:.14em;text-transform:uppercase;color:var(--ink4);margin-bottom:3px}
+.ct-btn span{font:700 15px var(--f);color:var(--ink)}.ct-btn:hover{background:#F4F1FB}
+.ct-btn[aria-pressed="true"]{background:linear-gradient(135deg,var(--violet),var(--violet2));box-shadow:0 8px 18px -10px rgba(65,1,247,.8)}.ct-btn[aria-pressed="true"] span{color:#fff}.ct-btn[aria-pressed="true"] small{color:#d9ccff}
+.vt button{display:flex;align-items:center;gap:8px;padding:9px 18px;border:0;border-radius:10px;background:none;font:600 14px var(--f);color:#cec8ea;cursor:pointer}
+.vt button[aria-pressed="true"]{background:#fff;color:var(--violet2)}
+.per .t button{border:0;background:none;padding:7px 13px;border-radius:9px;font:600 13px var(--f);color:var(--ink2);cursor:pointer}.per .t button[aria-pressed="true"]{background:#fff;color:var(--violet2);box-shadow:0 1px 3px rgba(18,14,43,.12)}
+.per .m{border:0;cursor:pointer;font-size:16px}.per .m:hover{background:var(--tvbg);color:var(--violet2)}
+.range{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink3)}.range input{font:500 14px var(--f);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+#prange[hidden]{display:none}
+.dot{width:8px;height:8px;border-radius:50%;background:#4ade80}.dot.loading{background:#F1B6FA;animation:pulse 1s infinite}.dot.error{background:#ff6b6b}@keyframes pulse{50%{opacity:.35}}
+.sh{width:100%;border:0;background:#fff;text-align:left;cursor:pointer;font:inherit}
+.sec.closed .sb{display:none}.sec.closed .sh{border-bottom:0}.sec.closed>.sh .cv,.wc.closed .cv{transform:rotate(-90deg)}
+.wh{width:100%;border:0;background:#fff;text-align:left;cursor:pointer;font:inherit}
+.tw{overflow-x:auto}
+.wb table{min-width:900px}table.lt{min-width:980px}
+.empty{padding:28px 24px;text-align:center;color:var(--ink3);font-size:14px}.empty.big{padding:56px 24px;font-size:15px}
+.mut{color:#C9C3DD}
+.sec .sh span.ct{display:inline-grid}
+@media (max-width:1100px){.cards{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.hero{padding:24px 16px 80px}.hin{flex-direction:column;align-items:flex-start}.hr{align-items:flex-start}h1{font-size:32px}.page{padding:0 16px 48px}.bar{flex-direction:column;align-items:stretch;gap:12px}.seg{overflow-x:auto}.cards{grid-template-columns:1fr}.ws{display:none!important}}
+
+.sh{display:flex;align-items:center;gap:12px}.sh .lb{color:#fff;font-size:12px}
+.sh .st{display:flex;flex-direction:column;gap:2px;min-width:0}.sh .st b{font:800 19px var(--f);color:var(--ink);letter-spacing:-.01em}
+.sh .nt{font:400 13px var(--f);color:var(--ink3)}
+.strip .sh .st{flex-direction:row;align-items:baseline;gap:12px;flex-wrap:wrap}
+.cards.c6{grid-template-columns:repeat(6,1fr)}.cards.c5{grid-template-columns:repeat(5,1fr)}
+#next:disabled{opacity:.35;cursor:default}
+/* Tables: calm to read — one background and ink; lilac only for subtotals and the total column; solid violet for the bottom line */
+table.calm{width:100%;min-width:760px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.calm th,table.calm td{padding:11px 18px;text-align:right;white-space:nowrap;border-bottom:1px solid #F1EDF9;font:400 14px var(--f);color:var(--ink2);background:#fff}
+table.calm thead th{font:600 13px var(--f);color:var(--ink);border-bottom:1px solid var(--line);vertical-align:bottom}
+table.calm thead th small{display:block;font:500 11px var(--f);color:var(--ink4);margin-top:3px}
+table.calm thead th em{font:500 11px var(--f);font-style:normal;color:var(--ink4);margin-left:6px}
+table.calm th[scope=row],table.calm thead th:first-child{position:sticky;left:0;z-index:2;text-align:left;width:270px;min-width:270px;max-width:270px}
+table.calm .at{position:sticky;left:270px;z-index:2;min-width:132px}
+table.calm .at{background:#FAF8FE;border-right:1px solid var(--edge);color:var(--ink);font-weight:600}
+table.calm thead th.at{background:#FAF8FE}
+table.calm tr.mut th,table.calm tr.mut td{color:var(--ink3)}
+table.calm tr.child th{padding-left:52px;font-size:13px;color:var(--ink3)}table.calm tr.child td{font-size:13px;color:var(--ink3)}
+table.calm tr.sum th,table.calm tr.sum td{background:#F5F0FF;font-weight:700;color:var(--ink)}
+table.calm tr.sum td.at{background:#EFE7FE}table.calm tr.sum td:not(.at){color:#4101f7}
+table.calm tr.net th,table.calm tr.net td{background:#4f0ef9;color:#fff;font-weight:800;font-size:15.5px;padding-top:15px;padding-bottom:15px;border:0}
+table.calm tr.net td.at{background:#3a00db;border-right:1px solid rgba(255,255,255,.25)}
+table.calm tr.grp2 th{text-align:left;font:800 10.5px var(--f);letter-spacing:.15em;text-transform:uppercase;color:var(--violet2);padding-top:18px;border-bottom:0;position:static}
+table.calm tr.grp2 th>span{position:sticky;left:18px}
+table.calm tr.grp2 th>span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:linear-gradient(135deg,#6601fd,#dd30b1);margin-right:8px;vertical-align:1px}
+table.calm tbody tr:not(.net):not(.grp2):hover th,table.calm tbody tr:not(.net):not(.grp2):hover td{background:#F7F4FD}
+table.calm tr.has{cursor:pointer}
+table.calm tr.gap td{height:30px;padding:0;border:0;background:linear-gradient(90deg,rgba(102,1,253,0),rgba(102,1,253,.55) 18%,rgba(221,48,177,.6) 50%,rgba(102,1,253,.55) 82%,rgba(102,1,253,0)) center/100% 2px no-repeat,linear-gradient(180deg,rgba(65,1,247,.06),rgba(65,1,247,0) 30%,rgba(65,1,247,0) 70%,rgba(65,1,247,.06)),#F8F6FD}
+table.calm tr.band th{background:#F3EEFD;color:var(--ink4);font:600 12px var(--f);padding:10px 18px;border-top:1px solid #E4DBF8;border-bottom:1px solid #E4DBF8;position:static;text-align:right;letter-spacing:.01em}
+table.calm tr.band th:first-child{position:sticky;left:0;z-index:2;text-align:left;font:800 14.5px var(--f);color:var(--ink);background:#F3EEFD}
+table.calm tr.band th.at{background:#ECE4FB;color:var(--ink3);position:sticky;left:270px;z-index:2}
+table.calm tr.band{cursor:pointer}table.calm tr.band:hover th{background:#EDE6FB}table.calm tr.band:hover th.at{background:#E6DCF9}
+table.calm .bl{display:inline-grid;place-items:center;width:24px;height:24px;margin-right:10px;border-radius:8px;background:linear-gradient(135deg,var(--violet),var(--violet2));color:#fff;font:800 12px var(--f);vertical-align:-1px}
+table.calm .bc{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:10px;border-radius:6px;background:#fff;color:var(--ink3);vertical-align:-4px}
+table.calm .bc svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;transition:transform .15s}
+table.calm tr.band.shut .bc svg{transform:rotate(-90deg)}
+table.calm tr.net .op{color:#fff}
+table.calm .gn{color:var(--ok);font-weight:600}table.calm .ls{color:var(--bad);font-weight:600}
+table.calm .pill{display:inline-block;min-width:46px;text-align:center;padding:2px 9px;border-radius:999px;font:700 12.5px var(--f)}
+table.calm .pill.lo{background:var(--rose);color:var(--bad)}table.calm .pill.mid{background:#FFF1D6;color:#8A5A00}table.calm .pill.hi{background:var(--okbg);color:var(--ok)}table.calm .pill.top{background:var(--tbbg);color:var(--tbfg)}
+table.calm .op{display:inline-block;width:22px;color:var(--violet2);font:700 15px var(--f)}
+table.calm .bn{display:inline-block;min-width:30px;text-align:right;color:var(--ink);font-weight:600}
+table.calm .bp{display:inline-block;min-width:46px;margin-left:6px;text-align:right;font:500 12px var(--f);color:var(--ink4)}
+table.calm .bz{color:#C9C3DD}
+table.calm tr.btot th,table.calm tr.btot td{border-top:1px solid var(--line);font-weight:700;color:var(--ink)}table.calm tr.btot td.at{color:var(--ink)}
+.tgl{display:inline-grid;place-items:center;width:20px;height:20px;margin:0 8px 0 -4px;border-radius:6px;background:#F1EAFE;color:#6b3fc7;vertical-align:-4px}
+.tgl svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}.tgl.on svg{transform:rotate(90deg)}
+.fnote{padding:12px 24px 16px;font-size:12.5px;color:var(--ink3);border-top:1px solid var(--edge)}
+@media (max-width:1280px){.cards.c6{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:1100px){.cards.c5{grid-template-columns:repeat(3,1fr)}}
+.per .t button{white-space:nowrap}
+.bar{flex-wrap:wrap;row-gap:12px}
+table.calm td.at{box-shadow:8px 0 10px -8px rgba(18,14,43,.14)}
+table.calm tr.ref td{color:var(--ink2)}table.calm tr.ref td .ng{color:#B4443A}
+@media (max-width:760px){.cards.c6,.cards.c5{grid-template-columns:1fr 1fr}}
+
+/* ── Colour Foundations refresh (Nov 2026): light header like the newer pages, the brand's segmented tabs,
+   fewer boxes inside boxes. Ember = where you are (the centre you picked); Progress Violet = progress and run-rates;
+   green and red = above or below target. ── */
+body{background:#FBFAFF}
+.hero{background:none;padding:40px 48px 18px;color:var(--ink)}
+.eb{color:#6A6488;font-size:12px;letter-spacing:1.68px}
+h1{font:700 50px/1.06 var(--f);letter-spacing:-1.6px;padding-bottom:4px;background:linear-gradient(90deg,#4101F7 0%,#6601FD 35%,#DD30B1 75%,#F1B6FA 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#4A4466;font-size:17px}
+.upd{color:#6A6488}.dot{background:#3DDC97}.dot.loading{background:#F5906F}
+.vt{background:#EFEAF9;border:0;border-radius:18px;padding:5px}
+.vt button{color:#4A4466;border-radius:13px}
+.vt button[aria-pressed="true"]{background:#fff;color:#01073C;box-shadow:0 1px 2px rgba(1,7,60,.06),0 10px 22px -14px rgba(1,7,60,.4)}
+.page{margin-top:0}
+.seg{background:#EFEAF9;border:0;box-shadow:none;border-radius:22px;padding:6px}
+.ct-btn{position:relative;border-radius:17px;padding:10px 22px 12px}
+.ct-btn:hover{background:rgba(255,255,255,.55)}
+.ct-btn small{color:#6A6488}
+.ct-btn[aria-pressed="true"]{background:#fff;box-shadow:0 1px 2px rgba(1,7,60,.06),0 14px 30px -18px rgba(201,80,42,.55)}
+.ct-btn[aria-pressed="true"] span{color:#01073C}.ct-btn[aria-pressed="true"] small{color:#A8431E}
+.ct-btn[aria-pressed="true"]::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#C9502A,#F5906F)}
+.per{background:#EFEAF9;border:0;box-shadow:none;border-radius:18px;padding:5px}
+.per .t{background:transparent}.per .m{background:#fff}
+.per .t button{border-radius:13px}.per .t button[aria-pressed="true"]{color:#01073C}
+/* Sections: one calm surface each; the tiles inside lose their borders */
+.sec{border:0;border-radius:28px;box-shadow:0 1px 2px rgba(1,7,60,.05),0 40px 80px -50px rgba(1,7,60,.3);margin-bottom:22px}
+.sh{padding:20px 28px;border-bottom-color:#F1EDF9}
+.sh b{font:700 21px var(--f)}
+.rw{padding:18px 28px 22px}.rw+.rw{background:#fff;border-top-color:#F1EDF9}
+.rl{color:#6A6488}
+.k{border:0;background:#F7F5FC;border-radius:18px}
+.k.rr{background:linear-gradient(140deg,#4101F7 0%,#6601FD 100%)}
+.per .m{height:36px!important;min-height:0!important;width:34px;padding:0!important;align-self:center;border-radius:12px;display:grid;place-items:center;box-shadow:none}
+/* Cohort summary: the three groups sit side by side on the section, split by a hairline, not boxed */
+.sg{background:transparent;border:0;box-shadow:none;border-radius:0;padding:4px 6px 6px}
+.sum3 .sg+.sg{border-left:1px solid #F1EDF9;padding-left:22px}
+@media (max-width:900px){.hero{padding:24px 16px 12px}h1{font-size:34px;letter-spacing:-1px}.sum3 .sg+.sg{border-left:0;padding-left:6px;border-top:1px solid #F1EDF9;padding-top:16px}}
+/* Examinations page */
+.ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.ct-btn:disabled{cursor:default;opacity:.6}.ct-btn:disabled:hover{background:none}.ct-btn:disabled small{color:var(--pink)}
+table.calm td.pc{text-align:left;min-width:128px;padding-top:12px;padding-bottom:12px}
+.n{font:800 22px/1 var(--f);letter-spacing:-.6px;color:var(--violet2)}.n em{font:700 13px var(--f);font-style:normal;margin-left:1px;letter-spacing:0}
+.n.z{color:#C9C2E0}
+.s2{font:500 12px var(--f);color:var(--ink4);margin-top:5px}
+.bar6{height:5px;border-radius:5px;background:#EEE8FB;margin-top:7px;overflow:hidden;max-width:110px}.bar6 i{display:block;height:100%;border-radius:5px;background:var(--violet2)}
+table.calm td.at.pc{background:#FAF8FE}
+.lsr{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--edge)}
+.lsr input{font:500 14px var(--f);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:9px 16px;width:300px}
+.lsr input:focus{outline:none;border-color:var(--violet2);box-shadow:0 0 0 3px rgba(65,1,247,.12)}
+.lsr span{font-size:13px;color:var(--ink4)}
+.xt{display:inline-block;padding:2px 8px;border-radius:6px;font:800 10px var(--f);letter-spacing:.06em}
+.xt.age{background:var(--tpbg);color:var(--tpfg)}.xt.tr{background:var(--tvbg);color:var(--tvfg)}.xt.oth{background:#F1EFF6;color:var(--ink3)}
+table.lt td.r,table.lt th.r{text-align:right}
+table.lt a{color:var(--violet2);font-weight:600;text-decoration:none}
+.fnote{padding:12px 24px 16px;font-size:12.5px;line-height:1.55;color:var(--ink4)}
+</style>
+</head>
+
+<body>
+<div class="hero"><div class="hin"><div><h1>Examinations</h1><div class="sub" id="psub"></div></div>
+<div class="hr"><div class="upd"><span class="dot loading" id="dot"></span><span id="updated">Loading…</span></div>
+<div class="vt" role="group" aria-label="Section"><button type="button" aria-pressed="true">Exam fee collections</button></div></div></div></div>
+<div class="page">
+<div class="bar"><nav class="seg" id="centre-toggle" aria-label="Centre"></nav>
+<div class="ctl">
+ <div class="per"><div class="t" id="xtype" role="group" aria-label="Exam"><button type="button" data-t="age" aria-pressed="false" title="Artium Graded Exams">AGE</button><button type="button" data-t="tr" aria-pressed="false">Trinity</button><button type="button" data-t="all" aria-pressed="true">All</button></div></div>
+ <div class="per"><div class="t" id="mode" role="group" aria-label="Period"><button type="button" data-m="month" aria-pressed="true">Month</button><button type="button" data-m="range" aria-pressed="false">Date range</button></div>
+  <span id="pmonth" style="display:flex;align-items:center;gap:6px"><button class="m" id="prev" aria-label="Earlier">‹</button><div class="l" id="mlabel">—</div><button class="m" id="next" aria-label="Later">›</button></span>
+  <span id="prange" class="range" hidden><input type="date" id="from" aria-label="From"><span>to</span><input type="date" id="to" aria-label="To"></span></div>
+</div></div>
+<div id="out"></div>
+</div>
+<script>
+const CENTRES=[{city:'Chennai',name:'Alwarpet'},{city:'Chennai',name:'Thoraipakkam'},{city:'Bangalore',name:'Borewell Road'}];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH_FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const NOW=new Date(),CUR=NOW.getFullYear()+'-'+String(NOW.getMonth()+1).padStart(2,'0');
+const TODAY=NOW.getFullYear()*10000+(NOW.getMonth()+1)*100+NOW.getDate();
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const grp=v=>{const s=String(Math.round(Math.abs(v)));if(s.length<=3)return s;let h=s.slice(0,-3),out=[];while(h.length>2){out.unshift(h.slice(-2));h=h.slice(0,-2);}if(h)out.unshift(h);return out.join(',')+','+s.slice(-3);};
+const num=v=>v==null||!isFinite(v)?'–':(v<0?'-':'')+grp(v);
+const inr=v=>v==null||!isFinite(v)?'–':(v<0?'-':'')+'₹'+grp(v);
+const lab=m=>MON[+m.slice(5)-1]+"'"+m.slice(2,4);
+const full=m=>MONTH_FULL[+m.slice(5)-1]+' '+m.slice(0,4);
+const addM=(m,k)=>{let y=+m.slice(0,4),mo=+m.slice(5)-1+k;y+=Math.floor(mo/12);mo=((mo%12)+12)%12;return y+'-'+String(mo+1).padStart(2,'0');};
+const mk=m=>+m.replace('-','');                       // '2026-11' → 202611
+const isoOf=d=>String(Math.floor(d/10000))+'-'+String(Math.floor(d/100)%100).padStart(2,'0')+'-'+String(d%100).padStart(2,'0');
+const ofIso=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')?+s.replace(/-/g,''):0;
+const dTxt=d=>(d%100)+' '+MON[Math.floor(d/100)%100-1]+' '+Math.floor(d/10000);
+const CHEV='<span class="cv" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>';
+const ls=(k,d,ok)=>{try{const v=localStorage.getItem(k);return v!=null&&(!ok||ok(v))?v:d;}catch(e){return d;}};
+const save=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
+const TYPE={age:'AGE',tr:'Trinity',oth:'Other'};
+const typeOf=r=>/trinity/i.test(r.inst)?'tr':/artium|\bage\b/i.test(r.inst)?'age':'oth';
+
+let DATA=null,HAS={};
+let selCentre=ls('artium_ex_centre','All',v=>v==='All'||CENTRES.some(c=>c.name===v));
+let xtype=ls('artium_ex_type','all',v=>['age','tr','all'].includes(v));
+let mode=ls('artium_ex_mode','month',v=>['month','range'].includes(v));
+let endM=CUR,FROM=mk(addM(CUR,-5))*100+1,TO=TODAY,QUERY='';
+let FOLD=(()=>{try{return JSON.parse(localStorage.getItem('artium_ex_fold')||'{}')||{};}catch(e){return{};}})();
+const fold=k=>!!FOLD[k];
+const setFold=(k,v)=>{FOLD[k]=v;save('artium_ex_fold',JSON.stringify(FOLD));};
+
+/* The columns, latest first. Month: the chosen month and the five before it. Date range: every month the range touches, cut to the range. */
+function cols(){
+  const r=[];
+  if(mode==='month'){for(let i=0;i<6;i++){const m=addM(endM,-i);r.push({lab:lab(m),a:mk(m)*100+1,b:mk(m)*100+31,cur:m===CUR,name:full(m)});}return r;}
+  const a=Math.min(FROM,TO),b=Math.max(FROM,TO);
+  for(let m=isoOf(b).slice(0,7);mk(m)>=Math.floor(a/100);m=addM(m,-1)){
+    const s=Math.max(a,mk(m)*100+1),e=Math.min(b,mk(m)*100+31),cut=s!==mk(m)*100+1||(e<mk(m)*100+28);
+    r.push({lab:lab(m),sub:cut?(s%100)+'–'+(e%100===31?new Date(Math.floor(e/10000),Math.floor(e/100)%100,0).getDate():e%100)+' '+MON[+m.slice(5)-1]:'',a:s,b:e,cur:m===CUR&&e>=TODAY,name:full(m)});
+    if(r.length>36)break;}
+  return r;
+}
+/* Receipts for the chosen centre and exam type */
+function pick(){
+  if(!DATA)return[];
+  return DATA.filter(r=>(selCentre==='All'||r.c===selCentre)&&(xtype==='all'||typeOf(r)===xtype));
+}
+function section(key,n,title,note,body){
+  return`<section class="sec${fold(key)?' closed':''}" data-s="${key}"><button type="button" class="sh"><span class="lb">${n}</span><span class="st"><b>${title}</b><span class="nt">${note}</span></span>${CHEV}</button><div class="sb">${body}</div></section>`;
+}
+function thead(cs,first){
+  return`<thead><tr><th>${first||''}</th><th class="at">Total<small>${cs.length} month${cs.length>1?'s':''}</small></th>`+cs.map(c=>`<th>${c.lab}${c.cur?'<em>So far</em>':''}${c.sub?`<small>${c.sub}</small>`:''}</th>`).join('')+'</tr></thead>';
+}
+function centreToggle(){
+  const el=document.getElementById('centre-toggle');
+  el.innerHTML=[{name:'All',label:'All centres',city:CENTRES.length+' centres'}].concat(CENTRES.map(c=>({name:c.name,label:c.name,city:c.city})))
+    .map(o=>{const off=o.name!=='All'&&DATA&&!HAS[o.name];return`<button class="ct-btn" data-c="${o.name}" aria-pressed="${o.name===selCentre}"${off?' disabled title="This centre does not record exam fees yet."':''}><small>${off?'Coming soon':o.city}</small><span>${o.label}</span></button>`;}).join('');
+  el.querySelectorAll('.ct-btn').forEach(b=>b.onclick=()=>{if(b.disabled)return;selCentre=b.dataset.c;save('artium_ex_centre',selCentre);render();});
+}
+
+function render(){
+  if(DATA&&selCentre!=='All'&&!HAS[selCentre])selCentre='All';
+  centreToggle();
+  document.querySelectorAll('#xtype button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===xtype));
+  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  document.getElementById('pmonth').hidden=mode!=='month';document.getElementById('prange').hidden=mode!=='range';
+  document.getElementById('pmonth').style.display=mode==='month'?'flex':'none';
+  document.getElementById('mlabel').textContent=full(endM);
+  document.getElementById('next').disabled=endM>=CUR;
+  document.getElementById('from').value=isoOf(Math.min(FROM,TO));document.getElementById('to').value=isoOf(Math.max(FROM,TO));
+  const cs=cols();
+  document.getElementById('psub').textContent='Exam fee collections and registrations, '+(mode==='month'?cs[cs.length-1].name+' to '+cs[0].name:dTxt(Math.min(FROM,TO))+' to '+dTxt(Math.max(FROM,TO)))+'.';
+  const out=document.getElementById('out');
+  if(!DATA){out.innerHTML='<section class="sec"><div class="empty big">Loading…</div></section>';return;}
+  const rows=pick(),lo=Math.min(...cs.map(c=>c.a)),hi=Math.max(...cs.map(c=>c.b));
+  const inCol=c=>rows.filter(r=>r.d>=c.a&&r.d<=c.b),view=rows.filter(r=>r.d>=lo&&r.d<=hi);
+  const per=cs.map(inCol);
+  const sum=a=>a.reduce((s,r)=>s+r.tot,0);
+  const who=(xtype==='all'?'All exams':TYPE[xtype]+' exams')+', '+(selCentre==='All'?'all centres':selCentre);
+
+  /* 1 · Collections, registrations and ATV */
+  const coll=per.map(sum),reg=per.map(a=>a.length),tC=sum(view),tR=view.length;
+  const line=(l,v,t,f,cls)=>`<tr class="${cls||''}"><th scope="row">${l}</th><td class="at">${f(t)}</td>`+v.map(x=>`<td>${f(x)}</td>`).join('')+'</tr>';
+  const t1=`<div class="tw"><table class="calm">${thead(cs)}<tbody>`
+    +line('Collections – exam fees',coll,tC,inr,'sum')
+    +line('Number of registrations',reg,tR,num)
+    +line('ATV',coll.map((c,i)=>reg[i]?c/reg[i]:null),tR?tC/tR:null,inr,'mut')+'</tbody></table></div>';
+
+  /* 2 · Registrations by course: each course's share of the month's registrations */
+  const courseOf=r=>r.course||'Not recorded',names={};view.forEach(r=>names[courseOf(r)]=(names[courseOf(r)]||0)+1);
+  const list=Object.keys(names).sort((a,b)=>((a==='Not recorded')-(b==='Not recorded'))||names[b]-names[a]||a.localeCompare(b));
+  const pc=(n,N,cls)=>{if(!N)return`<td class="pc${cls||''}"><div class="n z">–</div></td>`;const p=n/N*100;return`<td class="pc${cls||''}"><div class="n${n?'':' z'}">${Math.round(p)}<em>%</em></div><div class="s2">${num(n)} of ${num(N)}</div><div class="bar6"><i style="width:${Math.min(100,p)}%"></i></div></td>`;};
+  const t2=list.length?`<div class="tw"><table class="calm">${thead(cs,'Course')}<tbody>`
+    +list.map(k=>`<tr><th scope="row">${esc(k)}</th>${pc(names[k],tR,' at')}`+per.map((a,i)=>pc(a.filter(r=>courseOf(r)===k).length,reg[i])).join('')+'</tr>').join('')
+    +line('All registrations',reg,tR,num,'sum')+'</tbody></table></div>'
+    :'<div class="empty">No exam registrations in this period.</div>';
+
+  /* 3 · Every receipt in the period */
+  const q=QUERY.trim().toLowerCase();
+  const shown=view.filter(r=>!q||[r.nm,r.id,r.course,r.c,r.ph,r.inst,r.tg,r.ag].some(x=>String(x||'').toLowerCase().indexOf(q)>=0)).sort((a,b)=>b.d-a.d||a.nm.localeCompare(b.nm));
+  const ok=x=>x&&!/^na$/i.test(String(x).trim()),grade=r=>{const t=typeOf(r),g=t==='tr'?(ok(r.tg)?r.tg:r.ag):(ok(r.ag)?r.ag:r.tg);return ok(g)?g:'–';};
+  const ref=s=>/^https?:\/\//i.test(s||'')?`<a href="${esc(s)}" target="_blank" rel="noopener">Open link</a>`:esc(s||'–');
+  const t3=`<div class="lsr"><input type="search" id="q" placeholder="Search name, student ID, course or mobile" value="${esc(QUERY)}"><span>${num(shown.length)} of ${num(view.length)} receipts</span></div>`
+    +(shown.length?`<div class="tw"><table class="lt"><thead><tr><th>Date</th><th>Learner</th><th>Centre</th><th>Course</th><th>Exam</th><th>Grade</th><th class="r">Exam fee</th><th class="r">Total collected</th><th>Mobile</th><th>Gender</th><th>Age group</th><th>Payment reference</th></tr></thead><tbody>`
+    +shown.map(r=>{const t=typeOf(r);return`<tr><td>${dTxt(r.d)}</td><td><b>${esc(r.nm||'–')}</b><small>${esc(r.id||'')}</small></td><td>${esc(r.c)}</td><td>${esc(r.course||'–')}</td><td><span class="xt ${t}">${t==='oth'?esc(r.inst||'Other'):TYPE[t]}</span></td><td>${esc(grade(r))}</td><td class="r">${inr(r.fee)}</td><td class="r"><b>${inr(r.tot)}</b></td><td>${esc(r.ph||'–')}</td><td>${esc(r.g||'–')}</td><td>${esc(r.age||'–')}</td><td>${ref(r.ref)}</td></tr>`;}).join('')+'</tbody></table></div>'
+    :'<div class="empty">No receipts match.</div>');
+
+  const note='<div class="fnote">Collections are the Total Fees Collected on each receipt. For Trinity exams the Exam Fee column on the sheet holds only the convenience fee, so the total is what counts here. ATV is collections divided by registrations.'+(Object.keys(HAS).filter(c=>!HAS[c]).length?' '+CENTRES.map(c=>c.name).filter(c=>!HAS[c]).join(' and ')+' does not record exam fees yet.':'')+'</div>';
+  out.innerHTML=section('s1',1,'Exam fee collections',who+', by month.',t1+note)
+    +section('s2',2,'Registrations by course','Each course’s share of the month’s registrations: the percentage, and registrations of the month’s total.',t2)
+    +section('s3',3,'All receipts','Every exam fee receipt in the period, latest first, with the learner’s details.',t3);
+  out.querySelectorAll('section[data-s]>.sh').forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.s;setFold(k,!fold(k));render();});
+  const qi=document.getElementById('q');
+  if(qi)qi.oninput=()=>{QUERY=qi.value;const p=qi.selectionStart;render();const n=document.getElementById('q');if(n){n.focus();n.setSelectionRange(p,p);}};
+}
+
+/* ── Controls ── */
+document.querySelectorAll('#xtype button').forEach(b=>b.onclick=()=>{xtype=b.dataset.t;save('artium_ex_type',xtype);render();});
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;save('artium_ex_mode',mode);render();});
+document.getElementById('prev').onclick=()=>{endM=addM(endM,-1);render();};
+document.getElementById('next').onclick=()=>{if(endM<CUR){endM=addM(endM,1);render();}};
+document.getElementById('from').onchange=e=>{const v=ofIso(e.target.value);if(v){FROM=v;render();}};
+document.getElementById('to').onchange=e=>{const v=ofIso(e.target.value);if(v){TO=v;render();}};
+
+async function load(){
+  render();
+  try{
+    const j=await ArtiumAuth.call('exams',{});if(j.error)throw new Error(j.error==='not-allowed'?'You do not have access to this page.':j.error);
+    DATA=(j.rows||[]).map(r=>Object.assign({fee:0,tot:0},r,{tot:r.tot||r.fee||0}));HAS=j.centres||{};
+    const t=new Date();
+    document.getElementById('updated').textContent='Updated '+t.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+' · '+t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('dot').className='dot';render();
+  }catch(e){document.getElementById('updated').textContent='Error — '+e.message;document.getElementById('dot').className='dot error';
+    document.getElementById('out').innerHTML='<section class="sec"><div class="empty big">'+esc(e.message)+'</div></section>';}
+}
+load();
+</script>
+</body>
+</html>
