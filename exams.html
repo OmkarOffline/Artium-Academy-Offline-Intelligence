@@ -413,6 +413,53 @@ td.acts{white-space:nowrap}td.acts .bk{display:block;margin:6px auto 0;border:0;
 .dlg.wide{width:680px}.shimg{margin:14px 0 16px;border:1px solid var(--edge);border-radius:14px;overflow:hidden;background:#F7F4FD;display:grid;place-items:center;padding:12px}.shimg img{width:100%;max-width:600px;border-radius:10px;box-shadow:0 10px 30px -16px rgba(18,14,43,.5)}
 .payf[hidden]{display:none}
 
+/* page transitions: 1.25 seconds, on a light track */
+.intro{position:fixed;inset:0;z-index:200;background:#FBFAFF;overflow:hidden;display:grid;place-items:center;font-family:var(--f);transition:clip-path .26s cubic-bezier(.7,0,.3,1);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.intro.out{clip-path:polygon(110% 0,130% 0,120% 100%,100% 100%)}
+.intro .in{display:flex;flex-direction:column;align-items:center;gap:20px;position:relative}
+.intro .tx{text-align:center}.intro .tx b{display:block;font:800 italic 40px/1 var(--f);letter-spacing:.04em;color:var(--violet2);transform:skewX(-8deg);opacity:0;animation:ti .25s .18s forwards}
+.intro .tx span{display:block;margin-top:10px;font:700 12.5px var(--f);letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);opacity:0;animation:ti .25s .28s forwards}
+@keyframes ti{from{opacity:0;transform:translateY(8px) skewX(-8deg)}to{opacity:1;transform:none skewX(-8deg)}}
+.intro .wipe{position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(-55deg,#4101f7 0 12px,#fff 12px 24px);box-shadow:0 0 0 1px #E4DAFB;animation:kb .95s linear forwards}
+@keyframes kb{from{background-position:0 0}to{background-position:96px 0}}
+@keyframes fi{to{opacity:1}}
+/* qualifying: the car put together on a blueprint — a scanner sweeps, the body is drawn, wings and wheels fly in and lock on, the car settles */
+.intro.qual .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(65,1,247,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(65,1,247,.08) 1px,transparent 1px);background-size:32px 32px;opacity:0;animation:fi .15s forwards}
+.intro .scan{position:absolute;top:0;bottom:0;left:-10%;width:90px;background:linear-gradient(90deg,transparent,rgba(102,1,253,.16),rgba(221,48,177,.22),transparent);border-right:2px solid rgba(102,1,253,.5);animation:scan .75s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes scan{to{left:105%}}
+.intro .car{width:min(560px,82vw);overflow:visible}
+.intro .car .ln{fill:rgba(102,1,253,.06);stroke:#4101F7;stroke-width:3;stroke-linejoin:round;stroke-dasharray:900;stroke-dashoffset:900;animation:draw .42s .05s cubic-bezier(.5,0,.2,1) forwards}
+.intro .car .pt{fill:none;stroke:#01073C;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.intro .car .fw{transform:translateX(-160px);opacity:0;animation:fwi .28s .3s cubic-bezier(.2,.9,.3,1.3) forwards}
+.intro .car .rw{transform:translateY(-90px);opacity:0;animation:rwi .28s .38s cubic-bezier(.2,.9,.3,1.3) forwards}
+.intro .car .wh{transform-box:fill-box;transform-origin:center;opacity:0}
+.intro .car .w1{transform:translate(-120px,40px) rotate(-360deg);animation:whi .36s .44s cubic-bezier(.2,.8,.3,1.15) forwards}
+.intro .car .w2{transform:translate(120px,40px) rotate(360deg);animation:whi .36s .5s cubic-bezier(.2,.8,.3,1.15) forwards}
+.intro .car .tyre{stroke:#4101f7;stroke-width:4}.intro .car .sp{stroke:#4101f7;stroke-width:2}
+.intro .car .dim{fill:none;stroke:#DD30B1;stroke-width:1.5;stroke-dasharray:4 4;opacity:0;animation:fi .2s .2s forwards}
+.intro .car .bolt circle{fill:#DD30B1;transform-box:fill-box;transform-origin:center;transform:scale(0);animation:pop .2s .82s cubic-bezier(.2,.9,.3,1.6) forwards}
+.intro .car .whole{animation:settle .3s .86s ease-out}
+@keyframes fwi{to{transform:none;opacity:1}}@keyframes rwi{to{transform:none;opacity:1}}@keyframes whi{to{transform:none;opacity:1}}
+@keyframes settle{0%{transform:translateY(0)}40%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes pop{to{transform:scale(1)}}
+.intro.qual .tx b{animation-delay:.55s}.intro.qual .tx span{animation-delay:.65s}
+/* racetrack: five lights, lights out, away */
+.intro .gantry{display:flex;gap:14px;background:#fff;padding:14px 18px;border-radius:12px;border:2px solid #01073C;box-shadow:0 14px 30px -16px rgba(1,7,60,.5)}
+.intro .gantry i{width:34px;height:34px;border-radius:50%;background:#EEE8FB;animation:lit .06s forwards,off .06s .44s forwards}
+.intro .gantry i:nth-child(1){animation-delay:.02s,.44s}.intro .gantry i:nth-child(2){animation-delay:.09s,.44s}.intro .gantry i:nth-child(3){animation-delay:.16s,.44s}.intro .gantry i:nth-child(4){animation-delay:.23s,.44s}.intro .gantry i:nth-child(5){animation-delay:.3s,.44s}
+@keyframes lit{to{background:#6601fd;box-shadow:0 0 16px rgba(102,1,253,.55)}}@keyframes off{to{background:#EEE8FB;box-shadow:none}}
+.intro.race .tx b{animation-delay:.44s}.intro.race .tx span{animation-delay:.5s}
+.intro .streaks i{position:absolute;left:-60%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#DD30B1,#4101f7);animation:zoom .28s cubic-bezier(.6,0,.4,1) forwards}
+@keyframes zoom{to{left:120%}}
+/* collections: the pit board counting up */
+.intro .board{display:flex;align-items:center;gap:6px;background:#fff;border-radius:12px;padding:12px 18px;border:2px solid #01073C;box-shadow:0 14px 30px -16px rgba(1,7,60,.5)}
+.intro .board .rs{font:800 italic 46px/1 var(--f);color:var(--violet2);margin-right:6px}
+.intro .board .dg{display:inline-block;height:54px;overflow:hidden;background:#F1EAFE;border-radius:6px;width:40px;text-align:center}
+.intro .board .dg span{display:block;font:800 italic 46px/54px var(--f);color:#01073C;animation:roll .45s cubic-bezier(.3,0,.2,1) forwards}
+@keyframes roll{to{transform:translateY(-540px)}}
+.intro .chq{position:absolute;left:0;right:0;top:0;height:22px;background:conic-gradient(#01073C 25%,#FBFAFF 0 50%,#01073C 0 75%,#FBFAFF 0);background-size:22px 22px;opacity:.12;animation:kb2 .7s linear forwards}
+@keyframes kb2{to{background-position:88px 0}}
+
 .fnote{padding:12px 24px 16px;font-size:12.5px;line-height:1.55;color:var(--ink4)}
 </style>
 </head>
@@ -424,7 +471,7 @@ td.acts{white-space:nowrap}td.acts .bk{display:block;margin:6px auto 0;border:0;
 <div class="page">
 <div class="bar"><nav class="seg" id="centre-toggle" aria-label="Centre"></nav>
 <div class="ctl">
- <div class="per"><div class="t" id="xtype" role="group" aria-label="Exam"><button type="button" data-t="age" aria-pressed="false" title="Artium Graded Exams">AGE</button><button type="button" data-t="tr" aria-pressed="false">Trinity</button><button type="button" data-t="all" aria-pressed="true">All</button></div></div>
+ <div class="per"><div class="t" id="xtype" role="group" aria-label="Exam"><button type="button" data-t="age" aria-pressed="false" title="Artium School of Music">ASM</button><button type="button" data-t="tr" aria-pressed="false">Trinity</button><button type="button" data-t="all" aria-pressed="true">All</button></div></div>
  <div class="per" id="per-top"></div>
 </div></div>
 <div id="out"></div>
@@ -449,8 +496,8 @@ const dTxt=d=>(d%100)+' '+MON[Math.floor(d/100)%100-1]+' '+Math.floor(d/10000);
 const CHEV='<span class="cv" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>';
 const ls=(k,d,ok)=>{try{const v=localStorage.getItem(k);return v!=null&&(!ok||ok(v))?v:d;}catch(e){return d;}};
 const save=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
-const TYPE={age:'AGE',tr:'Trinity',oth:'Other'};
-const typeOf=r=>/trinity/i.test(r.inst)?'tr':/artium|\bage\b/i.test(r.inst)?'age':'oth';
+const TYPE={age:'ASM',tr:'Trinity',oth:'Other'};
+const typeOf=r=>/trinity/i.test(r.inst)?'tr':/artium|\bage\b|\basm\b/i.test(r.inst)?'age':'oth';
 
 let DATA=null,HAS={},TINFO={};
 let selCentre=ls('artium_ex_centre','All',v=>v==='All'||CENTRES.some(c=>c.name===v));
@@ -574,7 +621,29 @@ function renderFees(){
 
 /* ── Controls ── */
 document.querySelectorAll('#xtype button').forEach(b=>b.onclick=()=>{xtype=b.dataset.t;save('artium_ex_type',xtype);render();});
-document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;save('artium_ex_view',VIEW);closeMenu();render();});
+/* ── Page transitions: a short F1 moment when switching sub pages ── */
+function playIntro(v){
+  try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
+  const old=document.getElementById('intro');if(old)old.remove();
+  const w=document.createElement('div');w.id='intro';w.className='intro '+v;
+  const car='M8 92 L58 92 L64 80 L150 76 L186 62 L210 60 L224 46 L250 46 L262 60 L332 62 L346 40 L384 40 L386 80 L366 92 L346 92 M120 92 L300 92';
+  if(v==='qual')w.innerHTML=`<div class="grid"></div><i class="scan"></i><div class="in"><svg viewBox="0 0 400 130" class="car"><g class="whole">
+    <path class="ln body" d="M58 92 L64 80 L150 76 L186 62 L210 60 L224 46 L250 46 L262 60 L332 62 L346 66 L366 92 Z"/>
+    <g class="fw"><path class="pt" d="M6 92 L62 92 M6 84 L6 98"/></g><g class="rw"><path class="pt" d="M342 40 L388 40 L390 82 M352 40 L352 64"/></g>
+    <g class="wh w1"><circle class="pt tyre" cx="96" cy="92" r="22"/><path class="pt sp" d="M96 74 L96 110 M78 92 L114 92"/></g>
+    <g class="wh w2"><circle class="pt tyre" cx="318" cy="92" r="24"/><path class="pt sp" d="M318 72 L318 112 M298 92 L338 92"/></g>
+    <g class="bolt"><circle cx="96" cy="92" r="4"/><circle cx="318" cy="92" r="4"/></g></g>
+    <path class="dim" d="M6 122 L390 122 M6 116 L6 128 M390 116 L390 128"/></svg>
+    <div class="tx"><b>QUALIFYING</b><span>In the garage · tuning every learner for the exam</span></div></div><i class="wipe"></i>`;
+  else if(v==='race')w.innerHTML=`<div class="in"><div class="gantry">${'<i></i>'.repeat(5)}</div><div class="tx"><b>LIGHTS OUT</b><span>On the grid · racing to the certificate</span></div></div>
+    <div class="streaks">${[18,32,46,60,74,86].map((t,i)=>`<i style="top:${t}%;animation-delay:${440+i*25}ms;width:${30+(i*17)%40}%"></i>`).join('')}</div><i class="wipe"></i>`;
+  else w.innerHTML=`<div class="in"><div class="board"><span class="rs">₹</span>${[7,3,9,1,4].map((n,i)=>`<span class="dg"><span style="animation-delay:${i*45}ms">${'0123456789'.split('').concat([n]).join('<br>')}</span></span>`).join('')}</div>
+    <div class="tx"><b>BOX BOX</b><span>Pit wall · counting the exam fees</span></div></div><div class="chq"></div><i class="wipe"></i>`;
+  document.body.appendChild(w);
+  setTimeout(()=>w.classList.add('out'),970);
+  setTimeout(()=>w.remove(),1250);   // the whole moment lasts 1.25 seconds
+}
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{if(b.dataset.v===VIEW)return;VIEW=b.dataset.v;save('artium_ex_view',VIEW);closeMenu();playIntro(VIEW);setTimeout(render,260);});
 /* ══════════ Qualifying and Racetrack ══════════ */
 let VIEW=ls('artium_ex_view','fees',v=>['fees','qual','race'].includes(v));
 let PREP=null,PREP_ERR='',QTAB=ls('artium_ex_qtab','due'),RTAB=ls('artium_ex_rtab','run');
@@ -1064,7 +1133,7 @@ async function shareStatus(x){
       catch(e){toast('Copying is not supported in this browser. Use Download instead.',1);}};});
 }
 const DET_F=[['first','First name','text'],['last','Last name','text'],['dob','Date of birth','date'],['gender','Gender',['M','F']],['cat','Category',['Guitar','Keyboard','Western Vocals','Indian Vocals']],
-  ['course','Course name',['Acoustic Guitar','Rock & Pop Guitar','Electronic Keyboard','Rock & Pop Keyboards','Rock & Pop Vocals','Hindustani Classical','Carnatic Classical']],['grade','Grade',['Initial'].concat([1,2,3,4,5,6,7,8].map(n=>'Grade '+n))],['board','Exam board',['AGE','Trinity','ABRSM','RSL']]];
+  ['course','Course name',['Acoustic Guitar','Rock & Pop Guitar','Electronic Keyboard','Rock & Pop Keyboards','Rock & Pop Vocals','Hindustani Classical','Carnatic Classical']],['grade','Grade',['Initial'].concat([1,2,3,4,5,6,7,8].map(n=>'Grade '+n))],['board','Exam board',['ASM','Trinity','ABRSM','RSL']]];
 function openDetails(x,R,edit){
   const L=x.L,d=R.det;
   if(d&&!edit){dialog(`<h4>Learner details</h4><div class="sb2">As submitted for TLM registration · saved ${dTxt(d.at)}.</div><div class="who dt2">${DET_F.map(f=>`<div><small>${f[1]}</small>${esc(f[0]==='dob'&&d.dob?dTxt(ofIso(d.dob)):d[f[0]]||'–')}</div>`).join('')}</div>
