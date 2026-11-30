@@ -662,8 +662,9 @@ function racesOf(id){return Object.keys(PREP.r).filter(k=>k.split('|')[0]===id).
 /* Where a learner stands: the start of their current 8-month window, what has been recorded in it, and the next step */
 function stateOf(L){
   const rs=racesOf(L.id),lr=rs[rs.length-1];
-  let S=L.first||0,src=L.src==='adm'?'Admission':'First class';
-  if((L.exam||0)>S){S=L.exam;src='Last exam fee paid';}
+  const okY=y=>y>=20000101&&y<=21001231;   // a real date; anything else would make a key the data service refuses
+  let S=okY(L.first)?L.first:okY(L.adm)?L.adm:0,src=okY(L.first)&&L.src!=='adm'?'First class':'Admission';
+  if(okY(L.exam)&&L.exam>S){S=L.exam;src='Last exam fee paid';}
   rs.forEach(r=>{if(r.res&&r.res.at&&r.res.at>S){S=r.res.at;src='Last exam result';}});
   const key=L.id+'|'+S,Q=PREP.q[key]||{},checks=Q.checks||[],ext=checks.filter(c=>c.ready==='no').length;
   const fam=Q.d360?Q.d360.fam:Q.d150&&Q.d150.fam?Q.d150.fam:Q.d90?Q.d90.fam:'';
@@ -826,7 +827,7 @@ document.addEventListener('click',()=>closeMenu());
 function periodBounds(){if(mode==='month')return[mk(endM)*100+1,mk(endM)*100+31];return[Math.min(FROM,TO),Math.max(FROM,TO)];}
 function renderQual(out){
   const [p0,p1]=periodBounds(),inC=L=>selCentre==='All'||L.c===selCentre;
-  const all=PREP.learners.filter(inC).map(stateOf);
+  const all=PREP.learners.filter(inC).map(stateOf).filter(s=>s.S);   // learners without a readable start date are left out
   const live=all.filter(s=>(QACT==='all'||s.L.active)&&!s.inRace&&s.L.first<=TODAY);
   const inWin=live.filter(s=>!s.next.parked);
   const due=inWin.filter(s=>s.next.due&&s.next.due<=p1);
