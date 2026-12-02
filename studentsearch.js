@@ -5,12 +5,12 @@
 (function(){
   if(window.parent!==window) return;   // only on the site's landing page, which holds the other pages
   const css=`
-.ssfab{position:fixed;right:24px;bottom:24px;z-index:60;display:grid;place-items:center;width:58px;height:58px;border:0;border-radius:50%;cursor:pointer;color:#fff;
-  background:linear-gradient(135deg,#4101F7,#DD30B1);box-shadow:0 14px 28px -12px rgba(102,1,253,.75);transition:transform .15s}
+.ssfab{position:fixed;right:24px;bottom:24px;z-index:60;display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,#4101F7,#DD30B1);box-shadow:0 12px 24px -10px rgba(102,1,253,.7);transition:transform .2s}
 .ssfab:hover{transform:scale(1.06)}
-.ssfab svg{width:25px;height:25px}
+.ssfab svg{width:24px;height:24px}
 .ssfab[hidden],body.ssopen .ssfab{display:none}
-.ssfab::before{content:"Find a student.";position:absolute;right:70px;top:50%;transform:translateY(-50%);background:#01073C;color:#fff;font:600 13px Onest,system-ui,sans-serif;
+.ssfab::before{content:"Find a student.";position:absolute;right:60px;top:50%;transform:translateY(-50%);background:#01073C;color:#fff;font:600 13px Onest,system-ui,sans-serif;
   padding:7px 12px;border-radius:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
 .ssfab:hover::before{opacity:1}
 .ssov{--f:Onest,system-ui,sans-serif;--ink:#01073C;--ink2:#4a4466;--ink3:#6a6488;--ink4:#8a83a6;--v:#4101F7;
@@ -108,7 +108,7 @@
 .sslock svg{width:16px;height:16px;flex:none;color:var(--ink4)}
 .ssload{padding:30px 40px;font:500 15px var(--f);color:var(--ink3)}
 @media (max-width:640px){
-  .ssfab{right:16px;bottom:16px;width:52px;height:52px}
+  .ssfab{right:16px;bottom:16px;width:44px;height:44px}
   .ssov{padding:12px}
   .sssin{height:64px;padding:0 14px 0 18px}.sssin input{font-size:18px}
   .ssfoot{display:none}.ssit .go{display:none}
@@ -118,7 +118,7 @@
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
   const ICON={
-    search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>',
+    search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>',
     lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
     pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
     note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>'

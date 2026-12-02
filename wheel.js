@@ -5,16 +5,19 @@
    and calls ArtiumWheel.refresh() whenever its centre or period changes. Used on Renewal Pipeline, Admissions Pipeline, Daily Tracker and Monthly Active Learners. */
 (function(){
 const CSS=`
-.aw-fab{position:fixed;right:30px;bottom:30px;width:60px;height:60px;border-radius:50%;border:0;cursor:pointer;z-index:940;color:#fff;padding:0;
-  background:radial-gradient(circle at 30% 25%,#8B5CFF,#4101F7 60%,#2D0B9E);box-shadow:0 18px 36px -14px rgba(65,1,247,.8),0 0 0 6px rgba(65,1,247,.08);transition:transform .3s}
+.aw-fab{position:fixed;right:24px;bottom:84px;width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;z-index:940;color:#fff;padding:0;
+  background:linear-gradient(135deg,#4101F7,#DD30B1);box-shadow:0 12px 24px -10px rgba(102,1,253,.7);transition:transform .2s}
 .aw-fab:hover{transform:scale(1.06)}
-.aw-fab svg{position:absolute;left:16px;top:16px;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s cubic-bezier(.2,.9,.25,1.2),opacity .25s}
+.aw-fab svg{position:absolute;left:12px;top:12px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s cubic-bezier(.2,.9,.25,1.2),opacity .25s}
 .aw-fab .ix{opacity:0;transform:rotate(-90deg) scale(.6)}.aw-fab.on .ia{opacity:0;transform:rotate(90deg) scale(.6)}.aw-fab.on .ix{opacity:1;transform:none}
-.aw-fab .lb{position:absolute;right:72px;top:50%;transform:translateY(-50%);background:#01073C;color:#fff;font:600 12.5px 'Onest',system-ui,sans-serif;padding:7px 11px;border-radius:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
+.aw-fab .lb{position:absolute;right:60px;top:50%;transform:translateY(-50%);background:#01073C;color:#fff;font:600 13px 'Onest',system-ui,sans-serif;padding:7px 12px;border-radius:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
 .aw-fab:hover .lb{opacity:1}.aw-fab.on .lb{opacity:0}
+@media(max-width:760px){.aw-fab{right:16px;bottom:76px;width:44px;height:44px}.aw-fab svg{left:10px;top:10px}}
+.aw-wheel .tile{fill:url(#aw-tl);transition:fill .2s}.aw-wheel .wedge:hover .tile,.aw-wheel .wedge.sel .tile{fill:#fff}
+.aw-wheel .ico{pointer-events:none;fill:none;stroke:#4101F7;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .aw-veil{position:fixed;inset:0;background:rgba(251,250,255,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s;z-index:920}
 .aw-veil.on{opacity:1;pointer-events:auto}
-.aw-wheel{position:fixed;left:50%;top:50%;width:560px;height:560px;margin:-280px 0 0 -280px;z-index:930;pointer-events:none;transform:scale(.15) rotate(-70deg);opacity:0;transform-origin:center;transition:transform .55s cubic-bezier(.2,.9,.25,1.12),opacity .25s}
+.aw-wheel{position:fixed;left:50%;top:50%;width:560px;height:560px;margin:-280px 0 0 -280px;z-index:930;pointer-events:none;transform:scale(.35);opacity:0;transform-origin:center;transition:transform .55s cubic-bezier(.2,.9,.25,1.12),opacity .25s}
 .aw-wheel.on{transform:none;opacity:1;pointer-events:auto}
 @media (max-width:620px),(max-height:620px){.aw-wheel.on{transform:scale(.62)}}
 .aw-wheel svg.w{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 34px 60px rgba(1,7,60,.22))}
@@ -22,8 +25,8 @@ const CSS=`
 .aw-wheel .wedge:hover .seg-p,.aw-wheel .wedge.sel .seg-p{fill:url(#aw-wv)}
 .aw-wheel .art{pointer-events:none;transition:transform .35s cubic-bezier(.2,.9,.25,1.3);transform-box:fill-box;transform-origin:50% 100%}
 .aw-wheel .wedge:hover .art{transform:translateY(-4px) scale(1.06)}
-.aw-wheel text.t1{pointer-events:none;font-family:'Onest',system-ui,sans-serif;text-anchor:middle;font-size:14.5px;font-weight:700;fill:#01073C;transition:fill .2s}
-.aw-wheel .wedge:hover .t1,.aw-wheel .wedge.sel .t1{fill:#fff}
+.aw-wheel text.awt{pointer-events:none;font-family:'Onest',system-ui,sans-serif;text-anchor:middle;font-size:15px;font-weight:700;fill:#01073C;transition:fill .2s}
+.aw-wheel .wedge:hover .awt,.aw-wheel .wedge.sel .awt{fill:#fff}
 .aw-wheel .hub{fill:#fff;cursor:pointer}
 .aw-wheel .hubr{fill:none;stroke:#C9B8FF;stroke-width:1.6;stroke-dasharray:2 7;transform-origin:280px 280px;animation:aw-spin 30s linear infinite}
 .aw-wheel .hubt{font-family:'Onest',system-ui,sans-serif;text-anchor:middle;pointer-events:none;transition:opacity .25s}
@@ -39,15 +42,15 @@ const CSS=`
 .aw-pulse{animation:aw-pulse 1.6s ease-out infinite;opacity:0;transform-box:fill-box;transform-origin:center}@keyframes aw-pulse{0%{opacity:0;transform:scale(.6)}25%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
 /* the picker: a small button on the page that opens the same wheel, growing out of the button */
 .aw-pkb{position:relative;width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;color:#fff;padding:0;flex:none;
-  background:radial-gradient(circle at 30% 25%,#8B5CFF,#4101F7 60%,#2D0B9E);box-shadow:0 10px 22px -10px rgba(65,1,247,.75),0 0 0 5px rgba(65,1,247,.07);transition:transform .3s,box-shadow .3s}
-.aw-pkb:hover{transform:scale(1.07);box-shadow:0 14px 26px -10px rgba(65,1,247,.85),0 0 0 6px rgba(65,1,247,.1)}
+  background:linear-gradient(135deg,#4101F7,#DD30B1);box-shadow:0 10px 22px -10px rgba(102,1,253,.7);transition:transform .3s,box-shadow .3s}
+.aw-pkb:hover{transform:scale(1.07);box-shadow:0 14px 26px -10px rgba(102,1,253,.8)}
 .aw-pkb svg{position:absolute;left:10px;top:10px;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s cubic-bezier(.2,.9,.25,1.2),opacity .25s}
 .aw-pkb .ix{opacity:0;transform:rotate(-90deg) scale(.6)}.aw-pkb.on .ia{opacity:0;transform:rotate(90deg) scale(.6)}.aw-pkb.on .ix{opacity:1;transform:none}
 .aw-pkb.on{z-index:941}
 body.aw-pk-on .aw-fab{opacity:0;pointer-events:none}
-.aw-wheel.aw-pk{width:340px;height:340px;margin:0;transform:scale(.08) rotate(-60deg)}.aw-wheel.aw-pk.on{transform:none}
+.aw-wheel.aw-pk{width:340px;height:340px;margin:0;transform:scale(.08)}.aw-wheel.aw-pk.on{transform:none}
 .aw-wheel.aw-pk svg.w{filter:drop-shadow(0 24px 44px rgba(1,7,60,.22))}
-.aw-wheel.aw-pk text.t1.pk{font-size:23px;font-weight:700}
+.aw-wheel.aw-pk text.awt.pk{font-size:23px;font-weight:700}
 .aw-wheel.aw-pk .hubr{transform-origin:280px 280px}
 .aw-veil.aw-pkv{background:rgba(251,250,255,.35);backdrop-filter:none;-webkit-backdrop-filter:none}
 /* the table that slides in */
@@ -191,7 +194,8 @@ ART.source={still:(x,y)=>phone(x-14,y,.62)+bubble(x+16,y-36,.62,'#A58BEF')+bubbl
 const SL={course:['By course','Course'],teacher:['By teacher','Teacher'],level:['By course level','Course level'],age:['By age group','Age group'],gender:['By gender','Gender'],source:['By lead source','Lead source']};
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MF=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ICON='<circle cx="10.5" cy="10.5" r="7"/><path d="M15.6 15.6L21 21"/><path d="M7.5 13v-2M10.5 13V8M13.5 13v-3.5"/>';
+const ICON='<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"/><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"/><path d="M3.477 10.896a4 4 0 0 1 .585-.396"/><path d="M19.938 10.5a4 4 0 0 1 .585.396"/><path d="M6 18a4 4 0 0 1-1.967-.516"/><path d="M19.967 17.484A4 4 0 0 1 18 18"/>';
+const SI={course:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',teacher:'<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',level:'<path d="M4 20h4v-5H4zM10 20h4v-9h-4zM16 20h4V6h-4z"/>',age:'<circle cx="9" cy="7" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M17 4a3 3 0 0 1 0 6M18 14c2.4.4 4 2.3 4 5"/>',gender:'<circle cx="10" cy="11" r="5"/><path d="M13.5 7.5L19 2M15 2h4v4M10 16v6M7 19h6"/>',source:'<path d="M4 5h16l-6 7v6l-4 2v-8z"/>'};
 const MED=[['#E9B949','#C8932A','#F7DC8A'],['#C3CAD6','#98A2B3','#E6EAF0'],['#D08B5B','#A8653B','#EBB892']];
 const medal=i=>{const [c,d,l]=MED[i];return`<svg viewBox="0 0 28 34" aria-hidden="true"><path d="M7 0h6l3 12h-6zM21 0h-6l-3 12h6z" fill="#7B61D9"/><path d="M13 0h2l1 12h-4z" fill="#A58BEF"/><circle cx="14" cy="22" r="11" fill="${d}"/><circle cx="14" cy="22" r="8.5" fill="${c}"/><path d="M8.5 19a7 7 0 0 1 8-4.5" stroke="${l}" stroke-width="2" fill="none" stroke-linecap="round"/><text x="14" y="26" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" font-family="system-ui">${i+1}</text></svg>`;};
 /* Colour bands, as on the rest of the site: 0 to 40% red, 41 to 60% amber, 61 to 75% green, above 75% blue */
@@ -208,21 +212,22 @@ const MEMO={};function teacherOf(v){if(!ROSTER||!ROSTER.length)return null;if(v 
 let cfg=null,wheel,fab,veil,slot,an,opts=[],CUR=null,HK=null,DRK=null,DR={};
 function css(){if(document.getElementById('aw-css'))return;const s=document.createElement('style');s.id='aw-css';s.textContent=CSS;document.head.appendChild(s);}
 function draw(){const C=280,R=255,r=96,S=cfg.slices,m=S.length,P=(a,rad)=>[C+rad*Math.cos(a),C+rad*Math.sin(a)];
-  let h=`<svg class="w" viewBox="0 0 560 560"><defs><linearGradient id="aw-wv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4101F7"/><stop offset="1" stop-color="#6601FD"/></linearGradient></defs>`;
+  let h=`<svg class="w" viewBox="0 0 560 560"><defs><linearGradient id="aw-wv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4101F7"/><stop offset="1" stop-color="#DD30B1"/></linearGradient><linearGradient id="aw-tl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EFE6FF"/><stop offset="1" stop-color="#FBE3F4"/></linearGradient></defs>`;
   S.forEach((k,i)=>{const g=.014,a0=(-90-180/m+i*360/m)*Math.PI/180+g,a1=(-90+180/m+i*360/m)*Math.PI/180-g,am=(a0+a1)/2;
     const [x0,y0]=P(a0,R),[x1,y1]=P(a1,R),[x2,y2]=P(a1,r),[x3,y3]=P(a0,r),[cx,cy]=P(am,(R+r)/2+6);
     h+=`<g class="wedge" data-k="${k}" role="button" aria-label="${esc(lab(k))}"><path class="seg-p" d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z"/>
-      <g class="art">${ART[k].still(cx,cy+8)}</g><text class="t1" x="${cx}" y="${cy+30}">${esc(lab(k))}</text></g>`;});
+      <rect class="tile" x="${cx-27}" y="${cy-40}" width="54" height="54" rx="17"/><g class="ico" transform="translate(${cx-14} ${cy-27}) scale(1.17)">${SI[k]||''}</g><text class="awt" x="${cx}" y="${cy+38}">${esc(lab(k))}</text></g>`;});
   h+=`<circle cx="${C}" cy="${C}" r="${r-6}" fill="#F4EFFE"/><circle class="hub" cx="${C}" cy="${C}" r="${r-12}"/><circle class="hubr" cx="${C}" cy="${C}" r="${r-21}"/>
-    <g class="hubIdle"><text class="hubt" x="${C}" y="${C-6}" style="font-size:10px;font-weight:700;letter-spacing:2.4px;fill:#8A80AA">ANALYSE</text>
-    <text class="hubt" x="${C}" y="${C+15}" style="font-size:16px;font-weight:700;fill:#01073C">${esc(cfg.hub||'')}</text></g><g class="hubScene"></g></svg>`;
+    <g class="hubIdle"><rect x="${C-20}" y="${C-46}" width="40" height="40" rx="20" fill="url(#aw-wv)"/><g transform="translate(${C-12} ${C-38})" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON}</g>
+    <text class="hubt" x="${C}" y="${C+16}" style="font-size:10px;font-weight:700;letter-spacing:2.4px;fill:#8A80AA">ANALYSE</text>
+    <text class="hubt" x="${C}" y="${C+37}" style="font-size:16px;font-weight:700;fill:#01073C">${esc(cfg.hub||'')}</text></g><g class="hubScene"></g></svg>`;
   wheel.innerHTML=h;opts=[...wheel.querySelectorAll('.wedge')];}
 const lab=k=>(cfg.labels&&cfg.labels[k]||SL[k])[0],nm=k=>(cfg.labels&&cfg.labels[k]||SL[k])[1];
 function openW(){HK=null;peek(null);wheel.classList.add('on');fab.classList.add('on');veil.classList.add('on');}
 function closeW(){wheel.classList.remove('on');fab.classList.remove('on');veil.classList.remove('on');}
 function peek(k){if(k===HK)return;HK=k;const sc=wheel.querySelector('.hubScene'),idle=wheel.querySelector('.hubIdle');if(!sc)return;
   if(!k){sc.innerHTML='';idle.style.opacity=1;return;}
-  idle.style.opacity=0;sc.innerHTML=`<g class="in" style="transform-origin:280px 300px"><g transform="translate(280 300) scale(.82) translate(-280 -300)">${ART[k].live(280,316)}</g><text class="hubt" x="280" y="334" style="font-size:12.5px;font-weight:700;fill:#4101F7">${esc(nm(k))}</text></g>`;}
+  idle.style.opacity=0;sc.innerHTML=`<g class="in" style="transform-origin:280px 300px"><g class="ico" transform="translate(259 236) scale(1.75)">${SI[k]||''}</g><text class="hubt" x="280" y="296" style="font-size:10px;font-weight:700;letter-spacing:2.4px;fill:#8A80AA">${esc((cfg.hub||'').toUpperCase())}</text><text class="hubt" x="280" y="317" style="font-size:16px;font-weight:700;fill:#4101F7">${esc(lab(k))}</text></g>`;}
 
 /* Cells.
    This period: {a,b} collected of due (a large percentage in its colour band, "a of b", a bar, and the change against the month before: d, vs);
@@ -289,7 +294,7 @@ function mount(c){cfg=Object.assign({slices:['course','teacher','level','age','g
   slot=document.createElement('div');slot.className='aw-slot';slot.innerHTML='<div><section class="aw-an" aria-live="polite"></section></div>';an=slot.querySelector('.aw-an');
   veil=document.createElement('div');veil.className='aw-veil';wheel=document.createElement('div');wheel.className='aw-wheel';
   fab=document.createElement('button');fab.type='button';fab.className='aw-fab';fab.setAttribute('aria-label','Analyse');
-  fab.innerHTML=`<svg class="ia" viewBox="0 0 24 24">${ICON}</svg><svg class="ix" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+  fab.innerHTML=`<svg class="ia" viewBox="0 0 24 24">${ICON}</svg><svg class="ix" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="lb">Analyse.</span>`;
   document.body.append(veil,wheel,fab);place();draw();
   if(cfg.slices.includes('teacher')&&window.ArtiumAuth&&ArtiumAuth.roster)ArtiumAuth.roster().then(l=>{setRoster(l);refresh();}).catch(()=>{});
   fab.onclick=()=>wheel.classList.contains('on')?closeW():openW();veil.onclick=closeW;
@@ -363,11 +368,11 @@ const PICON='<path d="M8 3h9a2 2 0 0 1 2 2v12"/><rect x="5" y="6" width="11" hei
 const PK=340;   // the picker wheel's size on screen
 function pickerButton(label){return`<button type="button" class="aw-pkb" data-awpick aria-label="${esc(label||'Pick a view')}"><svg class="ia" viewBox="0 0 24 24">${PICON}</svg><svg class="ix" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;}
 function pickerSvg(items,tag,hub,sel){const C=280,R=262,r=104,m=items.length,P=(a,rad)=>[C+rad*Math.cos(a),C+rad*Math.sin(a)];
-  let h=`<svg class="w" viewBox="0 0 560 560"><defs><linearGradient id="aw-wv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4101F7"/><stop offset="1" stop-color="#6601FD"/></linearGradient></defs>`;
+  let h=`<svg class="w" viewBox="0 0 560 560"><defs><linearGradient id="aw-wv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4101F7"/><stop offset="1" stop-color="#DD30B1"/></linearGradient><linearGradient id="aw-tl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EFE6FF"/><stop offset="1" stop-color="#FBE3F4"/></linearGradient></defs>`;
   items.forEach((it,i)=>{const g=.016,a0=(-90-180/m+i*360/m)*Math.PI/180+g,a1=(-90+180/m+i*360/m)*Math.PI/180-g,am=(a0+a1)/2;
     const [x0,y0]=P(a0,R),[x1,y1]=P(a1,R),[x2,y2]=P(a1,r),[x3,y3]=P(a0,r),[cx,cy]=P(am,(R+r)/2+4),L=it.lines||[it.label];
     h+=`<g class="wedge${it.k===sel?' sel':''}" data-k="${it.k}" role="button" aria-label="${esc(L.join(' '))}"><path class="seg-p" d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z"/>
-      <text class="t1 pk" x="${cx}" y="${cy-(L.length-1)*14+9}">${L.map((t,j)=>`<tspan x="${cx}" dy="${j?29:0}">${esc(t)}</tspan>`).join('')}</text></g>`;});
+      <text class="awt pk" x="${cx}" y="${cy-(L.length-1)*14+9}">${L.map((t,j)=>`<tspan x="${cx}" dy="${j?29:0}">${esc(t)}</tspan>`).join('')}</text></g>`;});
   return h+`<circle cx="${C}" cy="${C}" r="${r-6}" fill="#F4EFFE"/><circle class="hub" cx="${C}" cy="${C}" r="${r-12}"/><circle class="hubr" cx="${C}" cy="${C}" r="${r-22}"/>
     ${tag?`<text class="hubt" x="${C}" y="${C-8}" style="font-size:15px;font-weight:700;letter-spacing:3px;fill:#8A80AA">${esc(tag)}</text>`:''}
     <text class="hubt pkh" x="${C}" y="${tag?C+22:C+9}" style="font-size:24px;font-weight:700;fill:#01073C">${esc(hub)}</text></svg>`;}
