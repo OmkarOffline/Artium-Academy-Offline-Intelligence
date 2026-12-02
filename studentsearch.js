@@ -40,21 +40,36 @@
 /* the student */
 .ssov.dl{align-items:center;padding:24px 16px}
 .ssdlg{position:relative;width:min(700px,100%);max-height:calc(100vh - 48px);overflow:auto;border-radius:30px;background:#fff;box-shadow:0 40px 90px -30px rgba(1,7,60,.6)}
-.ssdlg .x{position:absolute;top:22px;right:22px;z-index:3;width:38px;height:38px;border-radius:12px;border:0;background:rgba(255,255,255,.16);color:#fff;font:600 15px var(--f);cursor:pointer}
-.ssdlg .x:hover{background:rgba(255,255,255,.26)}
-.sshero{position:relative;overflow:hidden;padding:30px 40px;background:linear-gradient(135deg,#1B0346 0%,#3A06B8 55%,#8A1FC4 100%);color:#fff}
-.sshero .g1,.sshero .g2{position:absolute;border-radius:50%;filter:blur(50px);pointer-events:none}
-.sshero .g1{width:300px;height:300px;right:-60px;top:-120px;background:#DD30B1;opacity:.55}
-.sshero .g2{width:260px;height:260px;left:30%;bottom:-170px;background:#F5906F;opacity:.4}
-.sshero .motif{position:absolute;right:30px;bottom:-26px;width:190px;height:190px;color:#fff;opacity:.13;transform:rotate(-18deg);pointer-events:none}
+.ssdlg .x{position:absolute;top:22px;right:22px;z-index:3;width:38px;height:38px;border-radius:12px;border:1.5px solid #E2DAF5;background:rgba(255,255,255,.85);color:var(--ink3);font:600 15px var(--f);cursor:pointer}
+.ssdlg .x:hover{background:#fff;color:var(--ink)}
+.sshero{position:relative;overflow:hidden;padding:30px 40px 28px;background:#FBF8FF;border-bottom:1.5px solid #F1ECFB}
+.sshero .g1,.sshero .g2,.sshero .g3{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none}
+.sshero .g1{width:340px;height:340px;left:-120px;top:-200px;background:#F1B6FA;opacity:.7}
+.sshero .g2{width:320px;height:320px;right:-90px;top:-170px;background:#9BB6FF;opacity:.6}
+.sshero .g3{width:260px;height:260px;right:32%;top:-40px;background:#FFC9B0;opacity:.45}
+.sshero .motif{position:absolute;right:34px;bottom:-24px;width:170px;height:170px;color:#4101F7;opacity:.09;transform:rotate(-18deg);pointer-events:none}
 .sshero .in{position:relative}
-.sseb{display:inline-flex;align-items:center;gap:9px;padding:7px 14px 7px 12px;border-radius:999px;background:rgba(255,255,255,.14);font:700 11.5px var(--f);letter-spacing:.14em;color:rgba(255,255,255,.92)}
+.sseb{display:inline-flex;align-items:center;gap:9px;padding:8px 15px 8px 13px;border-radius:999px;background:rgba(255,255,255,.78);box-shadow:0 10px 30px -18px rgba(65,1,247,.5);font:700 11.5px var(--f);letter-spacing:.14em;color:#4a4466}
 .sseb i{width:8px;height:8px;border-radius:50%;background:#3DDC97}
-.sseb.due i{background:#F5B83D}.sseb.wnr i,.sseb.refund i{background:#FF6B6B}.sseb.past i{background:#B9B3CC}
-.sshero h2{font:800 46px/1.04 var(--f);letter-spacing:-1.8px;margin-top:16px;padding-right:60px;word-break:break-word}
-.sschips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.sschips span{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);font:600 13px var(--f);color:#fff}
-.sschips svg{width:15px;height:15px;opacity:.85}
+.sseb.due i{background:#F5B83D}.sseb.wnr i,.sseb.refund i{background:#E5484D}.sseb.past i{background:#B9B3CC}
+.sshero h2{font:800 46px/1.06 var(--f);letter-spacing:-1.8px;margin-top:16px;padding:0 60px 4px 0;word-break:break-word;background:linear-gradient(90deg,#4101F7 0%,#6601FD 35%,#DD30B1 75%,#F1B6FA 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sschips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.sschips span{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.8);box-shadow:0 0 0 1.5px #E6DEFB;font:600 13px var(--f);color:var(--ink)}
+.sschips svg{width:15px;height:15px;color:var(--v)}
+.sscourses{display:flex;flex-direction:column;gap:10px}
+.sscr{display:flex;align-items:center;gap:14px;border-radius:16px;background:#F8F5FF;padding:14px 16px}
+.sscr.on{box-shadow:inset 0 0 0 1.5px #CDBDF7;background:#F4EEFF}
+.sscr .tx{flex:1;min-width:0}
+.sscr b{display:block;font:700 16px var(--f);color:var(--ink)}
+.sscr span{display:block;font:500 13.5px var(--f);color:var(--ink3);margin-top:3px}
+.sscr span em{font-style:normal;font-weight:700;color:var(--ink)}
+.sscr .pst{flex:none;display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 12px;font:600 12.5px var(--f);background:#fff;color:#4a4466;box-shadow:0 0 0 1.5px #E6DEFB;white-space:nowrap}
+.sscr .pst i{width:8px;height:8px;border-radius:50%;background:#3DDC97}
+.sscr .pst.due i{background:#F5B83D}.sscr .pst.wnr i,.sscr .pst.refund i{background:#E5484D}.sscr .pst.past i{background:#B9B3CC}
+.sstot .ten{margin-top:14px;padding-top:12px;border-top:1.5px solid rgba(65,1,247,.1)}
+.sstot .ten b{font:800 22px/1.2 var(--f);letter-spacing:-.4px;margin-top:2px}
+.ssten{display:flex;align-items:baseline;gap:14px;border-radius:16px;background:#F8F5FF;padding:14px 16px;margin-bottom:10px}
+.ssten small{font:600 12.5px var(--f);color:var(--ink4)}.ssten b{font:800 20px var(--f);color:var(--ink)}.ssten span{font:500 13px var(--f);color:var(--ink3)}
 .ssjr{padding:26px 40px 22px;border-bottom:1.5px solid #F1ECFB}
 .ssjr .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
 .ssjr h4,.sssec h4{font:800 10.5px var(--f);letter-spacing:.16em;text-transform:uppercase;color:var(--ink4)}
@@ -73,7 +88,7 @@
 .sssec{padding:22px 40px 26px}
 .sssec+.sssec{border-top:1.5px solid #F1ECFB}
 .sssec h4{margin-bottom:12px}
-.sstiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sstiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .sstl{border-radius:16px;background:#F8F5FF;padding:13px 15px;min-width:0}
 .sstl small{display:block;font:600 12.5px var(--f);color:var(--ink4)}
 .sstl b{display:block;font:700 16px var(--f);color:var(--ink);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -98,7 +113,7 @@
   .sssin{height:64px;padding:0 14px 0 18px}.sssin input{font-size:18px}
   .ssfoot{display:none}.ssit .go{display:none}
   .sshero,.ssjr,.sssec{padding-left:22px;padding-right:22px}.sshero h2{font-size:34px}
-  .sstiles{grid-template-columns:1fr 1fr}.ssfees{grid-template-columns:1fr}
+  .sstiles{grid-template-columns:1fr 1fr}.sscr{flex-wrap:wrap}.ssfees{grid-template-columns:1fr}
 }`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
@@ -120,6 +135,7 @@
   const motifFor=c=>{ c=String(c||'').toLowerCase();
     return /guitar|ukulele|bass/.test(c)?'guitar':/piano|keyboard|keys/.test(c)?'keys':/drum|percussion|tabla|cajon/.test(c)?'drums':/vocal|sing|voice/.test(c)?'mic':/violin|cello|viola/.test(c)?'violin':'note'; };
   const STATUS={active:'Active student',due:'Renewal due',wnr:'Will not renew',refund:'Refunded',past:'Past student'};
+  const CST={active:'Active',due:'Renewal due',wnr:'Will not renew',refund:'Refunded',past:'Ended'};
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const digits=s=>String(s||'').replace(/\D/g,'');
   const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -224,42 +240,68 @@
 
   // ── the student dialog ──
   function hero(r,x){
-    const course=(x&&x.course)||r.course, s=(x&&x.status)||r.s||'active', lv=x&&x.level?' · '+x.level:'';
-    return '<div class="sshero"><i class="g1"></i><i class="g2"></i><svg class="motif" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+MOTIF[motifFor(course)]+'</svg>'+
-      '<div class="in"><span class="sseb '+s+'"><i></i>'+esc(STATUS[s]||STATUS.active).toUpperCase()+'</span><h2>'+esc((x&&x.nm)||r.nm)+'</h2><div class="sschips">'+
-      ((x&&x.c)||r.c?'<span>'+ICON.pin+esc((x&&x.c)||r.c)+'</span>':'')+(course?'<span>'+ICON.note+esc(course+lv)+'</span>':'')+'</div></div></div>';
+    const C=x?x.courses:[{course:r.course}], s=(x&&x.status)||r.s||'active', m=x?x.main:null;
+    const cname=c=>esc(c.course||'Course')+(c.level?' · '+esc(c.level):'');
+    const chips=(((x&&x.c)||r.c)?'<span>'+ICON.pin+esc((x&&x.c)||r.c)+'</span>':'')+
+      (C.length>1?'<span>'+ICON.note+C.length+' courses</span>':(C[0].course?'<span>'+ICON.note+cname(C[0])+'</span>':''));
+    return '<div class="sshero"><i class="g1"></i><i class="g2"></i><i class="g3"></i><svg class="motif" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+MOTIF[motifFor((m&&m.course)||r.course)]+'</svg>'+
+      '<div class="in"><span class="sseb '+s+'"><i></i>'+esc(STATUS[s]||STATUS.active).toUpperCase()+'</span><h2>'+esc((x&&x.nm)||r.nm)+'</h2><div class="sschips">'+chips+'</div></div></div>';
   }
-  function journey(x){
-    if(!x.joined||!x.end) return '<div class="ssjr"><div class="top"><h4>Membership</h4></div><p style="font:500 14.5px var(--f);color:var(--ink3)">No membership dates are recorded for this student.</p></div>';
+  function journey(x,many){
+    const nm=many&&x.course?esc(x.course)+' membership':'Membership';
+    if(!x.joined||!x.end) return '<div class="ssjr"><div class="top"><h4>'+nm+'</h4></div><p style="font:500 14.5px var(--f);color:var(--ink3)">No membership dates are recorded for this course.</p></div>';
     const a=toDate(x.joined), b=toDate(x.end), span=Math.max(1,b-a), pos=d=>Math.max(0,Math.min(100,(toDate(d)-a)/span*100));
-    const tp=Math.max(0,Math.min(100,(toDate(x.today)-a)/span*100));
+    const tp=Math.max(0,Math.min(100,(toDate(TODAY)-a)/span*100));
     const left=x.days>1?'<em>'+x.days+' days</em> left.':x.days===1?'<em>1 day</em> left.':x.days===0?'<em>Ends today.</em>':'Ended <em>'+(-x.days)+(x.days===-1?' day':' days')+'</em> ago.';
     const ren=(x.renewals||[]).filter(d=>d>x.joined&&d<x.end);
     const lastR=ren[ren.length-1], lp=lastR?pos(lastR):null;
     let dots='<i class="dot" style="left:0"></i>'+ren.map(d=>'<i class="dot" style="left:'+pos(d)+'%"></i>').join('')+'<i class="dot e" style="left:100%"></i><i class="now" style="left:'+tp+'%" title="Today"></i>';
     let marks='<div class="l" style="left:0"><b>Joined</b><span>'+fd(x.joined)+'</span></div>';
     if(lastR&&lp>22&&lp<78) marks+='<div style="left:'+lp+'%"><b>'+(ren.length>1?'Last renewed':'Renewed')+'</b><span>'+fd(lastR)+'</span></div>';
-    marks+='<div class="r" style="left:100%"><b>Ends</b><span>'+fd(x.end)+'</span></div>';
-    return '<div class="ssjr"><div class="top"><h4>Membership'+(x.months?' · '+x.months+(x.months===1?' month':' months'):'')+'</h4><b>'+left+'</b></div>'+
+    marks+='<div class="r" style="left:100%"><b>'+(x.days<0?'Ended':'Ends')+'</b><span>'+fd(x.end)+'</span></div>';
+    return '<div class="ssjr"><div class="top"><h4>'+nm+(x.months?' · '+x.months+(x.months===1?' month':' months'):'')+'</h4><b>'+left+'</b></div>'+
       '<div class="ssbar"><div class="fill" style="width:'+tp+'%"></div>'+dots+'</div><div class="ssmarks">'+marks+'</div></div>';
   }
+  // Every course this person has bought, each with its own Student ID
+  function courses(x){
+    const many=x.courses.length>1;
+    return '<div class="sssec"><h4>'+(many?'Courses':'Course')+'</h4><div class="sscourses">'+x.courses.map(c=>{
+      const n=(c.renewals||[]).length, end=c.end?(c.days>=0?'ends on '+fd(c.end):'ended on '+fd(c.end)):'';
+      const sub=['<em>'+esc(c.id)+'</em>',c.t?'with '+esc(c.t):'',n?'renewed '+(n===1?'once':n+' times'):'not renewed yet',end].filter(Boolean).join(' · ');
+      return '<div class="sscr'+(many&&c.id===x.main.id?' on':'')+'"><div class="tx"><b>'+esc(c.course||'Course')+(c.level?' · '+esc(c.level):'')+'</b><span>'+sub.charAt(0).toUpperCase()+sub.slice(1)+'.</span></div><span class="pst '+c.status+'"><i></i>'+(CST[c.status]||'')+'</span></div>';
+    }).join('')+'</div></div>';
+  }
+  // Tenure: days spent with the academy, as 3M 20D, or 1Y 2M 10D once past a year
+  function tenure(from,to){
+    if(!from||!to||to<from) return '';
+    const a=toDate(from), b=toDate(to);
+    let y=b.getFullYear()-a.getFullYear(), m=b.getMonth()-a.getMonth(), d=b.getDate()-a.getDate();
+    if(d<0){ m--; d+=new Date(b.getFullYear(),b.getMonth(),0).getDate(); }
+    if(m<0){ y--; m+=12; }
+    return y>0?y+'Y '+m+'M '+d+'D':m>0?m+'M '+d+'D':d+'D';
+  }
+  function tenureNote(x){ return x.live?'Since '+fd(x.admitted)+', and counting.':'From '+fd(x.admitted)+' to '+fd(x.tenureTo)+'.'; }
   function tile(label,val,lock){
     if(lock) return '<div class="sstl lk"><small>'+label+'</small><b>'+ICON.lock+'Not shown to teachers.</b></div>';
     if(val===''||val==null) return '<div class="sstl no"><small>'+label+'</small><b>Not recorded.</b></div>';
     return '<div class="sstl"><small>'+label+'</small><b title="'+esc(val)+'">'+esc(val)+'</b></div>';
   }
   function fees(x,teacher){
-    if(teacher) return '<div class="sssec"><h4>Fees</h4><div class="sslock">'+ICON.lock+'Fees and refunds are not shown to teachers.</div></div>';
-    const pay=(x.pay||[]).filter(p=>p.a), ot=(x.ot||[]).filter(p=>p.a), rf=(x.rf||[]).filter(p=>p.a);
-    const total=pay.reduce((s,p)=>s+p.a,0)+ot.reduce((s,p)=>s+p.a,0);
-    const rft=rf.reduce((s,p)=>s+p.a,0);
-    const note=rf.length?money(rft)+' refunded'+(rf[rf.length-1].d?' on '+fd(rf[rf.length-1].d):'')+'.':'No refunds.';
-    const rows=pay.map(p=>'<div><span>'+(p.k==='fs'?'Admission':'Renewal')+'<small>'+fd(p.d)+(p.m?' · '+p.m+(p.m===1?' month':' months'):'')+'</small></span>'+money(p.a)+'</div>')
-      .concat(ot.map(p=>'<div><span>'+esc(p.n||'Other income')+'<small>'+(p.n?'Other income':'')+(p.d?(p.n?' · ':'')+fd(p.d):'')+'</small></span>'+money(p.a)+'</div>'))
-      .concat(rf.map(p=>'<div><span>Refund<small>'+fd(p.d)+'</small></span>−'+money(p.a)+'</div>'));
-    return '<div class="sssec"><h4>Fees</h4><div class="ssfees"><div class="sstot"><small>Total paid</small><b>'+money(total)+'</b><p>'+note+'</p></div><div class="sspay">'+(rows.join('')||'<div><span>No payments are recorded.</span></div>')+'</div></div></div>';
+    const ten=tenure(x.admitted,x.tenureTo);
+    if(teacher) return '<div class="sssec"><h4>Tenure and fees</h4>'+(ten?'<div class="ssten"><small>Tenure</small><b>'+ten+'</b><span>'+tenureNote(x)+'</span></div>':'')+'<div class="sslock">'+ICON.lock+'Fees and refunds are not shown to teachers.</div></div>';
+    const many=x.courses.length>1, P=[], O=[], R=[];
+    x.courses.forEach(c=>{ (c.pay||[]).forEach(p=>p.a&&P.push(Object.assign({cn:c.course},p))); (c.ot||[]).forEach(p=>p.a&&O.push(Object.assign({cn:c.course},p))); (c.rf||[]).forEach(p=>p.a&&R.push(Object.assign({cn:c.course},p))); });
+    P.sort((a,b)=>a.d-b.d); O.sort((a,b)=>a.d-b.d); R.sort((a,b)=>a.d-b.d);
+    const total=P.reduce((s,p)=>s+p.a,0)+O.reduce((s,p)=>s+p.a,0), rft=R.reduce((s,p)=>s+p.a,0);
+    const note=R.length?money(rft)+' refunded'+(R[R.length-1].d?' on '+fd(R[R.length-1].d):'')+'.':'No refunds.';
+    const cn=p=>many&&p.cn?esc(p.cn)+' · ':'';
+    const rows=P.map(p=>'<div><span>'+(p.k==='fs'?'Admission':'Renewal')+'<small>'+cn(p)+fd(p.d)+(p.m?' · '+p.m+(p.m===1?' month':' months'):'')+'</small></span>'+money(p.a)+'</div>')
+      .concat(O.map(p=>'<div><span>'+esc(p.n||'Other income')+'<small>'+(p.n?'Other income':'')+(p.d?(p.n?' · ':'')+fd(p.d):'')+'</small></span>'+money(p.a)+'</div>'))
+      .concat(R.map(p=>'<div><span>Refund<small>'+cn(p)+fd(p.d)+'</small></span>−'+money(p.a)+'</div>'));
+    return '<div class="sssec"><h4>Fees and tenure</h4><div class="ssfees"><div class="sstot"><small>Total paid</small><b>'+money(total)+'</b><p>'+note+'</p>'+
+      (ten?'<div class="ten"><small>Tenure</small><b>'+ten+'</b><p>'+tenureNote(x)+'</p></div>':'')+'</div><div class="sspay">'+(rows.join('')||'<div><span>No payments are recorded.</span></div>')+'</div></div></div>';
   }
-  let ask=0;
+  let ask=0, TODAY=0;
   function openStudent(r){
     ov.hidden=true; dv.hidden=false;
     dlg.innerHTML='<button class="x" aria-label="Close">✕</button>'+hero(r,null)+'<div class="ssload">Getting '+esc(r.nm.split(' ')[0]||'the student')+'’s details.</div>';
@@ -267,10 +309,10 @@
     const me=++ask;
     ArtiumAuth.call('student',{id:r.id}).then(j=>{
       if(me!==ask||dv.hidden) return;
-      if(!j||j.error||!j.student){ dlg.querySelector('.ssload').textContent='Could not load this student. Please try again.'; return; }
-      const x=j.student, t=!!j.teacher;
-      dlg.innerHTML='<button class="x" aria-label="Close">✕</button>'+hero(r,x)+journey(x)+
-        '<div class="sssec"><h4>Details</h4><div class="sstiles">'+tile('Student ID',x.id)+tile('Mobile',t?'':phone(x.ph),t)+tile('Age group',x.age)+tile('Gender',x.g)+tile('Teacher',x.t)+tile('Renewals',String((x.renewals||[]).length))+'</div></div>'+
+      if(!j||j.error||!j.student||!j.student.main){ dlg.querySelector('.ssload').textContent='Could not load this student. Please try again.'; return; }
+      const x=j.student, t=!!j.teacher; TODAY=x.today;
+      dlg.innerHTML='<button class="x" aria-label="Close">✕</button>'+hero(r,x)+journey(x.main,x.courses.length>1)+courses(x)+
+        '<div class="sssec"><h4>Details</h4><div class="sstiles">'+tile('Date of admission',fd(x.admitted))+tile('Mobile',t?'':phone(x.ph),t)+tile('Age group',x.age)+tile('Gender',x.g)+'</div></div>'+
         fees(x,t);
     }).catch(()=>{ if(me===ask){ const l=dlg.querySelector('.ssload'); if(l) l.textContent='Could not load this student. Please try again.'; } });
   }
