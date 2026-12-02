@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Renewals</title>
+<link rel="icon" type="image/png" sizes="32x32" href="brand/emblem-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="auth.js"></script>
+<script src="rowedit.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--v:#4101f7;--ink:#01073C;--ink2:#4A4466;--ink3:#6A6488;--ink4:#8A84A3;--line:#F1EDF9;--f:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif}
+body{font-family:var(--f);background:#FBFAFF;color:var(--ink2);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;position:relative;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.clouds{position:absolute;inset:0 0 auto 0;height:520px;pointer-events:none;overflow:hidden}
+.clouds i{position:absolute;border-radius:50%;filter:blur(70px)}
+.clouds .k1{width:640px;height:640px;left:-160px;top:-340px;background:#F1B6FA;opacity:.6}
+.clouds .k2{width:600px;height:600px;right:-140px;top:-300px;background:#9BB6FF;opacity:.55}
+.clouds .k3{width:480px;height:480px;right:30%;top:-120px;background:#FFC9B0;opacity:.4}
+.hero{position:relative;max-width:1400px;margin:0 auto;padding:40px 48px 22px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.eyebrow{font:700 12px var(--f);letter-spacing:1.68px;text-transform:uppercase;color:#6A6488;margin-bottom:4px}
+h1{font:800 50px/1.06 var(--f);letter-spacing:-1.6px;padding-bottom:4px;background:linear-gradient(90deg,#4101F7 0%,#6601FD 35%,#DD30B1 75%,#F1B6FA 100%);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.sub{font:400 17px var(--f);color:var(--ink2);margin-top:8px}
+.upd{font:500 13px var(--f);color:var(--ink3);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#3DDC97}.dot.loading{background:#F5906F;animation:pulse 1s infinite}.dot.error{background:#B0204F}
+@keyframes pulse{50%{opacity:.35}}
+.page{position:relative;max-width:1400px;margin:0 auto;padding:0 48px 80px}
+.back{display:inline-flex;align-items:center;gap:8px;border:0;background:#fff;border-radius:14px;padding:10px 16px;font:600 13.5px var(--f);color:var(--v);box-shadow:0 1px 2px rgba(1,7,60,.06),0 10px 22px -16px rgba(1,7,60,.4);margin-bottom:14px}
+.back svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* landing */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px;max-width:1400px}
+.pc{position:relative;height:440px;border-radius:30px;overflow:hidden;padding:24px;display:flex;flex-direction:column;background:#FBF7FF;border:0;text-align:left;box-shadow:0 1px 2px rgba(1,7,60,.05),0 36px 70px -44px rgba(65,1,247,.45);transition:transform .2s,box-shadow .2s}
+.pc:hover{transform:translateY(-4px);box-shadow:0 1px 2px rgba(1,7,60,.05),0 44px 80px -44px rgba(65,1,247,.6)}
+.pc:focus-visible{outline:2px solid var(--v);outline-offset:3px}
+.mesh{position:absolute;inset:0;pointer-events:none}.mesh i{position:absolute;border-radius:50%;filter:blur(46px)}
+.m1{width:260px;height:260px;left:-90px;top:-90px;background:#F1B6FA;opacity:.75}.m2{width:240px;height:240px;right:-90px;top:-60px;background:#B9C8FF;opacity:.75}.m3{width:230px;height:230px;left:40px;top:120px;background:#FFD2BD;opacity:.65}
+.tl{position:absolute;display:grid;place-items:center;border-radius:20px;box-shadow:0 18px 30px -16px rgba(1,7,60,.35);transition:transform .3s}
+.tl svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.t1{width:74px;height:74px;right:30px;top:30px;transform:rotate(9deg);background:linear-gradient(140deg,#DD30B1,#F06BC8);color:#fff}.t1 svg{width:34px;height:34px}
+.t2{width:48px;height:48px;right:120px;top:64px;border-radius:15px;transform:rotate(-10deg);background:#fff;color:#4101F7}.t2 svg{width:22px;height:22px}
+.t3{width:58px;height:58px;right:54px;top:122px;border-radius:50%;background:#4101F7;color:#fff}.t3 svg{width:26px;height:26px}
+.t4{width:56px;height:56px;right:146px;top:142px;border-radius:17px;transform:rotate(8deg);background:linear-gradient(140deg,#C9502A,#F5906F);color:#fff}.t4 svg{width:26px;height:26px}
+.pc:hover .t1{transform:rotate(14deg) translateY(-3px)}.pc:hover .t4{transform:rotate(2deg) translateY(-2px)}
+.chip{position:relative;align-self:flex-start;display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.75);border-radius:999px;padding:6px 12px;font:700 10.5px var(--f);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);box-shadow:0 4px 14px -8px rgba(1,7,60,.3)}
+.chip b{width:7px;height:7px;border-radius:50%;background:#DD30B1}
+.qq{position:relative;margin-top:auto;font:800 30px/1.08 var(--f);letter-spacing:-1.1px;color:var(--ink)}
+.qq span{background:linear-gradient(90deg,#4101F7,#B42BD0 55%,#F0766A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ds{position:relative;font:500 14px/1.45 var(--f);color:var(--ink2);margin-top:10px}
+.ft{position:relative;display:flex;align-items:center;justify-content:space-between;margin-top:20px;min-height:46px}
+.ft small{font:700 11px var(--f);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.ft i{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#4101F7,#B42BD0);color:#fff;box-shadow:0 12px 22px -10px rgba(120,30,200,.8);margin-left:auto}
+.ft i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pc.soon{background:#F7F5FC;box-shadow:none;border:1.5px dashed #DCD5EE;cursor:default}.pc.soon:hover{transform:none}
+.pc.soon .ghost{position:absolute;right:30px;top:34px;width:64px;height:64px;border-radius:20px;background:#EFEAF9;transform:rotate(9deg)}
+.pc.soon .ghost.g2{right:112px;top:76px;width:42px;height:42px;border-radius:14px;transform:rotate(-10deg)}
+.pc.soon .sk{border-radius:9px;background:#ECE7F6}
+.pc.soon .chip{background:#EFEAF9;box-shadow:none;color:var(--ink4)}.pc.soon .chip b{background:#C9C2E0}
+/* controls */
+.bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.seg{display:inline-flex;gap:4px;background:#EFEAF9;border-radius:22px;padding:6px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.ct{position:relative;border:0;background:none;text-align:left;border-radius:17px;padding:10px 22px 12px;white-space:nowrap}
+.ct small{display:block;font:700 9.5px var(--f);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin-bottom:3px}.ct span{font:700 15px var(--f);color:var(--ink)}
+.ct:hover{background:rgba(255,255,255,.55)}
+.ct[aria-pressed="true"]{background:#fff;box-shadow:0 1px 2px rgba(1,7,60,.06),0 14px 30px -18px rgba(201,80,42,.55)}.ct[aria-pressed="true"] small{color:#A8431E}
+.ct[aria-pressed="true"]::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#C9502A,#F5906F)}
+.per{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:7px;box-shadow:0 0 0 1px #EEE8FB}
+.per .t{display:inline-flex;background:#F4F1FB;border-radius:11px;padding:3px}
+.per .t button{border:0;background:none;padding:7px 13px;border-radius:9px;font:600 13px var(--f);color:var(--ink2)}
+.per .t button[aria-pressed="true"]{background:#fff;color:var(--v);box-shadow:0 1px 3px rgba(18,14,43,.12)}
+.per .m{width:34px;height:36px;border:0;border-radius:10px;background:#F4F1FB;display:grid;place-items:center;color:var(--ink2);font-size:16px}.per .m:hover{background:#EDE5FF;color:var(--v)}
+.per .l{min-width:150px;text-align:center;font:700 15px var(--f);color:var(--ink)}
+.range{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink3)}.range input{font:500 14px var(--f);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+/* sections */
+.sec{background:#fff;border-radius:28px;box-shadow:0 1px 2px rgba(1,7,60,.05),0 40px 80px -50px rgba(1,7,60,.3);margin-bottom:22px;padding:26px 30px 28px}
+.qh{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.qh .no{font:800 12px var(--f);letter-spacing:.14em;color:#A8431E}
+.qh h2{font:700 28px/1.15 var(--f);letter-spacing:-.7px;color:var(--v)}
+.ib{flex:none;width:26px;height:26px;border:0;border-radius:50%;background:#F1EAFE;color:var(--v);font:700 13px/1 var(--f);display:grid;place-items:center;box-shadow:inset 0 0 0 1px #E2D6FD}
+.ib:hover{background:#E6DAFE}.ib[aria-expanded="true"]{background:var(--v);color:#fff;box-shadow:none}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:0 0 22px}
+.dc{background:#fff;border-radius:18px;box-shadow:0 0 0 1px #E6E0F3,0 18px 36px -28px rgba(1,7,60,.4);overflow:hidden}
+.dh{padding:13px 16px 11px;background:linear-gradient(135deg,#F4EEFF,#FCEFFA)}.dn{display:flex;align-items:center;gap:8px;font:700 14.5px/1.3 var(--f);color:var(--ink)}.dn::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--v);flex:none}
+.dm{font:400 12.5px/1.45 var(--f);color:var(--ink2);margin-top:3px}.db{padding:12px 16px 14px}
+.dfm{font:600 13px/1.5 var(--f);color:var(--ink);padding:1px 0 1px 11px;border-left:3px solid #C9B8FF}.dfm s{text-decoration:none;color:var(--v);font-weight:800;margin:0 3px}
+.sc5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.k{position:relative;background:#F7F5FC;border-radius:20px;padding:18px 20px;min-width:0;text-align:left;border:0;display:flex;flex-direction:column;justify-content:flex-start;width:100%}
+.k.clk{background:#fff;box-shadow:0 0 0 1.5px #E6DEFB,0 16px 30px -24px rgba(65,1,247,.6);transition:box-shadow .15s,transform .15s}
+.k.clk:hover{box-shadow:0 0 0 2px var(--v),0 16px 30px -24px rgba(65,1,247,.7)}
+.k.clk.cur{box-shadow:0 0 0 2px var(--v)}
+.k.kh{background:linear-gradient(140deg,#F4EEFF,#FCEFFA)}
+.k .eye{position:absolute;right:14px;top:12px;font-size:17px}
+.k .t{font:600 13.5px var(--f);color:var(--ink3);padding-right:26px}
+.k .v{font:800 34px/1.1 var(--f);color:var(--ink);margin-top:10px;letter-spacing:-.03em}
+.k .sp{margin-top:10px;display:flex;flex-direction:column;gap:5px;border-top:1px solid #EEE8FB;padding-top:10px}
+.k .sp div{display:flex;justify-content:space-between;font:500 13px var(--f);color:var(--ink2)}.k .sp b{color:var(--ink)}
+.trk{height:6px;border-radius:6px;background:#E8E1FA;margin-top:12px;overflow:hidden}.trk i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#4101F7,#B42BD0)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.calc2{display:grid;grid-template-columns:30px 1fr 110px;font:500 15.5px var(--f);color:var(--ink2);max-width:640px}
+.calc2>div{padding:11px 0}
+.calc2 .op{text-align:left;font:600 17px var(--f);color:var(--ink4)}
+.calc2 .nm{text-align:right;font:700 18px var(--f);color:var(--ink)}
+.calc2 .res{font-weight:700;color:var(--ink)}
+.calc2 .rl{border-top:1.5px solid #D9D1EE}
+.calc2 .fin{font:800 17px var(--f);color:var(--ink);border-top:1.5px solid var(--ink);border-bottom:4px double var(--ink)}
+.calc2 .fin.nm{font-size:20px}
+.calc2 .op.fin{color:var(--ink)}
+.lk2{border:0;background:none;color:var(--v);font:inherit;font-weight:800;border-radius:6px;padding:1px 6px;margin-right:-6px}
+.lk2:hover,.lk2.cur{background:#F1EAFE}
+.rd .rows{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+.rd .rows div{display:flex;justify-content:space-between;align-items:baseline;font:500 14px var(--f);color:var(--ink2)}
+.rd .rows b{font:800 22px var(--f);color:var(--ink)}.rd .rows .pcx b{color:var(--v)}
+.sc3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+/* list */
+.lst{padding:0;overflow:hidden;scroll-margin-top:12px}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:24px 30px 16px}
+.lh h3{font:700 22px var(--f);color:var(--ink)}.lh h3 span{color:var(--ink4);font-weight:600}
+.srch{display:flex;align-items:center;gap:10px;height:44px;width:340px;max-width:100%;padding:0 14px;border-radius:14px;background:#fff;box-shadow:0 0 0 1.5px #E6DEFB}
+.srch:focus-within{box-shadow:0 0 0 2px var(--v)}
+.srch svg{width:17px;height:17px;color:var(--v);flex:none}
+.srch input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 14px var(--f);color:var(--ink)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:max-content;min-width:100%}
+th{text-align:left;font:700 10.5px var(--f);letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);padding:12px 14px 9px;background:#FBFAFE;white-space:nowrap;border-bottom:1px solid #E4DDF3}
+td{padding:12px 14px;border-bottom:1px solid var(--line);font:500 13.5px var(--f);color:var(--ink2);white-space:nowrap;vertical-align:top}
+th:first-child,td:first-child{padding-left:30px}
+td.who{min-width:300px}
+td.who button.nmb{display:block;border:0;background:none;padding:0;text-align:left;font:700 14.5px var(--f);color:var(--ink)}td.who button.nmb:hover{color:var(--v)}
+td.who small{display:block;font:500 12px var(--f);color:var(--ink4);margin-top:1px}
+td.ds{white-space:normal;width:250px;min-width:220px;line-height:1.45}
+.mut{color:#C9C3DC}
+.pl{display:inline-block;border-radius:999px;padding:3px 10px;font:700 11.5px var(--f)}
+.p-ok{background:#E3F7EE;color:#137A4F}.p-rd{background:#FCE2E5;color:#9A2F3A}.p-vi{background:#F1EAFE;color:var(--v)}.p-bl{background:#EAF0FF;color:#2F4DB8}.p-gy{background:#EFEAF9;color:#6A6488}
+.sub2{display:block;font:500 11.5px var(--f);color:var(--ink4);margin-top:4px}
+.empty{padding:40px;text-align:center;color:var(--ink4);font:500 14px var(--f)}
+.more{display:block;margin:12px auto 16px;border:0;background:#F1EAFE;color:var(--v);border-radius:10px;padding:8px 14px;font:600 13px var(--f)}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 30px;font:500 13px var(--f);color:var(--ink4);background:#FDFCFF}
+@media(max-width:1100px){.sc5{grid-template-columns:repeat(2,1fr)}.two,.sc3{grid-template-columns:1fr}}
+@media(max-width:760px){.hero{padding:24px 16px 14px;flex-wrap:wrap}h1{font-size:36px}.page{padding:0 16px 64px}.sec{padding:20px 16px 22px}.lh{padding:20px 16px 14px}.calc2{grid-template-columns:24px 1fr 80px}.sc5{grid-template-columns:1fr}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="clouds"><i class="k1"></i><i class="k2"></i><i class="k3"></i></div>
+<div class="hero"><div><div class="eyebrow" id="eyebrow" hidden>Renewals</div><h1 id="h1">Renewals</h1><div class="sub" id="sub">Everything about renewals, in one place.</div></div>
+  <div class="upd"><span class="dot loading" id="dot"></span><span id="updated">Loading…</span></div></div>
+<div class="page">
+  <button type="button" class="back" id="back" hidden><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All renewal pages</button>
+  <div id="land"></div>
+  <div id="sum" hidden>
+    <div class="bar"><nav class="seg" id="centre-toggle" aria-label="Centre"></nav>
+      <div class="per"><div class="t" id="mode"><button type="button" data-m="month" aria-pressed="true">Month</button><button type="button" data-m="range" aria-pressed="false">Date range</button></div>
+        <div id="pmonth" style="display:flex;align-items:center;gap:6px"><button type="button" class="m" id="prev" aria-label="Previous month">‹</button><div class="l" id="mlabel">—</div><button type="button" class="m" id="next" aria-label="Next month">›</button></div>
+        <div id="prange" class="range" hidden><input type="date" id="from" aria-label="From"><span>to</span><input type="date" id="to" aria-label="To"></div></div></div>
+    <div id="out"></div>
+  </div>
+</div>
+<script>
+const CENTRES=[{city:'Chennai',name:'Alwarpet'},{city:'Chennai',name:'Thoraipakkam'},{city:'Bangalore',name:'Borewell Road'}];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH_FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function parseDate(str){
+  if(!str)return null;const s=String(str).trim();
+  const a=s.match(/^(\d{1,2})-([A-Za-z]+)-(\d{2,4})$/);
+  if(a){const m=MON.findIndex(x=>x.toLowerCase()===a[2].slice(0,3).toLowerCase());const y=a[3].length===2?2000+ +a[3]:+a[3];if(m>=0)return new Date(y,m,+a[1]);}
+  const b=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+  if(b){const y=b[3].length===2?2000+ +b[3]:+b[3];return new Date(y,+b[2]-1,+b[1]);}
+  const d=new Date(s);return isNaN(d)?null:d;
+}
+const valid=d=>d&&d.getFullYear()>=2020?d:null;
+const parseNum=s=>s?parseFloat(String(s).replace(/[^0-9.\-]/g,''))||0:0;
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtD=d=>d?String(d.getDate()).padStart(2,'0')+' '+MON[d.getMonth()]+' '+d.getFullYear():'';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fromIso=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],+m[2]-1,+m[3]):null;};
+const NOW=new Date(),TODAY=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());
+const n=v=>Math.round(v).toLocaleString('en-IN');
+const inr=x=>'₹'+Math.round(x).toLocaleString('en-IN');
+const inrS=x=>x>=1e7?'₹'+(x/1e7).toFixed(2).replace(/\.?0+$/,'')+' Cr':x>=1e5?'₹'+(x/1e5).toFixed(2).replace(/\.?0+$/,'')+'L':inr(x);
+const pc=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
+const inP=(d,P)=>d&&d>=P.a&&d<=P.b;
+const addDays=(d,k)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+k);
+async function fetchTab(centre,tab){const rows=await ArtiumAuth.fetchRows(centre,tab);return rows.slice(2).filter(r=>r[0]&&r[0].toLowerCase()!=='date');}
+
+/* ── Data: every membership (a Fresh Sales or Renewals row) ──
+   Columns used: A Date · D Learner ID · E Name · G Age group · H Mobile · I Course · J Level · M No. of months · Q / R amount paid · X Package expiry date · Z Renewal Status
+   · AA Actual renewal date · AD Teacher, and, sent by the data service after AD: 33 Latest discussion · 34 Next call date (promised payment date) · 35 Expected collections
+   · 37 New package expiry date · 38 Extension days · 39 No. of compensations due · 41 Row number. */
+let DATA={},ALL=[],DUE=[],DUEOF=new Map(),loaded=false;
+function build(){
+  const T=[];
+  CENTRES.forEach(c=>{const d=DATA[c.name];if(!d)return;
+    [['fs',d.fs,17],['rn',d.rn,16]].forEach(([tab,rows,amt])=>rows.forEach(r=>{const date=parseDate(r[0]);if(!date)return;
+      T.push({r,centre:c.name,tab,date,id:String(r[3]||'').trim().toUpperCase(),paid:parseNum(r[amt]),m:parseNum(r[12]),end:valid(parseDate(r[23])),newEnd:valid(parseDate(r[36])),ext:parseNum(r[37])||0,comp:parseNum(r[38])||0,
+        status:String(r[25]||'').trim(),desc:String(r[32]||'').trim(),ncd:valid(parseDate(r[33])),exp:parseNum(r[34]),
+        name:String(r[4]||'').trim(),phone:String(r[7]||'').replace(/\D/g,'').slice(-10),age:String(r[6]||'').trim(),course:String(r[8]||'').trim(),level:String(r[9]||'').trim(),teacher:String(r[29]||'').trim()});}));});
+  const byId=new Map();T.forEach(t=>{if(t.id)(byId.get(t.id)||byId.set(t.id,[]).get(t.id)).push(t);});
+  byId.forEach(l=>{l.sort((a,b)=>a.date-b.date);l.forEach((t,i)=>{t.first=l[0].date;if(i>0){t.prev=l[i-1];if(t.tab==='rn')t.prevEnd=l[i-1].end;}});});
+  T.forEach(t=>{if(!t.first)t.first=t.date;});
+  ALL=T;
+  DUE=T.filter(t=>t.end).map(t=>{
+    const l=t.id?byId.get(t.id):null,later=l?l.find(x=>x!==t&&x.tab==='rn'&&x.date>t.date):null;
+    let st='due';
+    if(later||/^renewed$/i.test(t.status))st='paid';
+    else if(/will not renew|won'?t renew|discontinu|refund/i.test(t.status))st='lost';
+    else if(t.end<TODAY)st='late';
+    return{...t,st,paidOn:later?later.date:valid(parseDate(t.r[26]))};});
+  DUEOF=new Map(DUE.map(d=>[d.r,d]));
+}
+
+/* ── State ── */
+let selCentre=(()=>{const v=store('artium_rn_centre');return CENTRES.some(c=>c.name===v)?v:'All';})();
+let mode='month',viewY=NOW.getFullYear(),viewM=NOW.getMonth(),rFrom=null,rTo=null;
+let Q=store('artium_rn_q')==='summary'?'summary':'';
+let LIST='due',LQ='',SHOW=50,INFO={};
+function period(){
+  if(mode==='month')return{a:new Date(viewY,viewM,1),b:new Date(viewY,viewM+1,0),label:MONTH_FULL[viewM]+' '+viewY};
+  const a=rFrom||new Date(viewY,viewM,1),b=rTo||new Date(viewY,viewM+1,0);
+  return{a,b,label:fmtD(a)+' to '+fmtD(b)};
+}
+
+/* ── The numbers ── */
+const isExt=x=>x.ext>0||(x.newEnd&&x.end&&x.newEnd>x.end);
+const endNow=x=>x.newEnd||(x.ext>0?addDays(x.end,Math.round(x.ext)):x.end);
+const dueRec=x=>{const p=x.prev&&DUEOF.get(x.prev.r);return p||DUEOF.get(x.r)||x;};   // a renewal's learner row: the package that was renewed
+let CALC=null;
+function compute(){
+  const P=period(),sel=selCentre==='All'?null:selCentre,mine=x=>!sel||x.centre===sel;
+  const monthMode=mode==='month';
+  const MN=monthMode?MONTH_FULL[P.a.getMonth()]:'the period';
+  const NM=MONTH_FULL[(P.b.getMonth()+1)%12];
+  const PP={a:new Date(P.a.getFullYear(),P.a.getMonth()-1,1),b:new Date(P.a.getFullYear(),P.a.getMonth(),0)};
+  const LM=MONTH_FULL[PP.a.getMonth()];
+  // Section 2: the cohort, each learner once: will not renew, rolling over, renewed, in pipeline, yet to commit
+  const C=DUE.filter(x=>mine(x)&&inP(x.end,P));
+  const wnr=C.filter(x=>x.st==='lost'),ren=C.filter(x=>x.st==='paid'),open=C.filter(x=>x.st!=='paid'&&x.st!=='lost');
+  const roll=open.filter(x=>isExt(x)&&endNow(x)>P.b),rest=open.filter(x=>!roll.includes(x));
+  const pipe=rest.filter(x=>x.ncd&&x.exp>0&&inP(x.ncd,P)),ytc=rest.filter(x=>!pipe.includes(x));
+  // Section 1 and 3: every renewal paid in the period, whenever it was due
+  const rnl=ALL.filter(x=>mine(x)&&x.tab==='rn'&&inP(x.date,P));
+  const fromCoh=rnl.filter(x=>x.prevEnd&&inP(x.prevEnd,P)),fromOld=rnl.filter(x=>!(x.prevEnd&&inP(x.prevEnd,P)));
+  const coll=rnl.reduce((s,x)=>s+x.paid,0);
+  const groups=new Map();
+  rnl.forEach(x=>{if(x.prevEnd&&inP(x.prevEnd,P))return;const k=x.prevEnd?x.prevEnd.getFullYear()*100+x.prevEnd.getMonth():0;(groups.get(k)||groups.set(k,[]).get(k)).push(x);});
+  const mrows=[...groups.keys()].sort((a,b)=>b-a).map(k=>{const y=Math.floor(k/100),m=k%100;
+    return{key:'mo'+k,label:k?MONTH_FULL[m]+(y!==P.a.getFullYear()?' '+y:''):'No earlier package found',L:groups.get(k)};});
+  // Section 4: last month's cohort that had not renewed by its last day
+  const paidOn=x=>x.paidOn;
+  const L=DUE.filter(x=>mine(x)&&inP(x.end,PP));
+  const o=L.filter(x=>x.st!=='lost'&&!(x.st==='paid'&&(!paidOn(x)||paidOn(x)<=PP.b)));
+  const r1=o.filter(x=>isExt(x)&&endNow(x)>PP.b),r2=o.filter(x=>!r1.includes(x));
+  const r3=r2.filter(x=>x.ncd&&x.exp>0&&inP(x.ncd,PP)),r4=r2.filter(x=>!r3.includes(x));
+  const renNow=x=>x.st==='paid'&&inP(paidOn(x),P);
+  const lists={due:C,wnr,roll,pipe,ytc,ren:rnl.map(dueRec),rd1:r4,rd2:r1,rd3:r3};
+  mrows.forEach(r=>lists[r.key]=r.L.map(dueRec));
+  return{P,MN,NM,LM,monthMode,C,wnr,ren,roll,pipe,ytc,rnl,fromCoh,fromOld,coll,mrows,r1,r3,r4,renNow,lists};
+}
+const bucketOf=(x)=>x.st==='paid'?'ren':x.st==='lost'?'wnr':(x.ext>0||/extend|pause/i.test(x.status))?'ext':(x.ncd&&x.exp>0)?'pipe':'ytc';
+const OC={ren:['Renewed','ok'],pipe:['In pipeline','vi'],wnr:['Will not renew','rd'],ext:['Extended','bl'],ytc:['Yet to commit','gy']};
+const sheetSt=x=>{const s=String(x.status||'').trim();return s&&!/^(due|not yet due|renewed)$/i.test(s)?s:'';};
+const pill=(t,c)=>`<span class="pl p-${c}">${t}</span>`;
+const stat=x=>{const oc=bucketOf(x),s=sheetSt(x);return`<td>${oc!=='ren'&&s?pill(esc(s),oc==='wnr'?'rd':oc==='pipe'?'vi':'bl')+`<small class="sub2">(${OC[oc][0]})</small>`:pill(oc==='ext'&&/pause/i.test(x.status)?'Paused':OC[oc][0],OC[oc][1])}</td>`;};
+const tdc=(v,c='')=>`<td class="${c}">${v||'<span class="mut">—</span>'}</td>`;
+
+/* ── Drawing ── */
+const EYE='<span class="eye" aria-hidden="true">👀</span>';
+const INFOCARDS={
+  s1:[['Total renewals due','Learners whose original package expiry date falls in the month or period you picked.'],['Renewed','Every renewal paid in the period, split into learners due in the period and learners due in earlier months.'],
+    ['Renewal collection efficiency','Renewals paid in the period (whenever they were due) ÷ renewals due in the period.'],['Collections and ATV','Collections are the fees paid on those renewals. ATV is collections ÷ renewed.']],
+  s2:[['The cohort','Learners whose original package expiry date falls in the period. Extending a package does not move a learner into another month’s cohort.'],['Rolling over','Extended, not renewed yet, with the new package expiry date after the end of the period.'],
+    ['In pipeline','Not renewed, with a promised payment date in the period and an expected amount, as on the Renewal Pipeline page.'],['Yet to commit','Everyone left once the other groups are taken out. Each learner sits in one line only.']],
+  s3:[['How it is counted','Renewals paid in the period, grouped by the month the learner’s earlier package was due. Months with no renewals are left out.']],
+  s4:[['Last month’s leftovers','Learners due last month who had not renewed by its last day and did not say Will not renew, in three groups: rolled over, in pipeline and yet to commit.'],
+    ['Renewed','How many of each group have renewed in the period. This is live, so it keeps changing as renewals come in.']]
+};
+const info=k=>INFO[k]?`<div class="dg">${INFOCARDS[k].map(c=>`<div class="dc"><div class="dh"><div class="dn">${c[0]}</div><div class="dm">${c[1]}</div></div></div>`).join('')}</div>`:'';
+const sech=(no,t,k)=>`<div class="qh"><span class="no">${no}</span><h2>${t}</h2><button type="button" class="ib" data-info="${k}" aria-expanded="${!!INFO[k]}" aria-label="About this section">i</button></div>${info(k)}`;
+const lk=(key,v)=>`<button type="button" class="lk2${LIST===key?' cur':''}" data-list="${key}">${v}</button>`;
+const crow=(op,lb,num,cls='')=>`<div class="op ${cls}">${op}</div><div class="lb ${cls}">${lb}</div><div class="nm ${cls}">${num}</div>`;
+function listTitle(K){
+  const T={due:'Total renewals due',wnr:'Will not renew',roll:'Rolling over to '+K.NM,pipe:'In pipeline',ytc:'Yet to commit',ren:'Renewed',
+    rd1:'Yet to commit in '+K.LM,rd2:'Rolled over to '+K.MN,rd3:'In pipeline in '+K.LM+', did not renew'};
+  if(T[LIST])return T[LIST];
+  const r=K.mrows.find(x=>x.key===LIST);return r?'Renewed from '+r.label+'’s cohort':'Total renewals due';
+}
+function listView(K){
+  let L=(K.lists[LIST]||K.lists.due).slice();
+  const q=LQ.trim().toLowerCase(),qd=q.replace(/\D/g,'');
+  if(q.length>=2)L=L.filter(x=>x.name.toLowerCase().includes(q)||x.id.toLowerCase().includes(q.replace(/\s/g,''))||(qd.length>=3&&x.phone.includes(qd)));
+  L.sort((a,b)=>(a.end||0)-(b.end||0)||String(a.name).localeCompare(String(b.name)));
+  const total=(K.lists[LIST]||[]).length;
+  const rows=L.slice(0,SHOW).map(x=>{const nxt=x.newEnd||(x.ext>0?endNow(x):null);
+    return`<tr><td>${fmtD(x.first)}</td><td class="who"><button type="button" class="nmb" data-st="${esc(x.id)}" data-nm="${esc(x.name)}" data-c="${esc(x.centre)}" data-co="${esc(x.course)}">${esc(x.name)||'—'}</button><small>${esc(x.id)} · ${esc(x.centre)}</small>${window.RowEdit?RowEdit.actions(x):''}</td>
+      ${stat(x)}<td class="ds">${esc(x.desc)||'<span class="mut">—</span>'}</td>${tdc(x.phone?x.phone.slice(0,5)+' '+x.phone.slice(5):'')}${tdc(esc(x.age))}${tdc(esc(x.course))}${tdc(esc(x.level))}${tdc(esc(x.teacher))}
+      ${tdc(fmtD(x.end))}${tdc(x.ext?Math.round(x.ext)+' day'+(Math.round(x.ext)===1?'':'s'):'')}${tdc(x.comp?n(x.comp):'')}${tdc(nxt?fmtD(nxt):'')}</tr>`;}).join('');
+  return`<section class="sec lst" id="lst"><div class="lh"><h3>${esc(listTitle(K))} <span>· ${esc(K.P.label)} · ${n(total)} learner${total===1?'':'s'}</span></h3>
+    <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input id="lq" value="${esc(LQ)}" placeholder="Search by name, mobile number or Student ID" autocomplete="off" spellcheck="false"></div></div>
+    ${L.length?`<div class="tw"><table><thead><tr><th>Date of admission</th><th>Learner name</th><th>Status</th><th>Latest update</th><th>Mobile number</th><th>Age group</th><th>Course name</th><th>Course level</th><th>Teacher name</th><th>Original package expiry date</th><th>Extension</th><th>No. of compensations</th><th>New package expiry date</th></tr></thead><tbody>${rows}</tbody></table></div>${L.length>SHOW?`<button type="button" class="more" id="more">Show ${Math.min(50,L.length-SHOW)} more</button>`:''}`:`<div class="empty">${q?'Nobody matches that.':'There is nobody in this list.'}</div>`}
+    <div class="foot"><span>Click a learner’s name to see everything about them.</span><span>Scroll sideways for more columns. →</span></div></section>`;
+}
+function renderSummary(){
+  const out=document.getElementById('out');
+  if(!loaded){out.innerHTML='<div class="sec"><div class="empty">Loading…</div></div>';return;}
+  const K=compute();CALC=K;const {P,MN,NM,LM,monthMode}=K;
+  const prevLabel=LM,inW=monthMode?MN:'the period',coh=monthMode?MN+'’s cohort':'this period’s cohort';
+  const card=(key,t,v,cls='')=>`<button type="button" class="k clk ${cls}${LIST===key?' cur':''}" data-list="${key}">${EYE}<div class="t">${t}</div><div class="v">${v}</div></button>`;
+  const due=K.C.length,p1=due-K.wnr.length,p2=p1-K.roll.length,p3=p2-K.ren.length;
+  const rd=(key,t,L)=>{const r=L.filter(K.renNow).length;return`<button type="button" class="k clk rd${LIST===key?' cur':''}" data-list="${key}">${EYE}<div class="t">${t}</div><div class="rows"><div><span>Learners</span><b>${n(L.length)}</b></div><div><span>Renewed in ${inW}</span><b>${n(r)}</b></div><div class="pcx"><span>% Renewal</span><b>${pc(r,L.length)}</b></div></div><div class="trk"><i style="width:${L.length?Math.round(r/L.length*100):0}%"></i></div></button>`;};
+  const eff=due?Math.round(K.rnl.length/due*100):null;
+  out.innerHTML=`
+  <section class="sec">${sech('01','Renewal performance overview','s1')}
+    <div class="sc5">
+      ${card('due','Total renewals due',n(due),'kh')}
+      <button type="button" class="k clk${LIST==='ren'?' cur':''}" data-list="ren">${EYE}<div class="t">Renewed</div><div class="v">${n(K.rnl.length)}</div><div class="sp"><div><span>From ${esc(coh)}</span><b>${n(K.fromCoh.length)}</b></div><div><span>From earlier cohorts</span><b>${n(K.fromOld.length)}</b></div></div></button>
+      <div class="k"><div class="t">Renewal collection efficiency</div><div class="v">${eff==null?'–':eff+'%'}</div><div class="trk"><i style="width:${Math.min(100,eff||0)}%"></i></div></div>
+      <div class="k"><div class="t">Collections – Renewals</div><div class="v">${inrS(K.coll)}</div></div>
+      <div class="k"><div class="t">ATV – Renewals</div><div class="v">${K.rnl.length?inr(K.coll/K.rnl.length):'–'}</div></div>
+    </div></section>
+  <div class="two">
+  <section class="sec">${sech('02','Renewal outreach summary','s2')}
+    <div class="calc2">${crow('','Total renewals due',n(due),'res')}${crow('−','Will not renew',lk('wnr',n(K.wnr.length)))}${crow('=','Yet to renew · part 1',n(p1),'res rl')}
+      ${crow('−','Rolling over to '+NM,lk('roll',n(K.roll.length)))}${crow('=','Yet to renew · part 2',n(p2),'res rl')}${crow('−','Renewed',n(K.ren.length))}${crow('=','Yet to renew · part 3',n(p3),'res rl')}
+      ${crow('−','In pipeline',lk('pipe',n(K.pipe.length)))}${crow('=','Yet to commit',lk('ytc',n(K.ytc.length)),'fin')}</div></section>
+  <section class="sec">${sech('03','Renewed cohort breakdown','s3')}
+    <div class="calc2">${crow('',esc(monthMode?MN:'Due in the period'),n(K.fromCoh.length))}${K.mrows.map(r=>crow('',esc(r.label),lk(r.key,n(r.L.length)))).join('')}${crow('=','Total renewals achieved'+(monthMode?' in '+MN:''),n(K.rnl.length),'fin')}</div></section>
+  </div>
+  <section class="sec">${sech('04','In the Radar','s4')}
+    <div class="sc3">${rd('rd1','Yet to commit in '+prevLabel,K.r4)}${rd('rd2','Rolled over to '+inW,K.r1)}${rd('rd3','In pipeline in '+prevLabel+', did not renew',K.r3)}</div></section>
+  ${listView(K)}`;
+}
+function render(){
+  const land=document.getElementById('land'),sum=document.getElementById('sum'),back=document.getElementById('back');
+  const inSum=Q==='summary';
+  land.hidden=inSum;sum.hidden=!inSum;back.hidden=!inSum;
+  document.getElementById('h1').textContent=inSum?'Renewal Summary':'Renewals';
+  document.getElementById('eyebrow').hidden=!inSum;
+  document.getElementById('sub').textContent=inSum?'How are this month’s renewals going?':'Everything about renewals, in one place.';
+  if(!inSum){land.innerHTML=landing();return;}
+  document.querySelectorAll('.ct').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===selCentre));
+  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  document.getElementById('pmonth').hidden=mode!=='month';document.getElementById('prange').hidden=mode!=='range';
+  document.getElementById('mlabel').textContent=MONTH_FULL[viewM]+' '+viewY;
+  if(mode==='range'){const P=period();document.getElementById('from').value=iso(P.a);document.getElementById('to').value=iso(P.b);}
+  const keep=document.activeElement&&document.activeElement.id==='lq'?document.activeElement.selectionStart:null;
+  renderSummary();
+  if(keep!=null){const e=document.getElementById('lq');if(e){e.focus();e.setSelectionRange(keep,keep);}}
+}
+function landing(){
+  const soon=k=>`<div class="pc soon" aria-hidden="true"><div class="ghost"></div><div class="ghost g2"></div><div class="chip"><b></b>Coming soon</div>
+    <div style="margin-top:auto"><div class="sk" style="height:26px;width:92%"></div><div class="sk" style="height:26px;width:70%;margin-top:10px"></div></div><div class="ft"><small style="color:#B7B0CC">Sub page 0${k}</small></div></div>`;
+  return`<div class="cards"><button type="button" class="pc" data-q="summary"><div class="mesh"><i class="m1"></i><i class="m2"></i><i class="m3"></i></div>
+    <div class="tl t1"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
+    <div class="tl t2"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
+    <div class="tl t3"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></div>
+    <div class="tl t4"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div>
+    <div class="chip"><b></b>Sub page 01</div><div class="qq">Renewal <span>Summary</span>.</div><div class="ds">How are this month’s renewals going?</div>
+    <div class="ft"><small></small><i><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></div></button>${soon(2)}${soon(3)}</div>`;
+}
+
+/* ── Events ── */
+document.getElementById('centre-toggle').innerHTML=[{name:'All',label:'All centres',city:'Everywhere'}].concat(CENTRES.map(c=>({name:c.name,label:c.name,city:c.city})))
+  .map(o=>`<button type="button" class="ct" data-c="${o.name}" aria-pressed="false"><small>${o.city}</small><span>${o.label}</span></button>`).join('');
+document.querySelectorAll('.ct').forEach(b=>b.onclick=()=>{selCentre=b.dataset.c;store('artium_rn_centre',selCentre);SHOW=50;render();});
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;if(mode==='range'&&!rFrom){rFrom=new Date(viewY,viewM,1);rTo=new Date(viewY,viewM+1,0);}SHOW=50;render();});
+document.getElementById('prev').onclick=()=>{viewM--;if(viewM<0){viewM=11;viewY--;}SHOW=50;render();};
+document.getElementById('next').onclick=()=>{viewM++;if(viewM>11){viewM=0;viewY++;}SHOW=50;render();};
+['from','to'].forEach(id=>document.getElementById(id).onchange=e=>{const d=fromIso(e.target.value);if(!d)return;if(id==='from')rFrom=d;else rTo=d;if(rFrom&&rTo&&rFrom>rTo)[rFrom,rTo]=[rTo,rFrom];SHOW=50;render();});
+document.getElementById('back').onclick=()=>{Q='';store('artium_rn_q','');render();window.scrollTo(0,0);};
+document.addEventListener('click',e=>{
+  const q=e.target.closest('[data-q]');if(q){Q=q.dataset.q;store('artium_rn_q',Q);render();window.scrollTo(0,0);return;}
+  const i=e.target.closest('[data-info]');if(i){INFO[i.dataset.info]=!INFO[i.dataset.info];render();return;}
+  const l=e.target.closest('[data-list]');if(l){LIST=l.dataset.list;SHOW=50;LQ='';render();const t=document.getElementById('lst');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return;}
+  if(e.target.id==='more'){SHOW+=50;render();return;}
+  const s=e.target.closest('[data-st]');
+  if(s){const P=window.parent;if(P&&P.ArtiumStudent)P.ArtiumStudent.open({id:s.dataset.st,nm:s.dataset.nm,c:s.dataset.c,course:s.dataset.co,s:'active'});}
+});
+document.addEventListener('input',e=>{if(e.target.id==='lq'){LQ=e.target.value;SHOW=50;render();}});
+
+async function load(){
+  render();
+  document.getElementById('dot').className='dot loading';document.getElementById('updated').textContent='Loading…';
+  try{
+    const res=await Promise.all(CENTRES.map(c=>Promise.all([fetchTab(c.name,'Fresh Sales'),fetchTab(c.name,'Renewals')])));
+    CENTRES.forEach((c,i)=>{const mine=rows=>rows.filter(x=>!(x[2]||'').trim()||(x[2]||'').trim()===c.name);DATA[c.name]={fs:mine(res[i][0]),rn:mine(res[i][1])};});
+    build();loaded=true;
+    if(window.RowEdit&&!load.started){load.started=1;RowEdit.start(x=>{if(x){build();}render();});}
+    const t=new Date();
+    document.getElementById('updated').textContent='Updated '+t.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+' · '+t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('dot').className='dot';render();
+  }catch(e){document.getElementById('updated').textContent='Error — '+e.message;document.getElementById('dot').className='dot error';}
+}
+window.artiumRefresh=()=>load();
+load();
+</script>
+</body>
+</html>

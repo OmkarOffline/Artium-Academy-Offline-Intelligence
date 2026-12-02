@@ -48,6 +48,9 @@
   .re-ed{margin-left:5px;font-size:12px;font-weight:700;color:#A3187F;background:#FCEAF7;border:0;border-radius:9px;padding:6px 10px;cursor:pointer}.re-ed:hover{background:#F8D5EF}
   .re-pk{display:block;margin-top:6px;font-size:12px;font-weight:700;color:#2433B8;background:#EEF1FF;border:0;border-radius:9px;padding:6px 10px;cursor:pointer}.re-pk:hover{background:#DDE3FF}
   .re-fu{display:block;margin-top:6px;font-size:12px;font-weight:700;color:#A8431E;background:#FFF1EA;border:0;border-radius:9px;padding:6px 10px;cursor:pointer}.re-fu:hover{background:#FFE2D3}
+  .re-ac{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .re-b{display:inline-flex;align-items:center;gap:5px;border:0;background:#fff;border-radius:9px;padding:4px 9px 4px 7px;font-family:inherit;font-size:11.5px;font-weight:600;line-height:1.4;color:#4A4466;box-shadow:0 0 0 1px #E6DEFB;text-decoration:none;cursor:pointer;white-space:nowrap}
+  .re-b:hover{background:#F8F5FF;box-shadow:0 0 0 1px #C9B8FF;color:#4101F7}.re-b svg{width:13px;height:13px;fill:none;stroke:#4101F7;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   .re-bg{position:fixed;inset:0;z-index:80;background:rgba(1,6,76,.32);backdrop-filter:blur(3px);display:grid;place-items:center;padding:20px}
   .re-bx{width:min(880px,100%);max-height:calc(100vh - 40px);overflow:auto;background:#fff;border-radius:24px;box-shadow:0 40px 80px -30px rgba(1,7,60,.6);padding:22px 24px;font-family:inherit;color:#4A4466}
   .re-h{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}.re-h b{font-size:17px;color:#01073C}.re-h span{display:block;font-size:12.5px;color:#6A6488;margin-top:3px}
@@ -125,6 +128,15 @@
     start(cb) { onSaved = cb; const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
       ArtiumAuth.call('sheetLinks', {}).then(j => { if (j && j.links) { LINKS = j.links; VISITS = j.visits || null; CAN = j.canEdit || []; if (onSaved) onSaved(null); } }).catch(() => {}); },
     cell: cellHTML,
+    // the same tools as cell(), as a row of small buttons under a learner's name (Renewals page): Open row, Edit, Create package, Follow-up message
+    actions(x) {
+      const T = x && x.r && kind(x), n = T && T.row(x.r); if (!n) return '';
+      const k = key(x), ln = T.link(x); REG[k] = x;
+      const ic = {
+        go: '<path d="M7 17L17 7M8 7h9v9"/>', ed: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', pk: '<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/>', fu: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'
+      }, svg = k2 => `<svg viewBox="0 0 24 24">${ic[k2]}</svg>`;
+      return `<div class="re-ac">${ln ? `<a class="re-b" href="${ln}" target="artium_sheet" rel="noopener" title="Opens in one Google Sheets tab, reused for every row">${svg('go')}Open row</a>` : ''}${CAN.includes(x.centre) ? `<button type="button" class="re-b" data-re="${esc(k)}">${svg('ed')}Edit</button><button type="button" class="re-b" data-pkg="${esc(k)}">${svg('pk')}Create package</button><button type="button" class="re-b" data-fu="${esc(k)}">${svg('fu')}Follow-up message</button>` : ''}</div>`;
+    },
     // for pages with their own row cells (Teacher Performance): the Create package button, and the row behind a button
     pkgButton(x) { if (!x || !x.r || !CAN.includes(x.centre)) return ''; const k = key(x); REG[k] = x; return `<button type="button" class="re-pk" data-pkg="${esc(k)}">Create package</button><button type="button" class="re-fu" data-fu="${esc(k)}">Follow-up message</button>`; },
     _reg: k => REG[k],
