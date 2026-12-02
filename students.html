@@ -93,6 +93,37 @@ mark{background:none;color:var(--v);font-weight:700}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;background:#FDFCFF;font:500 13px var(--f);color:var(--ink4);border-top:1px solid #F1EDF9}
 .more{border:0;background:#F1EAFE;color:var(--v);font:700 13.5px var(--f);padding:9px 16px;border-radius:12px;cursor:pointer}
 .empty{padding:50px 20px;text-align:center;font:500 15px/1.6 var(--f);color:var(--ink3)}
+
+.fp{margin-top:22px;border-radius:28px;background:rgba(255,255,255,.94);box-shadow:0 2px 4px rgba(1,7,60,.04),0 34px 60px -40px rgba(65,1,247,.45)}
+.fh{display:flex;align-items:center;gap:14px;padding:14px 16px 14px 24px;cursor:pointer;border-radius:28px;min-height:64px}
+.fh .t{display:flex;align-items:center;gap:10px;font:800 17px var(--f);color:var(--ink);letter-spacing:-.2px;white-space:nowrap}
+.fh .t svg{width:20px;height:20px;color:var(--v)}
+.fh .sum{display:flex;gap:8px;flex-wrap:wrap;min-width:0}
+.fh .sum span{border-radius:999px;background:#F1EAFE;color:#4101F7;font:700 12.5px var(--f);padding:6px 12px;white-space:nowrap}
+.fh .sp{flex:1}
+.fh .cnt{font:600 13.5px var(--f);color:var(--ink3);white-space:nowrap}.fh .cnt b{color:var(--ink)}
+.fh .clr{border:0;background:none;font:700 13px var(--f);color:var(--v);cursor:pointer;padding:6px}
+.fh .clr[hidden]{display:none}
+.fh .chev{flex:none;width:36px;height:36px;border-radius:50%;background:#F4F0FF;display:grid;place-items:center;color:var(--v);transition:transform .2s}
+.fh .chev svg{width:18px;height:18px}
+.fp:not(.shut) .chev{transform:rotate(180deg)}
+.fp:not(.shut) .fh{border-radius:28px 28px 0 0}
+.fb{padding:0 24px 24px;border-top:1.5px solid #F1ECFB}
+.fp.shut .fb{display:none}.fp:not(.shut) .fh .sum{display:none}
+.fb .ctog{margin-top:18px}
+.fb .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}
+.three{display:grid;grid-template-columns:1fr 1.4fr 1.2fr;gap:0 36px}
+.grp{margin-top:20px;min-width:0}
+.grp>small{display:block;font:800 10.5px var(--f);letter-spacing:.16em;text-transform:uppercase;color:var(--ink4);margin-bottom:9px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:0;border-radius:999px;background:#fff;box-shadow:0 0 0 1.5px #E6DEFB;padding:8px 14px;font:600 14px var(--f);color:var(--ink);cursor:pointer}
+.chip:hover{background:#FAF8FF}
+.chip b{font:700 12px var(--f);color:var(--ink4);margin-left:7px}
+.chip[aria-pressed="true"]{background:#F4EEFF;box-shadow:0 0 0 2px var(--v);color:var(--v)}.chip[aria-pressed="true"] b{color:var(--v)}
+.chips .none{font:500 13.5px var(--f);color:var(--ink4)}
+.srow{margin-top:14px}
+.srow .srch{width:100%}
+@media (max-width:900px){.three{grid-template-columns:1fr}.fh .cnt{display:none}}
 @media (max-width:760px){.page{padding:22px 16px 48px}h1{font-size:38px}.srch{min-width:100%}.tsum{flex-wrap:wrap}.tsum .st{margin-left:0}}
 </style>
 </head>
@@ -103,12 +134,20 @@ mark{background:none;color:var(--v);font-weight:700}
     <div><div class="eyebrow" id="eyebrow">All centres</div><h1>Student List</h1><div class="sub">Every learner from Fresh Sales and Renewals, in one list.</div></div>
     <div class="upd"><i class="loading" id="dot"></i><span id="updated">Loading.</span></div>
   </div>
-  <nav class="ctog" id="ctog" aria-label="Centre"></nav>
-  <div class="bar">
+  <section class="fp" id="fp">
+    <div class="fh" id="fh" role="button" tabindex="0" aria-expanded="true" aria-controls="fb"><div class="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/></svg>Filters</div><div class="sum" id="fsum"></div><div class="sp"></div><div class="cnt" id="fcnt"></div><button type="button" class="clr" id="fclr" hidden>Clear all</button><div class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div></div>
+    <div class="fb" id="fb">
+      <nav class="ctog" id="ctog" aria-label="Centre"></nav>
+      <div class="row">
     <div class="seg" id="tab"><button type="button" data-v="fs">Fresh Sales<b></b></button><button type="button" data-v="rn">Renewals<b></b></button><button type="button" data-v="all">All<b></b></button></div>
     <div class="seg" id="act"><button type="button" data-v="1">Active learners</button><button type="button" data-v="0">Everyone</button></div>
-    <div class="srch" id="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input id="q" placeholder="Search by name, mobile number or Student ID" autocomplete="off" spellcheck="false"><button type="button" class="clr" id="qclr" aria-label="Clear the search">✕</button></div>
     <div class="pwrap"><button type="button" class="pick" id="tp"><small>Teacher</small><span id="tpn">Everyone</span><span class="x" id="tpx" title="Show every teacher">✕</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd" id="dd" hidden></div></div>
+      </div>
+      <div class="three"><div class="grp"><small>Age group</small><div class="chips" id="gAge"></div></div><div class="grp"><small>Course</small><div class="chips" id="gCourse"></div></div><div class="grp"><small>Course level</small><div class="chips" id="gLevel"></div></div></div>
+    </div>
+  </section>
+  <div class="srow">
+    <div class="srch" id="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input id="q" placeholder="Search by name, mobile number or Student ID" autocomplete="off" spellcheck="false"><button type="button" class="clr" id="qclr" aria-label="Clear the search">✕</button></div>
   </div>
   <div class="tsum" id="tsum" hidden></div>
   <p class="cap" id="cap"></p>
@@ -128,7 +167,7 @@ mark{background:none;color:var(--v);font-weight:700}
   const LIVE={active:1,due:1};
   const PAGE=100;
 
-  let D=null, ROWS=[], centre=ls('artium_sl_centre')||'All', tab=ls('artium_sl_tab')||'all', act=ls('artium_sl_act')!==0, teacher='', q='', shown=PAGE;
+  let D=null, ROWS=[], centre=ls('artium_sl_centre')||'All', tab=ls('artium_sl_tab')||'all', act=ls('artium_sl_act')!==0, teacher='', q='', shown=PAGE, ages=new Set(), courses=new Set(), levels=new Set(), open=ls('artium_sl_open')!==0;
 
   function load(){
     $('dot').className='loading'; $('updated').textContent='Loading.';
@@ -181,6 +220,34 @@ mark{background:none;color:var(--v);font-weight:700}
   document.addEventListener('click',e=>{ if(!e.target.closest('.pwrap')) $('dd').hidden=true; });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') $('dd').hidden=true; });
 
+
+  // ── the filter box: centre, entry, active, teacher, age group, course and course level ──
+  const ORD=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
+  function chipsOf(id,key,set,rows,ok){
+    // counts for each value, with the other two groups applied but not this one
+    const m=new Map(); rows.filter(ok).forEach(r=>{ const v=String(r[key]||'').trim(); if(v) m.set(v,(m.get(v)||0)+1); });
+    set.forEach(v=>{ if(!m.has(v)) m.set(v,0); });
+    const el=$(id), vals=[...m.keys()].sort(ORD);
+    el.innerHTML=vals.length?vals.map(v=>'<button type="button" class="chip" data-v="'+esc(v)+'" aria-pressed="'+set.has(v)+'">'+esc(v)+'<b>'+m.get(v).toLocaleString('en-IN')+'</b></button>').join(''):'<span class="none">Nothing to pick here.</span>';
+  }
+  function drawFilters(rows,fa,fc,fl,L,what,where){
+    chipsOf('gAge','age',ages,rows,r=>fc(r)&&fl(r));
+    chipsOf('gCourse','course',courses,rows,r=>fa(r)&&fl(r));
+    chipsOf('gLevel','lv',levels,rows,r=>fa(r)&&fc(r));
+    const cName=centre==='All'?'All centres':centre, tName=tab==='fs'?'Fresh Sales':tab==='rn'?'Renewals':'All entries';
+    const picks=[cName,tName,act?'Active learners':'Everyone'].concat(teacher?[teacher]:[],[...ages],[...courses],[...levels]);
+    $('fsum').innerHTML=picks.map(x=>'<span>'+esc(x)+'</span>').join('');
+    $('fcnt').innerHTML='<b>'+L.length.toLocaleString('en-IN')+'</b> '+what;
+    $('fclr').hidden=!(teacher||ages.size||courses.size||levels.size);
+    $('fp').classList.toggle('shut',!open); $('fh').setAttribute('aria-expanded',open);
+  }
+  function toggleBox(){ open=!open; ls('artium_sl_open',open?1:0); $('fp').classList.toggle('shut',!open); $('fh').setAttribute('aria-expanded',open); }
+  $('fh').addEventListener('click',e=>{ if(e.target.closest('#fclr')) return; toggleBox(); });
+  $('fh').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target===$('fh')){ e.preventDefault(); toggleBox(); } });
+  $('fclr').addEventListener('click',e=>{ e.stopPropagation(); teacher=''; ages.clear(); courses.clear(); levels.clear(); shown=PAGE; draw(); });
+  [['gAge',ages],['gCourse',courses],['gLevel',levels]].forEach(([id,set])=>$(id).addEventListener('click',e=>{
+    const b=e.target.closest('.chip'); if(!b) return; const v=b.dataset.v; set.has(v)?set.delete(v):set.add(v); shown=PAGE; draw(); }));
+
   // ── search: name, mobile number or Student ID ──
   function matcher(){
     const ql=q.toLowerCase().replace(/\s+/g,' ').trim(), qn=ql.replace(/\s/g,''), qd=digits(q), letters=/[a-z]/.test(ql), idLike=/\d/.test(ql);
@@ -207,7 +274,9 @@ mark{background:none;color:var(--v);font-weight:700}
     $('tp').classList.toggle('on',!!teacher); $('tpn').textContent=teacher||'Everyone';
 
     // everything but the entry toggle and the search, for the counts on the toggle
-    const base=ROWS.filter(r=>(centre==='All'||r.c===centre)&&(!act||(r.last&&LIVE[r.s]))&&(!teacher||r.t===teacher));
+    const pre=ROWS.filter(r=>(centre==='All'||r.c===centre)&&(!act||(r.last&&LIVE[r.s]))&&(!teacher||r.t===teacher));
+    const fa=r=>!ages.size||ages.has(r.age), fc=r=>!courses.size||courses.has(r.course), fl=r=>!levels.size||levels.has(r.lv);
+    const base=pre.filter(r=>fa(r)&&fc(r)&&fl(r));
     const cnt={fs:base.filter(r=>r.k==='fs').length,rn:base.filter(r=>r.k==='rn').length,all:base.length};
     document.querySelectorAll('#tab button').forEach(b=>b.querySelector('b').textContent=cnt[b.dataset.v].toLocaleString('en-IN'));
     let L=base.filter(r=>tab==='all'||r.k===tab);
@@ -246,6 +315,7 @@ mark{background:none;color:var(--v);font-weight:700}
     }).join('');
     $('t').innerHTML=L.length?head+'<tbody>'+body+'</tbody>':'<tbody><tr><td class="empty" colspan="20">'+(M?'No student matches that. Try part of the name, the last few digits of the mobile number, or the Student ID.':'There is nobody to show here with these choices.')+'</td></tr></tbody>';
     VIEW=L;
+    drawFilters(pre.filter(r=>tab==='all'||r.k===tab),fa,fc,fl,L,what,where);
     $('fr').innerHTML=L.length>shown?'<button type="button" class="more" id="more">Show '+Math.min(PAGE,L.length-shown)+' more</button>':'Scroll sideways for more columns. →';
   }
   let VIEW=[];
