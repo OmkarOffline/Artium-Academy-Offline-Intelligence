@@ -231,7 +231,7 @@ function render(){
   const sw=$('#sw');sw.setAttribute('aria-pressed',VIEW==='cus');
   sw.innerHTML='<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg>'+(VIEW==='cus'?'Catalog view':'Switch to catalog');
   $('#badge').hidden=VIEW==='cus';$('#badge').textContent='Internal only. Do not show customers';
-  try{parent.document.documentElement.classList.toggle('cat-mode',VIEW==='cus');}catch(e){}
+  if(!CATONLY){try{parent.document.documentElement.classList.toggle('cat-mode',VIEW==='cus');}catch(e){}}
   $('#sub').className=VIEW==='int'?'sub':'assure';
   $('#sub').innerHTML=VIEW==='int'?'Pricing 2026-27. Every figure, for the team only.':'<i><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg></i><span><b>100% genuine Yamaha instruments.</b> Procured directly from Yamaha’s official distributor, always from the latest production batch.</span>';
   pills();
@@ -241,7 +241,8 @@ function render(){
   if(typeof v==='string')out.innerHTML=v;else out.appendChild(v);
   out.querySelectorAll('.th[data-k]').forEach(b=>{if(!b.classList.contains('none'))b.onclick=()=>openLb(ROWS[+b.dataset.k].model,0);});
 }
-const setView=v=>{VIEW=v;try{sessionStorage.setItem('instrView',v);}catch(e){}render();};
+let CATONLY=false;
+const setView=v=>{if(CATONLY)v='cus';VIEW=v;try{sessionStorage.setItem('instrView',v);}catch(e){}render();};
 function askInternal(){
   const cf=$('#cf');cf.hidden=false;
   cf.innerHTML='<div class="cfb" role="alertdialog" aria-modal="true"><h3>Switch to the internal view?</h3><p>The internal view shows purchase prices, discounts and margins. Please check that no customer is looking at the screen.</p><div class="cfa"><button class="keep" id="cfk">Stay in catalog view</button><button class="go" id="cfg">Yes, switch to internal view</button></div></div>';
@@ -255,6 +256,7 @@ $('#sw').onclick=()=>{if(VIEW==='int')setView('cus');else askInternal();};
   try{
     const [d,m]=await Promise.all([ArtiumAuth.call('instruments',{}),fetch('instruments/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
     ROWS=(d&&d.rows)||[];MAN=m||{};
+    if(d&&d.catalogOnly){CATONLY=true;VIEW='cus';$('#sw').hidden=true;}   // teachers: the catalog only, no internal view and no switch
   }catch(e){$('#out').innerHTML='<div class="msg">Could not load the prices. '+esc(e&&e.message||'')+'</div>';return;}
   render();
 })();
