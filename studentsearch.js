@@ -317,4 +317,6 @@
     }).catch(()=>{ if(me===ask){ const l=dlg.querySelector('.ssload'); if(l) l.textContent='Could not load this student. Please try again.'; } });
   }
   dlg.addEventListener('click',e=>{ if(e.target.closest('.x')) closeAll(); });
+  // Other pages (Student List) open a student here: window.parent.ArtiumStudent.open({id, nm, c, course, s})
+  window.ArtiumStudent={open:r=>{ document.body.classList.add('ssopen'); openStudent(r); }};
 })();

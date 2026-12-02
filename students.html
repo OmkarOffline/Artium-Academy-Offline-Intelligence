@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student List</title>
+<link rel="icon" type="image/png" sizes="32x32" href="brand/emblem-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="auth.js"></script>
+<style>
+:root{--f:Onest,system-ui,sans-serif;--ink:#01073C;--ink2:#4a4466;--ink3:#6a6488;--ink4:#8a83a6;--v:#4101F7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f);background:#FBFAFF;color:var(--ink2);min-height:100vh}
+.clouds{position:absolute;inset:0 0 auto 0;height:520px;pointer-events:none;overflow:hidden}
+.clouds i{position:absolute;border-radius:50%;filter:blur(70px)}
+.clouds .k1{width:640px;height:640px;left:-160px;top:-340px;background:#F1B6FA;opacity:.6}
+.clouds .k2{width:600px;height:600px;right:-140px;top:-300px;background:#9BB6FF;opacity:.55}
+.clouds .k3{width:480px;height:480px;right:30%;top:-120px;background:#FFC9B0;opacity:.4}
+.page{position:relative;padding:40px 44px 60px;max-width:1520px;margin:0 auto}
+.eyebrow{font:700 12px/18px var(--f);letter-spacing:1.68px;text-transform:uppercase;color:#6A6488}
+h1{font:800 50px/1.06 var(--f);letter-spacing:-1.6px;background:linear-gradient(90deg,#4101F7 0%,#6601FD 35%,#DD30B1 75%,#F1B6FA 100%);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;padding-bottom:4px}
+.sub{font:400 17px/26px var(--f);color:#4A4466;margin-top:2px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.upd{font:500 13px var(--f);color:#6A6488;display:flex;align-items:center;gap:8px}
+.upd i{width:8px;height:8px;border-radius:50%;background:#3DDC97}.upd i.loading{background:#F5906F}.upd i.error{background:#B42318}
+.ctog{display:inline-flex;gap:4px;background:#EFEAF9;border-radius:22px;padding:6px;margin-top:22px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.ctog::-webkit-scrollbar{display:none}
+.ct{position:relative;display:flex;flex-direction:column;gap:4px;border:0;background:none;border-radius:17px;padding:10px 22px 12px;text-align:left;font-family:var(--f);cursor:pointer;white-space:nowrap}
+.ct:hover{background:rgba(255,255,255,.55)}
+.ct small{font:700 9.5px/1 var(--f);letter-spacing:.14em;text-transform:uppercase;color:#6A6488}
+.ct span{font:700 15px/1.2 var(--f);color:var(--ink)}
+.ct[aria-pressed="true"]{background:#fff;box-shadow:0 1px 2px rgba(1,7,60,.06),0 14px 30px -18px rgba(201,80,42,.55)}
+.ct[aria-pressed="true"] small{color:#A8431E}
+.ct[aria-pressed="true"]::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#C9502A,#F5906F)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:20px}
+.seg{display:inline-flex;background:#EFEAF9;border-radius:16px;padding:5px;gap:4px}
+.seg button{border:0;background:none;border-radius:12px;padding:9px 15px;font:600 14px var(--f);color:#4A4466;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(1,7,60,.06),0 10px 22px -14px rgba(201,80,42,.6)}
+.seg button b{font:700 12px var(--f);color:var(--ink4);margin-left:6px}
+.seg button[aria-pressed="true"] b{color:#A8431E}
+.srch{flex:1;min-width:260px;display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;background:#fff;border-radius:16px;box-shadow:0 0 0 1.5px #E6DEFB,0 12px 26px -20px rgba(65,1,247,.5)}
+.srch:focus-within{box-shadow:0 0 0 2px var(--v)}
+.srch svg{width:19px;height:19px;color:var(--v);flex:none}
+.srch input{flex:1;min-width:0;border:0;outline:0;font:600 15px var(--f);color:var(--ink);background:none}
+.srch input::placeholder{color:#B3ACCB;font-weight:500}
+.srch .clr{display:none;border:0;background:#F1EAFE;color:var(--v);width:24px;height:24px;border-radius:50%;font:700 12px var(--f);cursor:pointer}
+.srch.has .clr{display:grid;place-items:center}
+.pwrap{position:relative}
+.pick{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px 0 16px;background:#fff;border:0;border-radius:16px;box-shadow:0 0 0 1.5px #E6DEFB;font:600 14px var(--f);color:var(--ink);white-space:nowrap;cursor:pointer}
+.pick small{font:600 12.5px var(--f);color:var(--ink4)}
+.pick svg{width:16px;height:16px;color:var(--ink4)}
+.pick.on{box-shadow:0 0 0 2px var(--v);background:#F7F3FF}
+.pick .x{display:none;place-items:center;width:22px;height:22px;border-radius:50%;background:#EDE5FF;color:var(--v);font:700 12px var(--f)}
+.pick.on .x{display:grid}
+.dd{position:absolute;right:0;top:56px;z-index:20;width:320px;max-height:420px;overflow:auto;background:#fff;border-radius:20px;box-shadow:0 0 0 1.5px #E6DEFB,0 30px 60px -24px rgba(1,7,60,.45);padding:8px}
+.dd[hidden]{display:none}
+.dd .dh{padding:12px 12px 6px;font:800 10.5px var(--f);letter-spacing:.16em;text-transform:uppercase;color:var(--ink4)}
+.dd button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:0;background:none;border-radius:12px;font:600 14.5px var(--f);color:var(--ink);cursor:pointer;text-align:left}
+.dd button:hover{background:#FAF8FF}
+.dd button small{font:600 12.5px var(--f);color:var(--ink4);white-space:nowrap}
+.dd button.on{background:#F4EEFF;color:var(--v)}
+.dd .sep{height:1.5px;background:#F1ECFB;margin:4px 8px}
+.dd .none{padding:10px 12px;font:500 13.5px var(--f);color:var(--ink4)}
+.tsum{display:flex;align-items:center;gap:26px;margin-top:20px;padding:20px 26px;border-radius:24px;background:rgba(255,255,255,.92);box-shadow:0 2px 4px rgba(1,7,60,.04),0 34px 60px -40px rgba(65,1,247,.45)}
+.tsum[hidden]{display:none}
+.tsum .who b{display:block;font:800 24px var(--f);letter-spacing:-.6px;color:var(--ink)}
+.tsum .who span{font:500 14px var(--f);color:var(--ink3)}
+.tsum .st{margin-left:auto;border-radius:16px;background:#F8F5FF;padding:12px 18px;min-width:140px}
+.tsum .st small{display:block;font:600 12.5px var(--f);color:var(--ink4)}
+.tsum .st b{display:block;font:800 26px/1.15 var(--f);color:var(--ink)}
+.cap{margin:22px 4px 12px;font:500 14px var(--f);color:#4A4466}
+.cap b{color:var(--ink)}
+.card{border-radius:26px;background:#fff;box-shadow:0 1px 2px rgba(1,7,60,.05),0 40px 80px -50px rgba(1,7,60,.35);overflow:hidden}
+.scroll{overflow:auto;max-height:calc(100vh - 120px)}
+table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+th,td{padding:13px 16px;text-align:left;white-space:nowrap;border-bottom:1px solid #F1EDF9;font:500 14px var(--f);color:var(--ink2)}
+th{position:sticky;top:0;background:#FAF8FF;font:700 11px var(--f);letter-spacing:.1em;text-transform:uppercase;color:#6A6488;border-bottom:1px solid #DCD5EE;z-index:1}
+th.c1,td.c1{position:sticky;left:0;background:#fff;z-index:2;box-shadow:1px 0 0 #EEE9F8}
+th.c1{background:#FAF8FF;z-index:3}
+td.c1{font:700 14.5px var(--f);color:var(--ink);max-width:260px;overflow:hidden;text-overflow:ellipsis}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:#FBF9FF}
+td.num,th.num{text-align:right}
+td.mut{color:#B3ACCB}
+mark{background:none;color:var(--v);font-weight:700}
+.pst{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:5px 11px;font:600 12.5px var(--f);background:#fff;color:#4a4466;box-shadow:0 0 0 1.5px #E6DEFB}
+.pst i{width:8px;height:8px;border-radius:50%;background:#3DDC97}
+.pst.due i{background:#F5B83D}.pst.wnr i,.pst.refund i{background:#E5484D}.pst.past i{background:#B9B3CC}.pst.renewed i{background:#8F6BF8}
+.tag{display:inline-block;padding:4px 10px;border-radius:999px;background:#EEE8FE;color:#4101F7;font:700 12px var(--f)}
+.tag.rn{background:#FFF1EA;color:#A8431E}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;background:#FDFCFF;font:500 13px var(--f);color:var(--ink4);border-top:1px solid #F1EDF9}
+.more{border:0;background:#F1EAFE;color:var(--v);font:700 13.5px var(--f);padding:9px 16px;border-radius:12px;cursor:pointer}
+.empty{padding:50px 20px;text-align:center;font:500 15px/1.6 var(--f);color:var(--ink3)}
+@media (max-width:760px){.page{padding:22px 16px 48px}h1{font-size:38px}.srch{min-width:100%}.tsum{flex-wrap:wrap}.tsum .st{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="clouds"><i class="k1"></i><i class="k2"></i><i class="k3"></i></div>
+<div class="page">
+  <div class="head">
+    <div><div class="eyebrow" id="eyebrow">All centres</div><h1>Student List</h1><div class="sub">Every learner from Fresh Sales and Renewals, in one list.</div></div>
+    <div class="upd"><i class="loading" id="dot"></i><span id="updated">Loading.</span></div>
+  </div>
+  <nav class="ctog" id="ctog" aria-label="Centre"></nav>
+  <div class="bar">
+    <div class="seg" id="tab"><button type="button" data-v="fs">Fresh Sales<b></b></button><button type="button" data-v="rn">Renewals<b></b></button><button type="button" data-v="all">All<b></b></button></div>
+    <div class="seg" id="act"><button type="button" data-v="1">Active learners</button><button type="button" data-v="0">Everyone</button></div>
+    <div class="srch" id="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input id="q" placeholder="Search by name, mobile number or Student ID" autocomplete="off" spellcheck="false"><button type="button" class="clr" id="qclr" aria-label="Clear the search">✕</button></div>
+    <div class="pwrap"><button type="button" class="pick" id="tp"><small>Teacher</small><span id="tpn">Everyone</span><span class="x" id="tpx" title="Show every teacher">✕</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd" id="dd" hidden></div></div>
+  </div>
+  <div class="tsum" id="tsum" hidden></div>
+  <p class="cap" id="cap"></p>
+  <div class="card"><div class="scroll" id="sc"><table id="t"></table></div><div class="foot"><span>Click a student to see everything about them.</span><span id="fr">Scroll sideways for more columns. →</span></div></div>
+</div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const ls=(k,v)=>{ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)||'null'); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } };
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const digits=s=>String(s||'').replace(/\D/g,'');
+  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const fd=n=>n&&MON[Math.floor(n/100)%100-1]?String(n%100).padStart(2,'0')+' '+MON[Math.floor(n/100)%100-1]+' '+Math.floor(n/10000):'';
+  const money=a=>a?'₹'+Math.round(a).toLocaleString('en-IN'):'';
+  const phone=p=>{ const d=digits(p); return d.length===10?d.slice(0,5)+' '+d.slice(5):String(p||''); };
+  const ST={active:'Active',due:'Renewal due',wnr:'Will not renew',refund:'Refunded',past:'Ended',renewed:'Renewed'};
+  const LIVE={active:1,due:1};
+  const PAGE=100;
+
+  let D=null, ROWS=[], centre=ls('artium_sl_centre')||'All', tab=ls('artium_sl_tab')||'all', act=ls('artium_sl_act')!==0, teacher='', q='', shown=PAGE;
+
+  function load(){
+    $('dot').className='loading'; $('updated').textContent='Loading.';
+    return ArtiumAuth.call('studentList',{}).then(j=>{
+      if(!j||j.error) throw new Error(j&&j.error||'No reply');
+      D=j;
+      ROWS=j.rows.map(r=>({id:r[0],nm:r[1],course:r[2],lv:r[3],t:r[4],k:r[5],d:r[6],m:r[7],end:r[8],s:r[9],ph:r[10],age:r[11],g:r[12],a:r[13],src:r[14],pm:r[15],ts:r[16],area:r[17],fc:r[18],c:r[19],last:r[20],
+        lnm:String(r[1]||'').toLowerCase(),lid:String(r[0]||'').toLowerCase(),did:digits(r[0]),dph:digits(r[10])}));
+      ROWS.sort((a,b)=>b.d-a.d||a.nm.localeCompare(b.nm));
+      if(centre!=='All'&&!j.centres.some(c=>c.name===centre)) centre='All';
+      $('dot').className=''; $('updated').textContent='Updated just now.';
+      drawCentres(); draw();
+    }).catch(e=>{ $('dot').className='error'; $('updated').textContent='Could not load the students.'; $('cap').textContent='The students could not be loaded. Please press refresh to try again.'; });
+  }
+  window.artiumRefresh=()=>load();
+
+  // ── the centre toggle, as on Daily Tracker ──
+  function drawCentres(){
+    $('ctog').innerHTML='<button type="button" class="ct" data-c="All"><small>Everywhere</small><span>All centres</span></button>'+
+      D.centres.map(c=>'<button type="button" class="ct" data-c="'+esc(c.name)+'"><small>'+esc(c.city)+'</small><span>'+esc(c.name)+'</span></button>').join('');
+  }
+  $('ctog').addEventListener('click',e=>{ const b=e.target.closest('.ct'); if(!b) return; centre=b.dataset.c; ls('artium_sl_centre',centre);
+    if(teacher&&!teachersHere().some(t=>t.name===teacher)) teacher=''; shown=PAGE; draw(); });
+  $('tab').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; tab=b.dataset.v; ls('artium_sl_tab',tab); shown=PAGE; draw(); });
+  $('act').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; act=b.dataset.v==='1'; ls('artium_sl_act',act?1:0); shown=PAGE; draw(); });
+  $('q').addEventListener('input',()=>{ q=$('q').value; shown=PAGE; draw(); });
+  $('qclr').addEventListener('click',()=>{ $('q').value=''; q=''; shown=PAGE; draw(); $('q').focus(); });
+
+  // ── the teacher picker: only the teachers of the chosen centre (Offline Team tab) ──
+  const inCentre=(t,c)=>String(t.centre||'').toLowerCase().includes(c.toLowerCase());
+  function teachersHere(){
+    const T=(D?D.teachers:[]).filter(t=>centre==='All'||inCentre(t,centre));
+    return T.sort((a,b)=>a.name.localeCompare(b.name));
+  }
+  const activeOf=name=>ROWS.filter(r=>r.last&&LIVE[r.s]&&r.t===name&&(centre==='All'||r.c===centre)).length;
+  function drawPicker(){
+    const T=teachersHere(), total=ROWS.filter(r=>r.last&&LIVE[r.s]&&(centre==='All'||r.c===centre)).length;
+    const opt=t=>'<button type="button" data-t="'+esc(t.name)+'"'+(t.name===teacher?' class="on"':'')+'>'+esc(t.name)+'<small>'+(t.course?esc(t.course)+' · ':'')+activeOf(t.name)+' active</small></button>';
+    let h='<button type="button" data-t=""'+(!teacher?' class="on"':'')+'>Everyone<small>'+total+' active</small></button><div class="sep"></div>';
+    if(!T.length) h+='<div class="none">No teachers are listed for this centre on the Offline Team tab.</div>';
+    else if(centre!=='All') h+='<div class="dh">'+esc(centre)+' teachers</div>'+T.map(opt).join('');
+    else D.centres.forEach(c=>{ const L=T.filter(t=>inCentre(t,c.name)); if(L.length) h+='<div class="dh">'+esc(c.name)+'</div>'+L.map(opt).join(''); });
+    $('dd').innerHTML=h;
+  }
+  $('tp').addEventListener('click',e=>{
+    if(e.target.closest('#tpx')){ teacher=''; $('dd').hidden=true; shown=PAGE; draw(); return; }
+    if(!D) return; drawPicker(); $('dd').hidden=!$('dd').hidden;
+  });
+  $('dd').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; teacher=b.dataset.t; $('dd').hidden=true; shown=PAGE; draw(); });
+  document.addEventListener('click',e=>{ if(!e.target.closest('.pwrap')) $('dd').hidden=true; });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') $('dd').hidden=true; });
+
+  // ── search: name, mobile number or Student ID ──
+  function matcher(){
+    const ql=q.toLowerCase().replace(/\s+/g,' ').trim(), qn=ql.replace(/\s/g,''), qd=digits(q), letters=/[a-z]/.test(ql), idLike=/\d/.test(ql);
+    if(qn.length<2) return null;
+    return r=>{
+      if(idLike&&(r.lid.includes(qn)||(!letters&&qd.length>=3&&r.did.includes(qd)))) return 'id';
+      if(!letters&&qd.length>=3&&r.dph.includes(qd)) return 'ph';
+      if(letters&&!idLike&&r.lnm.includes(ql)) return 'nm';
+      return '';
+    };
+  }
+  function mark(s,needle){ const str=String(s||''), i=str.toLowerCase().indexOf(needle); if(!needle||i<0) return esc(str); return esc(str.slice(0,i))+'<mark>'+esc(str.slice(i,i+needle.length))+'</mark>'+esc(str.slice(i+needle.length)); }
+  function markDigits(s,qd){ const str=String(s||''); if(!qd||!digits(str).includes(qd)) return esc(str); const i=digits(str).indexOf(qd); let out='',k=0,open=false;
+    for(const ch of str){ if(/\d/.test(ch)){ if(k===i){out+='<mark>';open=true;} out+=esc(ch); k++; if(open&&k===i+qd.length){out+='</mark>';open=false;} } else out+=esc(ch); } return out+(open?'</mark>':''); }
+
+  function draw(){
+    if(!D) return;
+    document.querySelectorAll('#ctog .ct').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===centre));
+    document.querySelectorAll('#tab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tab));
+    document.querySelectorAll('#act button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='1')===act));
+    const cInfo=D.centres.find(c=>c.name===centre);
+    $('eyebrow').textContent=centre==='All'?'All centres':centre+(cInfo&&cInfo.city?' · '+cInfo.city:'');
+    $('srch').classList.toggle('has',!!q);
+    $('tp').classList.toggle('on',!!teacher); $('tpn').textContent=teacher||'Everyone';
+
+    // everything but the entry toggle and the search, for the counts on the toggle
+    const base=ROWS.filter(r=>(centre==='All'||r.c===centre)&&(!act||(r.last&&LIVE[r.s]))&&(!teacher||r.t===teacher));
+    const cnt={fs:base.filter(r=>r.k==='fs').length,rn:base.filter(r=>r.k==='rn').length,all:base.length};
+    document.querySelectorAll('#tab button').forEach(b=>b.querySelector('b').textContent=cnt[b.dataset.v].toLocaleString('en-IN'));
+    let L=base.filter(r=>tab==='all'||r.k===tab);
+    const M=matcher(), hit={};
+    if(M) L=L.filter(r=>{ const by=M(r); if(by) hit[r.id+'|'+r.d+'|'+r.k]=by; return !!by; });
+
+    // the teacher card
+    if(teacher){
+      const T=(D.teachers.find(t=>t.name===teacher)||{});
+      $('tsum').hidden=false;
+      $('tsum').innerHTML='<div class="who"><b>'+esc(teacher)+'</b><span>'+(T.course?esc(T.course)+' teacher':'Teacher')+(centre!=='All'?' at '+esc(centre):'')+'.</span></div><div class="st"><small>Active learners</small><b>'+activeOf(teacher)+'</b></div>';
+    } else $('tsum').hidden=true;
+
+    // the caption
+    const what=act?(L.length===1?'active learner':'active learners'):(L.length===1?'entry':'entries');
+    const where=teacher?' with '+esc(teacher):(centre==='All'?' across all centres':' at '+esc(centre));
+    const kind=tab==='fs'?' from Fresh Sales':tab==='rn'?' from Renewals':'';
+    const n=L.length.toLocaleString('en-IN');
+    $('cap').innerHTML=!L.length?(M?'No student matches that.':'There is nobody to show here.'):
+      '<b>'+n+' '+what+'</b>'+kind+where+(M?' match the search':'')+'. '+(L.length>shown?'Showing 1 to '+shown+', newest first.':'Newest first.');
+    $('cap').innerHTML=$('cap').innerHTML.replace(/\.\. /g,'. ');
+
+    // the table
+    const all=centre==='All';
+    const ql=q.toLowerCase().trim(), qn=ql.replace(/\s/g,''), qd=digits(q);
+    const head='<thead><tr><th class="c1">Student</th><th>Student ID</th><th>Course</th><th>Level</th><th>Teacher</th>'+(all?'<th>Centre</th>':'')+'<th>Entry</th><th>Date</th><th class="num">Months</th><th>Ends on</th><th>Status</th><th>Mobile</th><th>Age group</th><th>Gender</th><th class="num">Fees</th><th>Type of sale</th><th>Payment mode</th><th>Source</th><th>Area</th><th>First class</th></tr></thead>';
+    const td=(v,cls)=>'<td'+(cls?' class="'+cls+'"':'')+'>'+(v===''||v==null?'<span style="color:#C9C3DC">—</span>':v)+'</td>';
+    const body=L.slice(0,shown).map((r,i)=>{
+      const by=hit[r.id+'|'+r.d+'|'+r.k];
+      return '<tr data-i="'+i+'">'+
+        '<td class="c1" title="'+esc(r.nm)+'">'+(by==='nm'?mark(r.nm,ql):esc(r.nm))+'</td>'+
+        td(by==='id'?(r.lid.includes(qn)?mark(r.id,qn):markDigits(r.id,qd)):esc(r.id))+td(esc(r.course))+td(esc(r.lv))+td(esc(r.t))+(all?td(esc(r.c)):'')+
+        td('<span class="tag '+r.k+'">'+(r.k==='fs'?'Fresh Sale':'Renewal')+'</span>')+td(fd(r.d))+td(r.m||'','num')+td(fd(r.end))+
+        td('<span class="pst '+r.s+'"><i></i>'+(ST[r.s]||'')+'</span>')+td(by==='ph'?markDigits(phone(r.ph),qd):esc(phone(r.ph)))+td(esc(r.age))+td(esc(r.g))+td(money(r.a),'num')+
+        td(esc(r.ts))+td(esc(r.pm))+td(esc(r.src))+td(esc(r.area))+td(fd(r.fc))+'</tr>';
+    }).join('');
+    $('t').innerHTML=L.length?head+'<tbody>'+body+'</tbody>':'<tbody><tr><td class="empty" colspan="20">'+(M?'No student matches that. Try part of the name, the last few digits of the mobile number, or the Student ID.':'There is nobody to show here with these choices.')+'</td></tr></tbody>';
+    VIEW=L;
+    $('fr').innerHTML=L.length>shown?'<button type="button" class="more" id="more">Show '+Math.min(PAGE,L.length-shown)+' more</button>':'Scroll sideways for more columns. →';
+  }
+  let VIEW=[];
+  document.addEventListener('click',e=>{ if(e.target.id==='more'){ shown+=PAGE; draw(); } });
+  $('t').addEventListener('click',e=>{
+    const tr=e.target.closest('tbody tr[data-i]'); if(!tr) return;
+    const r=VIEW[+tr.dataset.i]; if(!r) return;
+    const P=window.parent;
+    if(P&&P.ArtiumStudent) P.ArtiumStudent.open({id:r.id,nm:r.nm,c:r.c,course:r.course,s:r.last?r.s:'active'});
+  });
+
+  if(window.ArtiumAuth) load();
+})();
+</script>
+</body>
+</html>
