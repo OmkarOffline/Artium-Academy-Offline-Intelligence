@@ -17,6 +17,8 @@
   const withRce=p=>p.includes('teachers')?p.concat(['churn','cohort'].filter(x=>!p.includes(x))):p;
   const PAGE_OF={'start.html':'start','home.html':'home','daily.html':'daily','pipeline.html':'pipeline','renewperf.html':'renewperf','admissions.html':'admissions','targets.html':'targets','dfd.html':'centres','dashboard.html':'dashboard','performance.html':'performance','mom.html':'mom','review.html':'review','execs.html':'execs','learners.html':'learners','students.html':'students','renewals.html':'renewals','tch.html':'tch','teachers.html':'teachers','rce.html':'rce','churn.html':'churn','cohort.html':'cohort','instruments.html':'instruments','exams.html':'exams','courses.html':'courses','stats.html':'stats','analysis.html':'analysis','focus.html':'focus','calendar.html':'calendar','planner.html':'planner','goals.html':'goals','checkins.html':'checkins','loose.html':'loose','collections.html':'collections','updates.html':'updates','spotlight.html':'spotlight','texp.html':'texp','culture.html':'culture'};
 
+  /* Month picker: click any month name between ‹ › to pick a month from a grid (monthpick.js) */
+  try{ if(!document.querySelector('script[src*="monthpick.js"]')){ const s=document.createElement('script');s.src='monthpick.js?v=1';(document.head||document.documentElement).appendChild(s); } }catch(e){}
   /* Phones: every page loads the shared phone stylesheet */
   try{ if(!document.querySelector('link[href*="mobile.css"]')){ const l=document.createElement('link');l.rel='stylesheet';l.href='mobile.css?v=1';(document.head||document.documentElement).appendChild(l); } }catch(e){}
   /* ── Inside the landing page: borrow its sign-in ── */
