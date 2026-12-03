@@ -245,6 +245,7 @@
     <iframe id="frame-culture" data-src="culture.html" title="Artium Class Culture" hidden></iframe>
     <iframe id="frame-centres" data-src="dfd.html" title="Offline Centres" hidden></iframe>
     <iframe id="frame-mom" data-src="mom.html" title="Month on Month Dashboard" hidden></iframe>
+    <iframe id="frame-tch" data-src="tch.html" title="Teachers" hidden></iframe>
     <iframe id="frame-teachers" data-src="teachers.html" title="Teacher Performance" hidden></iframe>
     <iframe id="frame-courses" data-src="courses.html" title="Course Performance" hidden></iframe>
     <iframe id="frame-learners" data-src="learners.html" title="Monthly Active Learners" hidden></iframe>
@@ -302,6 +303,7 @@
      </div>
      <div class="nav-g">
       <button type="button" class="nav-t">Teachers<span class="cnt"></span><svg class="ch" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="tab" role="tab" data-tab="tch" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>Teachers</button>
       <button class="tab" role="tab" data-tab="renewperf" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/><path d="M10 8l1.5 1.5L14 7"/></svg>My Performance</button>
       <button class="tab" role="tab" data-tab="culture" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Artium Class Culture</button>
      </div>
@@ -373,6 +375,7 @@
     if(location.hash.slice(1).split("&")[0] !== name) history.replaceState(null, "", "#" + name + extra);
     const qm = extra.match(/q=(\w+)/);
     if(name === "renewals" && qm){ try{ sessionStorage.setItem("artium_rn_open", qm[1]); const f = document.getElementById("frame-renewals"); if(f.contentWindow && f.contentWindow.artiumOpenSub) f.contentWindow.artiumOpenSub(qm[1]); }catch(e){} }
+    if(name === "tch" && qm){ try{ sessionStorage.setItem("artium_tc_open", qm[1]); const f = document.getElementById("frame-tch"); if(f.contentWindow && f.contentWindow.artiumOpenSub) f.contentWindow.artiumOpenSub(qm[1]); }catch(e){} }
     const gm = extra.match(/g=(\w+)/);
     if(name === "goals" && gm){ try{ sessionStorage.setItem("artium_open_goal", gm[1]); const f = document.getElementById("frame-goals"); if(f.contentWindow && f.contentWindow.openGoal) f.contentWindow.openGoal(gm[1]); }catch(e){} }
     const im = extra.match(/i=(\w+)/);
