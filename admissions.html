@@ -243,6 +243,9 @@
   .ach span{min-width:22px;height:22px;border-radius:999px;background:#7A5A22;color:#fff;font:700 11.5px/22px var(--body);text-align:center;padding:0 6px}
   .ach:hover{border-color:#E2BE73}.ach.on{background:#7A5A22;border-color:#7A5A22;color:#fff}.ach.on span{background:#fff;color:#7A5A22}
   @media (max-width:1000px){.kvs{grid-template-columns:repeat(2,1fr);gap:14px}.kv{border:0;padding:0}.two{grid-template-columns:1fr}.two .blk+.blk{border-left:0;border-top:1px solid var(--line)}.tat2{grid-template-columns:1fr;gap:12px}.tat2>div:not(.bt){border:0;padding:0}}
+  td.tmk{min-width:140px;max-width:240px}.tmp{display:inline-block;padding:3px 10px;border-radius:99px;font:700 12px var(--body)}.tmp.hi{background:#E3E8FB;color:#3D52C4}.tmp.me{background:#EEE6FD;color:#6A3FE0}.tmp.lo{background:#FBE3F3;color:#B3208A}.tmp.no{background:#F4F1FB;color:#8A85A8;font-weight:600}
+  .tmk .nw{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#DD30B1;color:#fff;font:800 10px var(--body);letter-spacing:.04em;vertical-align:middle}
+  .tmk small{display:block;margin-top:4px;font-size:12px;line-height:1.4;color:var(--muted);white-space:normal}
   .nt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:240px;white-space:normal}
   .tiles.t4{grid-template-columns:repeat(4,1fr)}
   @media (max-width:1200px){.tiles.t4{grid-template-columns:repeat(2,1fr)}}
@@ -423,6 +426,21 @@ const STATES=[['all','All'],['wait','Yet to pay','#B3AFBB'],['late','Overdue','#
 const FV={age:'',teacher:'',course:'',src:''};
 const FL=[['age','All ages'],['teacher','All demo teachers'],['course','All courses'],['src','All lead sources']];
 const AGE_ORDER=['0 to 5','6 to 12','13 to 21','22 to 30','31 to 40','40+'];
+/* Teacher marks: each visitor's probability of joining, marked by their demo teacher on Teachers → Demo Performance */
+let TM={ok:false,cur:{},hist:{},seen:0};
+const tnm=s=>String(s||'').replace(/\s+/g,' ').trim().toLowerCase();
+function tmApply(){if(!TM.ok||!V)return;V.forEach(x=>{const m=TM.cur['d|'+x.centre+'|'+iso(x.date)+'|'+tnm(x.name)]||null;x.tm=m;x.tprob=m?m.p:'Not marked';});}
+async function loadTm(){
+  try{const j=await ArtiumAuth.call('tmarks',{});
+    if(j&&j.cur){TM={ok:true,cur:j.cur||{},hist:j.hist||{},seen:+j.seen||0};if(!FL.some(f=>f[0]==='tprob'))FL.push(['tprob','All teacher probabilities']);tmApply();render();}
+  }catch(e){}
+}
+const TMP={High:'hi',Medium:'me',Low:'lo'};
+const tmWhen=s=>{const d=new Date(s);return isNaN(d)?'':d.getDate()+' '+MON[d.getMonth()]+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});};
+const tmCell=x=>{if(!TM.ok)return'';const m=x.tm;if(!m)return'<td class="tmk"><span class="tmp no">Not marked</span></td>';
+  const H=TM.hist['d|'+x.centre+'|'+iso(x.date)+'|'+tnm(x.name)]||[m],tip=H.map(h=>`${h.p} · ${h.by} · ${tmWhen(h.at)}${h.cm?' · '+h.cm:''}`).join('\n');
+  const nw=!m.mine&&Date.parse(m.at)>TM.seen;
+  return`<td class="tmk" title="${esc(m.t+' · '+tip)}"><span class="tmp ${TMP[m.p]||'me'}">${esc(m.p)}</span>${nw?'<span class="nw">NEW</span>':''}${m.cm?`<small>“${esc(m.cm)}”</small>`:''}</td>`;};
 const passF=x=>Object.keys(FV).every(k=>!FV[k]||x[k]===FV[k]);
 function period(){
   if(mode==='month')return{a:new Date(viewY,viewM,1),b:new Date(viewY,viewM+1,0),label:MONTH_FULL[viewM]+' '+viewY};
@@ -471,14 +489,14 @@ function renderVisits(P,sel){
   document.querySelectorAll('#flt button').forEach(b=>b.onclick=()=>{vshow=b.dataset.s;render();});
   const shown=list.filter(x=>vshow==='all'||st(x)===vshow).sort((a,b)=>b.date-a.date||a.name.localeCompare(b.name));
   document.getElementById('ptitle').innerHTML=`Centre visits <small>${pl(shown.length,'visitor')} · ${cnt('paid')} of ${list.length} converted${list.length?' ('+Math.round(cnt('paid')/list.length*100)+'%)':''}</small>`;
-  const head=['Visited','Visitor','Row',...(sel?[]:['Centre']),'Phone','Course','Lead source','Visit status','Probability','Expected date',{t:'Expected amount',n:1},'Converted'];
+  const head=['Visited','Visitor','Row',...(sel?[]:['Centre']),'Phone','Course','Lead source','Visit status','Probability',...(TM.ok?['Probability (by teacher)']:[]),'Expected date',{t:'Expected amount',n:1},'Converted'];
   let h='<thead><tr>'+head.map(x=>typeof x==='string'?`<th>${x}</th>`:`<th class="n">${x.t}</th>`).join('')+'</tr></thead><tbody>';
   if(!shown.length)h+=`<tr><td colspan="${head.length}" class="empty">No centre visits ${vshow==='all'?'':'like this '}between ${fmtD(P.a)} and ${fmtD(P.b)}${FL.some(([k])=>FV[k])?' with these filters':''}.</td></tr>`;
   shown.forEach(x=>{
     h+=`<tr class="${x.state==='paid'||x.state==='lost'?'done':''}"><td class="date"><b>${WD[x.date.getDay()]}, ${x.date.getDate()} ${MON[x.date.getMonth()]}</b><small>${esc(x.vt)}</small></td>
       <td class="who"><b>${esc(x.name)||'—'}</b><small>${esc(x.age)}</small></td>${RowEdit.cell(x)}${sel?'':`<td><span class="ctr">${esc(x.centre)}</span></td>`}
       <td class="tel">${tel(x.phone)}</td><td>${esc(x.course)||'—'}${x.teacher?`<span class="sub">${esc(x.teacher)}</span>`:''}</td><td>${esc(x.src)||'—'}</td><td>${esc(x.status)||'—'}</td>
-      <td>${x.prob?esc(x.prob):'<span style="color:var(--faint)">—</span>'}</td><td>${fmtD(x.ed)}</td><td class="n amt">${x.ea>0?inr(x.ea):'<span style="color:var(--faint);font-weight:400">—</span>'}</td>
+      <td>${x.prob?esc(x.prob):'<span style="color:var(--faint)">—</span>'}</td>${tmCell(x)}<td>${fmtD(x.ed)}</td><td class="n amt">${x.ea>0?inr(x.ea):'<span style="color:var(--faint);font-weight:400">—</span>'}</td>
       <td>${x.conv?`<span class="st paid"><i></i>Converted</span><span class="sub">${x.cd?fmtD(x.cd):''}${x.act?' · '+inr(x.act):''}</span>`:x.state==='lost'?`<span class="st lost"><i></i>Not joining</span>`:'<span class="st due"><i></i>Not yet</span>'}</td></tr>`;
   });
   document.getElementById('t').innerHTML=h+'</tbody>';
@@ -676,8 +694,9 @@ async function load(){
   render();
   try{
     const j=await ArtiumAuth.call('admissions',{});
-    V=build(j.visits||{},j.fresh||{});
-    RowEdit.start(x=>{if(x)V=build(j.visits||{},j.fresh||{});render();});   // Row, Open row and Edit for every visitor
+    V=build(j.visits||{},j.fresh||{});tmApply();
+    RowEdit.start(x=>{if(x){V=build(j.visits||{},j.fresh||{});tmApply();}render();});   // Row, Open row and Edit for every visitor
+    loadTm();   // teacher marks
     ArtiumAuth.call('targets',{}).then(j=>{if(j&&j.targets){TARGETS=j.targets;render();}}).catch(()=>{});   // monthly targets (Targets page)
     const t=new Date();
     document.getElementById('updated').textContent='Updated '+t.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+' · '+t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
@@ -691,13 +710,13 @@ function drillVisits(items){
   const sel=CENTRES.find(c=>c.name===selCentre),st=x=>x.conv?1:x.state==='lost'?2:0;
   const list=items.slice().sort((a,b)=>st(a)-st(b)||b.date-a.date||String(a.name).localeCompare(String(b.name)));
   if(!list.length)return'<div class="empty" style="padding:18px">No visitors here.</div>';
-  const head=['Visited','Visitor','Row',...(sel?[]:['Centre']),'Phone','Course','Lead source','Visit status','Probability','Expected date',{t:'Expected amount',n:1},'Converted','Notes'];
+  const head=['Visited','Visitor','Row',...(sel?[]:['Centre']),'Phone','Course','Lead source','Visit status','Probability',...(TM.ok?['Probability (by teacher)']:[]),'Expected date',{t:'Expected amount',n:1},'Converted','Notes'];
   let h='<div class="tbl-wrap"><table><thead><tr>'+head.map(x=>typeof x==='string'?`<th>${x}</th>`:`<th class="n">${x.t}</th>`).join('')+'</tr></thead><tbody>';
   list.forEach(x=>{
     h+=`<tr class="${x.state==='paid'||x.state==='lost'?'done':''}"><td class="date"><b>${WD[x.date.getDay()]}, ${x.date.getDate()} ${MON[x.date.getMonth()]}</b><small>${esc(x.vt)}</small></td>
       <td class="who"><b>${esc(x.name)||'—'}</b><small>${esc(x.age)}</small></td>${RowEdit.cell(x)}${sel?'':`<td><span class="ctr">${esc(x.centre)}</span></td>`}
       <td class="tel">${tel(x.phone)}</td><td>${esc(x.course)||'—'}${x.teacher?`<span class="sub">${esc(x.teacher)}</span>`:''}</td><td>${esc(x.src)||'—'}</td><td>${esc(x.status)||'—'}</td>
-      <td>${x.prob?esc(x.prob):'<span style="color:var(--faint)">—</span>'}</td><td>${x.ed?fmtD(x.ed):'<span style="color:var(--faint)">—</span>'}</td><td class="n amt">${x.ea>0?inr(x.ea):'<span style="color:var(--faint);font-weight:400">—</span>'}</td>
+      <td>${x.prob?esc(x.prob):'<span style="color:var(--faint)">—</span>'}</td>${tmCell(x)}<td>${x.ed?fmtD(x.ed):'<span style="color:var(--faint)">—</span>'}</td><td class="n amt">${x.ea>0?inr(x.ea):'<span style="color:var(--faint);font-weight:400">—</span>'}</td>
       <td>${x.conv?`<span class="st paid"><i></i>Converted</span><span class="sub">${x.cd?fmtD(x.cd):''}${x.act?' · '+inr(x.act):''}</span>`:x.state==='lost'?`<span class="st lost"><i></i>Not joining</span>`:'<span class="st due"><i></i>Not yet</span>'}</td>
       <td class="note">${x.note?`<div class="nt" title="${esc(x.note)}">${esc(x.note)}</div>`:'<span style="color:var(--faint)">—</span>'}</td></tr>`;});
   return h+'</tbody></table></div>';

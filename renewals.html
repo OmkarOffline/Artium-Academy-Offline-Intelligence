@@ -271,6 +271,9 @@ table.wk{width:100%;min-width:760px;border-collapse:collapse}
 th.ackh,td.ackc{width:44px;min-width:44px;padding-left:18px;padding-right:0}
 .ackc input,.ackh input{width:17px;height:17px;accent-color:var(--v);cursor:pointer}.ackc input:disabled{opacity:.35;cursor:not-allowed}
 td.agc{min-width:170px;white-space:nowrap}
+td.tmk{min-width:150px;max-width:260px}.tmk .tmp{display:inline-block;padding:3px 10px;border-radius:99px;font:700 12px var(--f)}.tmp.hi{background:#E3E8FB;color:#3D52C4}.tmp.me{background:#EEE6FD;color:#6A3FE0}.tmp.lo{background:#FBE3F3;color:#B3208A}.tmp.no{background:#F4F1FB;color:#8A85A8;font-weight:600}
+.tmk .nw{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#DD30B1;color:#fff;font:800 10px var(--f);letter-spacing:.04em;vertical-align:middle}
+.tmk small{display:block;margin-top:4px;font:500 12px/1.4 var(--f);color:var(--ink4);white-space:normal}
 .agc .ai{display:inline-flex;align-items:center;gap:9px;cursor:default}
 .av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#EDE4FF,#FBE6F3);color:var(--v);font:800 11px var(--f);display:inline-grid;place-items:center;flex:none}
 .agc .an{display:inline-flex;flex-direction:column;line-height:1.25}.agc .an b{font:700 13.5px var(--f);color:var(--ink)}.agc .an small{font:500 11.5px var(--f);color:var(--ink4)}
@@ -798,6 +801,7 @@ function renderPipe(){
   const cOf=x=>LS.kind==='now'?nowCat(x):LS.kind==='paid'?'ren':LS.kind==='pipe'?'pipe':K.cat(x);
   const cols=STDc(x=>statusCell(x,cOf(x),LS.kind==='due'&&K.same(x)),x=>CAT[cOf(x)][0],own);
   if(ASG.ok)cols.splice(1,0,AGCOL);
+  if(TM.ok)cols.splice(ASG.ok?2:1,0,TMCOL);
   if(AMODE&&ASG.can)cols.unshift(ACKCOL);
   const key='pl:'+(isAP()?FO:LT==='pipe'||LT==='paid'?LT:LT+':'+ST+':'+FO);
   const T=ltable(LS.L,cols,key);
@@ -930,7 +934,7 @@ let ASG={ok:false,cur:{},hist:{},roster:[],can:false,centres:[]},ASEL=new Set(),
 const akey=x=>x&&x.id&&x.end?x.id+'|'+iso(x.end):'';
 const leadOf=x=>x.st===undefined&&x.tab==='rn'&&x.prev?(DUEOF.get(x.prev.r)||x.prev):x;
 const agentOf=x=>{const k=akey(leadOf(x));return k&&ASG.cur[k]||null;};
-const fval=(x,k)=>k==='agent'?(agentOf(x)?agentOf(x).agent:'Unassigned'):x[k];
+const fval=(x,k)=>k==='agent'?(agentOf(x)?agentOf(x).agent:'Unassigned'):k==='tprob'?(tmOf(x)?tmOf(x).p:'Not marked'):x[k];
 const rosterOf=em=>ASG.roster.find(a=>a.email===em)||null;
 const inits=nm=>String(nm||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
 const canAsg=x=>!!akey(x)&&x.st!=='paid'&&(ASG.centres||[]).includes(x.centre);
@@ -939,6 +943,21 @@ async function loadAsg(){
     if(j&&j.roster){ASG={ok:true,cur:j.cur||{},hist:j.hist||{},roster:j.roster||[],can:!!j.can,centres:j.centres||[]};if(!FDEF.some(f=>f[0]==='agent'))FDEF.push(['agent','Agent','All agents']);}
   }catch(e){}
 }
+/* ══ Teacher marks: each learner's probability of renewal, marked by their teacher on Teachers → Renewal Performance ══ */
+let TM={ok:false,cur:{},hist:{},seen:0};
+const tmOf=x=>{const k=akey(leadOf(x));return k&&TM.cur['r|'+k]||null;};
+const TMP={High:'hi',Medium:'me',Low:'lo'};
+async function loadTm(){
+  try{const j=await ArtiumAuth.call('tmarks',{});
+    if(j&&j.cur){TM={ok:true,cur:j.cur||{},hist:j.hist||{},seen:+j.seen||0};if(!FDEF.some(f=>f[0]==='tprob'))FDEF.push(['tprob','Probability (by teacher)','All probabilities']);}
+  }catch(e){}
+}
+const tmWhen=s=>{const d=new Date(s);return isNaN(d)?'':d.getDate()+' '+MON[d.getMonth()]+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});};
+const TMCOL=['Probability (by teacher)',x=>{const m=tmOf(x);if(!m)return`<td class="tmk"><span class="tmp no">Not marked</span></td>`;
+  const H=TM.hist['r|'+akey(leadOf(x))]||[],tip=(H.length?H:[m]).map(h=>`${h.p} · ${h.by} · ${tmWhen(h.at)}${h.cm?' · '+h.cm:''}`).join('\n');
+  const nw=!m.mine&&Date.parse(m.at)>TM.seen;
+  return`<td class="tmk" title="${esc(m.t+' · '+tip)}"><span class="tmp ${TMP[m.p]||'me'}">${esc(m.p)}</span>${nw?'<span class="nw">NEW</span>':''}${m.cm?`<small>“${esc(m.cm)}”</small>`:''}<small>${esc(m.t)}</small></td>`;},
+  x=>{const m=tmOf(x);return m?m.p:'Not marked';},'t'];
 const AGCOL=['Agent',x=>{const k=akey(x),a=k&&ASG.cur[k];
   if(!a)return`<td class="agc"><span class="un">Unassigned</span></td>`;
   const r=rosterOf(a.email);
@@ -1225,7 +1244,7 @@ function renderCohort(){
   if(rr){const LS=RCE?K.lists(rr,CL.c):null,all=RCE?LS.all:K.items(rr,CL.c),rn=RCE?LS.rn:all.filter(x=>x.st==='paid'),nr=RCE?LS.nr:all.filter(x=>x.st!=='paid');
     const L=CLT==='ren'?rn:CLT==='not'?nr:all;
     const cols=STDc(x=>statusCell(x,nowCat(x),false),x=>CAT[nowCat(x)][0],[]).map(c=>c[0]==='Package'?['Previous package',c[1],c[2],c[3]]:c);
-    if(ASG.ok)cols.splice(1,0,AGCOL);if(AMODE&&ASG.can)cols.unshift(ACKCOL);
+    if(ASG.ok)cols.splice(1,0,AGCOL);if(TM.ok)cols.splice(ASG.ok?2:1,0,TMCOL);if(AMODE&&ASG.can)cols.unshift(ACKCOL);
     const T=ltable(L.slice().sort((a,b)=>(a.end||0)-(b.end||0)||String(a.name).localeCompare(String(b.name))),cols,'coh');
     ALIST=T.list.filter(canAsg);ALIST.forEach(x=>{AROWS[akey(x)]={id:x.id,name:x.name,centre:x.centre,exp:iso(x.end),had:!!(ASG.cur[akey(x)])};});
     const who=CL.v==='*'?(rows.length?'Total':'Everyone'):CL.v,what=CL.c[0]==='k'?mlab(+CL.c.slice(1))+(RCE?'':' cohort'):colName[CL.c];
@@ -1445,7 +1464,7 @@ async function load(){
     const res=await Promise.all(CENTRES.map(c=>Promise.all([fetchTab(c.name,'Fresh Sales'),fetchTab(c.name,'Renewals')])));
     CENTRES.forEach((c,i)=>{const mine=rows=>rows.filter(x=>!(x[2]||'').trim()||(x[2]||'').trim()===c.name);DATA[c.name]={fs:mine(res[i][0]),rn:mine(res[i][1])};});
     build();loaded=true;
-    if(!load.a){load.a=1;}loadAsg().then(()=>render());
+    if(!load.a){load.a=1;}loadAsg().then(()=>render());loadTm().then(()=>render());
     if(!load.r){load.r=1;try{ArtiumAuth.roster().then(l=>{ROSTER=l||[];TRES={};render();}).catch(()=>{ROSTER=[];});}catch(e){ROSTER=[];}}
     if(!load.t){load.t=1;ArtiumAuth.call('targets',{}).then(j=>{if(j&&j.targets){TARGETS=j.targets;render();}}).catch(()=>{});}
     if(window.RowEdit&&!load.started){load.started=1;RowEdit.start(x=>{if(x){build();}render();});}
