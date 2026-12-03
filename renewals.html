@@ -60,6 +60,28 @@ h1{font:800 50px/1.06 var(--f);letter-spacing:-1.6px;padding-bottom:4px;backgrou
 .pc.soon .ghost.g2{right:112px;top:76px;width:42px;height:42px;border-radius:14px;transform:rotate(-10deg)}
 .pc.soon .sk{border-radius:9px;background:#ECE7F6}
 .pc.soon .chip{background:#EFEAF9;box-shadow:none;color:var(--ink4)}.pc.soon .chip b{background:#C9C2E0}
+/* Landing cards, sleek: one icon tile, a faint outline of the same icon, the title first */
+.cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.pc{height:172px;border-radius:24px;padding:20px 22px;background:#fff;box-shadow:0 0 0 1px #EEE8FB,0 24px 50px -36px rgba(65,1,247,.45);cursor:pointer;font-family:var(--f)}
+.pc::after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#4101F7,#DD30B1);opacity:0;transition:opacity .2s}
+.pc:hover{transform:translateY(-3px);box-shadow:0 0 0 1.5px #D9C9FF,0 30px 60px -30px rgba(65,1,247,.55)}.pc:hover::after{opacity:1}
+.pc .mesh i{filter:blur(40px)}.pc .mesh .m1{width:180px;height:180px;left:auto;right:-70px;top:-80px;background:#F1B6FA;opacity:.45}.pc .mesh .m2{width:160px;height:160px;right:30px;top:-100px;background:#B9C8FF;opacity:.45}
+.pc .wm{position:absolute;right:-14px;top:-12px;width:118px;height:118px;fill:none;stroke:#4101F7;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;opacity:.05;transform:rotate(-8deg);transition:transform .35s,opacity .35s;pointer-events:none}
+.pc:hover .wm{opacity:.1;transform:rotate(0) scale(1.06)}
+.pc .ti{position:relative;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#4101F7,#DD30B1);box-shadow:0 10px 20px -12px rgba(65,1,247,.8);transition:transform .3s}
+.pc .ti svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pc:hover .ti{transform:rotate(-8deg) scale(1.06)}
+.pc .qq{padding-right:44px;font-size:22px;line-height:1.12;letter-spacing:-.6px}
+.pc .qq span{background:linear-gradient(90deg,#4101F7,#B42BD0 60%,#E0557F);-webkit-background-clip:text;background-clip:text}
+.pc .go{position:absolute;right:18px;bottom:18px;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#F1EAFE;color:#4101F7;transition:background .2s,color .2s,box-shadow .2s}
+.pc .go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.pc:hover .go{background:linear-gradient(135deg,#4101F7,#DD30B1);color:#fff;box-shadow:0 10px 20px -10px rgba(65,1,247,.8)}.pc:hover .go svg{transform:translateX(2px)}
+.pc.soon{background:#F7F5FC;box-shadow:none;border:1.5px dashed #DCD5EE;cursor:default}.pc.soon:hover{transform:none;box-shadow:none}.pc.soon::after{display:none}
+.pc.soon .ti{background:#E9E4F5;box-shadow:none}.pc.soon:hover .ti{transform:none}.pc.soon .qq{color:#A9A2C2}
+.pc .sn{position:relative;margin-top:6px;font:600 12.5px var(--f);color:#9E97B8}.pc .sn button{border:0;background:none;padding:0;font:inherit;color:var(--v);cursor:pointer}
+@media(max-width:1100px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:860px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cards{grid-template-columns:1fr}.pc{height:150px}}
 /* controls */
 .bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
 .seg{display:inline-flex;gap:4px;background:#EFEAF9;border-radius:22px;padding:6px;max-width:100%;overflow-x:auto;scrollbar-width:none}
@@ -600,7 +622,7 @@ function render(){
 }
 function landing(){
   const has=k=>{try{return(window.ArtiumAuth.pages||[]).includes(k);}catch(e){return false;}};
-  const arrow='<i><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i>';
+  const arrow='<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   const tiles=[
     ['<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>','<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>','<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>','<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],
     ['<path d="M3 5h18l-7 8v6l-4 2v-8z"/>','<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>','<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>','<path d="M20 6L9 17l-5-5"/>'],
@@ -608,19 +630,17 @@ function landing(){
     ['<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/>','<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>','<circle cx="12" cy="9" r="5"/><path d="M8.5 13.5L7 21l5-3 5 3-1.5-7.5"/>','<path d="M20 6L9 17l-5-5"/>'],
     ['<rect x="3" y="4" width="5" height="5" rx="1.2"/><rect x="10" y="4" width="5" height="5" rx="1.2"/><rect x="17" y="4" width="4" height="5" rx="1.2"/><rect x="3" y="11" width="5" height="5" rx="1.2"/><rect x="10" y="11" width="5" height="5" rx="1.2"/><rect x="3" y="18" width="5" height="3" rx="1"/>','<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>','<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>','<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>'],
     ['<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>','<path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>','<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>','<path d="M20 6L9 17l-5-5"/>']];
-  const card=(q,no,t1,t2,ds,ic)=>`<button type="button" class="pc" data-q="${q}"><div class="mesh"><i class="m1"></i><i class="m2"></i><i class="m3"></i></div>
-    <div class="tl t1"><svg viewBox="0 0 24 24">${ic[0]}</svg></div><div class="tl t2"><svg viewBox="0 0 24 24">${ic[1]}</svg></div><div class="tl t3"><svg viewBox="0 0 24 24">${ic[2]}</svg></div><div class="tl t4"><svg viewBox="0 0 24 24">${ic[3]}</svg></div>
-    <div class="chip"><b></b>Sub page ${no}</div><div class="qq">${t1} <span>${t2}</span>.</div><div class="ft"><small></small>${arrow}</div></button>`;
+  const card=(q,no,t1,t2,ds,ic)=>`<button type="button" class="pc" data-q="${q}"><div class="mesh"><i class="m1"></i><i class="m2"></i></div><svg class="wm" viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>
+    <div class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></div><div class="qq">${t1} <span>${t2}</span>.</div><i class="go">${arrow}</i></button>`;
   const list=[];
-  if(has('rsummary'))list.push(no=>card('summary',no,'Renewal','Summary','How are this month’s renewals going?',tiles[0]));
-  if(has('pipeline'))list.push(no=>card('pipeline',no,'Renewal','Pipeline','Projected renewal performance.',tiles[1]));
-  if(has('rwow'))list.push(no=>card('wow',no,'W-o-W Renewal','Performance Analysis','Renewal performance week by week.',tiles[2]));
-  if(has('rcohort'))list.push(no=>card('cohort',no,'Monthly Cohort','Analysis','',tiles[4]));
-  if(has('rce'))list.push(no=>card('rce',no,'Renewal Collection','Efficiency','',tiles[5]));
-  if(has('agents'))list.push(no=>card('agents',no,'Agent','Performance Analysis','How each agent’s leads are turning into renewals.',tiles[3]));
-  if(has('rpc'))list.push(no=>`<div class="pc soon"><div class="ghost"></div><div class="ghost g2"></div><div class="chip"><b></b>Coming soon</div>
-    <div class="qq" style="color:#B7B0CC">Package Completion.</div><div class="ds" style="color:#9E97B8">Being designed. ${has('pipeline')?'Until it is ready, the old view is still available.':''}</div>
-    <div class="ft"><small style="color:#B7B0CC">Sub page ${no}</small>${has('pipeline')?'<button type="button" class="more" data-oldpc style="margin:0">Open the old view</button>':''}</div></div>`);
+  if(has('rsummary'))list.push(no=>card('summary',no,'Renewal','Summary','',tiles[0][0]));
+  if(has('pipeline'))list.push(no=>card('pipeline',no,'Renewal','Pipeline','',tiles[1][0]));
+  if(has('rwow'))list.push(no=>card('wow',no,'W-o-W Renewal','Performance Analysis','',tiles[2][0]));
+  if(has('rcohort'))list.push(no=>card('cohort',no,'Monthly Cohort','Analysis','',tiles[4][0]));
+  if(has('rce'))list.push(no=>card('rce',no,'Renewal Collection','Efficiency','',tiles[5][0]));
+  if(has('agents'))list.push(no=>card('agents',no,'Agent','Performance Analysis','',tiles[3][2]));
+  if(has('rpc'))list.push(no=>`<div class="pc soon"><div class="ti"><svg viewBox="0 0 24 24" style="stroke:#B7B0CC">${tiles[1][3]}</svg></div><div class="qq">Package Completion.</div>
+    <div class="sn">Coming soon.${has('pipeline')?' <button type="button" data-oldpc>Open the old view</button>':''}</div></div>`);
   if(!list.length)return'<div class="sec"><div class="empty">You don’t have access to any renewal pages yet.</div></div>';
   return`<div class="cards">${list.map((f,i)=>f(String(i+1).padStart(2,'0'))).join('')}</div>`;
 }
