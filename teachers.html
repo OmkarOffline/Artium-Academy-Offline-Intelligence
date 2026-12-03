@@ -436,28 +436,6 @@ table.rr.fold-sel th.gh:has([onclick*="'sel'"]) span{display:block;opacity:1;max
     </div>
   </section>
 
-  <section class="tray" id="sec-coh">
-    <div class="tray-head"><div class="tray-title">Cohort Renewals</div><span class="badge" id="coh-badge">—</span></div>
-    <div class="lgd" id="coh-lgd"></div>
-    <div class="tbl-wrap"><table class="rr" id="coh"></table></div>
-    <div class="pl" id="coh-pl"></div>
-    <div class="defs">
-      <button class="info-btn" type="button" aria-expanded="false" aria-controls="coh-defs" onclick="toggleDefs(this,'coh-defs')"><span class="i">i</span>How these numbers are worked out</button>
-      <div class="defs-list dg" id="coh-defs" hidden>
-        <div class="dc"><div class="dh"><div class="dn">Cohort</div><div class="dm">Every learner whose membership ends in that month.</div></div><div class="db"><div class="dtp"><i style="background:#C9C2E0"></i><span>Counted under the teacher who taught that membership.</span></div></div></div>
-        <div class="dc"><div class="dh"><div class="dn">Renewed</div><div class="dm">Learners in the cohort who have renewed so far.</div></div><div class="db"><div class="dtp"><i style="background:#4101F7"></i><span>Counts whenever they paid: early, on time or late.</span></div><div class="dtp"><i style="background:#C9C2E0"></i><span>Keeps rising as late payers renew, so older months can still change.</span></div></div></div>
-        <div class="dc"><div class="dh"><div class="dn">Renewal %</div><div class="dm">How well the teacher held on to that group of learners.</div></div><div class="db"><div class="dl">Worked out as</div><div class="dfm">Renewed <s>÷</s> cohort</div></div></div>
-        <div class="dc"><div class="dh"><div class="dn">Last 3M, 6M, 12M and Lifetime</div><div class="dm">All the cohorts in those months put together.</div></div><div class="db"><div class="dl">Worked out as</div><div class="dfm">Renewed <s>÷</s> due, completed months only</div><div class="dtp"><i style="background:#C9C2E0"></i><span>This month is left out until it's over.</span></div><div class="dtp"><i style="background:#4101F7"></i><span>Recent cohorts are still renewing, so the last 3 months usually read lower than 12 months. That alone does not mean the teacher has slipped.</span></div></div></div>
-        <div class="dc"><div class="dh"><div class="dn">Due, Renewed, % Renewed and Yet to renew</div><div class="dm">Memberships ending from January to the end of this month.</div></div><div class="db"><div class="dfm">% Renewed <s>=</s> Renewed <s>÷</s> Due</div><div class="dtp"><i style="background:#4101F7"></i><span><b>Due:</b> how many were due.</span></div><div class="dtp"><i style="background:#4101F7"></i><span><b>Renewed:</b> how many have renewed so far.</span></div><div class="dtp"><i style="background:#4101F7"></i><span><b>Yet to renew:</b> how many have not renewed yet.</span></div></div></div>
-        <div class="dc"><div class="dh"><div class="dn">Will not renew</div><div class="dm">Learners who have not renewed and are marked "Will Not Renew".</div></div></div>
-        <div class="dc"><div class="dh"><div class="dn">Opportunity</div><div class="dm">The learners to reach out to.</div></div><div class="db"><div class="dl">Worked out as</div><div class="dfm">Yet to renew <s>−</s> Will not renew</div><div class="dtp"><i style="background:#C9C2E0"></i><span>Learners who have not renewed and have not said no.</span></div></div></div>
-        <div class="dc"><div class="dh"><div class="dn">Teachers and Total</div><div class="dm">Current teachers only.</div></div><div class="db"><div class="dtp"><i style="background:#C9C2E0"></i><span>Those with an admission or renewal in the last 3 months.</span></div><div class="dtp"><i style="background:#C9C2E0"></i><span>Total adds up the teachers shown.</span></div></div></div>
-        <div class="dc"><div class="dh"><div class="dn">The learners in a cell</div><div class="dm">Click any percentage to list the learners in that month's cohort.</div></div><div class="db"><div class="dl">How it works</div><div class="dli"><span class="dic">1</span><span>Each learner shows whether they have renewed.</span></div><div class="dli"><span class="dic">2</span><span>Filter to All due, Renewed or Not renewed.</span></div><div class="dli"><span class="dic">3</span><span>Click it again, or ✕, to close the list.</span></div></div></div>
-        <div class="dc"><div class="dh"><div class="dn">Folding and sorting</div><div class="dm">Arrange the summary columns.</div></div><div class="db"><div class="dtp"><i style="background:#4101F7"></i><span>The arrow beside each group of summary columns folds it away, and brings it back.</span></div><div class="dtp"><i style="background:#4101F7"></i><span>Click a summary column's heading to rank teachers by it. Click again for the usual order.</span></div></div></div>
-        <div class="dc"><div class="dh"><div class="dn">This month</div><div class="dm">Covers every membership ending this month, including those whose end date hasn't arrived yet.</div></div></div>
-      </div>
-    </div>
-  </section>
 
   <div class="pq" id="act-q" hidden>
     <div class="top"><div class="b"><span class="tg"><i>?</i>The question this page answers</span>
@@ -760,7 +738,7 @@ function plOpen(pk){
   const [tb,t,k]=pk.split('|');
   if(SELP&&SELP.key===pk)SELP=null;else SELP={key:pk,tb,t,k:+k,f:(SELP&&SELP.f)||'all'};
   document.querySelectorAll('table.rr td.pk').forEach(td=>td.classList.toggle('sel',!!SELP&&td.dataset.pk===SELP.key));
-  ['coh','act'].forEach(plRender);
+  ['act'].forEach(plRender);
   if(SELP){const b=document.getElementById(tb+'-pl');if(b)b.scrollIntoView({behavior:'smooth',block:'nearest'});}
 }
 document.addEventListener('click',e=>{
@@ -769,7 +747,7 @@ document.addEventListener('click',e=>{
   const nb=e.target.closest('[data-note]');if(nb&&SELP){NOTE=NOTE&&NOTE.k===nb.dataset.note?null:{k:nb.dataset.note,tb:SELP.tb,t:''};plRender(SELP.tb);const tx=document.getElementById('ntx');if(tx)tx.focus();return;}
   if(e.target.closest('[data-notex]')){NOTE=null;if(SELP)plRender(SELP.tb);return;}
   if(e.target.closest('[data-notes]')){saveNote();return;}
-  if(e.target.closest('[data-plx]')){SELP=null;document.querySelectorAll('table.rr td.pk.sel').forEach(td=>td.classList.remove('sel'));['coh','act'].forEach(plRender);}
+  if(e.target.closest('[data-plx]')){SELP=null;document.querySelectorAll('table.rr td.pk.sel').forEach(td=>td.classList.remove('sel'));['act'].forEach(plRender);}
 });
 document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('td.pk[data-pk]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();plOpen(c.dataset.pk);}});
 
@@ -785,19 +763,17 @@ function render(){
   hdr();
   document.querySelectorAll('.ct-btn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===selCentre));
   const names=sel?[sel.name]:CENTRES.map(c=>c.name);
-  if(!LOADED()){['mal-t','coh','act'].forEach(id=>document.getElementById(id).innerHTML='<tbody><tr><td class="metric">Loading…</td></tr></tbody>');if(window.CardNav)CardNav.refresh();return;}
+  if(!LOADED()){['mal-t','act'].forEach(id=>document.getElementById(id).innerHTML='<tbody><tr><td class="metric">Loading…</td></tr></tbody>');if(window.CardNav)CardNav.refresh();return;}
   const from=firstMonth(names);MONTHS=[];for(let k=LAST;k>=from;k--)MONTHS.push(k);
   renderMAL(names);
   const rn=renewals(names);
   const rg=PER.mode==='r'?rangeAttach(rn,rn.act):null;
-  const a=rrTable('coh',rn.coh,rn.lastEntry,['perf','year']),b=rrTable('act',rn.act,rn.lastEntry,rg?['sel','perf']:['perf']);
+  const a={all:{},cur:[]},b=rrTable('act',rn.act,rn.lastEntry,rg?['sel','perf']:['perf']);
   const pc=x=>x&&x.due?Math.round(x.ren/x.due*100)+'%':'—',lbl=MON[LAST%12]+' '+Math.floor(LAST/12);
-  document.getElementById('coh-badge').textContent=lbl+' cohort: '+pc(a.all[LAST])+' renewed so far';
-  document.getElementById('coh-lgd').innerHTML=LGD;
   document.getElementById('act-lgd').innerHTML=LGD.replace('renewal % and renewed of due','collection % and collected of due');
   actView(b,rg);
   R={a,b,rn};
-  ['coh','act'].forEach(plRender);
+  ['act'].forEach(plRender);
   if(window.CardNav)CardNav.refresh();
 }
 /* ── Renewal Collection Efficiency ──
@@ -950,10 +926,7 @@ function rrPreview(key){
 CardNav.init({back:'All sections',cards:[
   {id:'sec-t',k:'Active learners',title:'Learners by Teacher',short:'Monthly Active Learners for every current teacher.',go:'Open by teacher',
    icon:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
-   preview:()=>LOADED()?rowsOf('mal-t').filter(r=>!/^total$|not mentioned$|^past teachers$|active months$/i.test(r[0])).sort((a,b)=>nowCol(b)-nowCol(a)).filter(r=>nowCol(r)>0).map(r=>[r[0],r[1]+' active']):null},
-  {id:'sec-coh',k:'Renewals · by cohort',title:'Cohort Renewals',short:'Of the learners due each month, how many have renewed so far. Keeps updating as late payers renew.',go:'Open cohorts',
-   icon:'<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2.5 20c.5-3 2.7-4.5 5.5-4.5s5 1.5 5.5 4.5M13 15.6c.9-.1 2-.1 3-.1 2.8 0 5 1.5 5.5 4.5"/>',
-   preview:()=>rrPreview('coh')}
+   preview:()=>LOADED()?rowsOf('mal-t').filter(r=>!/^total$|not mentioned$|^past teachers$|active months$/i.test(r[0])).sort((a,b)=>nowCol(b)-nowCol(a)).filter(r=>nowCol(r)>0).map(r=>[r[0],r[1]+' active']):null}
 ]});
 load();
 </script>
