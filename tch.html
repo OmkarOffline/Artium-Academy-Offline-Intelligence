@@ -436,6 +436,9 @@ table.cxt{border-collapse:separate;border-spacing:0}
 .gp{font:700 12.5px var(--f);padding:4px 9px;border-radius:999px}.gp.ah{background:#E5F4EA;color:#2F7549}.gp.bh{background:#FBE9F0;color:#B02A5B}
 .lk3{border:0;background:none;padding:0;font:800 18px var(--f);color:var(--v);cursor:pointer}.lk3.cur{text-decoration:none;background:#F1EAFE;border-radius:8px;padding:0 6px}
 .k.clk.cur{box-shadow:0 0 0 2px #4101F7}
+body.catv .page{padding-top:16px;padding-bottom:0}
+#catw{margin:0 -48px}#catf{display:block;width:100%;height:calc(100vh - 80px);border:0;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 1px 2px rgba(1,7,60,.05),0 30px 60px -40px rgba(65,1,247,.4)}
+@media(max-width:760px){#catw{margin:0 -16px}#catf{height:calc(100vh - 70px);border-radius:20px 20px 0 0}}
 @media(max-width:1100px){.two2{grid-template-columns:1fr}}
 @media(max-width:760px){.g2,.g3{grid-template-columns:1fr}.ttp .tb{min-width:0;width:100%}.ttp{width:100%}}
 </style>
@@ -448,11 +451,14 @@ table.cxt{border-collapse:separate;border-spacing:0}
   <button type="button" class="back" id="back" hidden><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All teacher pages</button>
   <div id="land"></div>
   <div id="sum" hidden>
+    <div id="catw" hidden><iframe id="catf" title="Instrument Catalog"></iframe></div>
+    <div id="sumw">
     <div class="bar" style="align-items:flex-end"><div id="tpick"></div>
       <div class="per"><div class="t" id="mode"><button type="button" data-m="month" aria-pressed="true">Month</button><button type="button" data-m="range" aria-pressed="false">Date range</button></div>
         <div id="pmonth" style="display:flex;align-items:center;gap:6px"><button type="button" class="m" id="prev" aria-label="Previous month">‹</button><div class="l" id="mlabel">—</div><button type="button" class="m" id="next" aria-label="Next month">›</button></div>
         <div id="prange" class="range" hidden><input type="date" id="from" aria-label="From"><span>to</span><input type="date" id="to" aria-label="To"></div></div></div>
     <div id="out"></div>
+    </div>
   </div>
 </div>
 <script>
@@ -489,7 +495,7 @@ const inits=nm=>String(nm||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join
 const CAP=90,T_MAL=63,T_UTIL=70,T_DEMO=60,T_RCE=80;
 
 /* ── State ── */
-const SUBS=[['summary','tsummary']];
+const SUBS=[['summary','tsummary'],['catalog','tcatalog']];
 const canSub=q=>{const s=SUBS.find(x=>x[0]===q);try{return!!s&&(window.ArtiumAuth.pages||[]).includes(s[1]);}catch(e){return false;}};
 let Q=(()=>{let v=null;try{v=sessionStorage.getItem('artium_tc_open');sessionStorage.removeItem('artium_tc_open');}catch(e){}v=v||store('artium_tc_q');return canSub(v)?v:'';})();
 let mode='month',viewY=NOW.getFullYear(),viewM=NOW.getMonth(),rFrom=null,rTo=null;
@@ -541,14 +547,18 @@ function compute(){
 }
 
 /* ── Drawing ── */
-const HEAD={'':['Teachers','Everything about teachers, in one place.'],summary:['Summary','']};
+const HEAD={'':['Teachers','Everything about teachers, in one place.'],summary:['Summary',''],catalog:['Instrument Catalog','']};
 function render(){
   const land=document.getElementById('land'),sum=document.getElementById('sum'),back=document.getElementById('back');
   if(Q&&!canSub(Q))Q='';
   const inS=!!Q;land.hidden=inS;sum.hidden=!inS;back.hidden=!inS;
   document.getElementById('eyebrow').hidden=!inS;document.getElementById('h1').textContent=HEAD[Q][0];
   document.getElementById('sub').textContent=Q==='summary'?(PICK?'A teacher’s latest performance, in one snapshot.':'Your latest performance, in one snapshot.'):HEAD[Q][1];
+  const cat=Q==='catalog';document.querySelector('.hero').hidden=cat;document.querySelector('.clouds').hidden=cat;document.body.classList.toggle('catv',cat);
+  document.getElementById('catw').hidden=!cat;document.getElementById('sumw').hidden=cat;
+  if(cat){const f=document.getElementById('catf');if(!f.getAttribute('src'))f.src='tcatalog.html';}
   if(!inS){land.innerHTML=landing();return;}
+  if(cat)return;
   document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
   document.getElementById('pmonth').hidden=mode!=='month';document.getElementById('prange').hidden=mode!=='range';
   document.getElementById('mlabel').textContent=MONTH_FULL[viewM]+' '+viewY;
@@ -563,6 +573,7 @@ function landing(){
     <div class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></div><div class="qq">${t1} <span>${t2}</span>.</div><i class="go">${arrow}</i></button>`;
   const list=[];
   if(has('tsummary'))list.push(card('summary','Teacher','Summary','<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'));
+  if(has('tcatalog'))list.push(card('catalog','Instrument','Catalog','<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'));
   if(!list.length)return'<div class="sec"><div class="empty">You don’t have access to any teacher pages yet.</div></div>';
   return`<div class="cards">${list.join('')}</div>`;
 }
@@ -675,6 +686,7 @@ window.artiumOpenSub=q=>{try{sessionStorage.removeItem('artium_tc_open');}catch(
 
 async function load(){
   render();
+  if(!canSub('summary')){loaded=true;document.getElementById('dot').className='dot';document.getElementById('updated').textContent='Updated just now.';return;}   // the catalog loads its own data
   document.getElementById('dot').className='dot loading';document.getElementById('updated').textContent='Loading…';
   try{
     const j=await ArtiumAuth.call('teacherSummary',{all:true});
@@ -693,7 +705,7 @@ async function load(){
     ERR=/no-teacher/.test(e.message)?'Your email is not listed as a teacher on the Offline Team tab, so there is nothing to show yet.':'Error: '+e.message+'.';
     loaded=true;document.getElementById('updated').textContent=/no-teacher/.test(e.message)?'Not listed as a teacher.':'Error.';document.getElementById('dot').className='dot error';render();}
 }
-window.artiumRefresh=()=>load();
+window.artiumRefresh=()=>{if(Q==='catalog'){const f=document.getElementById('catf');if(f.getAttribute('src'))f.contentWindow.location.reload();return;}load();};
 load();
 </script>
 </body>
