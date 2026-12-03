@@ -436,6 +436,7 @@ table.cxt{border-collapse:separate;border-spacing:0}
 .gp{font:700 12.5px var(--f);padding:4px 9px;border-radius:999px}.gp.ah{background:#E5F4EA;color:#2F7549}.gp.bh{background:#FBE9F0;color:#B02A5B}
 .lk3{border:0;background:none;padding:0;font:800 18px var(--f);color:var(--v);cursor:pointer}.lk3.cur{text-decoration:none;background:#F1EAFE;border-radius:8px;padding:0 6px}
 .k.clk.cur{box-shadow:0 0 0 2px #4101F7}
+td.who .nmx{font:700 14.5px var(--f);color:var(--ink)}.agn{font-weight:700;color:var(--ink)}
 body.catv .page{padding-top:16px;padding-bottom:0}
 #catw{margin:0 -48px}#catf{display:block;width:100%;height:calc(100vh - 80px);border:0;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 1px 2px rgba(1,7,60,.05),0 30px 60px -40px rgba(65,1,247,.4)}
 @media(max-width:760px){#catw{margin:0 -16px}#catf{height:calc(100vh - 70px);border-radius:20px 20px 0 0}}
@@ -495,7 +496,7 @@ const inits=nm=>String(nm||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join
 const CAP=90,T_MAL=63,T_UTIL=70,T_DEMO=60,T_RCE=80;
 
 /* ── State ── */
-const SUBS=[['summary','tsummary'],['catalog','tcatalog']];
+const SUBS=[['summary','tsummary'],['cohort','tcohort'],['catalog','tcatalog']];
 const canSub=q=>{const s=SUBS.find(x=>x[0]===q);try{return!!s&&(window.ArtiumAuth.pages||[]).includes(s[1]);}catch(e){return false;}};
 let Q=(()=>{let v=null;try{v=sessionStorage.getItem('artium_tc_open');sessionStorage.removeItem('artium_tc_open');}catch(e){}v=v||store('artium_tc_q');return canSub(v)?v:'';})();
 let mode='month',viewY=NOW.getFullYear(),viewM=NOW.getMonth(),rFrom=null,rTo=null;
@@ -514,7 +515,7 @@ function build(){
     [['fs',d.fs],['rn',d.rn]].forEach(([tab,rows])=>rows.forEach(r=>{const date=parseDate(r[0]);if(!date)return;
       T.push({r,centre:c.name,tab,date,id:String(r[3]||'').trim().toUpperCase(),end:valid(parseDate(r[23])),status:String(r[25]||'').trim(),
         name:String(r[4]||'').trim(),gender:String(r[5]||'').trim(),age:String(r[6]||'').trim(),course:String(r[8]||'').trim(),level:String(r[9]||'').trim(),
-        m:parseNum(r[12]),teacher:String(r[29]||'').trim(),reason:String(r[28]||'').trim()});}));});
+        m:parseNum(r[12]),teacher:String(r[29]||'').trim(),reason:String(r[28]||'').trim(),desc:String(r[32]||'').trim(),ncd:valid(parseDate(r[33])),exp:parseNum(r[34]),ext:parseNum(r[37])||0,comp:parseNum(r[38])||0});}));});
   const byId=new Map();T.forEach(t=>{if(t.id)(byId.get(t.id)||byId.set(t.id,[]).get(t.id)).push(t);});
   byId.forEach(l=>{l.sort((a,b)=>a.date-b.date);l.forEach((t,i)=>{if(i>0){t.prev=l[i-1];if(t.tab==='rn')t.prevEnd=l[i-1].end;}});});
   T.forEach(t=>{t.pack=t.m?Math.round(t.m)+'M':'';});
@@ -547,13 +548,13 @@ function compute(){
 }
 
 /* ── Drawing ── */
-const HEAD={'':['Teachers','Everything about teachers, in one place.'],summary:['Summary',''],catalog:['Instrument Catalog','']};
+const HEAD={'':['Teachers','Everything about teachers, in one place.'],summary:['Summary',''],cohort:['Monthly Cohort Analysis',''],catalog:['Instrument Catalog','']};
 function render(){
   const land=document.getElementById('land'),sum=document.getElementById('sum'),back=document.getElementById('back');
   if(Q&&!canSub(Q))Q='';
   const inS=!!Q;land.hidden=inS;sum.hidden=!inS;back.hidden=!inS;
   document.getElementById('eyebrow').hidden=!inS;document.getElementById('h1').textContent=HEAD[Q][0];
-  document.getElementById('sub').textContent=Q==='summary'?(PICK?'A teacher’s latest performance, in one snapshot.':'Your latest performance, in one snapshot.'):HEAD[Q][1];
+  document.getElementById('sub').textContent=Q==='summary'?(PICK?'A teacher’s latest performance, in one snapshot.':'Your latest performance, in one snapshot.'):Q==='cohort'?(PICK?'How each month’s renewal cohort of a teacher’s learners is doing, as the teacher sees it.':'How each month’s renewal cohort of your learners is doing.'):HEAD[Q][1];
   const cat=Q==='catalog';document.querySelector('.hero').hidden=cat;document.querySelector('.clouds').hidden=cat;document.body.classList.toggle('catv',cat);
   document.getElementById('catw').hidden=!cat;document.getElementById('sumw').hidden=cat;
   if(cat){const f=document.getElementById('catf');if(!f.getAttribute('src'))f.src='tcatalog.html';}
@@ -564,7 +565,7 @@ function render(){
   document.getElementById('mlabel').textContent=MONTH_FULL[viewM]+' '+viewY;
   if(mode==='range'){const P=period();document.getElementById('from').value=iso(P.a);document.getElementById('to').value=iso(P.b);}
   picker();
-  renderSummary();
+  if(Q==='cohort')renderCohort();else renderSummary();
 }
 function landing(){
   const has=k=>{try{return(window.ArtiumAuth.pages||[]).includes(k);}catch(e){return false;}};
@@ -573,6 +574,7 @@ function landing(){
     <div class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></div><div class="qq">${t1} <span>${t2}</span>.</div><i class="go">${arrow}</i></button>`;
   const list=[];
   if(has('tsummary'))list.push(card('summary','Teacher','Summary','<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'));
+  if(has('tcohort'))list.push(card('cohort','Monthly Cohort','Analysis','<rect x="3" y="4" width="5" height="5" rx="1.2"/><rect x="10" y="4" width="5" height="5" rx="1.2"/><rect x="17" y="4" width="4" height="5" rx="1.2"/><rect x="3" y="11" width="5" height="5" rx="1.2"/><rect x="10" y="11" width="5" height="5" rx="1.2"/><rect x="3" y="18" width="5" height="3" rx="1"/>'));
   if(has('tcatalog'))list.push(card('catalog','Instrument','Catalog','<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'));
   if(!list.length)return'<div class="sec"><div class="empty">You don’t have access to any teacher pages yet.</div></div>';
   return`<div class="cards">${list.join('')}</div>`;
@@ -664,6 +666,214 @@ function listView(K){
     <div class="foot"><span>${PICK?'':'Only your own learners are shown.'}</span><span></span></div></section>`;
 }
 
+
+/* ══ Monthly Cohort Analysis, as a teacher sees it ══
+   The same table as Renewals → Monthly Cohort Analysis, for one teacher's own learners (Teacher Name on the membership).
+   Show by: age group, course level or gender (no teachers: it is one teacher). No centre toggle, no phone numbers or amounts,
+   no editing or assigning. The agent each lead is assigned to is shown, so the teacher knows whom to speak to. */
+const CDIM={age:['Age groups','Age group','All age groups'],level:['Course levels','Course level','All levels'],gender:['Genders','Gender','All genders'],course:['Courses','Course','All courses']};
+const CORDER=['age','level','gender'],CFILT=['course','age','level','gender'];
+const CICON={level:'<path d="M4 20h4v-5H4zM10 20h4v-9h-4zM16 20h4V6h-4z"/>',age:'<circle cx="9" cy="7" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M17 4a3 3 0 0 1 0 6M18 14c2.4.4 4 2.3 4 5"/>',gender:'<circle cx="10" cy="11" r="5"/><path d="M13.5 7.5L19 2M15 2h4v4M10 16v6M7 19h6"/>'};
+let CP=(()=>{const v=store('artium_tc_cp');return CORDER.includes(v)?v:'';})(),COCC=(()=>{const v=store('artium_tc_cocc');return/^(all|fs|rn)$/.test(v||'')?v:'all';})();
+let CSEL=(()=>{try{return JSON.parse(store('artium_tc_csel')||'{}')||{};}catch(e){return{};}})(),COPEN=null,CL=null,CLT='all',CSORT=null,CDLG=0,DD=null;
+let CFOLD=(()=>{try{return JSON.parse(store('artium_tc_cfold')||'{}')||{};}catch(e){return{};}})();
+let AGENTS={},LQ='',SHOW=50,MENU=null,CINFO=false;
+const miOf=d=>d.getFullYear()*12+d.getMonth(),mlab=k=>MON[k%12]+' '+String(Math.floor(k/12)).slice(2);
+const cBand=p=>p<=50?'lo':p<=70?'mid':p<=90?'hi':'top';
+const cv=(x,d)=>String(x[d]||'').trim();
+const csel=d=>(CSEL[d]||[]);
+const saveCS=()=>store('artium_tc_csel',JSON.stringify(CSEL));
+const akey=x=>x&&x.id&&x.end?x.id+'|'+iso(x.end):'';
+const agentOf=x=>AGENTS[akey(x)]||'';
+function cWin(){const P=period(),NK=miOf(TODAY);let a,b;if(mode==='month'){b=viewY*12+viewM;a=b-11;}else{a=miOf(P.a);b=miOf(P.b);}
+  const E=Math.min(b,NK-1);return{P,a,b,E,NK};}
+function computeCohort(){
+  const W=cWin(),me=tn(ME.name);
+  const base=DUE.filter(x=>x.end&&tn(x.teacher)===me&&(COCC==='all'||x.tab===COCC));
+  const ok=x=>CFILT.every(d=>d===CP||!csel(d).length||csel(d).includes(cv(x,d)));
+  const M=new Map();
+  base.filter(ok).forEach(x=>{const k=miOf(x.end);const v=cv(x,CP)||'Not given';let r=M.get(v);if(!r)M.set(v,r={v,by:new Map()});(r.by.get(k)||r.by.set(k,[]).get(k)).push(x);});
+  const inWin=r=>{for(let k=W.a;k<=W.b;k++)if(r.by.has(k))return true;return false;};
+  let rows=[...M.values()].filter(inWin);
+  const tot={v:'*',by:new Map()};rows.forEach(r=>r.by.forEach((l,k)=>{(tot.by.get(k)||tot.by.set(k,[]).get(k)).push(...l);}));
+  const yr=mode==='month'?{a:Math.floor(W.b/12)*12,b:Math.min(W.b,W.NK),t:Math.floor(W.b/12)+' so far'}:{a:W.a,b:Math.min(W.b,W.NK),t:'Selected months'};
+  const sets={m3:[W.E-2,W.E],m6:[W.E-5,W.E],m12:[W.E-11,W.E],life:[-Infinity,W.E],yr:[yr.a,yr.b]};
+  const items=(r,c)=>{let L=[];if(c[0]==='k')return(r.by.get(+c.slice(1))||[]).slice();
+    const [a,b]=sets[c[0]==='y'?'yr':c];r.by.forEach((l,k)=>{if(k>=a&&k<=b)L.push(...l);});
+    if(c==='yren')L=L.filter(x=>x.st==='paid');else if(c==='yleft')L=L.filter(x=>x.st!=='paid');else if(c==='ylost')L=L.filter(x=>x.st==='lost');else if(c==='yopp')L=L.filter(x=>x.st!=='paid'&&x.st!=='lost');
+    return L;};
+  const st=L=>({due:L.length,ren:L.filter(x=>x.st==='paid').length});
+  const stats=r=>{const o={};['m3','m6','m12','life'].forEach(c=>o[c]=st(items(r,c)));const y=items(r,'ydue');
+    o.ydue=y.length;o.yren=y.filter(x=>x.st==='paid').length;o.ylost=y.filter(x=>x.st==='lost').length;o.yleft=o.ydue-o.yren;o.yopp=o.yleft-o.ylost;o.ypct=o.ydue?o.yren/o.ydue*100:null;return o;};
+  rows.forEach(r=>r.s=stats(r));tot.s=stats(tot);
+  const order={age:['0 to 5','6 to 12','13 to 21','22 to 30','31 to 40','40+'],level:['Preparatory','Beginner','Intermediate','Proficient','Advanced'],gender:['M','F']}[CP]||[];
+  const oi=v=>{const i=order.findIndex(o=>tn(o)===tn(v));return i<0?99:i;};
+  const sv=r=>{const v=r.s[CSORT];return v==null?-1:typeof v==='number'?v:v.due?v.ren/v.due:-1;};
+  rows.sort((p,q)=>(CSORT?sv(q)-sv(p):oi(p.v)-oi(q.v))||String(p.v).localeCompare(String(q.v),undefined,{numeric:true}));
+  const i=rows.findIndex(r=>r.v==='Not given');if(i>=0)rows.push(rows.splice(i,1)[0]);
+  return{W,rows,tot,yr,items,base};
+}
+const CGRP={perf:['Over time',[['m3','Last 3M'],['m6','Last 6M'],['m12','Last 12M'],['life','Lifetime']]],yr:['',[['ydue','Due'],['yren','Renewed'],['ypct','% Renewed'],['yleft','Yet to renew'],['ylost','Will not renew'],['yopp','Opportunity']]]};
+const CHEVD='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+function dd(id,label,cur,opts){const o=opts.find(o=>o[0]===cur)||opts[0];
+  return`<div class="dd${DD===id?' on':''}"><label>${label}</label><button type="button" class="bt" data-dd="${id}" aria-expanded="${DD===id}">${esc(o[1])}${CHEVD}</button>
+    ${DD===id?`<div class="menu" role="listbox">${opts.map(p=>`<button type="button" class="op2${p[0]===cur?' on':''}" data-ddv="${id}:${p[0]}"><span>${esc(p[1])}</span></button>`).join('')}</div>`:''}</div>`;}
+/* learner list: status, column menus (sort and filter by values, as in Google Sheets) */
+const CAT={ren:['Renewed','ok'],wnr:['Will not renew','rd'],pipe:['In pipeline','vi'],ytc:['Yet to commit','gy'],ext:['Extended or paused','bl']};
+function nowCat(x){if(x.st==='paid')return'ren';if(x.st==='lost')return'wnr';if(x.ext>0||/extend|pause/i.test(x.status))return'ext';if(x.ncd&&x.exp>0)return'pipe';return'ytc';}
+const tdc=(v,c='')=>`<td class="${c}">${v||'<span class="mut">—</span>'}</td>`;
+const COLS=[['Learner',x=>`<td class="who"><div class="nml"><b class="nmx">${esc(x.name)||'—'}</b><span class="tg ${x.tab==='rn'?'rr':'ftr'}">${x.tab==='rn'?'RR':'FTR'}</span></div><small>${esc(x.id)} · ${esc(x.centre)}</small></td>`,x=>x.name,'t'],
+  ['Agent',x=>tdc(agentOf(x)?`<b class="agn">${esc(agentOf(x))}</b>`:'<span class="mut">Unassigned</span>'),x=>agentOf(x)||'Unassigned','t'],
+  ['Status',x=>{const c=nowCat(x);return`<td>${pill(c==='ext'&&/pause/i.test(x.status)?'Paused':CAT[c][0],CAT[c][1])}${c==='pipe'&&x.ncd?`<small class="sub2">Promised for ${fmtD(x.ncd)}</small>`:''}</td>`;},x=>CAT[nowCat(x)][0],'t'],
+  ['Latest discussion',x=>`<td class="ds">${esc(x.desc)||'<span class="mut">—</span>'}</td>`,x=>x.desc,'t'],
+  ['Course',x=>tdc(esc(x.course)),x=>x.course,'t'],['Course level',x=>tdc(esc(x.level)),x=>x.level,'t'],['Age group',x=>tdc(esc(x.age)),x=>x.age,'t'],['Gender',x=>tdc(esc(x.gender)),x=>x.gender,'t'],
+  ['Previous package',x=>tdc((x.pack?esc(x.pack)+' · ':'')+fmtD(x.end)),x=>x.end,'d'],
+  ['Extension',x=>tdc(x.ext?Math.round(x.ext)+' day'+(Math.round(x.ext)===1?'':'s'):''),x=>x.ext?Math.round(x.ext):'','n'],
+  ['Compensations due',x=>tdc(x.comp?n(x.comp):''),x=>x.comp||'','n'],['Centre',x=>tdc(esc(x.centre)),x=>x.centre,'t']];
+let CF=(()=>{try{return JSON.parse(store('artium_tc_cf')||'{}')||{};}catch(e){return{};}})();
+const saveCF=()=>store('artium_tc_cf',JSON.stringify(CF));
+const cf=t=>(CF[t]=CF[t]||{f:{}},CF[t].f=CF[t].f||{},CF[t]);
+const cKey=(c,x)=>{const v=c[2]?c[2](x):'';return v instanceof Date?fmtD(v):v==null||v===''?'':String(v);};
+function colFilter(list,cols,t){const F=cf(t).f;return list.filter(x=>cols.every(c=>!(F[c[0]]&&F[c[0]].length)||F[c[0]].includes(cKey(c,x))));}
+function colSort(list,cols,t){const S=cf(t).sort,c=S&&cols.find(c=>c[0]===S.c);if(!c)return list;
+  const v=x=>{const y=c[2](x);return y instanceof Date?y.getTime():y;},d=S.dir==='desc'?-1:1;
+  return list.slice().sort((a,b)=>{const p=v(a),q=v(b),pe=p==null||p==='',qe=q==null||q==='';if(pe||qe)return pe&&qe?0:pe?1:-1;
+    return(typeof p==='number'&&typeof q==='number'?p-q:String(p).localeCompare(String(q),undefined,{numeric:true}))*d;});}
+const SORTL={t:['Sort A → Z','Sort Z → A'],d:['Sort oldest to latest','Sort latest to oldest'],n:['Sort smallest to largest','Sort largest to smallest']};
+function colMenu(cols,list,t){
+  const c=cols.find(c=>c[0]===MENU.c);if(!c||!c[2])return'';
+  const others=colFilter(list,cols.filter(o=>o!==c),t),cnt=new Map();others.forEach(x=>{const k=cKey(c,x);cnt.set(k,(cnt.get(k)||0)+1);});
+  let vals=[...cnt.keys()];
+  if(c[3]==='d'){const ts=new Map();others.forEach(x=>{const y=c[2](x);ts.set(cKey(c,x),y instanceof Date?y.getTime():Infinity);});vals.sort((a,b)=>ts.get(a)-ts.get(b));}
+  else if(c[3]==='n')vals.sort((a,b)=>(a===''?Infinity:+a)-(b===''?Infinity:+b));else vals.sort((a,b)=>a===''?1:b===''?-1:a.localeCompare(b));
+  const sel=cf(t).f[c[0]]||[],q=(MENU.q||'').toLowerCase(),S=cf(t).sort||{},L=SORTL[c[3]||'t'];
+  const shown=vals.filter(v=>!q||v.toLowerCase().includes(q));
+  return`<div class="cmenu" data-t="${t}" data-c="${esc(c[0])}" data-all="${esc(JSON.stringify(vals))}"><div class="cm-h">${esc(c[0])}</div>
+    <button type="button" class="cm-s${S.c===c[0]&&S.dir==='asc'?' on':''}" data-dir="asc"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>${L[0]}</button>
+    <button type="button" class="cm-s${S.c===c[0]&&S.dir==='desc'?' on':''}" data-dir="desc"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>${L[1]}</button>
+    <div class="cm-f">Filter by values</div><input class="cm-q" type="search" placeholder="Search" value="${esc(MENU.q||'')}">
+    <div class="cm-a"><button type="button" data-ca="all">Select all</button><button type="button" data-ca="none">Clear</button></div>
+    <div class="cm-l">${shown.map(v=>`<label><input type="checkbox" value="${esc(v)}"${!sel.length||sel.includes(v)?' checked':''}><span>${v===''?'(Blanks)':esc(v)}</span><i>${cnt.get(v)}</i></label>`).join('')||'<div class="cm-n">No matches.</div>'}</div></div>`;
+}
+const FUN='<svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>';
+function ltable(list,cols,key){
+  const q=LQ.trim().toLowerCase();
+  if(q.length>=2)list=list.filter(x=>String(x.name).toLowerCase().includes(q)||String(x.id).toLowerCase().includes(q.replace(/\s/g,'')));
+  const full=list,S=cf(key).sort||{},F=cf(key).f;
+  const head=cols.map(c=>{const on=MENU&&MENU.t===key&&MENU.c===c[0],f=F[c[0]]&&F[c[0]].length,srt=S.c===c[0];
+    return`<th class="hc${on?' open':''}${f||srt?' act':''}" data-t="${key}" data-c="${esc(c[0])}"><span>${c[0]}${srt?`<b class="sa">${S.dir==='desc'?'↓':'↑'}</b>`:''}${f?`<b class="fa">${FUN}</b>`:''}<svg class="hcv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></th>`;}).join('');
+  const menu=MENU&&MENU.t===key?colMenu(cols,full,key):'';
+  list=colSort(colFilter(list,cols,key),cols,key);
+  if(!list.length)return{n:0,html:`<div class="tw"><table><thead><tr>${head}</tr></thead></table></div>${menu}<div class="empty">${q?'Nobody matches that.':'There is nobody in this list.'}</div>`};
+  return{n:list.length,html:`<div class="tw"><table><thead><tr>${head}</tr></thead><tbody>${list.slice(0,SHOW).map(x=>'<tr>'+cols.map(c=>c[1](x)).join('')+'</tr>').join('')}</tbody></table></div>${menu}`
+    +(list.length>SHOW?`<button type="button" class="more" id="more">Show ${Math.min(50,list.length-SHOW)} more</button>`:'')};
+}
+function placeMenu(out){const m=out.querySelector('.cmenu'),th=out.querySelector('th.hc.open');if(!m||!th)return;const r=th.getBoundingClientRect(),W=m.offsetWidth;
+  m.style.position='fixed';m.style.left=Math.max(8,Math.min(innerWidth-W-8,r.left))+'px';m.style.top=(r.bottom+6)+'px';}
+function renderCohort(){
+  const out=document.getElementById('out');cDlg();
+  if(ERR){out.innerHTML=`<section class="sec"><div class="empty">${esc(ERR)}</div></section>`;return;}
+  if(!loaded||!ME){out.innerHTML='<section class="sec"><div class="empty">Loading…</div></section>';return;}
+  if(!CP){out.innerHTML='<section class="sec"><div class="empty">Pick what each row should be.</div></section>';return;}
+  const K=computeCohort(),{W,rows,tot,yr}=K;CGRP.yr[0]=yr.t;
+  const keep=(document.getElementById('cxw')||{}).scrollLeft||0;
+  const isSel=(v,c)=>CL&&CL.v===v&&CL.c===c;
+  const pcell=(x,v,c,cur,noSmall)=>{if(!x||!x.due)return'<td class="cx"><span class="na">–</span></td>';const p=x.ren/x.due*100;
+    return`<td class="cx"><button type="button" class="pcb ${cBand(p)}${cur?' now':''}${isSel(v,c)?' sel':''}" data-cc="${encodeURIComponent(v)}|${c}"><b>${Math.round(p)}%</b>${noSmall?'':`<small>${n(x.ren)} of ${n(x.due)}</small>`}</button></td>`;};
+  const ncell=(val,v,c)=>`<td class="nc">${val?`<button type="button" class="nb${isSel(v,c)?' sel':''}" data-cc="${encodeURIComponent(v)}|${c}">${n(val)}</button>`:'<span class="na">0</span>'}</td>`;
+  const months=[];for(let k=W.a;k<=W.b;k++)months.push(k);
+  const grp=(g,r)=>{if(CFOLD[g])return'<td class="fz"></td>';
+    if(g==='perf')return CGRP.perf[1].map(([c])=>pcell(r.s[c],r.v,c)).join('')+'<td class="gap"></td>';
+    const s=r.s;return ncell(s.ydue,r.v,'ydue')+ncell(s.yren,r.v,'yren')+(s.ypct==null?'<td class="cx"><span class="na">–</span></td>':pcell({due:s.ydue,ren:s.yren},r.v,'ydue',false,true))
+      +ncell(s.yleft,r.v,'yleft')+ncell(s.ylost,r.v,'ylost')+ncell(s.yopp,r.v,'yopp')+'<td class="gap"></td>';};
+  const st1=(r,k)=>{const l=r.by.get(k)||[];return{due:l.length,ren:l.filter(x=>x.st==='paid').length};};
+  const row=(r,cls,label)=>`<tr class="${cls}"><td class="mt"><div class="nm">${label}</div></td>${grp('perf',r)}${grp('yr',r)}${months.map(k=>k>W.NK?'<td class="cx"><span class="na">–</span></td>':pcell(st1(r,k),r.v,'k'+k,k===W.NK)).join('')}</tr>`;
+  const gHead=g=>CFOLD[g]?`<th class="fz" rowspan="2"><button type="button" class="fd" data-cfold="${g}" title="Show ${esc(CGRP[g][0])}">${esc(CGRP[g][0])} ›</button></th>`
+    :`<th class="gt" colspan="${CGRP[g][1].length}">${esc(CGRP[g][0])}<button type="button" class="fd" data-cfold="${g}" aria-label="Fold ${esc(CGRP[g][0])} away">‹</button></th><th class="gap" rowspan="2"></th>`;
+  const gCols=g=>CFOLD[g]?'':CGRP[g][1].map(([c,l])=>`<th class="${CSORT===c?'on':''}"><button type="button" class="sb" data-csort="${c}">${l}${CSORT===c?' ↓':''}</button></th>`).join('');
+  const years=[];months.forEach(k=>{const y=Math.floor(k/12);if(!years.length||years[years.length-1].y!==y)years.push({y,n:0});years[years.length-1].n++;});
+  const head=`<thead><tr class="g"><th class="mt"></th>${gHead('perf')}${gHead('yr')}${years.map(y=>`<th class="yb" colspan="${y.n}">${y.y}</th>`).join('')}</tr>
+    <tr class="m"><th class="mt">${CDIM[CP][1]}</th>${gCols('perf')}${gCols('yr')}${months.map(k=>`<th class="${k===W.NK?'cur':''}">${mlab(k)}${k===W.NK?'<small>till date</small>':''}</th>`).join('')}</tr></thead>`;
+  const body=rows.map(r=>row(r,'',esc(r.v))).join('')+(rows.length?row(tot,'tot','Total'):'');
+  const tbl=rows.length?`<div class="cxw" id="cxw"><table class="cxt">${head}<tbody>${body}</tbody></table></div>`:`<div class="empty">Nobody was due in these months with these filters.</div>`;
+  const dc=(t,m,f)=>`<div class="dc"><div class="dh"><div class="dn">${t}</div><div class="dm">${m}</div></div>${f?`<div class="db">${f}</div>`:''}</div>`;
+  const inf=CINFO?`<div class="dg">${dc('Cohort','Every learner of '+esc(ME.name)+' whose original package expiry date falls in that month.')}
+    ${dc('Renewed','Learners in the cohort who have renewed so far, whenever they paid: early, on time or late.','<div class="dfm">Renewal % <s>=</s> Renewed <s>÷</s> cohort</div>')}
+    ${dc('Colours','<div class="lband"><i class="lo">Up to 50%</i><i class="mid">51–70%</i><i class="hi">71–90%</i><i class="top">Above 90%</i></div>')}
+    ${dc('Last 3M, 6M, 12M and Lifetime','All the cohorts in those months put together, completed months only, counted back from the last month shown.')}
+    ${dc(esc(yr.t),mode==='month'?'Memberships ending from January to the month picked.':'Memberships ending in the months picked.','<div class="dfm">Opportunity <s>=</s> Yet to renew <s>−</s> Will not renew</div>')}
+    ${dc('Learners','Click any percentage or number to list those learners at the bottom. The agent is the person following up on that renewal; speak to them if you need to.')}</div>`:'';
+  const occ=`<div class="occ"><label>Renewal occurrence</label><div class="sg">${[['all','All'],['fs','First-time (FTR)'],['rn','Repeated (RR)']].map(([k,l])=>`<button type="button" data-cocc="${k}" class="${COCC===k?'on':''}">${l}</button>`).join('')}</div></div>`;
+  const opt=d=>{const cnt=new Map();K.base.forEach(x=>{const k=miOf(x.end);if(k<W.a||k>W.b)return;const v=cv(x,d);if(v)cnt.set(v,(cnt.get(v)||0)+1);});return[...cnt].sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true}));};
+  const fdd=d=>{const s=csel(d),txt=!s.length?CDIM[d][2]:s.length<=1?s[0]:s.length+' selected';
+    return`<div class="dd cfd${s.length?' set':''}" data-cf="${d}"><label>${CDIM[d][1]}</label><button type="button" class="bt" data-cfo="${d}"><span>${esc(txt)}</span>${CHEVD}</button>
+      ${COPEN===d?`<div class="pop">${(()=>{const o=opt(d);return o.length?o.map(([v,c])=>`<label><input type="checkbox" class="cfi" value="${esc(v)}"${s.includes(v)?' checked':''}>${esc(v)}<span class="n">${c}</span></label>`).join(''):'<label class="nil">Nothing to choose</label>';})()}
+        <div class="pf"><button type="button" data-cfall>Select all</button><button type="button" data-cfnone>Clear</button></div></div>`:''}</div>`;};
+  const fil=`<section class="sec" style="padding:0"><div class="cfc">${dd('cp','Show by',CP,CORDER.map(d=>[d,CDIM[d][0]])).replace('class="dd','class="dd pri')}<div class="vsep"></div>${occ}<div class="vsep"></div>${CFILT.filter(d=>d!==CP).map(fdd).join('')}</div></section>`;
+  if(!CL)CL={v:'*',c:'k'+Math.min(W.b,W.NK)};
+  const rr=CL.v==='*'?tot:rows.find(r=>r.v===CL.v);let lst='';
+  const colName={m3:'Last 3M',m6:'Last 6M',m12:'Last 12M',life:'Lifetime',ydue:'Due · '+yr.t,yren:'Renewed · '+yr.t,yleft:'Yet to renew · '+yr.t,ylost:'Will not renew · '+yr.t,yopp:'Opportunity · '+yr.t};
+  if(rr){const all=K.items(rr,CL.c),rn=all.filter(x=>x.st==='paid'),nr=all.filter(x=>x.st!=='paid');
+    const L=CLT==='ren'?rn:CLT==='not'?nr:all;
+    const T=ltable(L.slice().sort((a,b)=>(a.end||0)-(b.end||0)||String(a.name).localeCompare(String(b.name))),COLS,'tcoh');
+    const who=CL.v==='*'?'Total':CL.v,what=CL.c[0]==='k'?mlab(+CL.c.slice(1))+' cohort':colName[CL.c];
+    lst=`<section class="sec lst ovf" id="lst"><div class="lh"><div class="lhs"><h3>Learners <span>· ${esc(who)} · ${esc(what)} · ${n(T.n)}</span></h3><p>Click any percentage or number above to change this list.</p></div>
+      <div class="lhr"><div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input id="lq" value="${esc(LQ)}" placeholder="Search by name or Student ID" autocomplete="off" spellcheck="false"></div></div></div>
+      <div class="ltabs"><button type="button" data-clt="all" class="${CLT==='all'?'on':''}">All<b>${n(all.length)}</b></button><button type="button" data-clt="ren" class="${CLT==='ren'?'on':''}">Renewed<b>${n(rn.length)}</b></button><button type="button" data-clt="not" class="${CLT==='not'?'on':''}">Not renewed<b>${n(nr.length)}</b></button></div>
+      ${T.html}<div class="foot"><span>${PICK?esc(ME.name)+'’s learners only, as they see them.':'Your own learners only.'} To follow up with a learner, speak to their agent.</span><span>Scroll sideways for more columns. →</span></div></section>`;}
+  out.innerHTML=fil+`<section class="sec"><div class="qh"><span class="no">01</span><h2>Overview</h2><button type="button" class="ib" data-cinfo aria-expanded="${CINFO}" aria-label="About this section">i</button></div>${inf}${tbl}</section>`+lst;
+  const w=document.getElementById('cxw');if(w)w.scrollLeft=keep;
+  placeMenu(out);
+}
+/* the first visit: pick what each row should be; a tip shows for a moment, then the dialog closes */
+function cDlg(){
+  let d=document.getElementById('cdlg');const want=Q==='cohort'&&loaded&&!ERR&&(!CP||CDLG);
+  if(!want){if(d)d.remove();return;}
+  if(!d){d=document.createElement('div');d.id='cdlg';document.body.appendChild(d);}
+  d.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="Pick the primary filter"><div class="dh1">Monthly Cohort Analysis</div><h3>What should each row be?</h3><p>Pick the main view. You can change it any time from Show by.</p>
+    <div class="og" style="grid-template-columns:repeat(3,1fr)">${CORDER.map(k=>`<button type="button" class="ot${CP===k?' sel':''}" data-cpick="${k}"><div class="oi"><svg viewBox="0 0 24 24">${CICON[k]}</svg></div><b>${CDIM[k][0]}</b></button>`).join('')}</div>
+    ${CP?`<div class="tip"><i>✓</i><div><b>${esc(CDIM[CP][0])} it is.</b><span>You can add secondary filters from the filters section to analyse deeper.</span></div></div>`:''}</div>`;
+}
+function cohClick(t,e){
+  if(Q!=='cohort')return false;
+  const pk=t.closest('[data-cpick]');if(pk){if(CDLG)return true;CP=pk.dataset.cpick;store('artium_tc_cp',CP);CL=null;CDLG=1;render();setTimeout(()=>{CDLG=0;cDlg();},1200);return true;}
+  if(t.closest('#cdlg'))return true;
+  const dv=t.closest('[data-ddv]');if(dv){const v=dv.dataset.ddv.split(':')[1];DD=null;CP=v;store('artium_tc_cp',v);if(CSEL[v]){delete CSEL[v];saveCS();}CL=null;SHOW=50;LQ='';render();return true;}
+  const db=t.closest('[data-dd]');if(db){DD=DD===db.dataset.dd?null:db.dataset.dd;COPEN=null;MENU=null;render();return true;}
+  if(COPEN&&!t.closest('.cfd')){COPEN=null;render();}
+  const fo=t.closest('[data-cfo]');if(fo){COPEN=COPEN===fo.dataset.cfo?null:fo.dataset.cfo;DD=null;MENU=null;render();return true;}
+  const cfd=t.closest('.cfd');
+  if(cfd){const d=cfd.dataset.cf;
+    if(t.closest('[data-cfall]')){CSEL[d]=[...cfd.querySelectorAll('.cfi')].map(i=>i.value);saveCS();CL=null;render();return true;}
+    if(t.closest('[data-cfnone]')){CSEL[d]=[];saveCS();CL=null;render();return true;}
+    return!!t.closest('.pop');}
+  const oc=t.closest('[data-cocc]');if(oc){COCC=oc.dataset.cocc;store('artium_tc_cocc',COCC);CL=null;SHOW=50;render();return true;}
+  const fd=t.closest('[data-cfold]');if(fd){const g=fd.dataset.cfold;CFOLD[g]=!CFOLD[g];store('artium_tc_cfold',JSON.stringify(CFOLD));render();return true;}
+  const so=t.closest('[data-csort]');if(so){CSORT=CSORT===so.dataset.csort?null:so.dataset.csort;render();return true;}
+  const cc=t.closest('[data-cc]');if(cc){const i=cc.dataset.cc.lastIndexOf('|'),v=decodeURIComponent(cc.dataset.cc.slice(0,i)),c=cc.dataset.cc.slice(i+1);CL={v,c};CLT=c==='yren'?'ren':c==='yleft'||c==='yopp'?'not':'all';SHOW=50;LQ='';MENU=null;render();const el=document.getElementById('lst');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return true;}
+  const lt=t.closest('[data-clt]');if(lt){CLT=lt.dataset.clt;SHOW=50;render();return true;}
+  if(t.closest('[data-cinfo]')){CINFO=!CINFO;render();return true;}
+  if(t.id==='more'){SHOW+=50;render();return true;}
+  const th=t.closest('th.hc');if(th){const tt=th.dataset.t,c=th.dataset.c;MENU=MENU&&MENU.t===tt&&MENU.c===c?null:{t:tt,c,q:''};DD=null;COPEN=null;render();return true;}
+  const cm=t.closest('.cmenu');
+  if(cm){const tt=cm.dataset.t,c=cm.dataset.c,C=cf(tt);
+    const dir=t.closest('[data-dir]');if(dir){C.sort=C.sort&&C.sort.c===c&&C.sort.dir===dir.dataset.dir?null:{c,dir:dir.dataset.dir};saveCF();MENU=null;render();return true;}
+    const ca=t.closest('[data-ca]');if(ca){if(ca.dataset.ca==='all')delete C.f[c];else C.f[c]=['\u0000none'];saveCF();render();return true;}
+    return true;}
+  if(DD||MENU){DD=null;MENU=null;render();}
+  return false;
+}
+document.addEventListener('change',e=>{const t=e.target;if(Q!=='cohort')return;
+  if(t.classList&&t.classList.contains('cfi')){const cfd=t.closest('.cfd'),d=cfd.dataset.cf;CSEL[d]=[...cfd.querySelectorAll('.cfi:checked')].map(i=>i.value);saveCS();CL=null;SHOW=50;render();return;}
+  const cm=t.closest&&t.closest('.cm-l');if(cm){const m=t.closest('.cmenu'),C=cf(m.dataset.t),c=m.dataset.c,all=JSON.parse(m.dataset.all),sel=(C.f[c]||[]).filter(v=>v!=='\u0000none');
+    const cur=new Set(C.f[c]&&C.f[c].length?sel:all);if(t.checked)cur.add(t.value);else cur.delete(t.value);
+    if(all.every(v=>cur.has(v)))delete C.f[c];else C.f[c]=cur.size?[...cur]:['\u0000none'];saveCF();render();}});
+document.addEventListener('input',e=>{if(Q!=='cohort')return;
+  if(e.target.id==='lq'){LQ=e.target.value;SHOW=50;const pos=e.target.selectionStart;render();const i=document.getElementById('lq');if(i){i.focus();i.setSelectionRange(pos,pos);}return;}
+  if(e.target.classList.contains('cm-q')){MENU.q=e.target.value;const pos=e.target.selectionStart;render();const q=document.querySelector('.cmenu .cm-q');if(q){q.focus();q.setSelectionRange(pos,pos);}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&Q==='cohort'&&(DD||MENU||COPEN)){DD=null;MENU=null;COPEN=null;render();}});
+addEventListener('scroll',()=>{if(MENU&&Q==='cohort'){MENU=null;render();}},{passive:true});
+
 /* ── Events ── */
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;if(mode==='range'&&!rFrom){rFrom=new Date(viewY,viewM,1);rTo=new Date(viewY,viewM+1,0);}render();});
 document.getElementById('prev').onclick=()=>{viewM--;if(viewM<0){viewM=11;viewY--;}render();};
@@ -674,8 +884,9 @@ document.addEventListener('click',e=>{
   const t=e.target;
   if(t.closest('[data-tpo]')){POP=!POP;PQ='';render();return;}
   const pc=t.closest('[data-tpc]');if(pc){PCEN=pc.dataset.tpc;render();return;}
-  const pt=t.closest('[data-tpt]');if(pt){const x=TEACH.find(y=>y.name===pt.dataset.tpt);if(x){ME=x;store('artium_tc_as',x.name);}POP=false;PQ='';render();return;}
+  const pt=t.closest('[data-tpt]');if(pt){const x=TEACH.find(y=>y.name===pt.dataset.tpt);if(x){ME=x;store('artium_tc_as',x.name);CL=null;LQ='';}POP=false;PQ='';render();return;}
   if(POP&&!t.closest('.tpop')){POP=false;PQ='';render();}
+  if(cohClick(t,e))return;
   const q=t.closest('[data-q]');if(q){Q=q.dataset.q;store('artium_tc_q',Q);render();window.scrollTo(0,0);return;}
   if(t.closest('[data-info]')){INFO=!INFO;render();return;}
   const l=t.closest('[data-list]');if(l){LIST=l.dataset.list;render();const el=document.getElementById('lst');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return;}
@@ -686,7 +897,7 @@ window.artiumOpenSub=q=>{try{sessionStorage.removeItem('artium_tc_open');}catch(
 
 async function load(){
   render();
-  if(!canSub('summary')){loaded=true;document.getElementById('dot').className='dot';document.getElementById('updated').textContent='Updated just now.';return;}   // the catalog loads its own data
+  if(!canSub('summary')&&!canSub('cohort')){loaded=true;document.getElementById('dot').className='dot';document.getElementById('updated').textContent='Updated just now.';return;}   // the catalog loads its own data
   document.getElementById('dot').className='dot loading';document.getElementById('updated').textContent='Loading…';
   try{
     const j=await ArtiumAuth.call('teacherSummary',{all:true});
@@ -695,6 +906,7 @@ async function load(){
     if(PICK){TEACH=(j.teachers||[]).filter(t=>t.onTeam).length?(j.teachers||[]):(j.teachers||[]);
       const want=store('artium_tc_as');ME=TEACH.find(t=>t.name===want)||TEACH.find(t=>t.onTeam)||TEACH[0]||null;}
     else{ME=j.me?{name:j.me.name,centres:j.me.centres||[],course:j.me.course||''}:null;TEACH=ME?[ME]:[];}
+    AGENTS=j.agents||{};
     VIS=(j.visits||[]).map(v=>Object.assign({},v,{d:fromIso(v.d),cd:fromIso(v.cd)})).filter(v=>v.d);
     DATA={};CENTRES.forEach(c=>{const d=(j.data||{})[c.name]||{};DATA[c.name]={fs:(d['Fresh Sales']||[]).map(r=>r.map(v=>String(v).trim())),rn:(d['Renewals']||[]).map(r=>r.map(v=>String(v).trim()))};});
     build();loaded=true;ERR='';
