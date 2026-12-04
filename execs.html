@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="auth.js"></script>
+<script src="story.js?v=1"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
@@ -438,7 +439,9 @@ const TPL={upd:['Updates','Up to 4 update cards, as on Key Updates.',0,'',0,0],t
   t1v:['Text and 1 video','One text box beside a video.',1,'video',1,1],t2v:['Text and 2 videos','One text box beside two videos.',1,'video',2,2],
   ponly:['Photos only','2 to 4 photos, with a title.',0,'image',2,4],vonly:['Videos only','2 to 4 videos, with a title.',0,'video',2,4],
   cii:['Challenge, Insight, Initiative','One topic: the challenge or objective, what we learnt and what we did.',0,'',0,0],
-  pdf:['PDF','A title and a PDF, turned page by page.',0,'pdf',1,1]};
+  pdf:['PDF','A title and a PDF, turned page by page.',0,'pdf',1,1],
+  cin:['Challenge · introduction','',0,'',0,0],cfu:['Challenge · follow-up','',0,'',0,0],iin:['Initiative · introduction','',0,'',0,0],ifu:['Initiative · follow-up','',0,'',0,0],
+  tm:['Highlight','Text with any mix of photos and videos.',1,'mix',0,4],num:['Numbers','',0,'',0,0],lrn:['Learning','',0,'',0,0]};
 const TPL_ORDER=['upd','cii','t1p','t2p','t1v','t2v','ponly','vonly','pdf'];
 
 /* The deck is kept per month. The Collections Overview slide follows the same month and "data up to" day as the Collections Overview page. */
@@ -455,7 +458,7 @@ const keepPeriod=()=>{try{localStorage.setItem('artium_execs_period',JSON.string
 const wkShort=w=>MONTH_FULL[w.getMonth()]+' '+w.getFullYear(),wkLong=wkShort,wkSlide=wkShort;
 const fmtW=k=>{const [y,m]=k.split('-').map(Number);return MONTH_FULL[m-1]+' '+y;};
 const upLabel=()=>{const u=upto(),y=WEEK.getFullYear(),m=WEEK.getMonth();return u>=dim(y,m)?'Full month':'Collections up to '+u+' '+MON[m];};
-const adapt=j=>({month:j.month,pages:[{id:'deck',name:'Execs Call',fixed:true,canEdit:!!j.canEdit}],decks:{deck:{slides:j.slides||[],carried:j.carried,by:j.by,at:j.at}},canManage:false});
+const adapt=j=>({month:j.month,pages:[{id:'deck',name:'Execs Call',fixed:true,canEdit:!!j.canEdit}],problems:j.problems||[],decks:{deck:{slides:j.slides||[],carried:j.carried,by:j.by,at:j.at}},canManage:false});
 
 /* ── State ── */
 let DATA=null,SUB='deck',VIEW='show',SL=0;
@@ -478,6 +481,7 @@ function fitsAt(s){
   return !f||f.offsetHeight<=b.clientHeight-4;
 }
 function spill(s){
+  if(Story.is(s.tpl))return Story.split(s,SCTX(pageOf(SUB)||{name:''},false));
   if(s.tpl==='cii'){const key=JSON.stringify(s);if(SPILL.has(key))return SPILL.get(key);let out=null;
     for(const z of [1,.94,.88]){const t=Object.assign({},s,{z});if(fitsAt(t)){out=[t];break;}}
     out=out||[Object.assign({},s,{z:.88})];SPILL.set(key,out);return out;}
@@ -514,6 +518,12 @@ async function loadImg(id){
   catch(e){IMG[id]='x';}
   paint();
 }
+/* ── Story slides (story.js): what they need from this page ── */
+const RTE=(k,ls,ph)=>`<div class="rtw"><div class="rtb" role="toolbar" aria-label="Text formatting"><button type="button" class="bh" data-rt="h1" title="Heading 1">H1</button><button type="button" class="bl" data-rt="insertUnorderedList" title="Bullet points (or type - and a space)"><svg viewBox="0 0 24 24"><circle cx="5" cy="7" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="5" cy="17" r="1.4"/><path d="M10 7h10M10 12h10M10 17h10"/></svg></button><span class="sep"></span><button type="button" class="bb" data-rt="bold" title="Bold (Ctrl+B)">B</button><button type="button" class="bi" data-rt="italic" title="Italics (Ctrl+I)">I</button><button type="button" class="bu" data-rt="underline" title="Underline (Ctrl+U)">U</button></div><div class="rte" contenteditable="true" data-f="${k}" data-ph="${esc(ph)}">${toEd(ls)}</div></div>`;
+const SCTX=(page,thumb)=>({P:(DATA&&DATA.problems)||[],thumb:!!thumb,edit:VIEW==='edit',since:new Date(WEEK.getFullYear(),WEEK.getMonth(),1),until:new Date(WEEK.getFullYear(),WEEK.getMonth()+1,1),tile,rich,PLAY,
+  foot:'Execs Call · '+wkSlide(WEEK),tagOpts:TAGOPTS,src:id=>LOCAL[id]||(IMG[id]&&IMG[id].length>2?IMG[id]:''),rte:RTE,centre:'',shared:true,def:'ch'});
+const SAPI={touch:()=>touch(),refresh:()=>refreshCanvas(),redraw:()=>renderEditor(),call:(a,b)=>ArtiumAuth.call(a,b),driveAction:'execsDeckFromDrive',
+  problemsChanged:P=>{DATA.problems=P;Story.clear();},setImg:(id,src)=>{IMG[id]=src;},openProblem:id=>{try{window.parent.location.hash='problems&p='+id;}catch(e){}}};
 const PLAY='<div class="play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></div>';
 /* ── PDF slides: the PDF is drawn page by page with the PDF.js library, and the arrows turn the pages like a book ── */
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
@@ -634,6 +644,7 @@ function slideFoot(i,n,s,thumb){
 }
 const CLOUDS='<i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="cl c4"></i>',LOGO='<div class="logo"><img src="brand/lockup-violet.png" alt="Artium Academy" width="125" height="44"></div>';
 function slideHtml(page,s,i,n,thumb){
+  if(Story.is(s.tpl))return Story.render(s,Object.assign(SCTX(page,thumb),{go:goBtn(s,thumb)}));
   if(s.tpl==='coll')return collSlide(!!s.edit&&!thumb,i,n,s,thumb);
   let fxOn='';
   const T=TPL[s.tpl]||TPL.upd;
@@ -840,7 +851,8 @@ function renderEditor(){
       <label class="chk"><input type="checkbox" data-f="show"${s.hide?'':' checked'}>In the slideshow</label>
       <button class="ic" data-a="up" title="Move earlier"${SEL?'':' disabled'}>↑</button><button class="ic" data-a="down" title="Move later"${SEL<n-1?'':' disabled'}>↓</button><button class="ic del" data-a="del" title="Delete this slide">✕</button></div>`;
     f+=goRow(s);
-    if(s.tpl==='cii'){
+    if(Story.is(s.tpl)){f+=Story.form(s,SCTX(page,false));}
+    else if(s.tpl==='cii'){
       const ob=s.lead==='objective',box=(k,lab,hint,ph)=>`<div class="fl">${lab} <small>${hint}</small><div class="rtw"><div class="rtb" role="toolbar" aria-label="Text formatting"><button type="button" class="bh" data-rt="h1" title="Heading 1">H1</button><button type="button" class="bl" data-rt="insertUnorderedList" title="Bullet points (or type - and a space)"><svg viewBox="0 0 24 24"><circle cx="5" cy="7" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="5" cy="17" r="1.4"/><path d="M10 7h10M10 12h10M10 17h10"/></svg></button><span class="sep"></span><button type="button" class="bb" data-rt="bold" title="Bold (Ctrl+B)">B</button><button type="button" class="bi" data-rt="italic" title="Italics (Ctrl+I)">I</button><button type="button" class="bu" data-rt="underline" title="Underline (Ctrl+U)">U</button></div><div class="rte" contenteditable="true" data-f="${k}" data-ph="${ph}">${toEd(s[k])}</div></div></div>`;
       f+=`<div class="fg"><div class="fc"><label class="fl">Slide title<input class="in" data-f="title" value="${esc(s.title)}" placeholder="e.g. Renewals in the first month"></label>
         <div class="fl">The first box is <div><span class="lead"><button type="button" data-lead="challenge" aria-pressed="${!ob}">Challenge</button><button type="button" data-lead="objective" aria-pressed="${ob}">Objective</button></span></div></div>
@@ -894,6 +906,7 @@ function refreshCanvas(){const page=pageOf(SUB),s=cur();if(s&&s.tpl==='coll'){co
   const sv=document.querySelector('.save');if(!sv){const host=document.getElementById('ed').lastElementChild;if(host)host.insertAdjacentHTML('beforeend',saveBar());}else document.getElementById('save-n').textContent=UPLOADING?'Wait for the upload to finish before saving.':'Changes not saved yet.';}
 document.getElementById('ed').addEventListener('input',e=>{
   const s=cur();if(!s)return;const t=e.target,v=t.value;
+  if(s.tpl!=='coll'&&Story.onInput(e,s,SCTX(pageOf(SUB)),SAPI))return;
   if(t.classList&&t.classList.contains('rte')){if(e.inputType==='insertText'&&e.data===' ')autoList(t);const ls=fromEd(t);
     if(t.dataset.cf){s.cards[+t.closest('[data-c]').dataset.c].lines=ls;}else s[t.dataset.f]=ls;
     touch();refreshCanvas();return;}
@@ -912,6 +925,7 @@ document.getElementById('ed').addEventListener('click',async e=>{
   if(e.target.id==='impsl'){openImport();return;}
   if(e.target.id==='discard'){if((DIRTY||CH())&&!confirm('Discard your changes?'))return;EDIT={};startDraft();render();return;}
   if(e.target.id==='go'){save();return;}
+  if(await Story.onClick(e,cur(),SCTX(pageOf(SUB)),SAPI))return;
   const ld=e.target.closest('[data-lead]');if(ld){const s=cur();if(s){s.lead=ld.dataset.lead;touch();renderEditor();}return;}
   const b=e.target.closest('[data-a]');if(!b)return;const s=cur(),a=b.dataset.a;
   if(a==='up'&&SEL>0){DRAFT.splice(SEL,1);DRAFT.splice(SEL-1,0,s);SEL--;}
@@ -929,8 +943,9 @@ document.getElementById('ed').addEventListener('click',async e=>{
 });
 
 /* Adding a slide: choose a template first (every sub-page, All centres included, has all of them) */
-function addSlide(tpl){
-  if(!tpl){PICK='upd';renderPicker();return;}
+function addSlide(tpl,ps){
+  if(!tpl){Story.pickerReset();drawStoryPicker();return;}
+  if(Story.is(tpl)){const s=Story.blank(tpl,ps);DRAFT.splice(DRAFT.length?SEL+1:0,0,s);SEL=DRAFT.length===1?0:SEL+1;touch();renderEditor();return;}
   const s={id:uid('S'),tpl,title:'',head:'',tag:'',lines:[],hide:false};
   if(tpl==='upd')s.cards=[{title:'',tag:'',lines:[],done:null,of:null,unit:''}];else if(tpl==='cii'){s.lead='challenge';s.c1=[];s.c2=[];s.c3=[];}else s.media=[];
   DRAFT.splice(DRAFT.length?SEL+1:0,0,s);SEL=DRAFT.length===1?0:SEL+1;touch();renderEditor();
@@ -945,8 +960,11 @@ function renderPicker(){
     <div class="tpls">${TPL_ORDER.map(k=>`<button type="button" class="tp" data-tpl="${k}" aria-pressed="${PICK===k}"><div class="pv">${PV[k][0]?'<div class="t"><i></i><i></i><i></i><i></i></div>':''}<div class="g" style="${PV[k][1]}">${PV[k][2]}</div></div><b>${TPL[k][0]}</b><small>${TPL[k][1]}</small></button>`).join('')}</div>
     <div class="ft"><button class="btn" type="button" data-x>Cancel</button><button class="btn pri" type="button" data-ok>Add this slide</button></div></div></div>`;
 }
+function drawStoryPicker(){const a=document.activeElement,q=a&&a.id==='stpq';document.getElementById('dlg').innerHTML=Story.picker(SCTX(pageOf(SUB)));if(q){const i=document.getElementById('stpq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}}}
+document.getElementById('dlg').addEventListener('input',e=>{if(!IMP&&Story.pickerInput(e))drawStoryPicker();});
 document.getElementById('dlg').addEventListener('click',e=>{
   if(IMP)return;
+  {const r=Story.pickerClick(e,SCTX(pageOf(SUB)));if(r==='redraw'){drawStoryPicker();return;}if(r==='stay')return;if(r&&r.tpl){closeDlg();addSlide(r.tpl,r.ps);return;}}
   const t=e.target.closest('[data-tpl]');if(t){PICK=t.dataset.tpl;renderPicker();return;}
   if(e.target.closest('[data-ok]')&&PICK&&document.querySelector('.tpls')){const k=PICK;closeDlg();addSlide(k);return;}
   if(e.target.closest('[data-x]')||e.target.id==='ov')closeDlg();
@@ -1032,7 +1050,7 @@ function doImport(){
 /* Upload: photos are resized to at most 2400 px first; everything goes to Drive in 8 MB pieces */
 function pickFile(s){
   const T=TPL[s.tpl];if((s.media||[]).length>=T[5])return;
-  const inp=document.createElement('input');inp.type='file';inp.accept=T[3]==='video'?'video/*':T[3]==='pdf'?'application/pdf':'image/*';
+  const inp=document.createElement('input');inp.type='file';inp.accept=T[3]==='video'?'video/*':T[3]==='pdf'?'application/pdf':T[3]==='mix'?'image/*,video/*':'image/*';
   inp.onchange=()=>{const f=inp.files[0];if(f)upload(s,f);};inp.click();
 }
 const dims=(f,kind)=>new Promise(res=>{const u=URL.createObjectURL(f);
@@ -1064,7 +1082,7 @@ async function fromDrive(s,url){
 }
 async function upload(s,f){
   const T=TPL[s.tpl],kind=/^video\//.test(f.type)?'video':/^image\//.test(f.type)?'image':f.type==='application/pdf'?'pdf':null;
-  if(kind!==T[3]){alert(T[3]==='video'?'This slide needs a video.':T[3]==='pdf'?'This slide needs a PDF.':'This slide needs a photo.');return;}
+  if(T[3]==='mix'?!(kind==='image'||kind==='video'):kind!==T[3]){alert(T[3]==='video'?'This slide needs a video.':T[3]==='pdf'?'This slide needs a PDF.':T[3]==='mix'?'Choose a photo or a video.':'This slide needs a photo.');return;}
   if(kind==='pdf'&&f.size>20*1024*1024){alert('That PDF is larger than 20 MB. Export it smaller (for example with lower image quality), then try again.');return;}
   if(f.size>300*1024*1024){alert('That file is larger than 300 MB. Trim the video or export it smaller, then try again.');return;}
   UPLOADING++;s._up={pct:0,text:'Getting ready…'};renderEditor();
@@ -1099,7 +1117,7 @@ async function save(){
 }
 
 /* Sub-pages: switch, add (editors with rights to All), remove the added ones */
-const leaveOk=()=>!(DIRTY||CH())||confirm('You have changes that aren\'t saved. Leave without saving them?');
+const leaveOk=()=>{if(!(DIRTY||CH())&&!Story.dirtyWording())return true;const ok=confirm('You have changes that aren\'t saved. Leave without saving them?');if(ok)Story.dropWording();return ok;};
 document.getElementById('subs').addEventListener('click',async e=>{
   if(e.target.id==='addsp'){askName();return;}
   const rm=e.target.closest('[data-rm]');

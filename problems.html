@@ -166,7 +166,7 @@ h1.ph em,.gr{font-style:normal;background:linear-gradient(90deg,#4101F7 0%,#DD30
 .cst span.on{background:#fff;color:#2B0256}.cst span.t{background:none;padding-left:6px}
 .hopebox{border-radius:18px;background:linear-gradient(135deg,#EEF3FF,#F7F2FF);padding:20px 24px;box-shadow:inset 4px 0 0 #3D6BFF}
 .hopebox p{font:700 19px/1.55 var(--f)!important;color:var(--ink)!important}
-.outg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.outg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .outg div{border-radius:16px;background:#F6F8FF;padding:16px 18px}
 .outg small{display:block;font:800 10.5px var(--f);letter-spacing:.14em;text-transform:uppercase;color:#5A6FB8;margin-bottom:4px}
 .outg b{font:800 26px var(--f);color:var(--ink);letter-spacing:-.6px}
@@ -326,12 +326,12 @@ const prog=p=>`<div class="prg"><div class="tx"><span>Progress</span><span><b>${
 function bigCard(p){
   return`<button type="button" class="pc" data-ps="${e(p.id)}"><div class="row">${stbadge(p)}${hzbadge(p)}<span class="sp"></span><span class="loc">${e(where(p))}</span></div>
     <h3>${e(dot(p.title))}</h3>
-    ${p.fig?`<div class="stat"><b>${e(p.fig)}</b><span>${e(dot(p.what))}</span></div>`:p.what?`<div class="stat w"><span>${e(dot(p.what))}</span></div>`:''}
+    ${p.fig?`<div class="stat"><b>${e(p.fig)}</b><span>${e(dot(p.figl||p.what))}</span></div>`:p.what?`<div class="stat w"><span>${e(dot(p.what))}</span></div>`:''}
     ${prog(p)}${flags(p)}
     <div class="foot"><span class="av">${e(ini(p.by))}</span>Raised by ${e(p.by||'someone')}${p.byCentre?' · '+e(p.byCentre):''}<span class="sp"></span><span>💬 ${p.ncom||0} comment${p.ncom===1?'':'s'}</span></div></button>`;}
 function smallCard(p){
   return`<button type="button" class="sc" data-ps="${e(p.id)}"><div class="row">${stbadge(p)}${hzbadge(p)}</div>
-    <h4>${e(dot(p.title))}</h4>${p.what||p.fig?`<p>${p.fig?`<b>${e(p.fig)}</b> `:''}${e(dot(p.what))}</p>`:''}
+    <h4>${e(dot(p.title))}</h4>${p.what||p.fig?`<p>${p.fig?`<b>${e(p.fig)}</b> `:''}${e(dot(p.fig&&p.figl?p.figl:p.what))}</p>`:''}
     ${prog(p)}${flags(p)}</button>`;}
 function drawList(){
   const word=KIND==='i'?'initiative':'problem';
@@ -408,7 +408,7 @@ function viewHtml(p){
       <div class="rd">${n===11?'<div><span class="k y">✓</span>Every part is strong. This is ready to present.</div>':R.filter(x=>!x[0]).map(x=>`<div><span class="k n">!</span>${e(x[1])}</div>`).join('')}</div></div>
     ${cs.length?`<div class="box"><h4>Centres affected</h4><div class="cen">${D.centres.map(c=>{const a=al.find(x=>x.c===c);return`<span class="${cs.includes(c)||a?'on':''}">${cs.includes(c)||a?'✓ ':''}${e(c)}${a?` <em>· added by ${e(String(a.by).split(' ')[0])}</em>`:''}</span>`;}).join('')}
       ${mine.length?`<button type="button" class="me${marked?' off':''}" data-also="${marked?0:1}">${marked?'Remove my centre':'＋ This affects my centre too'}</button>`:''}</div></div>`:''}
-    ${part(0,p.fig?`<div class="fig"><b>${e(p.fig)}</b><span class="ml">${e(dot(p.what))}</span></div>`:p.what?`<p class="obs ml">${e(dot(p.what))}</p>`:none,'',K==='i'?'The gap':'The challenge')}
+    ${part(0,p.fig&&p.figl?`${p.what?`<p class="obs ml">${e(dot(p.what))}</p>`:''}<div class="fig" style="margin-top:14px"><b>${e(p.fig)}</b><span class="ml">${e(dot(p.figl))}</span></div>`:p.fig?`<div class="fig"><b>${e(p.fig)}</b><span class="ml">${e(dot(p.what))}</span></div>`:p.what?`<p class="obs ml">${e(dot(p.what))}</p>`:none,'',K==='i'?'The gap':'The challenge')}
     ${part(1,(p.ev||[]).length?`<div class="ev">${p.ev.map(x=>`<div><span class="s s-${x.s}">${EVL[x.s]}</span><p>${e(dot(x.t))}</p></div>`).join('')}</div>`:none)}
     ${part(2,(p.why||[]).length?`<ol class="steps">${p.why.map(x=>`<li>${e(dot(x))}</li>`).join('')}</ol>`:none)}
     ${part(3,(p.whom||[]).length?`<div class="persons">${p.whom.map(w=>`<div><b>${e(w.who)}</b><p>${e(dot(w.how))}</p></div>`).join('')}</div>`:none)}
@@ -417,7 +417,7 @@ function viewHtml(p){
     ${part(6,(p.whys||[]).length||p.root?`${(p.whys||[]).map((w,i)=>`<div class="why"><b>Why ${i+1}</b><p>${e(dot(w))}</p></div>`).join('')}
       ${p.root?`<div class="root"><small>Root cause</small><p>${e(dot(p.root))}</p>${p.sure?`<div class="cst">${Object.keys(SURE).map(k=>`<span class="${p.sure===k?'on':''}">${SURE[k]}</span>`).join('')}${p.sure!=='conf'&&p.rby?`<span class="t">To be confirmed by ${e(fmtD(p.rby))}.</span>`:''}</div>`:''}</div>`:''}`:none,'',(p.whys||[]).length?'Five whys':'')}
     ${part(7,p.sol?`<div class="hopebox"><p class="ml">${e(dot(p.sol))}</p></div>`:none,'hope','The way forward')}
-    ${part(8,o.what||o.by?`${o.from||o.to||o.by?`<div class="outg">${o.from?`<div><small>From</small><b>${e(o.from)}</b></div>`:''}${o.to?`<div><small>To</small><b>${e(o.to)}</b></div>`:''}${o.by?`<div><small>By</small><b>${e(fmtD(o.by))}</b></div>`:''}</div>`:''}${o.what?`<p style="margin-top:12px">${e(dot(o.what))}</p>`:''}`:none,'hope')}
+    ${part(8,o.what||o.by||o.now?`${o.from||o.to||o.by||o.now?`<div class="outg">${o.from?`<div><small>From</small><b>${e(o.from)}</b></div>`:''}${o.now?`<div><small>Now</small><b>${e(o.now)}</b></div>`:''}${o.to?`<div><small>To</small><b>${e(o.to)}</b></div>`:''}${o.by?`<div><small>By</small><b>${e(fmtD(o.by))}</b></div>`:''}</div>`:''}${o.what?`<p style="margin-top:12px">${e(dot(o.what))}</p>`:''}`:none,'hope')}
     ${part(9,p.self||(p.asks||[]).length?`${p.self?'<div class="selfn">✓ We can do this ourselves.</div>':''}${(p.asks||[]).length?`<div class="ask">${p.asks.map(a=>`<div><b>${e(a.team)}</b><span>${e(dot(a.what))}</span><small>${a.by?'By '+e(fmtS(a.by)):''}</small></div>`).join('')}</div>`:''}`:none)}
     ${part(10,p.succ?`<p class="ml">${e(dot(p.succ))}</p>`:none,'hope')}
     ${part(11,(p.learn||[]).length?`<ol class="steps">${p.learn.map(x=>`<li>${e(dot(x))}</li>`).join('')}</ol>`:'<p class="none">Added as the work goes on.</p>')}
@@ -442,11 +442,11 @@ window.openProblem=id=>{if(D&&!D.problems.some(p=>p.id===id))return;const p=D&&D
 
 /* ── The form: write or edit a problem statement or initiative ── */
 let OPENP=new Set(),F0='';
-function blank(){return{kind:KIND,title:'',p:null,status:'open',hz:'',centres:[],courses:'',teams:'',fig:'',what:'',ev:[{t:'',s:'data'}],why:[''],whom:[{who:'',how:''}],ifn:'',cons:[''],areas:[],whys:[''],root:'',sure:'',rby:'',sol:'',out:{what:'',from:'',to:'',by:''},self:false,asks:[{team:'',what:'',by:''}],succ:'',learn:['']};}
+function blank(){return{kind:KIND,title:'',p:null,status:'open',hz:'',centres:[],courses:'',teams:'',fig:'',what:'',ev:[{t:'',s:'data'}],why:[''],whom:[{who:'',how:''}],ifn:'',cons:[''],areas:[],whys:[''],root:'',sure:'',rby:'',sol:'',out:{what:'',from:'',now:'',to:'',by:''},self:false,asks:[{team:'',what:'',by:''}],succ:'',learn:['']};}
 function openForm(p){
   const b=blank();F=p?Object.assign(b,JSON.parse(JSON.stringify(p))):b;
   ['ev','why','whom','cons','whys','asks','learn'].forEach(k=>{if(!Array.isArray(F[k])||!F[k].length)F[k]=JSON.parse(JSON.stringify(blank()[k]));});
-  F.out=Object.assign({what:'',from:'',to:'',by:''},F.out||{});F.showFig=!!F.fig;
+  F.out=Object.assign({what:'',from:'',now:'',to:'',by:''},F.out||{});F.showFig=!!F.fig;
   const R=rdy(clean());OPENP=new Set(p?[Math.max(0,R.findIndex(x=>!x[0]))]:[0,1]);
   F0=JSON.stringify(clean());drawForm();lock();setTimeout(()=>{const i=document.querySelector('#fhost [data-f="title"]');if(i&&!p)i.focus();},30);
 }
@@ -471,7 +471,7 @@ function partBody(i){const f=F,K=f.kind,o=f.out;
   const hint=`<div class="hint">${e(HINT[i])}</div>`;
   switch(i){
     case 0:return hint+th+`<textarea class="in" data-f="what" placeholder="${K==='i'?'e.g. Parents have no way of seeing their child\'s progress between renewals.':'e.g. In most classes, the teacher did not pay attention to the learners who were struggling to perform.'}">${e(f.what)}</textarea>
-      ${f.showFig?`<div style="margin-top:12px;max-width:260px"><div class="lbl">Key figure <em>(optional)</em></div><input class="in" data-f="fig" maxlength="16" value="${e(f.fig)}" placeholder="e.g. 18%"></div>`:`<button type="button" class="add" style="margin-top:12px" data-showfig>＋ Add a key figure (optional), e.g. 18%</button>`}`;
+      ${f.showFig?`<div style="margin-top:12px;display:grid;grid-template-columns:200px 1fr;gap:10px"><div><div class="lbl">Key figure <em>(optional)</em></div><input class="in" data-f="fig" maxlength="16" value="${e(f.fig)}" placeholder="e.g. 9 in 10"></div><div><div class="lbl">What the figure shows <em>(optional)</em></div><input class="in" data-f="figl" maxlength="160" value="${e(f.figl||'')}" placeholder="e.g. parents who left said they had no idea how their child was doing."></div></div>`:`<button type="button" class="add" style="margin-top:12px" data-showfig>＋ Add a key figure (optional), e.g. 18%</button>`}`;
     case 1:return hint+th+f.ev.map((x,j)=>`<div class="lr ev"><input class="in" data-ev="${j}" value="${e(x.t)}" placeholder="${j?'':'e.g. Trials sheet, Nov 2026: 44 weekend trials, 8 converted.'}"><div class="seg sm">${Object.keys(EVS).map(s=>`<button type="button" data-evs="${j}|${s}" aria-pressed="${x.s===s}">${EVS[s]}</button>`).join('')}</div><button type="button" class="x" data-rm="ev|${j}" aria-label="Remove">✕</button></div>`).join('')+'<button type="button" class="add" data-add="ev">＋ Add evidence</button>';
     case 2:return hint+th+lst('why','e.g. Fewer learners stay active each month.')+'<button type="button" class="add" data-add="why">＋ Add a step</button>';
     case 3:return hint+f.whom.map((w,j)=>`<div class="lr wh"><input class="in" data-wh="${j}|who" value="${e(w.who)}" placeholder="${j?'':'e.g. The learner'}"><input class="in" data-wh="${j}|how" value="${e(w.how)}" placeholder="${j?'':'e.g. They leave without getting what they came for.'}"><button type="button" class="x" data-rm="whom|${j}" aria-label="Remove">✕</button></div>`).join('')+'<button type="button" class="add" data-add="whom">＋ Add someone</button>';
@@ -483,7 +483,7 @@ function partBody(i){const f=F,K=f.kind,o=f.out;
       ${f.sure&&f.sure!=='conf'?`<div><div class="lbl">Confirm or report back by</div><input class="in" type="date" data-f="rby" value="${e(f.rby)}" style="width:190px"></div>`:''}</div>`;
     case 7:return hint+th+`<textarea class="in" data-f="sol" placeholder="${K==='i'?'e.g. A short progress note to parents every month, with a check-in call at month 3.':'e.g. Leave 15 minutes after each weekend trial for the parent conversation.'}">${e(f.sol)}</textarea>`;
     case 8:return hint+th+`<input class="in" data-o="what" value="${e(o.what)}" placeholder="e.g. First-renewal retention across all centres.">
-      <div class="g2" style="grid-template-columns:1fr 1fr 1fr;margin-top:10px"><div><div class="lbl">From <em>(optional)</em></div><input class="in" data-o="from" value="${e(o.from)}" placeholder="e.g. 55%"></div><div><div class="lbl">To <em>(optional)</em></div><input class="in" data-o="to" value="${e(o.to)}" placeholder="e.g. 70%"></div><div><div class="lbl">By</div><input class="in" type="date" data-o="by" value="${e(o.by)}"></div></div>`;
+      <div class="g2" style="grid-template-columns:1fr 1fr 1fr 1fr;margin-top:10px"><div><div class="lbl">From <em>(optional)</em></div><input class="in" data-o="from" value="${e(o.from)}" placeholder="e.g. 55%"></div><div><div class="lbl">Now <em>(update it)</em></div><input class="in" data-o="now" value="${e(o.now||'')}" placeholder="e.g. 61%"></div><div><div class="lbl">To <em>(optional)</em></div><input class="in" data-o="to" value="${e(o.to)}" placeholder="e.g. 70%"></div><div><div class="lbl">By</div><input class="in" type="date" data-o="by" value="${e(o.by)}"></div></div>`;
     case 9:return hint+`<label class="ck"><input type="checkbox" data-self${f.self?' checked':''}>We can do this ourselves.</label>
       <datalist id="teams">${D.areas.map(a=>`<option value="${e(a)}">`).join('')}</datalist>
       ${f.asks.map((a,j)=>`<div class="lr ak"><input class="in" list="teams" data-ak="${j}|team" value="${e(a.team)}" placeholder="${j?'Team':'e.g. Academics'}"><input class="in" data-ak="${j}|what" value="${e(a.what)}" placeholder="${j?'What we need':'e.g. A progress-note template for each course.'}"><input class="in" type="date" data-ak="${j}|by" value="${e(a.by)}" aria-label="By"><button type="button" class="x" data-rm="asks|${j}" aria-label="Remove">✕</button></div>`).join('')}<button type="button" class="add" data-add="asks">＋ Add an ask</button>`;

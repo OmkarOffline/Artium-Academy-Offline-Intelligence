@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="auth.js"></script>
+<script src="story.js?v=1"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
@@ -313,6 +314,7 @@ body.fs .studio,body.fs .strip{display:none!important}
 .fsb .sep{width:1px;height:24px;background:rgba(255,255,255,.18);margin:0 6px;flex:none}
 @media (max-width:1100px){.ed{grid-template-columns:1fr}.rail{position:static;flex-direction:row;overflow-x:auto;max-height:none}.th{flex:none}.fg{grid-template-columns:1fr}.tpls{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:760px){.hero{padding:24px 16px 0}.hin{flex-direction:column;align-items:flex-start}.hr{align-items:flex-start}h1{font-size:40px;letter-spacing:-1.4px}.page{padding:22px 16px 48px}.br{flex-wrap:wrap}}
+.mvsel{height:34px;border-radius:10px;border:1.5px solid #E2DAF5;background:#fff;font:600 13px var(--f);color:var(--ink2);padding:0 8px;margin-right:6px}
 </style>
 </head>
 <body>
@@ -345,7 +347,9 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const TPL={upd:['Updates','Up to 4 update cards, as on Key Updates.',0,'',0,0],t1p:['Text and 1 photo','One text box beside a photo.',1,'image',1,1],t2p:['Text and 2 photos','One text box beside two photos.',1,'image',2,2],
   t1v:['Text and 1 video','One text box beside a video.',1,'video',1,1],t2v:['Text and 2 videos','One text box beside two videos.',1,'video',2,2],
   ponly:['Photos only','2 to 4 photos, with a title.',0,'image',2,4],vonly:['Videos only','2 to 4 videos, with a title.',0,'video',2,4],
-  cii:['Challenge, Insight, Initiative','One topic: the challenge or objective, what we learnt and what we did.',0,'',0,0]};
+  cii:['Challenge, Insight, Initiative','One topic: the challenge or objective, what we learnt and what we did.',0,'',0,0],
+  cin:['Challenge · introduction','',0,'',0,0],cfu:['Challenge · follow-up','',0,'',0,0],iin:['Initiative · introduction','',0,'',0,0],ifu:['Initiative · follow-up','',0,'',0,0],
+  tm:['Highlight','Text with any mix of photos and videos.',1,'mix',0,4],num:['Numbers','',0,'',0,0],lrn:['Learning','',0,'',0,0]};
 const TPL_ORDER=['upd','cii','t1p','t2p','t1v','t2v','ponly','vonly'];
 
 /* Weeks run Friday to Thursday, named by their Friday */
@@ -378,6 +382,7 @@ function fitsAt(s){
   return !f||f.offsetHeight<=b.clientHeight-4;
 }
 function spill(s){
+  if(Story.is(s.tpl))return Story.split(s,SCTX(pageOf(SUB)||{name:''},false));
   if(s.tpl==='cii'){const key=JSON.stringify(s);if(SPILL.has(key))return SPILL.get(key);let out=null;
     for(const z of [1,.94,.88]){const t=Object.assign({},s,{z});if(fitsAt(t)){out=[t];break;}}
     out=out||[Object.assign({},s,{z:.88})];SPILL.set(key,out);return out;}
@@ -405,6 +410,14 @@ function spill(s){
   }
   SPILL.set(key,out);return out;
 }
+
+/* ── Story slides (story.js): what they need from this page ── */
+const RTE=(k,ls,ph)=>`<div class="rtw"><div class="rtb" role="toolbar" aria-label="Text formatting"><button type="button" class="bh" data-rt="h1" title="Heading 1">H1</button><button type="button" class="bl" data-rt="insertUnorderedList" title="Bullet points (or type - and a space)"><svg viewBox="0 0 24 24"><circle cx="5" cy="7" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="5" cy="17" r="1.4"/><path d="M10 7h10M10 12h10M10 17h10"/></svg></button><span class="sep"></span><button type="button" class="bb" data-rt="bold" title="Bold (Ctrl+B)">B</button><button type="button" class="bi" data-rt="italic" title="Italics (Ctrl+I)">I</button><button type="button" class="bu" data-rt="underline" title="Underline (Ctrl+U)">U</button></div><div class="rte" contenteditable="true" data-f="${k}" data-ph="${esc(ph)}">${toEd(ls)}</div></div>`;
+const SCTX=(page,thumb)=>({P:(DATA&&DATA.problems)||[],thumb:!!thumb,edit:VIEW==='edit',since:addD(WEEK,-7),until:addD(WEEK,7),tile,rich,PLAY,
+  foot:(page&&page.name?page.name+' · ':'')+wkSlide(WEEK),tagOpts:TAGOPTS,src:id=>LOCAL[id]||(IMG[id]&&IMG[id].length>2?IMG[id]:''),rte:RTE,
+  centre:page&&page.centre?page.id:'',shared:!!page&&page.id==='shared',def:page&&page.id==='key'?'upd':page&&page.id==='shared'?'ch':'tm'});
+const SAPI={touch:()=>touch(),refresh:()=>refreshCanvas(),redraw:()=>renderEditor(),call:(a,b)=>ArtiumAuth.call(a,b),driveAction:'reviewFromDrive',
+  problemsChanged:P=>{DATA.problems=P;Story.clear();},setImg:(id,src)=>{IMG[id]=src;},openProblem:id=>{try{window.parent.location.hash='problems&p='+id;}catch(e){}}};
 
 /* ── Photos and videos ── */
 const LOCAL={},IMG={};
@@ -483,6 +496,7 @@ function cardHtml(c,k){
 /* One slide, 1600 × 900 */
 function goBtn(s,thumb){const pg=pageLink(s.go);return pg?`<button type="button" class="gopill"${thumb?' tabindex="-1"':` data-gopage="${esc(pg.id)}"`}><i>${GO_ICON}</i><span><small>Go to page</small>${esc(pg.name)}</span></button>`:'';}
 function slideHtml(page,s,i,n,thumb){
+  if(Story.is(s.tpl))return Story.render(s,Object.assign(SCTX(page,thumb),{go:goBtn(s,thumb)}));
   let fxOn='';
   const T=TPL[s.tpl]||TPL.upd;
   const title=s.title||(s.tpl==='upd'?(page.id==='key'?'Key updates':'Updates'):'Untitled slide');
@@ -551,7 +565,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gopage]');
 function renderSubs(){
   const el=document.getElementById('subs');if(!DATA){el.innerHTML='';return;}
   const edit=VIEW==='edit';
-  el.innerHTML=DATA.pages.map(p=>`<button type="button" class="sp" data-sub="${esc(p.id)}" aria-pressed="${p.id===SUB}"><small>${p.id==='key'?'All centres':p.centre?(CITY[p.id]||'Centre'):'Added'}</small><span>${esc(p.name)}</span>${edit&&DATA.canManage&&!p.fixed?`<i class="rm" data-rm="${esc(p.id)}" title="Remove this sub-page">✕</i>`:''}</button>`).join('')
+  el.innerHTML=DATA.pages.map(p=>`<button type="button" class="sp" data-sub="${esc(p.id)}" aria-pressed="${p.id===SUB}"><small>${p.id==='key'||p.id==='shared'?'All centres':p.centre?(CITY[p.id]||'Centre'):'Added'}</small><span>${esc(p.name)}</span>${edit&&DATA.canManage&&!p.fixed?`<i class="rm" data-rm="${esc(p.id)}" title="Remove this sub-page">✕</i>`:''}</button>`).join('')
     +(edit&&DATA.canManage?'<button type="button" class="addsp" id="addsp">+ Sub-page</button>':'');
 }
 function render(){
@@ -688,11 +702,12 @@ function renderEditor(){
     const T=TPL[s.tpl]||TPL.upd;
     let f=`<div class="fh"><b>Slide ${SEL+1}</b><span>${esc(T[0])}</span><span class="sp2"></span>
       <label class="chk"><input type="checkbox" data-f="show"${s.hide?'':' checked'}>In the slideshow</label>
-      <button class="ic" data-a="up" title="Move earlier"${SEL?'':' disabled'}>↑</button><button class="ic" data-a="down" title="Move later"${SEL<n-1?'':' disabled'}>↓</button><button class="ic del" data-a="del" title="Delete this slide">✕</button></div>`;
+      ${mvSel()}<button class="ic" data-a="up" title="Move earlier"${SEL?'':' disabled'}>↑</button><button class="ic" data-a="down" title="Move later"${SEL<n-1?'':' disabled'}>↓</button><button class="ic del" data-a="del" title="Delete this slide">✕</button></div>`;
     {const ps=sitePages(),cur=s.go||'',gs=[...new Set(ps.map(p=>p.group))];
      f+=`<div class="row" style="margin:-4px 0 16px"><label class="fl" style="flex:1">Go to page <small>Optional. A button on the slide opens this page in a window during the presentation, with a way back to the slide.</small>
        <select data-f="go"><option value="">None</option>${gs.map(g=>`<optgroup label="${esc(g||'Pages')}">${ps.filter(p=>p.group===g).map(p=>`<option value="${esc(p.id)}"${p.id===cur?' selected':''}>${esc(p.name)}</option>`).join('')}</optgroup>`).join('')}${cur&&!ps.some(p=>p.id===cur)?`<option value="${esc(cur)}" selected>A page you can't open</option>`:''}</select></label></div>`;}
-    if(s.tpl==='cii'){
+    if(Story.is(s.tpl)){f+=Story.form(s,SCTX(page,false));}
+    else if(s.tpl==='cii'){
       const ob=s.lead==='objective',box=(k,lab,hint,ph)=>`<div class="fl">${lab} <small>${hint}</small><div class="rtw"><div class="rtb" role="toolbar" aria-label="Text formatting"><button type="button" class="bh" data-rt="h1" title="Heading 1">H1</button><button type="button" class="bl" data-rt="insertUnorderedList" title="Bullet points (or type - and a space)"><svg viewBox="0 0 24 24"><circle cx="5" cy="7" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="5" cy="17" r="1.4"/><path d="M10 7h10M10 12h10M10 17h10"/></svg></button><span class="sep"></span><button type="button" class="bb" data-rt="bold" title="Bold (Ctrl+B)">B</button><button type="button" class="bi" data-rt="italic" title="Italics (Ctrl+I)">I</button><button type="button" class="bu" data-rt="underline" title="Underline (Ctrl+U)">U</button></div><div class="rte" contenteditable="true" data-f="${k}" data-ph="${ph}">${toEd(s[k])}</div></div></div>`;
       f+=`<div class="fg"><div class="fc"><label class="fl">Slide title<input class="in" data-f="title" value="${esc(s.title)}" placeholder="e.g. Renewals in the first month"></label>
         <div class="fl">The first box is <div><span class="lead"><button type="button" data-lead="challenge" aria-pressed="${!ob}">Challenge</button><button type="button" data-lead="objective" aria-pressed="${ob}">Objective</button></span></div></div>
@@ -742,6 +757,8 @@ function refreshCanvas(){const page=pageOf(SUB),s=cur();const el=document.getEle
   const sv=document.querySelector('.save');if(!sv){const host=document.getElementById('ed').lastElementChild;if(host)host.insertAdjacentHTML('beforeend',saveBar());}else document.getElementById('save-n').textContent=UPLOADING?'Wait for the upload to finish before saving.':'Changes not saved yet.';}
 document.getElementById('ed').addEventListener('input',e=>{
   const s=cur();if(!s)return;const t=e.target,v=t.value;
+  if(t.dataset.mv!=null){const x=t.value;t.value='';if(x)moveSlide(x);return;}
+  if(Story.onInput(e,s,SCTX(pageOf(SUB)),SAPI))return;
   if(t.classList&&t.classList.contains('rte')){if(e.inputType==='insertText'&&e.data===' ')autoList(t);const ls=fromEd(t);
     if(t.dataset.cf){s.cards[+t.closest('[data-c]').dataset.c].lines=ls;}else s[t.dataset.f]=ls;
     touch();refreshCanvas();return;}
@@ -759,6 +776,7 @@ document.getElementById('ed').addEventListener('click',async e=>{
   if(e.target.id==='addsl'){addSlide();return;}
   if(e.target.id==='discard'){if(DIRTY&&!confirm('Discard your changes?'))return;startDraft();render();return;}
   if(e.target.id==='go'){save();return;}
+  if(await Story.onClick(e,cur(),SCTX(pageOf(SUB)),SAPI))return;
   const ld=e.target.closest('[data-lead]');if(ld){const s=cur();if(s){s.lead=ld.dataset.lead;touch();renderEditor();}return;}
   const b=e.target.closest('[data-a]');if(!b)return;const s=cur(),a=b.dataset.a;
   if(a==='up'&&SEL>0){DRAFT.splice(SEL,1);DRAFT.splice(SEL-1,0,s);SEL--;}
@@ -773,8 +791,9 @@ document.getElementById('ed').addEventListener('click',async e=>{
 });
 
 /* Adding a slide: choose a template first (every sub-page, All centres included, has all of them) */
-function addSlide(tpl){
-  if(!tpl){PICK=SUB==='key'?'upd':'t1p';renderPicker();return;}
+function addSlide(tpl,ps){
+  if(!tpl){Story.pickerReset();drawStoryPicker();return;}
+  if(Story.is(tpl)){const s=Story.blank(tpl,ps);DRAFT.splice(DRAFT.length?SEL+1:0,0,s);SEL=DRAFT.length===1?0:SEL+1;touch();renderEditor();return;}
   const s={id:uid('S'),tpl,title:'',head:'',tag:'',lines:[],hide:false};
   if(tpl==='upd')s.cards=[{title:'',tag:'',lines:[],done:null,of:null,unit:''}];else if(tpl==='cii'){s.lead='challenge';s.c1=[];s.c2=[];s.c3=[];}else s.media=[];
   DRAFT.splice(DRAFT.length?SEL+1:0,0,s);SEL=DRAFT.length===1?0:SEL+1;touch();renderEditor();
@@ -789,7 +808,10 @@ function renderPicker(){
     <div class="tpls">${TPL_ORDER.map(k=>`<button type="button" class="tp" data-tpl="${k}" aria-pressed="${PICK===k}"><div class="pv">${PV[k][0]?'<div class="t"><i></i><i></i><i></i><i></i></div>':''}<div class="g" style="${PV[k][1]}">${PV[k][2]}</div></div><b>${TPL[k][0]}</b><small>${TPL[k][1]}</small></button>`).join('')}</div>
     <div class="ft"><button class="btn" type="button" data-x>Cancel</button><button class="btn pri" type="button" data-ok>Add this slide</button></div></div></div>`;
 }
+function drawStoryPicker(){const a=document.activeElement,q=a&&a.id==='stpq';document.getElementById('dlg').innerHTML=Story.picker(SCTX(pageOf(SUB)));if(q){const i=document.getElementById('stpq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}}}
+document.getElementById('dlg').addEventListener('input',e=>{if(Story.pickerInput(e))drawStoryPicker();});
 document.getElementById('dlg').addEventListener('click',e=>{
+  const r=Story.pickerClick(e,SCTX(pageOf(SUB)));if(r==='redraw'){drawStoryPicker();return;}if(r==='stay')return;if(r&&r.tpl){closeDlg();addSlide(r.tpl,r.ps);return;}
   const t=e.target.closest('[data-tpl]');if(t){PICK=t.dataset.tpl;renderPicker();return;}
   if(e.target.closest('[data-ok]')&&PICK&&document.querySelector('.tpls')){const k=PICK;closeDlg();addSlide(k);return;}
   if(e.target.closest('[data-x]')||e.target.id==='ov')closeDlg();
@@ -800,7 +822,7 @@ function closeDlg(){document.getElementById('dlg').innerHTML='';PICK=null;}
 /* Upload: photos are resized to at most 2400 px first; everything goes to Drive in 8 MB pieces */
 function pickFile(s){
   const T=TPL[s.tpl];if((s.media||[]).length>=T[5])return;
-  const inp=document.createElement('input');inp.type='file';inp.accept=T[3]==='video'?'video/*':'image/*';
+  const inp=document.createElement('input');inp.type='file';inp.accept=T[3]==='video'?'video/*':T[3]==='mix'?'image/*,video/*':'image/*';
   inp.onchange=()=>{const f=inp.files[0];if(f)upload(s,f);};inp.click();
 }
 const dims=(f,kind)=>new Promise(res=>{const u=URL.createObjectURL(f);
@@ -814,7 +836,7 @@ async function shrink(f,d){
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).replace(/^data:[^,]*,/,''));r.onerror=rej;r.readAsDataURL(blob);});
 async function upload(s,f){
   const T=TPL[s.tpl],kind=/^video\//.test(f.type)?'video':/^image\//.test(f.type)?'image':null;
-  if(kind!==T[3]){alert(T[3]==='video'?'This slide needs a video.':'This slide needs a photo.');return;}
+  if(T[3]==='mix'?!kind:kind!==T[3]){alert(T[3]==='video'?'This slide needs a video.':T[3]==='mix'?'Choose a photo or a video.':'This slide needs a photo.');return;}
   if(f.size>300*1024*1024){alert('That file is larger than 300 MB. Trim the video or export it smaller, then try again.');return;}
   UPLOADING++;s._up={pct:0,text:'Getting ready…'};renderEditor();
   try{
@@ -833,6 +855,22 @@ async function upload(s,f){
   delete s._up;UPLOADING--;renderEditor();
 }
 
+/* Move or copy a slide to another sub-page: saved there at once (and, for a move, saved here without it) */
+function mvSel(){const ps=DATA.pages.filter(p=>p.canEdit&&p.id!==SUB);if(!ps.length)return'';
+  return`<select class="mvsel" data-mv aria-label="Move or copy this slide"><option value="">Move or copy…</option><optgroup label="Move to">${ps.map(p=>`<option value="m:${esc(p.id)}">${esc(p.name)}</option>`).join('')}</optgroup><optgroup label="Copy to">${ps.map(p=>`<option value="c:${esc(p.id)}">${esc(p.name)}</option>`).join('')}</optgroup></select>`;}
+async function moveSlide(v){
+  const mv=v[0]==='m',to=v.slice(2),pg=pageOf(to),s=cur();if(!pg||!s)return;
+  if(DIRTY){alert('Save or discard your changes on this sub-page first.');renderEditor();return;}
+  if(!confirm((mv?'Move':'Copy')+' this slide to '+pg.name+'? It is saved there straight away.'))return;
+  busy=true;renderEditor();
+  try{const x=JSON.parse(JSON.stringify(s));delete x._up;if(!mv)x.id=uid('S');
+    const there=(deckOf(to).slides||[]).map(({_up,...y})=>y).concat(x);
+    let j=await ArtiumAuth.call('saveReview',{week:iso(WEEK),sub:to,slides:there});if(j.error)throw new Error(j.error==='not-allowed'?'you can\'t edit '+pg.name:j.error);
+    if(mv){const here=DRAFT.filter((y,i)=>i!==SEL).map(({_up,...y})=>y);j=await ArtiumAuth.call('saveReview',{week:iso(WEEK),sub:SUB,slides:here});if(j.error)throw new Error(j.error);SEL=Math.max(0,SEL-1);}
+    DATA=j;stamp();busy=false;startDraft();render();alert((mv?'Moved':'Copied')+' to '+pg.name+'.');}
+  catch(err){busy=false;renderEditor();alert('Couldn\'t '+(mv?'move':'copy')+' it: '+err.message+'.');}
+}
+
 /* Save one sub-page's slides for this week */
 async function save(){
   if(busy||UPLOADING)return;busy=true;renderEditor();
@@ -843,7 +881,7 @@ async function save(){
 }
 
 /* Sub-pages: switch, add (editors with rights to All), remove the added ones */
-const leaveOk=()=>!DIRTY||confirm('You have changes that aren\'t saved. Leave without saving them?');
+const leaveOk=()=>{if(!DIRTY&&!Story.dirtyWording())return true;const ok=confirm('You have changes that aren\'t saved. Leave without saving them?');if(ok)Story.dropWording();return ok;};
 document.getElementById('subs').addEventListener('click',async e=>{
   if(e.target.id==='addsp'){askName();return;}
   const rm=e.target.closest('[data-rm]');
@@ -915,7 +953,7 @@ function swoosh(delay){
 }
 let SW=null;
 function playIntro(p){
-  const name=p.id==='key'?'Offline Overview':p.name,city=p.id==='key'?'All centres':CITY[p.name]||'Artium Academy';
+  const name=p.id==='key'?'Offline Overview':p.name,city=p.id==='key'||p.id==='shared'?'All centres':CITY[p.name]||'Artium Academy';
   const ring=STK.map(([ic,bg,sz,rad,rot,col],i)=>{const a=(-150+i*60+(i%2?10:-8))*Math.PI/180,x=640*Math.cos(a),y=330*Math.sin(a);
     return`<div class="ok" style="left:${Math.round(x-sz/2)}px;top:${Math.round(y-sz/2)}px;--d:${(i*.08).toFixed(2)}s"><div class="stk" style="width:${sz}px;height:${sz}px;border-radius:${rad};background:${bg};--r:${rot}deg"><svg viewBox="0 0 24 24" style="stroke:${col}">${ic}</svg></div></div>`;}).join('');
   const words=esc(name).split(' '),last=words.pop();
