@@ -412,8 +412,21 @@ async function loadImg(id){
   if(IMG[id])return;IMG[id]='…';
   try{const j=await ArtiumAuth.call('reviewMedia',{id});if(j.error)throw new Error(j.error);IMG[id]='data:'+j.mime+';base64,'+j.data;}
   catch(e){IMG[id]='x';}
-  paint();
+  imgReady();
 }
+/* A photo has arrived: show it without drawing the edit form again, so typing, a selection or an open list is never interrupted.
+   Photos arriving together are shown in one go. */
+let imgT=0;
+function imgReady(){clearTimeout(imgT);imgT=setTimeout(()=>{
+  if(document.body.classList.contains('fs')||VIEW!=='edit'){paint();return;}
+  const page=pageOf(SUB);if(!page||!DRAFT||!page.canEdit)return;
+  document.querySelectorAll('#ed .th[data-sel]').forEach(b=>{const i=+b.dataset.sel,x=DRAFT[i],sl=b.querySelector('.slide');if(x&&sl&&sl.innerHTML.includes('Loading the photo'))sl.innerHTML=slideHtml(page,x,i,DRAFT.length,true);});
+  const s=cur(),el=document.getElementById('eslide');
+  if(el&&s&&el.innerHTML.includes('Loading the photo'))el.innerHTML=slideHtml(page,s,SEL,DRAFT.length);
+  if(s)document.querySelectorAll('#form .slot.full[data-k]').forEach(d=>{const m=(s.media||[])[+d.dataset.k],pv=d.querySelector('.pv');
+    if(m&&pv&&m.kind!=='video'&&!pv.querySelector('img')){const src=LOCAL[m.id]||(IMG[m.id]&&IMG[m.id].length>2?IMG[m.id]:'');if(src)pv.innerHTML=`<img src="${src}" alt="">`;}});
+  fit();
+},150);}
 const PLAY='<div class="play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></div>';
 /* A photo or video can keep a shape: landscape 16:9, square 1:1, portrait 3:4 or portrait 9:16 (set when it is uploaded, changeable in Edit) */
 const SHAPE={l:16/9,s:1,q:3/4,p:9/16};
@@ -667,12 +680,12 @@ function renderEditor(){
   if(!DRAFT)startDraft();
   const n=DRAFT.length,s=DRAFT[SEL];
   const rail=`<div class="rail"><div class="rt">${esc(page.name)} · ${n} slide${n===1?'':'s'}</div>`
-    +DRAFT.map((x,i)=>`<button type="button" class="th${i===SEL?' on':''}${x.hide?' off':''}" data-sel="${i}"><div class="mini"><div class="slide">${slideHtml(page,x,i,n,true)}</div></div><small>${i+1}. ${esc(TPL[x.tpl][0])}<em>${x.hide?'Hidden':i===SEL?'Editing':''}</em></small></button>`).join('')
+    +DRAFT.map((x,i)=>`<button type="button" class="th${i===SEL?' on':''}${x.hide?' off':''}" data-sel="${i}"><div class="mini"><div class="slide">${slideHtml(page,x,i,n,true)}</div></div><small>${i+1}. ${esc((TPL[x.tpl]||TPL.upd)[0])}<em>${x.hide?'Hidden':i===SEL?'Editing':''}</em></small></button>`).join('')
     +`<button type="button" class="addsl" id="addsl">+ Add a slide</button></div>`;
   let main;
   if(!s)main=`<div class="ro">No slides yet. Press <b>+ Add a slide</b> to start ${esc(page.name)}'s deck for this week.</div>`;
   else{
-    const T=TPL[s.tpl];
+    const T=TPL[s.tpl]||TPL.upd;
     let f=`<div class="fh"><b>Slide ${SEL+1}</b><span>${esc(T[0])}</span><span class="sp2"></span>
       <label class="chk"><input type="checkbox" data-f="show"${s.hide?'':' checked'}>In the slideshow</label>
       <button class="ic" data-a="up" title="Move earlier"${SEL?'':' disabled'}>↑</button><button class="ic" data-a="down" title="Move later"${SEL<n-1?'':' disabled'}>↓</button><button class="ic del" data-a="del" title="Delete this slide">✕</button></div>`;
