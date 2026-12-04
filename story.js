@@ -48,6 +48,8 @@ const emptyNote=(t,dark)=>`<div class="sx-none${dark?' dk':''}">${e(t)}</div>`;
 /* ── Drawing a story slide ── */
 function render(s,ctx){
   const T=s.tpl;
+  if(!ctx.thumb)LASTCTX=ctx;
+  if(T==='flw')return renderFlw(s,ctx);if(T==='agr')return renderAgr(s,ctx);
   if(isPurp(T))return renderPurp(s,ctx);
   if(T==='tm')return renderTm(s,ctx);if(T==='num')return renderNum(s,ctx);if(T==='lrn')return renderLrn(s,ctx);
   const p=probOf(ctx,s.ps);
@@ -163,9 +165,10 @@ function overflow(html){
 }
 function split(s,ctx){
   const p=isStory(s.tpl)?probOf(ctx,s.ps):null;
-  const key=JSON.stringify(s)+'|'+FIGV+'|'+(ctx.per||'')+'|'+(p?JSON.stringify([p.upd,p.prog,(p.tasks||[]).map(t=>t.status+t.completed),p.title,p.what,p.root,p.sol,p.succ,p.learn,p.out,p.asks,p.whom,p.fig,p.figl]):'')+'|'+(ctx.since?+ctx.since:'');
+  const key=JSON.stringify(s)+'|'+FIGV+'|'+(ctx.per||'')+'|'+(isMin(s.tpl)?JSON.stringify(ctx.minutes||null):'')+'|'+(p?JSON.stringify([p.upd,p.prog,(p.tasks||[]).map(t=>t.status+t.completed),p.title,p.what,p.root,p.sol,p.succ,p.learn,p.out,p.asks,p.whom,p.fig,p.figl]):'')+'|'+(ctx.since?+ctx.since:'');
   if(CACHE.has(key))return CACHE.get(key);
   if(isPurp(s.tpl)){const o=splitPurp(s,ctx);CACHE.set(key,o);return o;}
+  if(isMin(s.tpl)){const o=splitMin(s,ctx);CACHE.set(key,o);return o;}
   const c=Object.assign({},ctx,{thumb:true});let out=null;
   for(const z of [1,.94,.88,.82]){const t=Object.assign({},s,{z});if(!overflow(render(t,c))){out=[t];break;}}
   if(!out){
@@ -227,6 +230,7 @@ const fld=(lab,hint,inner)=>`<div class="fl">${lab}${hint?` <small>${hint}</smal
 function form(s,ctx){
   const T=s.tpl;
   if(isPurp(T))return formPurp(s,ctx);
+  if(isMin(T))return`<div class="fc"><p class="sxf-note">${T==='flw'?'This slide is built from the follow-ups recorded in the last meeting\'s minutes, and shows where each one stands now, live from its task on Goals. Uncheck "In the slideshow" to leave it out this week.':'This slide is built from this week\'s Meeting Minutes.'}</p></div>`;
   if(T==='tm')return formTm(s,ctx);
   if(T==='num')return`<div class="fc"><label class="fl">Slide title<input class="in" data-f="title" value="${e(s.title)}" placeholder="e.g. Collections this week"></label>
     ${(s.figs||[]).map((f,k)=>`<div class="sxf-fig" data-g="${k}"><input class="in" data-gf="v" maxlength="16" value="${e(f.v)}" placeholder="${k?'Figure':'e.g. ₹18.4L'}"><input class="in" data-gf="l" maxlength="60" value="${e(f.l)}" placeholder="${k?'What it is':'e.g. Collected this week'}"><input class="in" data-gf="n" maxlength="140" value="${e(f.n)}" placeholder="A note (optional)"><button class="ic del" data-sx="delfig" title="Remove">✕</button></div>`).join('')}
@@ -539,6 +543,74 @@ function blankPurp(s){
   if(T==='eng'){s.what='';s.figs=[{v:'',l:''}];s.l1=[];s.l2=[];s.l3=[];s.media=[];}if(T==='adm'||T==='ren')s.ins={};
   return s;
 }
+
+/* ── Meeting Minutes on slides: "Since last week" (the follow-ups from the meeting before, live from their tasks) and "What we agreed" ── */
+const MK={flw:['Since last week','The follow-ups from the last meeting, live from their tasks.'],agr:['What we agreed','The resolutions and follow-ups of this meeting.']};
+const isMin=t=>t==='flw'||t==='agr';
+const todayIso=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const longDay=s=>{const d=new Date(String(s).slice(0,10)+'T00:00:00');return isNaN(d)?'':['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]+' '+d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()];};
+function fuState(x){
+  if(x.status==='cmp')return{k:'ok',t:'✓ Done'+(x.completed?' on '+dShort(String(x.completed).slice(0,10)):'')};
+  const t=todayIso();
+  if(x.due&&x.due<t){const n=Math.round((new Date(t+'T00:00:00')-new Date(x.due+'T00:00:00'))/864e5);return{k:'late',t:'Overdue by '+n+' day'+(n>1?'s':'')};}
+  return x.status==='inp'||x.prog>0?{k:'pr',t:'In progress'}:{k:'nw',t:'Not started'};
+}
+const hasRes=x=>!!(x.res||(x.images||[]).length||(x.files||[]).length||(x.links||[]).length);
+const forOf=(x,ctx)=>{if(x.ps){const p=(ctx.P||[]).find(q=>q.id===x.ps);if(p)return'For: '+dot(p.title).replace(/\.$/,'');}return x.c||'All centres';};
+let FLW=[];
+function renderFlw(s,ctx){
+  const M=(ctx.minutes||{}).prev,I=M?M.items:[];
+  if(!ctx.thumb)FLW=I;
+  const z=s.z||1,a=s.pg?(s.pg-1)*(s.per||99):0,L=I.slice(a,a+(s.per||99));
+  const st=I.map(fuState),cnt=k=>st.filter(x=>x.k===k).length,done=cnt('ok'),late=cnt('late'),open=I.length-done-late;
+  const rows=L.map((x,j)=>{const S=fuState(x),k=a+j;return`<div class="r"><div class="w">${e(dot(x.what))}<small>${e(forOf(x,ctx))}</small>${hasRes(x)?(ctx.thumb||ctx.edit?`<span class="rs">▤ See the result</span>`:`<button type="button" class="rs" data-flwres="${k}">▤ See the result</button>`):''}</div>
+    <div class="o">${(x.owners||[]).map(o=>`<span>${e(o)}</span>`).join('')}</div><div class="d">${x.due?e(dShort(x.due)):'–'}</div>
+    <div><span class="s ${S.k}">${e(S.t)}</span>${S.k!=='ok'&&x.prog>0?`<div class="bar"><i style="width:${Math.round(x.prog*100)}%"></i></div>`:''}</div></div>`;}).join('');
+  return`<div class="sx sxp sx-flw" style="--z:${z}">${LOGO.v}<div class="top"><div class="lab"><i>↻</i>Since last week<span>${M?'Follow-ups from '+e(longDay(M.held||M.week)):''}</span>${s.cont?' <span class="sx-cont">(continued)</span>':''}</div><h1>What we said we'd <em>do.</em></h1></div>
+    ${M&&!s.cont?`<div class="sum"><div class="g"><b>${done}</b><span>Done</span></div><div><b>${open}</b><span>In progress</span></div><div class="rd"><b>${late}</b><span>Overdue</span></div></div>`:''}
+    <div class="list sv">${M?`<div class="hd"><span>Follow-up</span><span>Owners</span><span>Due</span><span>Where it stands</span></div>${rows}`:`<div class="sx-none">No follow-ups were recorded at the last meeting. They come from the Meeting Minutes page.</div>`}</div>
+    ${pFoot('Live from the tasks on Goals. "See the result" opens what the owners added')}${foot(ctx)}</div>`;
+}
+function renderAgr(s,ctx){
+  const A=(ctx.minutes||{}).agreed;
+  const res=A?(A.res||[]).map(l=>String(l).replace(/^[-•]\s+/,'')).filter(String):[];
+  return`<div class="sx sxp sx-agr" style="--z:${s.z||1}">${LOGO.v}<div class="top"><div class="lab"><i>✎</i>Minutes<span>${A?e(longDay(A.held)):''}</span></div><h1>What we <em>agreed.</em></h1></div>
+    <div class="body sv">${res.length?`<div class="dec"><div class="sec">Resolutions</div><ul>${res.map(l=>`<li>${ctx.rich?ctx.rich([dot(l)]).replace(/^<li[^>]*>|<\/li>$/g,''):e(dot(l))}</li>`).join('')}</ul></div>`:''}
+    ${A&&A.items.length?`<div class="fu"><div class="sec">Follow-ups</div><div class="hd"><span>What</span><span>Owners</span><span>Due</span></div>${A.items.map(x=>`<div class="r"><div>${e(dot(x.what))}<small>${e(forOf(x,ctx))}</small></div><div class="o">${(x.owners||[]).map(o=>`<span>${e(o)}</span>`).join('')}</div><div class="d">${x.due?e(dShort(x.due)):'–'}</div></div>`).join('')}</div>`:''}
+    ${!A||(!res.length&&!A.items.length)?'<div class="sx-none">Nothing agreed yet. Add resolutions and follow-ups on the Meeting Minutes page.</div>':''}</div>
+    ${pFoot((A&&A.by?'Minutes by '+A.by+'. ':'')+'Each follow-up is a task on Goals, and next week\'s review opens with them')}${foot(ctx)}</div>`;
+}
+function splitMin(s,ctx){
+  const c=Object.assign({},ctx,{thumb:true}),fits=t=>!overflow(isMin(t.tpl)&&t.tpl==='flw'?renderFlw(t,c):renderAgr(t,c));
+  for(const z of [1,.94,.88]){const t=Object.assign({},s,{z});if(fits(t))return[t];}
+  if(s.tpl==='flw'){const n=(((ctx.minutes||{}).prev||{}).items||[]).length,per=5,out=[];for(let p=1;(p-1)*per<n;p++)out.push(Object.assign({},s,{z:.94,pg:p,per,cont:p>1}));return out.length?out:[s];}
+  return[Object.assign({},s,{z:.82})];
+}
+// The result window: what a follow-up's owners added, over the slide, with a way back
+const RIMG={};
+function resImg(id){
+  if(RIMG[id])return RIMG[id]==='x'?'':RIMG[id];
+  RIMG[id]='…';
+  Promise.resolve().then(()=>window.ArtiumAuth.call('minutesMedia',{id})).then(j=>{RIMG[id]=j&&j.data?'data:'+(j.mime||'image/jpeg')+';base64,'+j.data:'x';}).catch(()=>{RIMG[id]='x';}).then(()=>{if(RW)drawRes();});
+  return'';
+}
+let RW=null;
+function openResult(x,ctx,where){RW={x,ctx,where};drawRes();}
+function drawRes(){
+  let h=document.getElementById('sxres');if(!h){h=document.createElement('div');h.id='sxres';document.body.appendChild(h);h.addEventListener('click',ev=>{if(ev.target.closest('[data-resx]')){RW=null;drawRes();}});}
+  if(!RW){h.innerHTML='';return;}
+  const x=RW.x,r=x.res||{},S=fuState(x),txt=(r.text||[]).filter(l=>l!=null);
+  const ph=(r.photos||[]).map(p=>{const src=resImg(p.id);return`<div class="ph">${src&&src!=='…'?`<img src="${src}" alt="">`:`<span>${RIMG[p.id]==='x'?'This photo couldn\'t be loaded.':'Loading the photo…'}</span>`}</div>`;}).join('');
+  const lf=(x.links||[]).map(l=>`<a href="${e(l.url)}" target="_blank" rel="noopener">🔗 ${e(l.name||l.url)}</a>`).join('')+(x.images||[]).concat(x.files||[]).map(f=>`<a href="${e(f.url)}" target="_blank" rel="noopener">${f.image?'🖼':'📄'} ${e(f.name)}</a>`).join('');
+  const left=`${r.fig||r.figl?`<div class="fig">${r.fig?`<b>${e(r.fig)}</b>`:''}${r.figl?`<span>${e(dot(r.figl))}</span>`:''}</div>`:''}${txt.length?`<div class="tx"><ul class="sxt">${RW.ctx.rich?RW.ctx.rich(txt):txt.map(l=>`<li>${e(l)}</li>`).join('')}</ul></div>`:''}${!x.res?'<div class="none">No result written yet; the files and links on the task are below.</div>':''}`;
+  const right=`${ph}${lf?`<div class="lf">${lf}</div>`:''}`;
+  h.innerHTML=`<div class="sxr-ov"><div class="sxr" role="dialog" aria-label="The result"><div class="sxr-b"><span class="nm"><i>▤</i>The result${RW.where?`<small>Opened from ${e(RW.where)}.</small>`:''}</span><button type="button" class="bk" data-resx>← Back to presentation</button></div>
+    <div class="sxr-in"><h2>${ttl(x.what)}</h2><div class="meta"><span class="ow">${(x.owners||[]).map(e).join('</span><span class="ow">')}</span><span class="s ${S.k}">${e(S.t)}</span>${x.due?`<span class="du">Due ${e(dShort(x.due))}</span>`:''}</div>
+    <div class="g${right.trim()?'':' one'}"><div>${left}</div>${right.trim()?`<div>${right}</div>`:''}</div></div></div></div>`;
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-flwres]');if(!b)return;ev.stopPropagation();ev.preventDefault();const x=FLW[+b.dataset.flwres];if(x)openResult(x,LASTCTX||{},'Since last week');},true);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&RW){ev.stopPropagation();RW=null;drawRes();}},true);
+let LASTCTX=null;
 
 /* ── Insights to use: the Daily Insights, read while building slides, added to the slide being edited ── */
 const IKIND={obs:'Observation',con:'Concern',bri:'Bright spot',idea:'New idea',lrn:'Learning',res:'Result'};
@@ -916,8 +988,51 @@ const css=`
 .sx-ren .lrn .sxt li.bul::before{background:linear-gradient(135deg,#7B5CFA,#DD30B1)}
 /* form */
 .sxf-post{display:flex;gap:6px;margin:4px 0}.sxf-post .in{flex:1;min-width:0}
+/* minutes slides */
+.sx-flw,.sx-agr{background:radial-gradient(700px 480px at 100% 0%,rgba(155,182,255,.5),transparent 60%),radial-gradient(600px 420px at 0% 100%,rgba(241,182,250,.4),transparent 60%),#FBFAFF}
+.sx-agr{background:radial-gradient(700px 480px at 100% 0%,rgba(201,184,255,.55),transparent 60%),radial-gradient(600px 420px at 0% 100%,rgba(255,211,232,.5),transparent 60%),#FBFAFF}
+.sx-agr .lab{color:#6A3FE0}.sx-agr .lab i{background:#F1EAFE;color:#6A3FE0}
+.sx-flw .sum{position:absolute;right:72px;top:150px;display:flex;gap:12px}
+.sx-flw .sum div{border-radius:18px;background:#fff;box-shadow:0 20px 40px -26px rgba(47,85,212,.45);padding:12px 18px;text-align:center;min-width:120px}.sx-flw .sum b{display:block;font:800 34px Onest,sans-serif;color:#01073C;letter-spacing:-1px}.sx-flw .sum span{font:700 11px Onest,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6a6488}
+.sx-flw .sum .g b{color:#17714A}.sx-flw .sum .rd b{color:#B42318}
+.sx-flw .list{position:absolute;left:72px;right:72px;top:262px;bottom:76px;display:flex;flex-direction:column;gap:10px}
+.sx-flw .hd,.sx-flw .r{display:grid;grid-template-columns:1fr 280px 110px 200px;gap:20px}
+.sx-flw .hd{font:800 11px Onest,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6275B8;padding:0 24px}
+.sx-flw .r{align-items:center;border-radius:20px;background:#fff;box-shadow:0 20px 40px -30px rgba(47,85,212,.55);padding:calc(14px*var(--Z)) 24px;font:600 calc(18px*var(--Z))/1.4 Onest,sans-serif;color:#1c1940;flex:none}
+.sx-flw .r small,.sx-agr .r small{display:block;font:600 13px Onest,sans-serif;color:#8a83a6;margin-top:2px}
+.sx-flw .o span,.sx-agr .o span{display:inline-block;font:700 13.5px Onest,sans-serif;padding:5px 10px;border-radius:999px;background:#EEF0FF;color:#3341B8;margin:2px 4px 2px 0}
+.sx-flw .d,.sx-agr .d{font:800 16px Onest,sans-serif;color:#01073C}
+.sx-flw .s,.sxr .s{display:inline-block;font:700 14px Onest,sans-serif;padding:7px 12px;border-radius:10px}
+.sx-flw .s.ok,.sxr .s.ok{background:#E7F6EE;color:#17714A}.sx-flw .s.pr,.sxr .s.pr{background:#F1EAFE;color:#6A3FE0}.sx-flw .s.late,.sxr .s.late{background:#FDE8E8;color:#B42318}.sx-flw .s.nw,.sxr .s.nw{background:#F4F1FB;color:#6a6488}
+.sx-flw .bar{height:6px;border-radius:3px;background:#EEE8FC;margin-top:6px;width:150px;overflow:hidden}.sx-flw .bar i{display:block;height:100%;background:linear-gradient(90deg,#7B5CFA,#DD30B1)}
+.sx-flw .rs{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font:700 13px Onest,sans-serif;color:#fff;background:linear-gradient(135deg,#4101F7,#DD30B1);padding:6px 12px;border-radius:999px;border:0;cursor:pointer;box-shadow:0 10px 20px -10px rgba(102,1,253,.8)}
+.sx-agr .body{position:absolute;left:72px;right:72px;top:232px;bottom:76px;display:flex;flex-direction:column;gap:20px}
+.sx-agr .dec{border-radius:24px;background:linear-gradient(135deg,#EEF3FF,#F6EEFF);box-shadow:inset 4px 0 0 #7B5CFA;padding:22px 28px;flex:none}
+.sx-agr .dec .sec{color:#6A3FE0}.sx-agr .dec li{list-style:none;position:relative;padding-left:30px;font:600 calc(19px*var(--Z))/1.5 Onest,sans-serif;color:#1c1940;margin-bottom:8px}
+.sx-agr .dec li::before{content:"✓";position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:7px;background:#7B5CFA;color:#fff;font:800 12px/22px Onest,sans-serif;text-align:center}
+.sx-agr .fu{border-radius:24px;background:#fff;box-shadow:0 30px 60px -36px rgba(60,30,120,.45);padding:22px 28px;flex:none}
+.sx-agr .fu .sec{color:#2F55D4}
+.sx-agr .hd,.sx-agr .r{display:grid;grid-template-columns:1fr 300px 110px;gap:20px}
+.sx-agr .hd{font:800 11px Onest,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a83a6;padding-bottom:6px}.sx-agr .hd span:last-child,.sx-agr .d{text-align:right}
+.sx-agr .r{align-items:center;padding:calc(11px*var(--Z)) 0;border-top:1.5px solid #F1ECFB;font:600 calc(18px*var(--Z))/1.4 Onest,sans-serif;color:#1c1940}
+/* the result window */
+.sxr-ov{position:fixed;inset:0;z-index:80;background:rgba(1,7,60,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:Onest,system-ui,sans-serif}
+.sxr{position:absolute;inset:28px 36px;border-radius:26px;overflow:hidden;background:#fff;box-shadow:0 40px 90px -30px rgba(1,7,60,.6);display:flex;flex-direction:column}
+.sxr-b{height:62px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 12px 0 20px;background:linear-gradient(90deg,#F4EEFF,#FCEFFA);border-bottom:1px solid #EDE6FB}
+.sxr-b .nm{display:flex;align-items:center;gap:12px;font:700 16px Onest,sans-serif;color:#01073C;white-space:nowrap;overflow:hidden}.sxr-b .nm i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#4101F7,#DD30B1);display:grid;place-items:center;color:#fff;font-style:normal;flex:none}.sxr-b .nm small{font:500 13px Onest,sans-serif;color:#6a6488}
+.sxr-b .bk{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#4101F7,#DD30B1);color:#fff;font:700 14px Onest,sans-serif;cursor:pointer;flex:none}
+.sxr-in{flex:1;overflow:auto;padding:34px 56px 48px}
+.sxr-in h2{font:800 40px/1.1 Onest,sans-serif;letter-spacing:-1.2px;color:#01073C;margin:0}.sxr-in h2 em{font-style:normal;background:linear-gradient(90deg,#4101F7,#DD30B1 60%,#F5906F);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sxr .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.sxr .meta .ow{font:700 13px Onest,sans-serif;padding:5px 10px;border-radius:999px;background:#EEF0FF;color:#3341B8}.sxr .meta .du{font:700 14px Onest,sans-serif;color:#01073C;margin-left:6px}
+.sxr .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:26px;align-items:start}.sxr .g.one{grid-template-columns:minmax(0,820px)}
+.sxr .fig{border-radius:22px;background:#FBFAFF;border:1.5px solid #EEE8FC;padding:20px 24px;margin-bottom:22px}.sxr .fig b{display:block;font:800 64px/1 Onest,sans-serif;letter-spacing:-2.5px;background:linear-gradient(100deg,#4101F7,#DD30B1);-webkit-background-clip:text;background-clip:text;color:transparent}.sxr .fig span{display:block;font:600 16px Onest,sans-serif;color:#4a4466;margin-top:8px}
+.sxr .tx .sxt li{position:relative;padding-left:22px;font:500 17px/1.6 Onest,sans-serif;color:#1c1940;margin-bottom:10px;list-style:none}.sxr .tx .sxt li.pln{padding-left:0}.sxr .tx .sxt li.bul::before{content:"";position:absolute;left:0;top:.6em;width:9px;height:9px;border-radius:3px;background:linear-gradient(135deg,#7B5CFA,#DD30B1)}.sxr .tx .sxt li.h1{padding-left:0;font-weight:800;color:#01073C;font-size:19px}.sxr .tx .sxt li.sp{height:.6em}
+.sxr .tx ul{margin:0;padding:0}
+.sxr .ph{border-radius:18px;overflow:hidden;border:1.5px solid #EEE8FC;margin-bottom:16px;background:#FBFAFF;min-height:120px;display:grid;place-items:center}.sxr .ph img{display:block;width:100%;height:auto}.sxr .ph span{font:600 14px Onest,sans-serif;color:#8a83a6}
+.sxr .lf{display:flex;flex-wrap:wrap;gap:10px}.sxr .lf a{font:700 14px Onest,sans-serif;padding:9px 13px;border-radius:10px;background:#F4F1FB;color:#01073C;text-decoration:none}
+.sxr .none{font:500 italic 15px Onest,sans-serif;color:#8a83a6;margin-bottom:14px}
 `;
 document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
 
-window.Story={KINDS,PARTS,isStory,isPurp,is:t=>!!KINDS[t]||isPurp(t),render,split,blank,picker,pickerClick,pickerInput,pickerReset,form,onInput,onClick,rdy,WP,dirtyWording,dropWording,clear:()=>CACHE.clear(),ytId,igId,openInsights};
+window.Story={KINDS,PARTS,isStory,isPurp,isMin,openResult,is:t=>!!KINDS[t]||isPurp(t)||isMin(t),render,split,blank,picker,pickerClick,pickerInput,pickerReset,form,onInput,onClick,rdy,WP,dirtyWording,dropWording,clear:()=>CACHE.clear(),ytId,igId,openInsights};
 })();

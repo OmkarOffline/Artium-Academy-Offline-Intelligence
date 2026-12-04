@@ -294,6 +294,15 @@
   .tvw .dsc{font-size:14px;line-height:1.6;color:var(--ink2);white-space:pre-wrap}
   .tvw .lab{font:700 10.5px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
   .tvw .sbl{margin:0}
+  /* a follow-up from the Meeting Minutes: its result for the review */
+  .tvw .rsb{border-radius:14px;background:#F7F3FF;border:1px solid #E9E0FB;padding:14px 16px}
+  .tvw .rsb .fig b{font:800 30px var(--body);color:var(--ink);letter-spacing:-.5px}.tvw .rsb .fig span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+  .tvw .rsb ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.55;color:var(--ink2)}.tvw .rsb .ph{font-size:12.5px;color:var(--muted);margin-top:8px}
+  .tvw .rsb .no{font-size:13.5px;color:var(--muted)}
+  .tvw .rsb .ed{display:flex;flex-direction:column;gap:8px}.tvw .rsb .ed input,.tvw .rsb .ed textarea{border:1px solid var(--border);border-radius:10px;padding:8px 10px;font:500 14px var(--body);color:var(--ink);background:#fff;width:100%}
+  .tvw .rsb .ed textarea{min-height:120px;resize:vertical}.tvw .rsb .ed .r2{display:grid;grid-template-columns:140px 1fr;gap:8px}
+  .tvw .rsb .ed .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tvw .rsb .chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:4px 6px 4px 10px;border-radius:999px;background:#fff;border:1px solid var(--border)}
+  .tvw .rsb .chip button{border:0;background:none;color:var(--faint);cursor:pointer}
   .tk-row b.tt,.bc h4.tt{cursor:pointer}.tk-row b.tt:hover,.bc h4.tt:hover{color:var(--accent)}
   .sbt.upc{margin-left:6px}.bc .sbt.upc{margin-left:25px}
   @media (max-width:1000px){.tk-row{grid-template-columns:1fr}}
@@ -933,7 +942,7 @@ function taskWin(t){
 }
 /* A task opened: its details, subtasks and updates; owners and editors post updates (with photos or files) */
 let TV=null,TFILES=[];
-function taskView(id){TV=id;TFILES=[];drawTV();}
+function taskView(id){TV=id;TFILES=[];RES=null;drawTV();}
 // a task made from a problem statement: a link back to it; links and files kept on the task
 function psChip(t){return t.psTitle?`<a class="psl" href="#" data-psopen="${esc(t.ps)}"><span>For problem</span>${esc(t.psTitle)} ›</a>`:'';}
 function lfHtml(t){const L=t.links||[],F=t.files||[];if(!L.length&&!F.length)return'';
@@ -951,7 +960,7 @@ function drawTV(){
     <div class="db"><div class="meta"><span class="gl ${t.status}"><i></i>${TST[t.status]}</span><span><b>For</b> ${os.map(o=>esc(o.name||o.email)+(o.via?' <em class="via">via a subtask</em>':'')).join(', ')}</span><span style="${late?'color:var(--bad)':''}"><b>Due</b> ${esc(due.replace(/^Due /,''))}</span>${t.centre?`<span><b>Centre</b> ${esc(t.centre)}</span>`:''}</div>
       ${(t.tags||[]).length?`<div class="gt-m">${tagChips(t)}</div>`:''}
       ${t.desc&&t.desc!==t.title?`<div class="dsc">${esc(t.desc)}</div>`:''}
-      ${psChip(t)}${lfHtml(t)}
+      ${psChip(t)}${lfHtml(t)}${resHtml(t,can)}
       ${subs?`<div id="tvsubs"><div class="lab">Subtasks</div>${subs}</div>`:''}
       <div><div class="lab">Updates</div><div class="feed">${feed||'<div class="sys" style="padding-left:0">No updates yet.</div>'}</div>
       ${can?`<div class="post"><textarea id="ttext" placeholder="Write an update, e.g. what was discussed or decided…"></textarea><div class="att" id="tatt"></div>
@@ -959,6 +968,38 @@ function drawTV(){
   const ta=document.getElementById('ttext');if(ta&&draft){ta.value=draft;}
   drawTatt();
 }
+/* A follow-up from the Meeting Minutes: its owners add the result here, and it opens from the "Since last week" slide of the Weekly Offline Review */
+let RES=null;
+function resHtml(t,can){
+  const fromMin=t.source&&t.source.kind==='minutes',r=t.res;if(!fromMin&&!r)return'';
+  if(RES&&RES.id===t.id){return`<div><div class="lab">Result for the review</div><div class="rsb"><div class="ed">
+    <div class="r2"><input id="rsfig" maxlength="20" placeholder="Figure, e.g. ₹ 2,340" value="${esc(RES.fig)}"><input id="rsfigl" maxlength="160" placeholder="What the figure shows, e.g. cost to acquire one learner, November" value="${esc(RES.figl)}"></div>
+    <textarea id="rstext" placeholder="What we found. One point per line; start a line with - for a bullet point.">${esc(RES.text)}</textarea>
+    <div class="act">${RES.keep.map((p,i)=>`<span class="chip">🖼 ${esc(p.name)}<button type="button" data-rsk="${i}">✕</button></span>`).join('')}${RES.add.map((f,i)=>`<span class="chip">🖼 ${esc(f.name)}<button type="button" data-rsa="${i}">✕</button></span>`).join('')}
+      ${RES.keep.length+RES.add.length<4?'<label class="btn" style="height:30px">🖼 Add photos<input type="file" id="rsfile" accept="image/*" multiple hidden></label>':''}</div>
+    <div class="act"><span class="msg" id="rsmsg" style="font-size:13px;color:var(--muted)">${esc(RES.msg||'')}</span><span style="flex:1"></span><button class="btn" type="button" data-rsc style="height:32px">Cancel</button><button class="btn pri" type="button" data-rss style="height:32px">Save the result</button></div>
+    <div style="font-size:12px;color:var(--faint)">Files and links on the task are shown with the result too.</div></div></div></div>`;}
+  const body=r?`${r.fig||r.figl?`<div class="fig">${r.fig?`<b>${esc(r.fig)}</b>`:''}${r.figl?`<span>${esc(r.figl)}</span>`:''}</div>`:''}${(r.text||[]).filter(String).length?`<ul>${r.text.filter(String).map(l=>`<li style="${/^[-•]\s/.test(l)?'':'list-style:none;margin-left:-18px'}">${esc(l.replace(/^[-•]\s+/,''))}</li>`).join('')}</ul>`:''}${(r.photos||[]).length?`<div class="ph">🖼 ${r.photos.map(p=>esc(p.name)).join(' · ')}</div>`:''}`
+    :`<div class="no">Not added yet. When it is, it opens from the "Since last week" slide of the Weekly Offline Review.</div>`;
+  return`<div><div class="lab">Result for the review</div><div class="rsb">${body}${can?`<div style="margin-top:10px"><button class="btn" type="button" data-rse style="height:30px">${r?'Edit the result':'Add the result'}</button></div>`:''}</div></div>`;
+}
+document.getElementById('tvwin').addEventListener('click',async e=>{
+  const t=TASKS.find(x=>x.id===TV);if(!t)return;
+  const rd=()=>{if(RES){const g=id=>document.getElementById(id);if(g('rsfig')){RES.fig=g('rsfig').value;RES.figl=g('rsfigl').value;RES.text=g('rstext').value;}}};
+  if(e.target.closest('[data-rse]')){const r=t.res||{};RES={id:t.id,fig:r.fig||'',figl:r.figl||'',text:(r.text||[]).join('\n'),keep:(r.photos||[]).slice(),add:[],msg:''};drawTV();return;}
+  if(e.target.closest('[data-rsc]')){RES=null;drawTV();return;}
+  const k=e.target.closest('[data-rsk]');if(k){rd();RES.keep.splice(+k.dataset.rsk,1);drawTV();return;}
+  const a=e.target.closest('[data-rsa]');if(a){rd();RES.add.splice(+a.dataset.rsa,1);drawTV();return;}
+  const b=e.target.closest('[data-rss]');if(!b)return;rd();
+  b.disabled=true;RES.msg=RES.add.length?'Uploading…':'Saving…';const m=document.getElementById('rsmsg');if(m)m.textContent=RES.msg;
+  try{const addPhotos=await Promise.all(RES.add.map(readFile));
+    const j=await ArtiumAuth.call('taskResult',{id:t.id,res:{fig:RES.fig.trim(),figl:RES.figl.trim(),text:RES.text.split('\n').map(x=>x.replace(/\s+$/,''))},keep:RES.keep.map(p=>p.id),addPhotos});
+    if(j&&j.error)throw new Error(j.error==='not-allowed'?'only the task\'s owners can add its result':j.error);
+    RES=null;await load(true);drawTV();}
+  catch(err){RES.msg='Couldn\'t save: '+err.message+'.';b.disabled=false;drawTV();}
+});
+document.getElementById('tvwin').addEventListener('change',e=>{if(e.target.id!=='rsfile'||!RES)return;const g=id=>document.getElementById(id);RES.fig=g('rsfig').value;RES.figl=g('rsfigl').value;RES.text=g('rstext').value;
+  for(const f of e.target.files){if(!/^image\//.test(f.type))continue;if(RES.keep.length+RES.add.length<4)RES.add.push(f);}e.target.value='';drawTV();});
 /* Write an update straight from the board: a small window, the update goes into the task */
 function quickUpd(id){const t=TASKS.find(x=>x.id===id);if(!t)return;TV=id;TFILES=[];
   document.getElementById('tvwin').innerHTML=`<div class="tscrim" data-tvx><div class="tdlg" role="dialog" aria-label="Write an update"><div class="dh"><h2>Write an update</h2><button class="x" data-tvc>×</button></div>
