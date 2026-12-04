@@ -315,6 +315,7 @@ body.fs .studio,body.fs .strip{display:none!important}
 @media (max-width:1100px){.ed{grid-template-columns:1fr}.rail{position:static;flex-direction:row;overflow-x:auto;max-height:none}.th{flex:none}.fg{grid-template-columns:1fr}.tpls{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:760px){.hero{padding:24px 16px 0}.hin{flex-direction:column;align-items:flex-start}.hr{align-items:flex-start}h1{font-size:40px;letter-spacing:-1.4px}.page{padding:22px 16px 48px}.br{flex-wrap:wrap}}
 .mvsel{height:34px;border-radius:10px;border:1.5px solid #E2DAF5;background:#fff;font:600 13px var(--f);color:var(--ink2);padding:0 8px;margin-right:6px}
+.addsl.inssl{border-style:solid;background:#F7F3FF;border-color:#E2DAF5;color:#4101F7;margin-top:8px}
 </style>
 </head>
 <body>
@@ -695,7 +696,7 @@ function renderEditor(){
   const n=DRAFT.length,s=DRAFT[SEL];
   const rail=`<div class="rail"><div class="rt">${esc(page.name)} · ${n} slide${n===1?'':'s'}</div>`
     +DRAFT.map((x,i)=>`<button type="button" class="th${i===SEL?' on':''}${x.hide?' off':''}" data-sel="${i}"><div class="mini"><div class="slide">${slideHtml(page,x,i,n,true)}</div></div><small>${i+1}. ${esc((TPL[x.tpl]||TPL.upd)[0])}<em>${x.hide?'Hidden':i===SEL?'Editing':''}</em></small></button>`).join('')
-    +`<button type="button" class="addsl" id="addsl">+ Add a slide</button></div>`;
+    +`<button type="button" class="addsl" id="addsl">+ Add a slide</button><button type="button" class="addsl inssl" id="inssl">💡 Insights to use</button></div>`;
   let main;
   if(!s)main=`<div class="ro">No slides yet. Press <b>+ Add a slide</b> to start ${esc(page.name)}'s deck for this week.</div>`;
   else{
@@ -774,6 +775,7 @@ document.getElementById('ed').addEventListener('input',e=>{
 document.getElementById('ed').addEventListener('click',async e=>{
   const th=e.target.closest('[data-sel]');if(th){SEL=+th.dataset.sel;renderEditor();return;}
   if(e.target.id==='addsl'){addSlide();return;}
+  if(e.target.id==='inssl'){Story.openInsights(SCTX(pageOf(SUB)),Object.assign({},SAPI,{cur:()=>cur(),where:()=>'Weekly Offline Review · '+wkShort(WEEK)+' · '+(pageOf(SUB)||{}).name}));return;}
   if(e.target.id==='discard'){if(DIRTY&&!confirm('Discard your changes?'))return;startDraft();render();return;}
   if(e.target.id==='go'){save();return;}
   if(await Story.onClick(e,cur(),SCTX(pageOf(SUB)),SAPI))return;

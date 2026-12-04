@@ -406,6 +406,7 @@ body.fs .studio,body.fs .strip{display:none!important}
 
 @media (max-width:1100px){.ed{grid-template-columns:1fr}.rail{position:static;flex-direction:row;overflow-x:auto;max-height:none}.th{flex:none}.fg{grid-template-columns:1fr}.tpls{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:760px){.hero{padding:24px 16px 0}.hin{flex-direction:column;align-items:flex-start}.hr{align-items:flex-start}h1{font-size:40px;letter-spacing:-1.4px}.page{padding:22px 16px 48px}.br{flex-wrap:wrap}}
+.addsl.inssl{border-style:solid;background:#F7F3FF;border-color:#E2DAF5;color:#4101F7;margin-top:8px}
 </style>
 </head>
 <body>
@@ -841,7 +842,7 @@ function renderEditor(){
   const n=DRAFT.length,s=DRAFT[SEL];
   const rail=`<div class="rail"><div class="rt">Execs Call · ${n} slide${n===1?'':'s'}</div>`
     +DRAFT.map((x,i)=>`<button type="button" class="th${i===SEL?' on':''}${x.hide?' off':''}" data-sel="${i}"><div class="mini"><div class="slide">${slideHtml(page,x,i,n,true)}</div></div><small>${i+1}. ${x.tpl==='coll'?'Collections Overview':esc(TPL[x.tpl][0])}<em>${x.hide?'Hidden':i===SEL?'Editing':''}</em></small></button>`).join('')
-    +`<button type="button" class="addsl" id="addsl">+ Add a slide</button><button type="button" class="impb" id="impsl">Import from Weekly Review</button></div>`;
+    +`<button type="button" class="addsl" id="addsl">+ Add a slide</button><button type="button" class="addsl inssl" id="inssl">💡 Insights to use</button><button type="button" class="impb" id="impsl">Import from Weekly Review</button></div>`;
   let main;
   if(s&&s.tpl==='coll')main=collEditMain(page,n);
   else if(!s)main=`<div class="ro">Choose a slide on the left, or press <b>+ Add a slide</b>.</div>`;
@@ -922,6 +923,7 @@ document.getElementById('ed').addEventListener('input',e=>{
 document.getElementById('ed').addEventListener('click',async e=>{
   const th=e.target.closest('[data-sel]');if(th){SEL=+th.dataset.sel;renderEditor();return;}
   if(e.target.id==='addsl'){addSlide();return;}
+  if(e.target.id==='inssl'){Story.openInsights(SCTX(pageOf(SUB)),Object.assign({},SAPI,{cur:()=>cur(),where:()=>'Execs Call · '+wkShort(WEEK)}));return;}
   if(e.target.id==='impsl'){openImport();return;}
   if(e.target.id==='discard'){if((DIRTY||CH())&&!confirm('Discard your changes?'))return;EDIT={};startDraft();render();return;}
   if(e.target.id==='go'){save();return;}

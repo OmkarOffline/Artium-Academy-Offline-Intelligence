@@ -333,8 +333,86 @@ async function onClick(ev,s,ctx,api){
 const dirtyWording=()=>Object.keys(WP).length>0;
 const dropWording=()=>{Object.keys(WP).forEach(k=>delete WP[k]);};
 
+
+/* ── Insights to use: the Daily Insights, read while building slides, added to the slide being edited ── */
+const IKIND={obs:'Observation',con:'Concern',bri:'Bright spot',idea:'New idea',lrn:'Learning',res:'Result'};
+let INS=null,INSCTX=null,INSAPI=null;
+const insCanAdd=t=>isStory(t)||['upd','cii','num','lrn','tm','t1p','t2p','t1v','t2v'].includes(t);
+function insHost(){let h=document.getElementById('sxins');if(!h){h=document.createElement('div');h.id='sxins';document.body.appendChild(h);
+  h.addEventListener('click',insClick);h.addEventListener('change',ev=>{if(ev.target.id==='sxinsa'){INS.area=ev.target.value;drawIns();}});}return h;}
+async function openInsights(ctx,api){
+  INSCTX=ctx;INSAPI=api;INS={items:null,err:'',days:7,scope:ctx.centre?'c':'all',area:'',added:new Set(),msg:''};drawIns();
+  try{const j=await api.call('insights',{days:45});if(j.error)throw new Error(j.error==='not-allowed'?'you don\'t have access to the Daily Insights':j.error);INS.items=j.items||[];}
+  catch(err){INS.err=err.message;}
+  drawIns();
+}
+function drawIns(){
+  const h=insHost();if(!INS){h.innerHTML='';return;}
+  const ctx=INSCTX,s=INSAPI.cur(),ok=s&&insCanAdd(s.tpl);
+  const from=new Date(Date.now()-INS.days*864e5),fromS=from.getFullYear()+'-'+String(from.getMonth()+1).padStart(2,'0')+'-'+String(from.getDate()).padStart(2,'0');
+  const L=(INS.items||[]).filter(i=>i.day>=fromS&&(INS.scope==='all'||i.centre===ctx.centre)&&(!INS.area||i.area===INS.area));
+  const areas=[...new Set((INS.items||[]).map(i=>i.area))].sort();
+  let body;
+  if(INS.err)body=`<div class="sxi-none">The insights could not be loaded (${e(INS.err)}).</div>`;
+  else if(!INS.items)body='<div class="sxi-none">Loading the insights…</div>';
+  else if(!L.length)body=`<div class="sxi-none">No insights${INS.scope==='c'?' from '+e(ctx.centre):''} in this period.</div>`;
+  else{let last='';body=L.map(i=>{const d=new Date(i.day+'T00:00:00'),lab=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()];
+    const head=i.day!==last?`<div class="sxi-day">${e(lab)}</div>`:'';last=i.day;
+    const tm=i.at?new Date(i.at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):'';
+    const done=INS.added.has(i.id);
+    return head+`<div class="sxi-en"><div><div class="h"><b>${e(i.name)}</b><span>· ${e([INS.scope==='all'?i.centre:'',tm].filter(Boolean).join(' · '))}</span><span class="tg">${e(i.area)}</span>${i.kind&&IKIND[i.kind]?`<span class="kd ${i.kind}">${IKIND[i.kind]}</span>`:''}${(i.used||[]).length&&!done?'<span class="us">Used before</span>':''}</div><p>${e(dot(i.text))}</p></div>
+      ${done?'<span class="sxi-done">✓ Added</span>':`<button type="button" class="sxi-add" data-insadd="${e(i.id)}"${ok?'':' disabled'}>＋ Add to this slide</button>`}</div>`;}).join('');}
+  const seg=(k,cur,opts)=>`<div class="stp-v sm">${opts.map(([v,l])=>`<button type="button" data-ins${k}="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`;
+  h.innerHTML=`<div class="sxi-ov" data-insx></div><div class="sxi" role="dialog" aria-label="Insights to use"><div class="sxi-h"><div class="t"><h2>Insights to use</h2><button type="button" class="sxi-x" data-insx aria-label="Close">✕</button></div>
+    <p>${ok?`What ${INS.scope==='c'?e(ctx.centre):'the centres'} wrote. "Add to this slide" puts it on the slide you're editing${s&&isStory(s.tpl)?', in the problem statement\'s learnings':', as a point you can then reword'}.`:'Choose a slide with text first. This one has no place for a point.'}</p>
+    <div class="sxi-f">${seg('days',INS.days,[[7,'Last 7 days'],[14,'Last 14 days'],[30,'Last 30 days']])}${ctx.centre?seg('scope',INS.scope,[['c',e(ctx.centre)],['all','All centres']]):''}
+      <select id="sxinsa" class="sxi-sel"><option value="">All areas</option>${areas.map(a=>`<option${INS.area===a?' selected':''}>${e(a)}</option>`).join('')}</select></div>${INS.msg?`<div class="sxi-msg">${e(INS.msg)}</div>`:''}</div>
+    <div class="sxi-l">${body}</div></div>`;
+}
+async function insClick(ev){
+  const b=ev.target.closest('[data-insx],[data-insdays],[data-insscope],[data-insadd]');if(!b)return;const d=b.dataset;
+  if(d.insx!=null){INS=null;drawIns();return;}
+  if(d.insdays){INS.days=+d.insdays;drawIns();return;}
+  if(d.insscope){INS.scope=d.insscope;drawIns();return;}
+  if(d.insadd){const i=(INS.items||[]).find(x=>x.id===d.insadd),s=INSAPI.cur();if(!i||!s)return;b.disabled=true;INS.msg='';
+    const line=dot(i.text);
+    try{
+      if(isStory(s.tpl)){const p=(INSCTX.P||[]).find(x=>x.id===s.ps);if(!p)throw new Error('choose a problem statement for this slide first');if(!p.canEdit)throw new Error('only the person who wrote that problem statement, or the site owner, can add to it');
+        const c=JSON.parse(JSON.stringify(WP[p.id]||p));['tasks','prog','canEdit','tl','ncom','last'].forEach(k=>delete c[k]);c.learn=(c.learn||[]).filter(x=>String(x).trim()).concat(line);
+        const j=await INSAPI.call('saveProblem',{problem:c});if(j.error)throw new Error(j.error==='not-allowed'?'you can\'t change problem statements':j.error);
+        delete WP[p.id];INSAPI.problemsChanged(j.problems||[]);INSCTX.P=j.problems||INSCTX.P;CACHE.clear();}
+      else if(s.tpl==='upd'){if(!(s.cards||[]).length)s.cards=[{title:'',tag:'',lines:[],done:null,of:null,unit:''}];const c=s.cards[s.cards.length-1];c.lines=(c.lines||[]).concat('- '+line);INSAPI.touch();}
+      else if(s.tpl==='cii'){s.c2=(s.c2||[]).concat(line);INSAPI.touch();}
+      else{s.lines=(s.lines||[]).concat(s.tpl==='num'?line:'- '+line);INSAPI.touch();}
+      INS.added.add(i.id);INSAPI.redraw();drawIns();
+      try{INSAPI.call('insightUsed',{id:i.id,where:INSAPI.where()});}catch(x){}
+    }catch(err){INS.msg='Couldn\'t add it: '+err.message+'.';drawIns();}
+  }
+}
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&INS){INS=null;drawIns();}});
+
 /* ── Styles ── */
 const css=`
+.sxi-ov{position:fixed;inset:0;z-index:90;background:rgba(1,7,60,.42);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sxi{position:fixed;left:50%;top:36px;bottom:36px;width:min(820px,calc(100% - 24px));transform:translateX(-50%);z-index:91;border-radius:28px;background:#fff;box-shadow:0 40px 90px -30px rgba(1,7,60,.6);display:flex;flex-direction:column;overflow:hidden;font-family:Onest,system-ui,sans-serif}
+.sxi-h{padding:22px 28px 16px;border-bottom:1.5px solid #F1ECFB}.sxi-h .t{display:flex;align-items:center}
+.sxi-h h2{font:800 26px Onest,sans-serif;letter-spacing:-.8px;color:#01073C;margin:0}
+.sxi-x{margin-left:auto;width:40px;height:40px;border:0;border-radius:12px;background:#F4F1FB;font:800 15px Onest,sans-serif;color:#01073C;cursor:pointer}
+.sxi-h p{font:500 14px/1.5 Onest,sans-serif;color:#6a6488;margin:4px 0 0}
+.sxi-f{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.sxi-sel{height:36px;border-radius:11px;border:1.5px solid #E2DAF5;padding:0 10px;font:600 13px Onest,sans-serif;color:#4a4466;background:#fff}
+.sxi-msg{font:500 13px Onest,sans-serif;color:#B42318;margin-top:10px}
+.sxi-l{flex:1;overflow:auto;padding:6px 28px 24px}
+.sxi-day{font:800 12px Onest,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#6a6488;margin:18px 0 10px}
+.sxi-en{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start;border-radius:18px;border:1.5px solid #F1ECFB;padding:14px 18px;margin-bottom:10px}
+.sxi-en .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:500 13px Onest,sans-serif;color:#6a6488}.sxi-en .h b{color:#01073C;font-weight:700}
+.sxi-en p{font:500 16px/1.55 Onest,sans-serif;color:#1c1940;margin:6px 0 0}
+.sxi-en .tg{font:700 11.5px Onest,sans-serif;padding:3px 9px;border-radius:999px;background:#EEE8FE;color:#4101F7}
+.sxi-en .kd{font:700 11.5px Onest,sans-serif;padding:3px 9px;border-radius:999px;background:#E3ECFF;color:#2350C8}.sxi-en .kd.con{background:#FFF0DC;color:#8A5300}.sxi-en .kd.bri{background:#E7F6EE;color:#17714A}
+.sxi-en .us{font:700 11.5px Onest,sans-serif;padding:3px 9px;border-radius:999px;background:#F2F1F6;color:#5C5772}
+.sxi-add{height:36px;padding:0 14px;border:0;border-radius:11px;background:linear-gradient(135deg,#4101F7,#DD30B1);color:#fff;font:700 13px Onest,sans-serif;white-space:nowrap;cursor:pointer}.sxi-add:disabled{opacity:.45;cursor:default}
+.sxi-done{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:11px;background:#EEF0FF;color:#3341B8;font:700 13px Onest,sans-serif;white-space:nowrap}
+.sxi-none{font:500 15px/1.6 Onest,sans-serif;color:#8a83a6;padding:30px 4px;text-align:center}
 .sx{position:absolute;inset:0;overflow:hidden;font-family:Onest,system-ui,sans-serif;color:#4a4466;z-index:1}
 .sx h1{margin:0}.sx ul,.sx ol{margin:0;padding:0;list-style:none}.sx p{margin:0}
 .sx .sx-logo{position:absolute;right:72px;top:56px;height:44px;z-index:5}
@@ -516,5 +594,5 @@ const css=`
 `;
 document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
 
-window.Story={KINDS,PARTS,isStory,is:t=>!!KINDS[t],render,split,blank,picker,pickerClick,pickerInput,pickerReset,form,onInput,onClick,rdy,WP,dirtyWording,dropWording,clear:()=>CACHE.clear(),ytId,igId};
+window.Story={KINDS,PARTS,isStory,is:t=>!!KINDS[t],render,split,blank,picker,pickerClick,pickerInput,pickerReset,form,onInput,onClick,rdy,WP,dirtyWording,dropWording,clear:()=>CACHE.clear(),ytId,igId,openInsights};
 })();
