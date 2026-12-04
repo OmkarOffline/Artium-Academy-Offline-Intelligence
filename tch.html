@@ -475,6 +475,19 @@ td.dsc{min-width:240px;max-width:340px;white-space:normal;line-height:1.45}td.ds
 .nts{display:flex;flex-direction:column;gap:14px}.ntx{border-left:3px solid #D9CFF5;padding:2px 0 2px 14px;font:500 14px/1.5 var(--f);color:var(--ink2)}.ntx.f{border-color:var(--v)}
 .ntx b{font:700 13px var(--f);color:var(--ink)}.ntx span{font:500 12.5px var(--f);color:var(--ink4)}.ntx div{margin-top:3px}
 @media(max-width:760px){.mfl .srch{width:auto;flex:1 1 100%}.mdl{padding:20px 18px}.pbs{gap:8px}.mkw{margin:0 16px 12px}}
+/* Active Learners */
+.jtg{border:0;background:none;font:700 13px var(--f);color:var(--v);margin-left:auto}
+.jl{font:500 14px var(--f);color:var(--ink3);margin-top:-4px}.jl b{color:var(--ink)}
+.jg{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+.jc{border-radius:20px;background:#F8F5FF;padding:20px}
+.jc h3{display:flex;align-items:center;gap:8px;font:800 17px var(--f);color:var(--ink)}.jc h3 i{width:10px;height:10px;border-radius:3px;background:var(--v)}.jc.ih h3 i{background:#DD30B1}
+.jc p{margin:4px 0 14px;font:500 12.5px/1.4 var(--f);color:var(--ink4)}
+.jks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.jk{background:#fff;border-radius:14px;padding:12px 14px}.jk .t{font:600 12px var(--f);color:var(--ink3)}.jk .v{font:800 26px var(--f);color:var(--ink);margin-top:6px}.jk .v small{font:600 13px var(--f);color:var(--ink4)}.jk.hl .v{color:var(--v)}
+.jn{margin-top:10px;font:500 12.5px var(--f);color:var(--ink3)}
+.lst .lh .srch{margin-left:auto;width:320px}
+@media(max-width:1000px){.jg{grid-template-columns:1fr}}
+@media(max-width:760px){.jks{grid-template-columns:1fr 1fr}.lst .lh .srch{width:100%;margin-left:0}}
 </style>
 </head>
 <body>
@@ -529,7 +542,7 @@ const inits=nm=>String(nm||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join
 const CAP=90,T_MAL=63,T_UTIL=70,T_DEMO=60,T_RCE=80;
 
 /* ── State ── */
-const SUBS=[['summary','tsummary'],['renew','trenew'],['demo','tdemo'],['cohort','tcohort'],['catalog','tcatalog'],['marks','tmarks']];
+const SUBS=[['summary','tsummary'],['renew','trenew'],['demo','tdemo'],['cohort','tcohort'],['catalog','tcatalog'],['marks','tmarks'],['active','tactive']];
 const canSub=q=>{const s=SUBS.find(x=>x[0]===q);try{return!!s&&(window.ArtiumAuth.pages||[]).includes(s[1]);}catch(e){return false;}};
 let Q=(()=>{let v=null;try{v=sessionStorage.getItem('artium_tc_open');sessionStorage.removeItem('artium_tc_open');}catch(e){}v=v||store('artium_tc_q');return canSub(v)?v:'';})();
 let mode='month',viewY=NOW.getFullYear(),viewM=NOW.getMonth(),rFrom=null,rTo=null;
@@ -581,7 +594,7 @@ function compute(){
 }
 
 /* ── Drawing ── */
-const HEAD={'':['Teachers','Everything about teachers, in one place.'],summary:['Summary',''],renew:['Renewal Performance',''],demo:['Demo Performance',''],cohort:['Monthly Cohort Analysis',''],catalog:['Instrument Catalog',''],marks:['Teacher Marks','Every probability of renewal and conversion marked by teachers, newest first.']};
+const HEAD={'':['Teachers','Everything about teachers, in one place.'],summary:['Summary',''],renew:['Renewal Performance',''],demo:['Demo Performance',''],cohort:['Monthly Cohort Analysis',''],catalog:['Instrument Catalog',''],active:['Active Learners',''],marks:['Teacher Marks','Every probability of renewal and conversion marked by teachers, newest first.']};
 function render(){
   const land=document.getElementById('land'),sum=document.getElementById('sum'),back=document.getElementById('back');
   if(Q&&!canSub(Q))Q='';
@@ -598,7 +611,8 @@ function render(){
   document.getElementById('mlabel').textContent=MONTH_FULL[viewM]+' '+viewY;
   if(mode==='range'){const P=period();document.getElementById('from').value=iso(P.a);document.getElementById('to').value=iso(P.b);}
   if(Q==='marks')document.getElementById('tpick').innerHTML='';else picker();
-  if(Q==='cohort')renderCohort();else if(Q==='renew'||Q==='demo')renderPerf();else if(Q==='marks')renderMarks();else renderSummary();
+  document.querySelector('#sumw .per').style.display=Q==='active'?'none':'';   // Active Learners is always as of today
+  if(Q==='cohort')renderCohort();else if(Q==='renew'||Q==='demo')renderPerf();else if(Q==='marks')renderMarks();else if(Q==='active')renderActive();else renderSummary();
   mkDlg();
 }
 function landing(){
@@ -608,6 +622,7 @@ function landing(){
     <div class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></div><div class="qq">${t1} <span>${t2}</span>.</div><i class="go">${arrow}</i></button>`;
   const list=[];
   if(has('tsummary'))list.push(card('summary','Teacher','Summary','<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'));
+  if(has('tactive'))list.push(card('active','Active','Learners','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M17 4.5a3.5 3.5 0 0 1 0 7M21.5 20c0-2.9-1.6-5-4-5.7"/>'));
   if(has('trenew'))list.push(card('renew','Renewal','Performance','<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>'));
   if(has('tdemo'))list.push(card('demo','Demo','Performance','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6 1.6 0 3 .5 4.1 1.3"/><path d="M15 18l2 2 4-4.5"/>'));
   if(has('tcohort'))list.push(card('cohort','Monthly Cohort','Analysis','<rect x="3" y="4" width="5" height="5" rx="1.2"/><rect x="10" y="4" width="5" height="5" rx="1.2"/><rect x="17" y="4" width="4" height="5" rx="1.2"/><rect x="3" y="11" width="5" height="5" rx="1.2"/><rect x="10" y="11" width="5" height="5" rx="1.2"/><rect x="3" y="18" width="5" height="3" rx="1"/>'));
@@ -1051,6 +1066,67 @@ document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closes
 document.addEventListener('input',e=>{if(e.target.id==='mq'&&Q==='marks'){MQ=e.target.value;const pos=e.target.selectionStart;render();const i=document.getElementById('mq');if(i){i.focus();i.setSelectionRange(pos,pos);}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(MD||ND)&&!(MD&&MD.busy)){MD=null;ND=null;mkDlg();}});
 
+/* ══ Active Learners ══
+   Every learner who has learnt with this teacher, as of today: Active (their latest membership is with this teacher and has not ended),
+   Inactive (it has ended without a renewal) or Transferred (their latest membership is with another teacher, so a change of teacher
+   was written into a renewal). Learner journeys: Enrolled (first admission on or after the teacher's date of joining, with this teacher)
+   and Inherited (everyone else who came to the teacher). No phone numbers or fees are sent to this page. */
+let AT='all',AQ='',JOPEN=store('artium_tc_jopen')!=='0';
+const effEnd=x=>valid(parseDate(x.r[36]))||x.end;
+function actList(){
+  const me=tn(ME.name),by=new Map();
+  ALL.forEach(x=>{const k=x.id||('N:'+x.centre+'|'+tn(x.name));(by.get(k)||by.set(k,[]).get(k)).push(x);});
+  const out=[];
+  by.forEach(l=>{
+    if(!l.some(x=>tn(x.teacher)===me))return;
+    l.sort((a,b)=>a.date-b.date);
+    const last=l[l.length-1],mine=l.filter(x=>tn(x.teacher)===me),myLast=mine[mine.length-1],first=l[0];
+    let st,row,now='';
+    if(tn(last.teacher)!==me){st='tr';row=myLast;now=last.teacher;}
+    else{row=last;const e=effEnd(last);st=e&&e<TODAY?'in':'ac';}
+    out.push({st,row,now,first,firstMine:tn(first.teacher)===me&&first.tab==='fs'});
+  });
+  return out.sort((a,b)=>String(a.row.name).localeCompare(String(b.row.name)));
+}
+function monthsSince(d){if(!d)return null;let m=(TODAY.getFullYear()-d.getFullYear())*12+TODAY.getMonth()-d.getMonth();if(TODAY.getDate()<d.getDate())m--;return Math.max(1,m);}
+function renderActive(){
+  const out=document.getElementById('out');
+  if(ERR){out.innerHTML=`<section class="sec"><div class="empty">${esc(ERR)}</div></section>`;return;}
+  if(!loaded||!ME){out.innerHTML='<section class="sec"><div class="empty">Loading…</div></section>';return;}
+  const L=actList(),doj=fromIso(ME.doj),mo=monthsSince(doj);
+  // the two journeys; a transferred learner is neither retained nor dropped
+  const isEn=x=>x.firstMine&&(!doj||x.first.date>=doj);
+  const card=(cls,t,d,G)=>{const ac=G.filter(x=>x.st==='ac').length,inn=G.filter(x=>x.st==='in').length,tr=G.length-ac-inn,ret=ac+inn?Math.round(ac/(ac+inn)*100):null;
+    return`<div class="jc ${cls}"><h3><i></i>${t}</h3><p>${d}</p><div class="jks">
+      <div class="jk"><div class="t">${t}</div><div class="v">${n(G.length)}</div></div><div class="jk"><div class="t">Still active</div><div class="v">${n(ac)}</div></div>
+      <div class="jk hl"><div class="t">Retention</div><div class="v">${ret==null?'–':ret+'%'}</div></div>
+      <div class="jk"><div class="t">Drop rate</div><div class="v">${mo?(inn/mo).toFixed(1):'–'}<small> a month</small></div></div></div>
+      <div class="jn">${n(inn)} dropped${mo?' in '+mo+(mo===1?' month':' months'):''}${tr?` · ${n(tr)} transferred to another teacher, not counted`:''}.</div></div>`;};
+  const EN=L.filter(isEn),IN=L.filter(x=>!isEn(x));
+  const jl=doj?`Joined Artium on <b>${fmtD(doj)}</b> · <b>${mo} ${mo===1?'month':'months'}</b> so far. As of today, ${fmtD(TODAY)}.`
+    :`The date of joining is not on the Offline Team tab yet, so every learner whose first admission was with ${PICK?'this teacher':'you'} counts as enrolled, and the drop rate can't be worked out. As of today, ${fmtD(TODAY)}.`;
+  const you=PICK?'this teacher':'you';
+  const J=`<section class="sec"><div class="qh"><span class="no">01</span><h2>Learner journeys</h2><button type="button" class="jtg" data-jopen>${JOPEN?'Hide ▲':'Show ▼'}</button></div>
+    ${JOPEN?`<div class="jl">${jl}</div><div class="jg">${card('','Enrolled',`Learners whose first admission was with ${you}, after ${PICK?'they':'you'} joined.`,EN)}${card('ih','Inherited',`Learners who came to ${you} from before ${PICK?'they':'you'} joined, or from another teacher.`,IN)}</div>`:''}</section>`;
+  const q=tn(AQ),cnt={all:L.length,ac:L.filter(x=>x.st==='ac').length,in:L.filter(x=>x.st==='in').length};
+  const R=L.filter(x=>(AT==='all'||x.st===AT)&&(!q||tn(x.row.name).includes(q)||tn(x.row.course).includes(q)||tn(x.row.id).includes(q)));
+  const sp=x=>x.st==='ac'?pill('Active','ok'):x.st==='in'?pill('Inactive','rd'):pill('Transferred','bl')+`<small class="vst">Now with ${esc(x.now)}</small>`;
+  const row=x=>{const r=x.row,ne=valid(parseDate(r.r[36]));
+    return`<tr><td class="who"><b style="font:700 14.5px var(--f);color:var(--ink)">${esc(r.name)||'–'}</b><small>${esc(r.id)}${PICK||(ME.centres||[]).length>1?' · '+esc(r.centre):''}</small></td><td>${esc(r.course)||'–'}</td><td>${esc(r.age)||'–'}</td><td>${esc(r.level)||'–'}</td>
+      <td>${sp(x)}</td><td>${fmtD(r.end)||'–'}</td><td>${n(r.comp)}</td><td>${r.ext?n(r.ext)+(r.ext===1?' day':' days'):'None'}</td><td>${ne?fmtD(ne):'–'}</td></tr>`;};
+  const tabs=[['all','All'],['ac','Active'],['in','Inactive']];
+  const ntr=L.length-cnt.ac-cnt.in;
+  out.innerHTML=J+`<section class="sec lst"><div class="lh" style="gap:12px"><div class="tg2">${tabs.map(([k,l])=>`<button type="button" data-atab="${k}" class="${AT===k?'on':''}">${l}<i>${n(cnt[k])}</i></button>`).join('')}</div>
+      <label class="srch"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input id="aq" placeholder="Search by learner name or course" value="${esc(AQ)}" autocomplete="off"></label></div>
+    ${R.length?`<div class="tw"><table><thead><tr>${['Learner','Course','Age group','Course level','Status','Package expiry','Compensation classes','Extension','New expiry'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(row).join('')}</tbody></table></div>`
+      :`<div class="empty">${q?'No learners match “'+esc(AQ)+'”.':'Nobody here.'}</div>`}
+    <div class="foot"><span>${q?n(R.length)+' of '+n(AT==='all'?cnt.all:cnt[AT])+' learners match “'+esc(AQ)+'”.':(PICK?esc(ME.name)+'’s learners, as they see them.':'Your learners only.')+' No phone numbers or fees are shown.'}${ntr&&AT==='all'?' Transferred learners ('+n(ntr)+') appear only under All.':''}</span><span>Scroll sideways for more columns. →</span></div></section>`;
+}
+document.addEventListener('click',e=>{if(Q!=='active')return;const t=e.target;
+  const a=t.closest('[data-atab]');if(a){AT=a.dataset.atab;render();return;}
+  if(t.closest('[data-jopen]')){JOPEN=!JOPEN;store('artium_tc_jopen',JOPEN?'1':'0');render();}});
+document.addEventListener('input',e=>{if(e.target.id==='aq'&&Q==='active'){AQ=e.target.value;const pos=e.target.selectionStart;render();const i=document.getElementById('aq');if(i){i.focus();i.setSelectionRange(pos,pos);}}});
+
 /* ── Events ── */
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;if(mode==='range'&&!rFrom){rFrom=new Date(viewY,viewM,1);rTo=new Date(viewY,viewM+1,0);}render();});
 document.getElementById('prev').onclick=()=>{viewM--;if(viewM<0){viewM=11;viewY--;}render();};
@@ -1076,7 +1152,7 @@ window.artiumOpenSub=q=>{try{sessionStorage.removeItem('artium_tc_open');}catch(
 async function load(){
   render();
   if(['renew','demo','marks'].some(canSub))ArtiumAuth.call('tmarks',{}).then(j=>{if(j&&j.error)throw new Error(j.error);setMK(j);render();}).catch(e=>{MK.err='The probabilities could not be loaded ('+e.message+').';render();});
-  if(!['summary','cohort','renew','demo','marks'].some(canSub)){loaded=true;document.getElementById('dot').className='dot';document.getElementById('updated').textContent='Updated just now.';return;}   // the catalog loads its own data
+  if(!['summary','cohort','renew','demo','marks','active'].some(canSub)){loaded=true;document.getElementById('dot').className='dot';document.getElementById('updated').textContent='Updated just now.';return;}   // the catalog loads its own data
   document.getElementById('dot').className='dot loading';document.getElementById('updated').textContent='Loading…';
   try{
     const j=await ArtiumAuth.call('teacherSummary',{all:true});
@@ -1084,7 +1160,7 @@ async function load(){
     PICK=!!(j.all&&j.canPick);ACS=j.centres||null;
     if(PICK){TEACH=(j.teachers||[]).filter(t=>t.onTeam).length?(j.teachers||[]):(j.teachers||[]);
       const want=store('artium_tc_as');ME=TEACH.find(t=>t.name===want)||TEACH.find(t=>t.onTeam)||TEACH[0]||null;}
-    else{ME=j.me?{name:j.me.name,centres:j.me.centres||[],course:j.me.course||''}:null;TEACH=ME?[ME]:[];}
+    else{ME=j.me?{name:j.me.name,centres:j.me.centres||[],course:j.me.course||'',doj:j.me.doj||''}:null;TEACH=ME?[ME]:[];}
     AGENTS=j.agents||{};
     VIS=(j.visits||[]).map(v=>Object.assign({},v,{d:fromIso(v.d),cd:fromIso(v.cd)})).filter(v=>v.d);
     DATA={};CENTRES.forEach(c=>{const d=(j.data||{})[c.name]||{};DATA[c.name]={fs:(d['Fresh Sales']||[]).map(r=>r.map(v=>String(v).trim())),rn:(d['Renewals']||[]).map(r=>r.map(v=>String(v).trim()))};});
