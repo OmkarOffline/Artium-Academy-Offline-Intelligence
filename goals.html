@@ -427,6 +427,17 @@
   .tchip{color:#5B2BB8;background:#F4EEFF}
   @media (max-width:900px){.page-header h1{font-size:34px;letter-spacing:-1px}}
   .ring{background:conic-gradient(#4101F7 calc(var(--p)*1%),#ECE7F8 0)}
+  /* links and files on a task; the problem a task was made for */
+  .lkf{display:flex;flex-direction:column;gap:8px}
+  .lkr{display:grid;grid-template-columns:24px 1fr 1.3fr 30px;gap:8px;align-items:center}
+  .lkr.f1{grid-template-columns:24px 1fr 30px;min-height:40px;padding:0 4px 0 8px;border-radius:10px;background:#FAF8FF;border:1px solid var(--line);font-size:13.5px;color:var(--ink)}
+  .lkr.f1 a{color:var(--accent);font-weight:600;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lkr.f1 em{font-style:normal;color:var(--faint)}
+  .lkr .ic{text-align:center}
+  .lkr button{border:0;background:none;color:var(--faint);font-size:14px;cursor:pointer;height:30px;border-radius:8px}.lkr button:hover{background:var(--accent-soft);color:var(--bad)}
+  .lka{display:flex;gap:14px;flex-wrap:wrap}.f .lka label.addsub{cursor:pointer;font:700 13px var(--body);letter-spacing:0;text-transform:none;color:var(--accent);display:inline-flex;align-items:center;gap:6px}
+  .psl{display:inline-flex;align-items:center;gap:8px;max-width:100%;border-radius:10px;background:#F7F3FF;padding:6px 10px;font:700 12.5px var(--body);color:#3A0FB8;text-decoration:none;margin-top:2px}
+  .psl span{font:800 9.5px var(--body);letter-spacing:.14em;text-transform:uppercase;color:#8F6BF8;flex:none}
+  .psl:hover{background:#EFE7FF}
 </style>
 </head>
 <body>
@@ -771,8 +782,8 @@ function cardHtml(t){const [due,late]=dueText(t),os=tOwners(t),can=canT(t),k=t.s
     <div class="bct"><span class="bsi" title="${TST[k]}">${SICON[k]}${can?`<select data-tst="${t.id}" aria-label="Status">${Object.keys(TST).map(s=>`<option value="${s}"${s===k?' selected':''}>${TST[s]}</option>`).join('')}</select>`:''}</span><h4 class="tt" data-tview="${t.id}">${esc(t.title)}</h4></div>
     ${t.desc&&t.desc!==t.title?`<p class="bd">${esc(t.desc)}</p>`:''}
     <div class="bp">${(t.tags||[]).map(x=>`<span class="pill" style="--tc:${(TAGC[x]||['#9A96A3'])[0]}"><i></i>${esc(x)}</span>`).join('')}${t.draft?`<span class="pill mail" title="Not sent to the owners yet">${IMAIL.replace(/14/g,'12')}Yet to send</span>`:''}${t.source&&t.source.kind==='texp'?`<a class="pill src" href="#" data-tsrc="1">↳ Teacher conversation</a>`:''}</div>
-    ${subsHtml(t)}${updChip(t)?`<div>${updChip(t)}</div>`:''}
-    <div class="bf"><span class="bdue${late?' bad':''}">${ICAL.replace(/13/g,'12')}${esc(due.replace(/^Due /,''))}</span>${t.centre?`<span class="bctr">· ${esc(t.centre)}</span>`:''}
+    ${t.psTitle?`<div>${psChip(t)}</div>`:''}${subsHtml(t)}${updChip(t)?`<div>${updChip(t)}</div>`:''}
+    <div class="bf"><span class="bdue${late?' bad':''}">${ICAL.replace(/13/g,'12')}${esc(due.replace(/^Due /,''))}</span>${lfCount(t)?`<span class="bctr">${lfCount(t).slice(3)}</span>`:''}${t.centre?`<span class="bctr">· ${esc(t.centre)}</span>`:''}
       <span class="bav" title="${esc(os.map(o=>o.name||o.email).join(', '))}">${os.slice(0,3).map(o=>`<i style="background:${avc(o.email)}">${phImg(o.email)||esc(initials(o.name||o.email))}</i>`).join('')}${os.length>3?`<i class="more">+${os.length-3}</i>`:''}</span></div>
     ${can?`<div class="bx">${!t.draft?`<button class="bib" data-tquick="${t.id}" title="Write an update">${IUPD}</button>`:''}${CAN&&t.draft?`<button class="bib" data-temail="${t.id}" title="${esc(emailLabel(t))}">${IMAIL}</button>`:''}${CAN?`<button class="bib" data-tedit="${t.id}" title="Edit">${IEDIT}</button>`:''}</div>`:''}
   </article>`;}
@@ -792,7 +803,7 @@ function taskRow(t){
   const src=t.source&&t.source.kind==='texp'?`<a class="src" href="#" data-tsrc="1">From a teacher's request ›</a>`:'';
   // the status can be changed straight from the list, whether or not the task has been emailed
   const st=can?`<select class="gl ${t.status}" data-tst="${t.id}" aria-label="Status">${Object.keys(TST).map(k=>`<option value="${k}"${k===t.status?' selected':''}>${TST[k]}</option>`).join('')}</select>`:`<span class="gl ${t.status}"><i></i>${TST[t.status]}</span>`;
-  return`<div class="tk-row${TSEL===t.id?' hl':''}" id="task-${t.id}"><div><b class="tt" data-tview="${t.id}">${esc(t.title)}</b>${(t.tags||[]).length?`<div class="gt-m" style="margin-top:4px">${tagChips(t)}</div>`:''}${t.desc&&t.desc!==t.title?`<div class="ds">${esc(t.desc)}</div>`:''}${src}<div>${subsHtml(t).replace(/<ul class="sbl">[\s\S]*<\/ul>$/,'')}${updChip(t)}</div>${(subsHtml(t).match(/<ul class="sbl">[\s\S]*<\/ul>$/)||[''])[0]}</div>
+  return`<div class="tk-row${TSEL===t.id?' hl':''}" id="task-${t.id}"><div><b class="tt" data-tview="${t.id}">${esc(t.title)}</b>${(t.tags||[]).length?`<div class="gt-m" style="margin-top:4px">${tagChips(t)}</div>`:''}${t.desc&&t.desc!==t.title?`<div class="ds">${esc(t.desc)}</div>`:''}${src}${t.psTitle?`<div style="margin-top:6px">${psChip(t)}</div>`:''}<div>${subsHtml(t).replace(/<ul class="sbl">[\s\S]*<\/ul>$/,'')}${updChip(t)}</div>${(subsHtml(t).match(/<ul class="sbl">[\s\S]*<\/ul>$/)||[''])[0]}</div>
     <div class="who wav">${mav(tOwners(t))}<div style="min-width:0">${esc(tOwners(t).map(o=>o.name||o.email).join(', '))}<small>${esc(t.centre||'')}</small></div></div><div class="who" style="color:${late?'var(--bad)':'inherit'}">${due}</div><div>${st}</div>
     <div style="display:flex;gap:8px;align-items:center">${t.draft?(CAN?`<button class="btn" style="height:32px" data-temail="${t.id}">${esc(emailLabel(t))}</button>`:'')+`<span class="gl draft"><i></i>Yet to send</span>`
       :`<span class="em">Sent${t.emailedAt?' '+fmtD(day(new Date(t.emailedAt))):''}${slackNote(t)}</span>`}</div>
@@ -830,6 +841,7 @@ function taskWin(t){
   w.innerHTML=`<div class="tscrim"><div class="tdlg tedit" role="dialog" aria-label="Task"><div class="dh"><h2>${t?'Edit the task':'New task'}</h2><button class="x" data-x>×</button></div>
     <div class="db"><div class="f"><label for="xt">Task</label><input class="in" id="xt" value="${esc(t?t.title:'')}" placeholder="What needs doing?"></div>
       <div class="f"><label for="xd">Details</label><textarea class="in" id="xd" placeholder="Anything the owners need to know.">${esc(t?t.desc:'')}</textarea></div>
+      <div class="f"><label>Links and files</label><div class="lkf" id="xlf"></div></div>
       <div class="f"><label>For</label><div class="opp" id="xo"></div></div>
       <div class="f"><label>Tags</label><div class="ttags">${TAGS.map(x=>`<button type="button" class="ttag" data-ttag="${esc(x)}" aria-pressed="${!!(t&&(t.tags||[]).includes(x))}">${esc(x)}</button>`).join('')}</div></div>
       <div class="f" style="max-width:240px"><label for="xdue">Due</label><input class="in" type="date" id="xdue" value="${t&&t.due?t.due:''}"></div>
@@ -840,6 +852,13 @@ function taskWin(t){
   const drawOw=()=>{w.querySelector('#xo').innerHTML=OW.map(e=>{const s=staff.find(x=>x.email===e)||{name:e};return`<span class="p">${esc(s.name)}${VIA.has(e)?' <em class="via">via a subtask</em>':''}<button type="button" data-rmo="${esc(e)}" aria-label="Remove">✕</button></span>`;}).join('')+
     `<select id="xadd" aria-label="Add an owner"><option value="">+ ${OW.length?'Add another owner':'Choose an owner'}</option>${staff.filter(s=>!OW.includes(s.email)).map(s=>`<option value="${esc(s.email)}">${esc(s.name)} · ${esc(s.role)}${s.centre?', '+esc(s.centre):''}</option>`).join('')}</select>`;};
   drawOw();
+  // links (a name and a web address) and files (kept ones, plus new ones uploaded when the task is saved)
+  let LK=t&&t.links?t.links.map(l=>({...l})):[],FK=t&&t.files?t.files.slice():[],FN=[];
+  const drawLf=()=>{w.querySelector('#xlf').innerHTML=LK.map((l,i)=>`<div class="lkr"><span class="ic">🔗</span><input class="in" data-lk="name" data-i="${i}" value="${esc(l.name)}" placeholder="Name, e.g. Progress note draft"><input class="in" data-lk="url" data-i="${i}" value="${esc(l.url)}" placeholder="https://…"><button type="button" data-rml="${i}" aria-label="Remove">✕</button></div>`).join('')
+    +FK.map((f,i)=>`<div class="lkr f1"><span class="ic">${f.image?'🖼':'📎'}</span><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a><button type="button" data-rmf="${i}" aria-label="Remove">✕</button></div>`).join('')
+    +FN.map((f,i)=>`<div class="lkr f1"><span class="ic">${/^image\//.test(f.type)?'🖼':'📎'}</span><span>${esc(f.name)} <em>· ${f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(f.size/1024))+' KB'}, uploads when you save</em></span><button type="button" data-rmn="${i}" aria-label="Remove">✕</button></div>`).join('')
+    +`<div class="lka"><button type="button" class="addsub" id="xaddl">${IPLUS} Add a link</button><label class="addsub">${IPLUS} Attach a photo or file<input type="file" id="xfile" multiple hidden></label></div>`;};
+  drawLf();
   // subtasks: a title, an owner and a date each, grouped in sections; drag the handle to move one to another place or section
   const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   let SECS=((t&&t.secs)||[]).map(n=>({k:uid('c'),name:n}));
@@ -871,13 +890,19 @@ function taskWin(t){
     else{const last=SB.map((x,i)=>[x,i]).filter(([x])=>(x.sk||'')===sk).pop();SB.splice(last?last[1]+1:SB.length,0,mv);}
     DR=null;drawSb();};
   w.oninput=e=>{const sc=e.target.dataset.secname;if(sc){const c=SECS.find(x=>x.k===sc);if(c)c.name=e.target.value;return;}
+    if(e.target.dataset.lk){LK[+e.target.dataset.i][e.target.dataset.lk]=e.target.value;return;}
     const r=e.target.closest('[data-si]');if(r&&e.target.dataset.sf)SB[+r.dataset.si][e.target.dataset.sf]=e.target.value;};
-  w.onchange=e=>{if(e.target.id==='xadd'&&e.target.value){OW.push(e.target.value);VIA.delete(e.target.value);drawOw();return;}
+  w.onchange=e=>{if(e.target.id==='xfile'){const m=w.querySelector('#xmsg');for(const f of e.target.files){if(f.size>8*1024*1024){m.textContent=f.name+' is over 8 MB.';continue;}if(FK.length+FN.length<12)FN.push(f);}e.target.value='';drawLf();return;}
+    if(e.target.id==='xadd'&&e.target.value){OW.push(e.target.value);VIA.delete(e.target.value);drawOw();return;}
     if(e.target.dataset.sf==='owner'){const r=e.target.closest('[data-si]'),x=SB[+r.dataset.si];x.owner=e.target.value;
       if(x.owner&&!OW.includes(x.owner)){OW.push(x.owner);VIA.add(x.owner);drawOw();}drawSb();}};
   w.onclick=async e=>{
     if(e.target.closest('[data-x]')){if(!tbusy)w.innerHTML='';return;}
     const rm=e.target.closest('[data-rmo]');if(rm){const em=rm.dataset.rmo;if(SB.some(x=>x.owner===em)){w.querySelector('#xmsg').textContent='They own a subtask. Change that subtask\'s owner first.';return;}OW=OW.filter(x=>x!==em);VIA.delete(em);drawOw();return;}
+    if(e.target.closest('#xaddl')){LK.push({name:'',url:''});drawLf();const ins=w.querySelectorAll('[data-lk=name]');if(ins.length)ins[ins.length-1].focus();return;}
+    const rml=e.target.closest('[data-rml]');if(rml){LK.splice(+rml.dataset.rml,1);drawLf();return;}
+    const rmf=e.target.closest('[data-rmf]');if(rmf){FK.splice(+rmf.dataset.rmf,1);drawLf();return;}
+    const rmn=e.target.closest('[data-rmn]');if(rmn){FN.splice(+rmn.dataset.rmn,1);drawLf();return;}
     const as=e.target.closest('[data-addsub]');if(as){const sk=as.dataset.addsub;SB.push({id:uid('s'),title:'',due:'',owner:'',sk});drawSb();const ins=w.querySelectorAll('[data-sk="'+sk+'"] [data-sf=title]');if(ins.length)ins[ins.length-1].focus();return;}
     if(e.target.closest('#xaddsec')){SECS.push({k:uid('c'),name:''});drawSb();const ins=w.querySelectorAll('[data-secname]');if(ins.length)ins[ins.length-1].focus();return;}
     const rsec=e.target.closest('[data-rsec]');if(rsec){const k=rsec.dataset.rsec;if(SB.some(x=>x.sk===k)){SECDEL=k;}else SECS=SECS.filter(c=>c.k!==k);drawSb();return;}
@@ -898,15 +923,23 @@ function taskWin(t){
     if(!w.querySelector('#xt').value.trim()){msg.textContent='Give the task a title.';return;}if(!OW.length){msg.textContent='Choose who the task is for.';return;}
     if(SECS.some(c=>!c.name.trim())){msg.textContent='Give every section a name.';return;}
     if(new Set(SECS.map(c=>c.name.trim().toLowerCase())).size<SECS.length){msg.textContent='Section names must be different.';return;}
+    if(LK.some(l=>l.url.trim()&&!/^https?:\/\/\S+$/i.test(l.url.trim()))){msg.textContent='Each link needs a full web address, starting with https://.';return;}
     if(e.target.id==='xnow'&&!confirm('Send this task now, by email and on Slack? You\'ll be copied on the email.'))return;
     tbusy=true;e.target.disabled=true;
-    const ok=await tcall('saveTask',{task:{id:t?t.id:'',title:w.querySelector('#xt').value,desc:w.querySelector('#xd').value,owners:OW.map(e=>({email:e,via:VIA.has(e)})),tags:[...w.querySelectorAll('[data-ttag][aria-pressed=true]')].map(b=>b.dataset.ttag),due:w.querySelector('#xdue').value,secs:SECS.map(c=>c.name.trim()),subs:SB.filter(x=>x.title.trim()).map(x=>({id:x.id,title:x.title,due:x.due,owner:x.owner,sec:((SECS.find(c=>c.k===x.sk)||{}).name||'').trim()})),emailNow:e.target.id==='xnow'}},msg);
+    let addFiles=[];if(FN.length){msg.style.color='var(--muted)';msg.textContent='Uploading '+FN.length+' file'+(FN.length>1?'s':'')+'…';try{addFiles=await Promise.all(FN.map(readFile));}catch(err){msg.style.color='';msg.textContent=err.message+'.';tbusy=false;e.target.disabled=false;return;}}
+    const ok=await tcall('saveTask',{task:{links:LK.filter(l=>l.url.trim()).map(l=>({name:l.name.trim(),url:l.url.trim()})),files:FK.map(f=>({id:f.id})),addFiles,id:t?t.id:'',title:w.querySelector('#xt').value,desc:w.querySelector('#xd').value,owners:OW.map(e=>({email:e,via:VIA.has(e)})),tags:[...w.querySelectorAll('[data-ttag][aria-pressed=true]')].map(b=>b.dataset.ttag),due:w.querySelector('#xdue').value,secs:SECS.map(c=>c.name.trim()),subs:SB.filter(x=>x.title.trim()).map(x=>({id:x.id,title:x.title,due:x.due,owner:x.owner,sec:((SECS.find(c=>c.k===x.sk)||{}).name||'').trim()})),emailNow:e.target.id==='xnow'}},msg);
     tbusy=false;if(ok)w.innerHTML='';else e.target.disabled=false;
   };
 }
 /* A task opened: its details, subtasks and updates; owners and editors post updates (with photos or files) */
 let TV=null,TFILES=[];
 function taskView(id){TV=id;TFILES=[];drawTV();}
+// a task made from a problem statement: a link back to it; links and files kept on the task
+function psChip(t){return t.psTitle?`<a class="psl" href="#" data-psopen="${esc(t.ps)}"><span>For problem</span>${esc(t.psTitle)} ›</a>`:'';}
+function lfHtml(t){const L=t.links||[],F=t.files||[];if(!L.length&&!F.length)return'';
+  return`<div><div class="lab">Links and files</div><div class="files">${L.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">🔗 ${esc(l.name||l.url)}</a>`).join('')}${F.map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${f.image?'🖼':'📎'} ${esc(f.name)}</a>`).join('')}</div></div>`;}
+function lfCount(t){const a=(t.links||[]).length,b=(t.files||[]).length;return(a?` · 🔗 ${a} link${a>1?'s':''}`:'')+(b?` · 📎 ${b} file${b>1?'s':''}`:'');}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-psopen]');if(!a)return;e.preventDefault();e.stopPropagation();try{window.parent.location.hash='problems&p='+a.dataset.psopen;}catch(x){}},true);
 function drawTV(){
   const w=document.getElementById('tvwin'),t=TASKS.find(x=>x.id===TV);if(!t){w.innerHTML='';TV=null;return;}
   const keep=document.getElementById('ttext'),draft=keep?keep.value:'';
@@ -918,6 +951,7 @@ function drawTV(){
     <div class="db"><div class="meta"><span class="gl ${t.status}"><i></i>${TST[t.status]}</span><span><b>For</b> ${os.map(o=>esc(o.name||o.email)+(o.via?' <em class="via">via a subtask</em>':'')).join(', ')}</span><span style="${late?'color:var(--bad)':''}"><b>Due</b> ${esc(due.replace(/^Due /,''))}</span>${t.centre?`<span><b>Centre</b> ${esc(t.centre)}</span>`:''}</div>
       ${(t.tags||[]).length?`<div class="gt-m">${tagChips(t)}</div>`:''}
       ${t.desc&&t.desc!==t.title?`<div class="dsc">${esc(t.desc)}</div>`:''}
+      ${psChip(t)}${lfHtml(t)}
       ${subs?`<div id="tvsubs"><div class="lab">Subtasks</div>${subs}</div>`:''}
       <div><div class="lab">Updates</div><div class="feed">${feed||'<div class="sys" style="padding-left:0">No updates yet.</div>'}</div>
       ${can?`<div class="post"><textarea id="ttext" placeholder="Write an update, e.g. what was discussed or decided…"></textarea><div class="att" id="tatt"></div>
@@ -953,6 +987,5 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&TV){TV=null;documen
 window.openTask=id=>{KIND='tasks';TSEL=id;CSEL=[];PSEL=[];render();setTimeout(()=>{const r=document.getElementById('task-'+id);if(r)r.scrollIntoView({behavior:'smooth',block:'center'});if(TASKS.some(x=>x.id===id))taskView(id);},80);};
 load();
 </script>
-<script src="problems.js"></script>
 </body>
 </html>
