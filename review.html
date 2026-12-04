@@ -350,7 +350,9 @@ const TPL={upd:['Updates','Up to 4 update cards, as on Key Updates.',0,'',0,0],t
   ponly:['Photos only','2 to 4 photos, with a title.',0,'image',2,4],vonly:['Videos only','2 to 4 videos, with a title.',0,'video',2,4],
   cii:['Challenge, Insight, Initiative','One topic: the challenge or objective, what we learnt and what we did.',0,'',0,0],
   cin:['Challenge · introduction','',0,'',0,0],cfu:['Challenge · follow-up','',0,'',0,0],iin:['Initiative · introduction','',0,'',0,0],ifu:['Initiative · follow-up','',0,'',0,0],
-  tm:['Highlight','Text with any mix of photos and videos.',1,'mix',0,4],num:['Numbers','',0,'',0,0],lrn:['Learning','',0,'',0,0]};
+  tm:['Highlight','Text with any mix of photos and videos.',1,'mix',0,4],num:['Numbers','',0,'',0,0],lrn:['Learning','',0,'',0,0],
+  exf:['Exams · the flow','',0,'',0,0],exc:['Exams · by course','',0,'',0,0],soc:['Social media','',0,'mix',0,3],ptm:['PTM class','',0,'mix',0,3],eng:['Learner Engagement','',0,'mix',0,3],
+  adm:['Admissions','',0,'',0,0],ren:['Renewals','',0,'',0,0]};
 const TPL_ORDER=['upd','cii','t1p','t2p','t1v','t2v','ponly','vonly'];
 
 /* Weeks run Friday to Thursday, named by their Friday */
@@ -416,7 +418,11 @@ function spill(s){
 const RTE=(k,ls,ph)=>`<div class="rtw"><div class="rtb" role="toolbar" aria-label="Text formatting"><button type="button" class="bh" data-rt="h1" title="Heading 1">H1</button><button type="button" class="bl" data-rt="insertUnorderedList" title="Bullet points (or type - and a space)"><svg viewBox="0 0 24 24"><circle cx="5" cy="7" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="5" cy="17" r="1.4"/><path d="M10 7h10M10 12h10M10 17h10"/></svg></button><span class="sep"></span><button type="button" class="bb" data-rt="bold" title="Bold (Ctrl+B)">B</button><button type="button" class="bi" data-rt="italic" title="Italics (Ctrl+I)">I</button><button type="button" class="bu" data-rt="underline" title="Underline (Ctrl+U)">U</button></div><div class="rte" contenteditable="true" data-f="${k}" data-ph="${esc(ph)}">${toEd(ls)}</div></div>`;
 const SCTX=(page,thumb)=>({P:(DATA&&DATA.problems)||[],thumb:!!thumb,edit:VIEW==='edit',since:addD(WEEK,-7),until:addD(WEEK,7),tile,rich,PLAY,
   foot:(page&&page.name?page.name+' · ':'')+wkSlide(WEEK),tagOpts:TAGOPTS,src:id=>LOCAL[id]||(IMG[id]&&IMG[id].length>2?IMG[id]:''),rte:RTE,
-  centre:page&&page.centre?page.id:'',shared:!!page&&page.id==='shared',def:page&&page.id==='key'?'upd':page&&page.id==='shared'?'ch':'tm'});
+  centre:page&&page.centre?page.id:'',shared:!!page&&page.id==='shared',def:page&&page.id==='key'?'upd':page&&page.id==='shared'?'ch':'tm',
+  sub:page?page.id:'',per:iso(WEEK),perWord:'week',social:(DATA&&DATA.social)||{},
+  figCall:(kind,cen)=>ArtiumAuth.call('reviewFigures',{week:iso(WEEK),sub:cen,kind}),figsReady});
+// live figures arrived for a purpose slide: draw again what is on screen (in Edit, only the slides, so typing is not disturbed)
+function figsReady(){if(!DATA)return;if(VIEW==='edit'&&!document.body.classList.contains('fs')){const page=pageOf(SUB),s=DRAFT&&DRAFT[SEL],el=document.getElementById('eslide');if(el&&s)el.innerHTML=slideHtml(page,s,SEL,DRAFT.length);(DRAFT||[]).forEach((x,i)=>{const th=document.querySelector(`.th[data-sel="${i}"] .slide`);if(th)th.innerHTML=slideHtml(page,x,i,DRAFT.length,true);});}else paint();}
 const SAPI={touch:()=>touch(),refresh:()=>refreshCanvas(),redraw:()=>renderEditor(),call:(a,b)=>ArtiumAuth.call(a,b),driveAction:'reviewFromDrive',
   problemsChanged:P=>{DATA.problems=P;Story.clear();},setImg:(id,src)=>{IMG[id]=src;},openProblem:id=>{try{window.parent.location.hash='problems&p='+id;}catch(e){}}};
 

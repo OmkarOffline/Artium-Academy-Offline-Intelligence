@@ -48,6 +48,7 @@ const emptyNote=(t,dark)=>`<div class="sx-none${dark?' dk':''}">${e(t)}</div>`;
 /* ── Drawing a story slide ── */
 function render(s,ctx){
   const T=s.tpl;
+  if(isPurp(T))return renderPurp(s,ctx);
   if(T==='tm')return renderTm(s,ctx);if(T==='num')return renderNum(s,ctx);if(T==='lrn')return renderLrn(s,ctx);
   const p=probOf(ctx,s.ps);
   if(!p)return`<div class="sx sx-blank"><div><b>${e(KINDS[T][0])}</b><span>${s.ps?'This problem statement was deleted, or you can\'t see it. Choose another in Edit.':'Choose a problem statement for this slide in Edit.'}</span></div>${foot(ctx)}</div>`;
@@ -162,8 +163,9 @@ function overflow(html){
 }
 function split(s,ctx){
   const p=isStory(s.tpl)?probOf(ctx,s.ps):null;
-  const key=JSON.stringify(s)+'|'+(p?JSON.stringify([p.upd,p.prog,(p.tasks||[]).map(t=>t.status+t.completed),p.title,p.what,p.root,p.sol,p.succ,p.learn,p.out,p.asks,p.whom,p.fig,p.figl]):'')+'|'+(ctx.since?+ctx.since:'');
+  const key=JSON.stringify(s)+'|'+FIGV+'|'+(ctx.per||'')+'|'+(p?JSON.stringify([p.upd,p.prog,(p.tasks||[]).map(t=>t.status+t.completed),p.title,p.what,p.root,p.sol,p.succ,p.learn,p.out,p.asks,p.whom,p.fig,p.figl]):'')+'|'+(ctx.since?+ctx.since:'');
   if(CACHE.has(key))return CACHE.get(key);
+  if(isPurp(s.tpl)){const o=splitPurp(s,ctx);CACHE.set(key,o);return o;}
   const c=Object.assign({},ctx,{thumb:true});let out=null;
   for(const z of [1,.94,.88,.82]){const t=Object.assign({},s,{z});if(!overflow(render(t,c))){out=[t];break;}}
   if(!out){
@@ -177,6 +179,7 @@ function blank(tpl,ps){
   const s={id:'S'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),tpl,title:'',head:'',tag:'',lines:[],hide:false};
   if(isStory(tpl)){s.ps=ps||'';s.parts=PARTS[tpl].map(x=>x[0]);}
   if(tpl==='tm')s.media=[];if(tpl==='num')s.figs=[{v:'',l:'',n:''}];
+  if(isPurp(tpl))blankPurp(s);
   return s;
 }
 
@@ -184,6 +187,9 @@ function blank(tpl,ps){
 let PK=null;
 const PURP=[['upd','Update','Update cards','linear-gradient(135deg,#F6E7FF,#E4ECFF)'],['tm','Highlight','Text, photos and videos','linear-gradient(135deg,#FBD3EE,#FFE0CF)'],['num','Numbers','Figures that matter','linear-gradient(160deg,#0B1240,#2a3a9a)'],
   ['ch','Challenge','From a problem statement','linear-gradient(100deg,#22093F 58%,#F1EEFF 58%)'],['in','Initiative','From an initiative','linear-gradient(100deg,#221B2C 50%,#F1ECFF 50%)'],['lrn','Learning','Mostly words','linear-gradient(135deg,#F3EEFF,#E4DBFF)']];
+const PURP2=[['exf','Exams · the flow','Check-in to registration','linear-gradient(135deg,#E2EAFF,#C9D5FF)'],['exc','Exams · by course','Registrations and fees','linear-gradient(135deg,#EEF0FF,#D9E0FF)'],
+  ['soc','Social media','Followers and best posts','linear-gradient(135deg,#FEDA75,#FA7E1E 40%,#D62976 75%,#962FBF)'],['ptm','PTM class','The monthly class','linear-gradient(135deg,#FFE6D3,#F3DCFF)'],
+  ['eng','Learner Engagement','An activity, like a competition','linear-gradient(135deg,#DCE6FF,#FFE0EF)'],['adm','Admissions','Live, with insights','linear-gradient(135deg,#E2EAFF,#F3F5FF)'],['ren','Renewals','Live, with learnings','linear-gradient(135deg,#EFE6FF,#F6F1FF)']];
 function picker(ctx){
   if(!PK)PK={pur:ctx.def||'upd',ver:'in',ps:'',q:''};
   const st=PK.pur==='ch'||PK.pur==='in',K=PK.pur==='ch'?'p':'i';
@@ -197,6 +203,7 @@ function picker(ctx){
       :`<div class="stp-none">${(ctx.P||[]).length?'Nothing matches.':'No '+(K==='i'?'initiatives':'problem statements')+' yet. Write one on the Problem Statements page first.'}</div>`}</div>`;}
   return`<div class="ov" id="ov"><div class="dlg stp" role="dialog" aria-label="Add a slide"><h3>Add a slide</h3><p>The purpose sets the look. A challenge or an initiative is told from its problem statement.</p>
     <div class="stp-lb">Purpose</div><div class="stp-g">${PURP.map(([k,n,d,bg])=>`<button type="button" class="stp-pu" data-pur="${k}" aria-pressed="${PK.pur===k}"><i style="background:${bg}"></i><span><b>${n}</b><small>${d}</small></span></button>`).join('')}</div>
+    <div class="stp-lb">Regular updates</div><div class="stp-g">${PURP2.map(([k,n,d,bg])=>`<button type="button" class="stp-pu" data-pur="${k}" aria-pressed="${PK.pur===k}"><i style="background:${bg}"></i><span><b>${n}</b><small>${d}</small></span></button>`).join('')}</div>
     ${st?`<div class="stp-lb">Version</div><div class="stp-v"><button type="button" data-ver="in" aria-pressed="${PK.ver==='in'}">Introduction</button><button type="button" data-ver="fu" aria-pressed="${PK.ver==='fu'}">Follow-up update</button></div>
       <div class="stp-lb">Which ${K==='i'?'initiative':'problem statement'}</div>${list}`:''}
     <div class="ft"><span class="stp-msg" id="stpmsg"></span><button class="btn" type="button" data-x>Cancel</button><button class="btn pri" type="button" data-stok>Add the slide</button></div></div></div>`;
@@ -219,6 +226,7 @@ function pickerReset(){PK=null;}
 const fld=(lab,hint,inner)=>`<div class="fl">${lab}${hint?` <small>${hint}</small>`:''}${inner}</div>`;
 function form(s,ctx){
   const T=s.tpl;
+  if(isPurp(T))return formPurp(s,ctx);
   if(T==='tm')return formTm(s,ctx);
   if(T==='num')return`<div class="fc"><label class="fl">Slide title<input class="in" data-f="title" value="${e(s.title)}" placeholder="e.g. Collections this week"></label>
     ${(s.figs||[]).map((f,k)=>`<div class="sxf-fig" data-g="${k}"><input class="in" data-gf="v" maxlength="16" value="${e(f.v)}" placeholder="${k?'Figure':'e.g. ₹18.4L'}"><input class="in" data-gf="l" maxlength="60" value="${e(f.l)}" placeholder="${k?'What it is':'e.g. Collected this week'}"><input class="in" data-gf="n" maxlength="140" value="${e(f.n)}" placeholder="A note (optional)"><button class="ic del" data-sx="delfig" title="Remove">✕</button></div>`).join('')}
@@ -281,6 +289,8 @@ const wp=(id,ctx)=>{if(!WP[id]){const p=(ctx.P||[]).find(x=>x.id===id);if(p)WP[i
 function onInput(ev,s,ctx,api){
   const t=ev.target,d=t.dataset;if(!s)return false;
   if(d.gf){const f=s.figs[+t.closest('[data-g]').dataset.g];f[d.gf]=t.value;api.touch();api.refresh();return true;}
+  if(d.ins){s.ins=Object.assign({},s.ins||{});s.ins[d.ins]=t.value;api.touch();api.refresh();return true;}
+  if(d.pyf){s.pays[+t.closest('[data-py]').dataset.py][d.pyf]=t.value;api.touch();api.refresh();return true;}
   if(d.sxpart){const k=d.sxpart,all=PARTS[s.tpl].map(x=>x[0]);let on=s.parts&&s.parts.length?s.parts.slice():all.slice();on=t.checked?all.filter(x=>on.includes(x)||x===k):on.filter(x=>x!==k);s.parts=on;api.touch();api.refresh();return true;}
   if(d.sx==='ps'){s.ps=t.value;if(s.ps)s.parts=PARTS[s.tpl].map(x=>x[0]);api.touch();api.redraw();return true;}
   const W=s.ps?wp(s.ps,ctx):null;if(!W)return false;
@@ -297,7 +307,9 @@ function onInput(ev,s,ctx,api){
 }
 async function onClick(ev,s,ctx,api){
   const b=ev.target.closest('[data-sx]');if(!b||!s)return false;const a=b.dataset.sx;
-  if(a==='addfig'){s.figs=(s.figs||[]).concat({v:'',l:'',n:''}).slice(0,4);api.touch();api.redraw();return true;}
+  if(a==='addfig'){s.figs=(s.figs||[]).concat(s.tpl==='eng'?{v:'',l:''}:{v:'',l:'',n:''}).slice(0,s.tpl==='eng'?3:4);api.touch();api.redraw();return true;}
+  if(a==='addpay'){s.pays=(s.pays||[]).concat({c:'',n:'',by:''}).slice(0,6);api.touch();api.redraw();return true;}
+  if(a==='delpay'){s.pays.splice(+b.closest('[data-py]').dataset.py,1);api.touch();api.redraw();return true;}
   if(a==='delfig'){s.figs.splice(+b.closest('[data-g]').dataset.g,1);api.touch();api.redraw();return true;}
   if(a==='ver'){const v=b.dataset.v,K=s.tpl[0];const nt=K+(v==='in'?'in':'fu');if(nt!==s.tpl){s.tpl=nt;s.parts=PARTS[nt].map(x=>x[0]);api.touch();api.redraw();}return true;}
   if(a==='open'){api.openProblem(s.ps);return true;}
@@ -313,7 +325,7 @@ async function onClick(ev,s,ctx,api){
         if(j.data)api.setImg(j.id,'data:'+(j.mime||'image/jpeg')+';base64,'+j.data);
         m={kind:MKIND,id:j.id,w:+j.w||16,h:+j.h||9,name:j.name||'',fit:'cover',o:''};}
       catch(err){say('Couldn\'t add it: '+err.message+'.');b.disabled=false;return true;}}
-    s.media=(s.media||[]).concat(m).slice(0,4);api.touch();api.redraw();return true;}
+    s.media=(s.media||[]).concat(m).slice(0,isPurp(s.tpl)?3:4);api.touch();api.redraw();return true;}
   // wording, saved to the problem statement
   const W=s.ps?wp(s.ps,ctx):null;
   const lists={addask:['asks',{team:'',what:'',by:''}],addwho:['whom',{who:'',how:''}],addln:['learn','']};
@@ -334,10 +346,204 @@ const dirtyWording=()=>Object.keys(WP).length>0;
 const dropWording=()=>{Object.keys(WP).forEach(k=>delete WP[k]);};
 
 
+/* ── Purpose slides: Exams (flow and by course), Social media, PTM class, Learner Engagement, Admissions, Renewals ──
+   Exams, Admissions and Renewals take live figures from the data service; the rest is typed. */
+const PKIND={exf:['Exams · the flow','From check-in to registration, live from the Examinations page.'],exc:['Exams · by course','Registrations and fees by course, live from the Examinations page.'],
+  soc:['Social media','Followers, what we tried and the best posts.'],ptm:['Monthly Performance & PTM Class','What we tried, how it went and what parents told us.'],
+  eng:['Learner Engagement','An activity: what we did, what we learnt and what is next.'],adm:['Sales Operations · Admissions','Live figures from the Daily Tracker and the Admissions page, with insights.'],
+  ren:['Sales Operations · Renewals','Live figures from the Renewal Summary, with insights and learnings.']};
+const PURPOSE=Object.keys(PKIND);
+const isPurp=t=>PURPOSE.includes(t);
+const CENTRES=['Alwarpet','Thoraipakkam','Borewell Road'];
+const nf=v=>Math.round(+v||0).toLocaleString('en-IN');
+const inr=v=>'₹ '+nf(v);
+const cenOf=(s,ctx)=>s.cen||ctx.centre||'';
+const cenLab=(s,ctx)=>cenOf(s,ctx)||'All centres';
+const DEF={exf:'From check-in to registration',exc:'Registrations by course',soc:'Our social media game',ptm:'What the month\'s class taught us',eng:'Learner engagement',adm:'Admissions this {p}',ren:'Renewals this month'};
+const ttlOf=(s,ctx)=>s.title||DEF[s.tpl].replace('{p}',ctx.perWord||'week');
+
+// Live figures, kept per period, kind and centre
+const FIG={};let FIGV=0;
+function figs(ctx,kind,cen){
+  if(!ctx.figCall)return{err:'Live figures are not available here.'};
+  const k=(ctx.per||'')+'|'+kind+'|'+cen;
+  if(FIG[k])return FIG[k];
+  FIG[k]={loading:1};
+  Promise.resolve().then(()=>ctx.figCall(kind,cen)).then(j=>{FIG[k]=j&&!j.error?{d:j}:{err:j&&j.error==='not-allowed'?'You can\'t see these figures.':(j&&j.error)||'No reply.'};})
+    .catch(err=>{FIG[k]={err:err.message};}).then(()=>{FIGV++;CACHE.clear();if(ctx.figsReady)ctx.figsReady();});
+  return FIG[k];
+}
+const figWait=(F,dark)=>F.err?`<div class="pf-err${dark?' dk':''}">The live figures could not be read: ${e(dot(F.err))}</div>`:`<div class="pf-wait">Reading the live figures…</div>`;
+
+const pTop=(s,ctx,icon,lab,cls)=>`${LOGO.v}<div class="top"><div class="lab"><i>${icon}</i>${e(lab)}<span>${e(cenLab(s,ctx))}</span>${s.cont?' <span class="sx-cont">(continued)</span>':''}</div><h1>${ttl(ttlOf(s,ctx))}</h1></div>`;
+const pFoot=t=>`<div class="pfoot">${e(dot(t))}</div>`;
+const bul=(ls,ctx)=>(ls||[]).length?`<ul class="sxt">${ctx.rich(ls)}</ul>`:'';
+const noneYet=(ctx,t)=>ctx.edit?`<div class="sx-none">${e(t)}</div>`:'';
+function tiles(ms,ctx,BX){
+  const rs=layout(ms,BX.w,BX.h,26);
+  return rs.map((r,j)=>{const m=ms[r.i];return`<div class="m${m.kind==='ig'?' igm':''}" style="left:${(BX.x+r.x).toFixed(1)}px;top:${(BX.y+r.y).toFixed(1)}px;width:${r.w.toFixed(1)}px;height:${r.h.toFixed(1)}px;transform:rotate(${TILT[j%4]}deg)">${mediaInner(m,r.i,ctx)}</div>`;}).join('');
+}
+
+function renderExf(s,ctx){
+  const F=figs(ctx,'ex',cenOf(s,ctx)),d=F.d;
+  const card=(n,c1,c2,q,big,of,nt)=>`<div class="st" style="--c:${c1};--t:${c2}"><div class="n">${n}</div><div class="q">${q}</div><b>${big}</b><div class="of">${of}</div>${nt?`<div class="nt">${nt}</div>`:''}</div>`;
+  const ar='<div class="ar"><i>→</i></div>';
+  const flow=d?`<div class="flow">${card('1 · 90-day check-in','linear-gradient(90deg,#9AA8E8,#7B8FF0)','#3341B8','Learners who agreed to go for an exam.',nf(d.d90.yes),`of ${nf(d.d90.n)} checked in.`,'')}${ar}
+    ${card('2 · Exam ready','linear-gradient(90deg,#7B8FF0,#4F5BE0)','#3341B8','Teacher says the learner is ready to record the exam video.',nf(d.ready.yes),`of ${nf(d.ready.n)} readiness checks.`,'From day 210 for instruments, day 300 for vocals.')}${ar}
+    ${card('3 · Family says yes','linear-gradient(90deg,#4F5BE0,#6A3FE0)','#4B2FC0','Families who agreed to take the exam.',nf(d.fam.yes),`of ${nf(d.fam.n)} asked.`,'')}${ar}
+    ${card('4 · Registered','linear-gradient(90deg,#6A3FE0,#DD30B1)','#9B2A86','Exam fee paid and registered.',nf(d.reg.n),`${inr(d.reg.amt)} collected.`,d.fam.unpaid?`${nf(d.fam.unpaid)} ${d.fam.unpaid===1?'family':'families'} who said yes still to pay.`:'')}</div>`:`<div class="flow f0">${figWait(F)}</div>`;
+  const P=(s.pays||[]).filter(p=>p.c||p.n||p.by);
+  const upd=`<div class="cm"><div class="sec">The update</div>${bul(s.lines,ctx)||noneYet(ctx,'Write the update, one point per line.')}</div>`;
+  const pay=P.length?`<div class="pay"><div class="sec">Payments we are expecting</div>${P.map(p=>`<div class="l"><span>${e(p.c)}</span><b>${e(p.n)}</b>${p.by?`<em>by ${e(p.by)}</em>`:'<i></i>'}</div>`).join('')}</div>`:'';
+  return`<div class="sx sxp sx-exf" style="--z:${s.z||1}">${pTop(s,ctx,'✓','Exams')}${flow}<div class="low sv${P.length?'':' one'}">${upd}${pay}</div>
+    ${pFoot('This month so far, from the Examinations page. The update and expected payments are typed by the presenter')}${foot(ctx)}</div>`;
+}
+function renderExc(s,ctx){
+  const F=figs(ctx,'ex',cenOf(s,ctx)),d=F.d;
+  let body;
+  if(!d)body=figWait(F);
+  else{const C=Object.keys(d.courses).map(k=>Object.assign({k},d.courses[k])).sort((a,b)=>(b.t+b.a+b.yes)-(a.t+a.a+a.yes)||a.k.localeCompare(b.k));
+    if(!C.length)body=`<div class="sx-none">No families said yes and no exam fees were paid this month yet.</div>`;
+    else{const mx=Math.max(1,...C.map(c=>c.amt)),dash=v=>v?nf(v):'–',T=C.reduce((t,c)=>({yes:t.yes+c.yes,t:t.t+c.t,a:t.a+c.a,amt:t.amt+c.amt,unpaid:t.unpaid+c.unpaid}),{yes:0,t:0,a:0,amt:0,unpaid:0});
+      body=`<table><tr><th rowspan="2" class="l">Course</th><th rowspan="2">Families said yes</th><th colspan="3" class="g sep">Registered</th><th colspan="2" class="g sep">Exam fees</th></tr>
+        <tr><th class="sep">Trinity</th><th>ASM</th><th>Total</th><th class="sep">Collected</th><th>Families yet to pay</th></tr>
+        ${C.map(c=>`<tr><td class="l">${e(c.k)}</td><td>${dash(c.yes)}</td><td class="sep">${dash(c.t)}</td><td>${dash(c.a)}</td><td class="tt">${dash(c.t+c.a)}</td><td class="sep">${c.amt?`<span class="bar" style="width:${Math.round(c.amt/mx*150)}px"></span>${inr(c.amt)}`:'–'}</td><td>${dash(c.unpaid)}</td></tr>`).join('')}
+        <tr class="t"><td class="l">All courses</td><td>${nf(T.yes)}</td><td class="sep">${nf(T.t)}</td><td>${nf(T.a)}</td><td>${nf(T.t+T.a)}</td><td class="sep">${inr(T.amt)}</td><td>${nf(T.unpaid)}</td></tr></table>`;}}
+  return`<div class="sx sxp sx-exc" style="--z:${s.z||1}">${pTop(s,ctx,'✓','Exams')}<div class="tb sv">${body}</div>
+    ${pFoot('This month so far, from the Examinations page. Yet to pay counts the families who said yes this month but have not paid the exam fee')}${foot(ctx)}</div>`;
+}
+let SPK=0;
+function renderSoc(s,ctx){
+  const cen=cenOf(s,ctx),H=((ctx.social||{})[cen||ctx.sub]||[]).filter(x=>x[0]<(ctx.per||'9')),fol=s.fol===''||s.fol==null?null:+s.fol;
+  const prev=H.length?H[H.length-1][1]:null,pts=H.slice(-7).map(x=>x[1]).concat(fol!=null?[fol]:[]);
+  const dl=fol!=null&&prev!=null?fol-prev:null;
+  let spark='';
+  if(pts.length>=2){const mn=Math.min(...pts),mx=Math.max(...pts),W=504,Hh=90,sx=W/(pts.length-1),y=v=>mx===mn?45:78-(v-mn)/(mx-mn)*66;
+    const L=pts.map((v,i)=>`${(i*sx).toFixed(1)},${y(v).toFixed(1)}`).join(' L'),u='sxs'+(++SPK);
+    spark=`<svg width="504" height="90" viewBox="0 0 504 90"><defs><linearGradient id="${u}g" x1="0" x2="1"><stop offset="0" stop-color="#962FBF"/><stop offset="1" stop-color="#FA7E1E"/></linearGradient><linearGradient id="${u}a" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#D62976" stop-opacity=".18"/><stop offset="1" stop-color="#D62976" stop-opacity="0"/></linearGradient></defs><path d="M${L} L${W},90 L0,90Z" fill="url(#${u}a)"/><path d="M${L}" fill="none" stroke="url(#${u}g)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${W}" cy="${y(pts[pts.length-1]).toFixed(1)}" r="6" fill="#D62976"/></svg><div class="ax"><span>${pts.length-1} week${pts.length>2?'s':''} ago</span><span>${ctx.perWord==='month'?'Latest':'This week'}</span></div>`;}
+  const fc=`<div class="fol"><div class="sec">Followers</div>${fol!=null?`<div class="n"><b>${nf(fol)}</b>${dl!=null?`<span>${dl>0?'+':dl<0?'−':''}${nf(Math.abs(dl))} since the last entry</span>`:''}</div>${spark||'<div class="nt">The trend builds up as followers are entered each week.</div>'}`:noneYet(ctx,'Type this week\'s followers in Edit.')}</div>`;
+  const ms=(s.media||[]).filter(Boolean),top=ms.reduce((b,m,i)=>(+String(m.lk).replace(/\D/g,'')||0)>(b<0?-1:(+String(ms[b].lk).replace(/\D/g,'')||0))?i:b,-1);
+  const posts=ms.length?`<div class="sec">Best posts this ${ctx.perWord||'week'}</div><div class="posts n${ms.length}">${ms.map((m,i)=>`<div class="po"><div class="im">${mediaInner(m,i,ctx)}</div>${m.lk||m.cm?`<div class="st">${m.lk?'♥ '+e(m.lk):''}${m.cm?` <em>· ${e(m.cm)} comments</em>`:''}${i===top&&ms.length>1&&m.lk?'<span class="crown">Top</span>':''}</div>`:''}${m.cap?`<p>${e(dot(m.cap))}</p>`:''}</div>`).join('')}</div>`:noneYet(ctx,'Add up to three of the week\'s best posts.');
+  return`<div class="sx sxp sx-soc" style="--z:${s.z||1}">${pTop(s,ctx,'◎','Social media')}<div class="L sv">${fc}${(s.lines||[]).length?`<div class="tr"><div class="sec">What we tried, and how it went</div>${bul(s.lines,ctx)}</div>`:''}</div><div class="R">${posts}</div>
+    ${pFoot('Followers and post figures are entered each week, so the trend builds up over time')}${foot(ctx)}</div>`;
+}
+const PTMS=[['l1','What we tried in class','a'],['l2','What went well','b'],['l3','What could have been better','c'],['l4','What parents told us','d']];
+function renderPtm(s,ctx){
+  const ms=(s.media||[]).filter(Boolean),wide=!ms.length,box=(k,i)=>{const P=PTMS[i];return`<div class="bx ${P[2]}"><div class="sec"><i>${i+1}</i>${P[1]}</div>${bul(s[P[0]],ctx)||noneYet(ctx,'Nothing written yet.')}</div>`;};
+  const has=i=>(s[PTMS[i][0]]||[]).length||ctx.edit;
+  let cols;
+  if(s.pg===2)cols=`<div class="col sv">${box(0,3)}</div>`;
+  else{const lay=s.pg===1?'gr1':s.lay||'st';
+    const L=lay==='st'?[0,1,2]:lay==='gr1'?[0,2]:[0,2],R=lay==='st'?[3]:lay==='gr1'?[1]:[1,3];
+    cols=`<div class="col sv">${L.filter(has).map(i=>box(0,i)).join('')}</div><div class="col sv">${R.filter(has).map(i=>box(0,i)).join('')}</div>`;}
+  const tl=s.pg===2?'':tiles(ms,ctx,{x:1000,y:250,w:528,h:560});
+  return`<div class="sx sxp sx-ptm${wide||s.pg===2?' wide':''}${s.pg===2?' p2':''}" style="--z:${s.z||1}">${pTop(s,ctx,'♪','Monthly Performance & PTM Class')}<div class="cols">${cols}</div>${tl}
+    ${pFoot('Typed by the Centre Manager after the monthly class')}${foot(ctx)}</div>`;
+}
+function renderEng(s,ctx){
+  const ms=(s.media||[]).filter(Boolean),F=(s.figs||[]).filter(f=>f.v||f.l);
+  const sec=(k,cls,t)=>(s[k]||[]).length?`<div class="c ${cls}"><div class="sec">${t}</div>${bul(s[k],ctx)}</div>`:'';
+  const R=[sec('l1','s w','What we did'),sec('l2','l','What we learnt'),sec('l3','n','Next time')].filter(Boolean);
+  return`<div class="sx sxp sx-eng" style="--z:${s.z||1}">${pTop(s,ctx,'★','Learner Engagement')}
+    <div class="L">${s.what?`<div class="what">${e(dot(s.what))}</div>`:noneYet(ctx,'Say in a line what the activity was.')}${F.length?`<div class="part">${F.map(f=>`<div><b>${e(f.v)}</b><span>${e(f.l)}</span></div>`).join('')}</div>`:''}</div>
+    ${tiles(ms,ctx,{x:72,y:F.length?560:470,w:560,h:F.length?260:350})}
+    <div class="R sv">${R.join('')||noneYet(ctx,'Write what we did, what we learnt and what is next.')}</div>${pFoot('Typed by the Learner Engagement team')}${foot(ctx)}</div>`;
+}
+const chg=(a,b,unit,word)=>a===b?`<span class="d">Same as last ${word}</span>`:`<span class="d ${a>b?'up':'dn'}">${a>b?'↑':'↓'} ${nf(Math.abs(a-b))} ${a>b?'more':'fewer'} than last ${word} (${nf(b)})</span>`;
+const insCell=(s,k,ctx)=>{const v=(s.ins||{})[k];return v?`<div class="c">${e(dot(v))}</div>`:`<div class="c none">No insight added yet.</div>`;};
+const prow=(icon,area,fig,ins)=>`<div class="r"><div class="a"><i>${icon}</i>${area}</div><div class="f">${fig}</div>${ins}</div>`;
+function renderAdm(s,ctx){
+  const F=figs(ctx,'adm',cenOf(s,ctx)),d=F.d,w=ctx.perWord||'week';
+  let body;
+  if(!d)body=figWait(F);
+  else{const pc=(a,b)=>b?Math.round(a/b*100):null,c0=pc(d.conv[0],d.trial[0]),c1=pc(d.conv[1],d.trial[1]);
+    const st=Object.keys(d.fol.st).map(k=>[k||'No status yet',d.fol.st[k]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),more=st.slice(5).reduce((t,x)=>t+x[1],0);
+    body=[prow('⌂','Centre visits',`<b>${nf(d.vis[0])}</b><small>visits</small>${chg(d.vis[0],d.vis[1],'',w)}`,insCell(s,'vis',ctx)),
+      prow('♪','Trial class experience',`<b>${nf(d.trial[0])}</b><small>trial classes taken</small>`,insCell(s,'trial',ctx)),
+      prow('%','Demo to conversion',c0==null?'<small>No trial classes yet.</small>':`<b>${c0}%</b><small>${nf(d.conv[0])} of ${nf(d.trial[0])} converted</small>${c1==null?'':c0===c1?`<span class="d">Same as last ${w}</span>`:`<span class="d ${c0>c1?'up':'dn'}">${c0>c1?'↑':'↓'} from ${c1}% last ${w}</span>`}`,insCell(s,'conv',ctx)),
+      prow('↻','Post-visit follow-up',`<b>${nf(d.fol.n)}</b><small>visited, not converted</small>${st.length?`<div class="mini">${st.slice(0,5).map(x=>`<span><b>${nf(x[1])}</b> ${e(x[0])}</span>`).join('')}${more?`<span><b>${nf(more)}</b> other</span>`:''}</div>`:''}`,insCell(s,'fol',ctx)),
+      prow('⇢','Admission pipeline',`<b>${nf(d.pipe.n)}</b><small>open leads</small>${d.pipe.prom?`<div class="mini"><span><b>${nf(d.pipe.prom)}</b> with a promised payment date</span></div>`:''}`,insCell(s,'pipe',ctx))].join('');}
+  return`<div class="sx sxp sx-tbl sx-adm" style="--z:${s.z||1}">${pTop(s,ctx,'↗','Sales Operations · Admissions')}<div class="tbl sv"><div class="hd"><span>Key area</span><span>This ${w}</span><span>Insight</span></div>${body}</div>
+    ${pFoot('Figures from the centre visit sheets and Fresh Sales. Open leads are visits in the last 60 days, not converted and not closed. Insights are typed by the Centre Manager')}${foot(ctx)}</div>`;
+}
+function renderRen(s,ctx){
+  const F=figs(ctx,'ren',cenOf(s,ctx)),d=F.d;
+  let body='';
+  if(s.pg!==2){
+    if(!d)body=figWait(F);
+    else body=[prow('⇢','Due and renewed',`<b>${nf(d.ren)}</b><small>renewed of ${nf(d.due)} due so far</small><div class="mini">${d.pipe?`<span><b>${nf(d.pipe)}</b> in the pipeline</span>`:''}${d.ytc?`<span><b>${nf(d.ytc)}</b> yet to commit</span>`:''}${d.roll?`<span><b>${nf(d.roll)}</b> rolling over</span>`:''}</div>`,insCell(s,'due',ctx)),
+      prow('✕','Will not renew',`<b>${nf(d.wnr)}</b><small>${d.wnr===1?'learner':'learners'}</small>`,insCell(s,'wnr',ctx)),
+      prow('＋','Extensions and compensations',`<b>${nf(d.ext)}</b><small>extensions given</small>${d.comp?`<div class="mini"><span><b>${nf(d.comp)}</b> compensation classes due</span></div>`:''}`,insCell(s,'ext',ctx))].join('');}
+  const lr=s.pg===1?'':`<div class="lrn sv"><div class="sec">Learnings from renewal conversations</div>${bul(s.lines,ctx)||noneYet(ctx,'Write what the renewal conversations taught us, one point per line.')}</div>`;
+  return`<div class="sx sxp sx-tbl sx-ren${s.pg===2?' p2':''}" style="--z:${s.z||1}">${pTop(s,ctx,'↻','Sales Operations · Renewals')}${s.pg===2?'':`<div class="tbl"><div class="hd"><span>Key area</span><span>This month so far</span><span>Insight</span></div>${body}</div>`}${lr}
+    ${pFoot('Figures from the Renewal Summary, for learners due this month so far. Insights and learnings are typed by the Centre Manager')}${foot(ctx)}</div>`;
+}
+function renderPurp(s,ctx){
+  return({exf:renderExf,exc:renderExc,soc:renderSoc,ptm:renderPtm,eng:renderEng,adm:renderAdm,ren:renderRen})[s.tpl](s,ctx);
+}
+// Fitting a purpose slide: smaller text first; the PTM class and Renewals then carry on to a second slide
+function splitPurp(s,ctx){
+  const c=Object.assign({},ctx,{thumb:true}),fits=t=>!overflow(renderPurp(t,c));
+  const Z=[1,.94,.88,.82];
+  if(s.tpl==='ptm'){for(const z of Z)for(const lay of ['st','gr']){const t=Object.assign({},s,{z,lay});if(fits(t))return[t];}
+    const a=Object.assign({},s,{pg:1}),b=Object.assign({},s,{pg:2,cont:true});
+    const best=t=>{for(const z of Z.concat([.76])){const x=Object.assign({},t,{z});if(fits(x))return x;}return Object.assign({},t,{z:.76});};
+    return[best(a),best(b)];}
+  for(const z of Z){const t=Object.assign({},s,{z});if(fits(t))return[t];}
+  if(s.tpl==='ren'){const best=t=>{for(const z of Z.concat([.76])){const x=Object.assign({},t,{z});if(fits(x))return x;}return Object.assign({},t,{z:.76});};
+    return[Object.assign({},s,{pg:1,z:1}),best(Object.assign({},s,{pg:2,cont:true}))];}
+  return[Object.assign({},s,{z:.82})];
+}
+
+// The edit form
+const cenSel=(s,ctx)=>ctx.centre?'':`<label class="fl">Centre <small>${['exf','exc','adm','ren'].includes(s.tpl)?'Which centre the live figures are for. It is also named on the slide.':s.tpl==='soc'?'Whose followers and posts these are. It is also named on the slide.':'Named on the slide.'}</small><select data-f="cen"><option value="">All centres</option>${(ctx.centreList||CENTRES).map(c=>`<option${s.cen===c?' selected':''}>${e(c)}</option>`).join('')}</select></label>`;
+const tIn=(s,ctx,ph)=>`<label class="fl">Slide title <small>Optional.</small><input class="in" data-f="title" value="${e(s.title)}" placeholder="${e(ph||ttlOf(s,ctx))}"></label>`;
+function mediaSlots(s,ctx,max,post){
+  const ms=s.media||[];
+  const slot=(m,k)=>`<div class="slot full" data-k="${k}"><div class="pv">${m.kind==='image'?(ctx.src(m.id)?`<img src="${ctx.src(m.id)}" alt="">`:''):m.kind==='yt'?`<img src="https://i.ytimg.com/vi/${e(m.id)}/hqdefault.jpg" alt="">`:`<div class="vi">▶ ${m.kind==='ig'?'Instagram':'Video'}</div>`}</div>
+    <div class="nm">${k+1}. ${e(m.name||({image:'Photo',video:'Video',yt:'YouTube video',ig:'Instagram '+(m.igk==='p'?'post':'reel')}[m.kind]))}</div>
+    ${post?`<div class="sxf-post"><input class="in" data-mf="lk" maxlength="12" value="${e(m.lk||'')}" placeholder="Likes"><input class="in" data-mf="cm" maxlength="12" value="${e(m.cm||'')}" placeholder="Comments"></div><input class="in" data-mf="cap" maxlength="120" value="${e(m.cap||'')}" placeholder="A line about the post">`
+      :`<select class="shp" data-mf="o" aria-label="Shape">${[['','Original'],['l','16:9'],['p','9:16'],['q','3:4'],['s','1:1']].map(([v,t])=>`<option value="${v}"${(SHP[m.o]?m.o:'')===v?' selected':''}>${t}</option>`).join('')}</select>`}
+    <div class="ctl"><select data-mf="fit" aria-label="Fit"><option value="cover"${m.fit!=='contain'?' selected':''}>Fill the frame</option><option value="contain"${m.fit==='contain'?' selected':''}>Fit inside</option></select>
+    <button class="ic" data-a="mleft" title="Move earlier"${k?'':' disabled'}>←</button><button class="ic" data-a="mright" title="Move later"${k<ms.length-1?'':' disabled'}>→</button><button class="ic del" data-a="unmedia" title="Remove">✕</button></div></div>`;
+  const add=ms.length<max?(s._up?`<div class="slot"><div class="prog"><i style="width:${s._up.pct}%"></i></div><small>${e(s._up.text)}</small></div>`:`<div class="slot sxf-add"><div class="stp-v sm">${[['up','Computer'],['dr','Google Drive'],['yt','YouTube'],['ig','Instagram']].map(([k,l])=>`<button type="button" data-sx="msrc" data-v="${k}" aria-pressed="${MSRC===k}">${l}</button>`).join('')}</div>
+    ${MSRC==='up'?`<button type="button" class="up" data-a="pick">+ Choose a photo or video</button><small>Photos are resized for the screen. Videos up to 300 MB.</small>`
+      :MSRC==='dr'?`<div class="stp-v sm"><button type="button" data-sx="mkind" data-v="image" aria-pressed="${MKIND==='image'}">Photo</button><button type="button" data-sx="mkind" data-v="video" aria-pressed="${MKIND==='video'}">Video</button></div><div class="sxf-url"><input class="in" id="sxurl" placeholder="Paste the Google Drive link"><button type="button" class="btn" data-sx="addurl">Add</button></div><small>It must be on an Artium Academy account, shared with anyone at Artium who has the link.</small>`
+      :`<div class="sxf-url"><input class="in" id="sxurl" placeholder="Paste the ${MSRC==='yt'?'YouTube':'Instagram'} link"><button type="button" class="btn" data-sx="addurl">Add</button></div><small>${MSRC==='yt'?'A video or a Short.':'A public reel or post. If Instagram won\'t play it inside the slide, an "Open in Instagram" button is shown on it.'}</small>`}<span class="sxf-err" id="sxerr"></span></div>`):'';
+  return`<div class="slots">${ms.map(slot).join('')}${add}</div>`;
+}
+function formPurp(s,ctx){
+  const T=s.tpl,live={exf:1,exc:1,adm:1,ren:1}[T]?`<div class="sxf-tell">◷ The figures on this slide come live from ${T==='adm'?'the centre visit sheets and Fresh Sales':T==='ren'?'the Renewal Summary':'the Examinations page'}, so they are always up to date. You only type the words.</div>`:'';
+  const insF=(k,lab,ph)=>fld(lab,'Optional.',`<input class="in" data-ins="${k}" maxlength="300" value="${e((s.ins||{})[k]||'')}" placeholder="${e(ph)}">`);
+  let h=`<div class="nfg"><div class="fc">${live}${tIn(s,ctx)}${cenSel(s,ctx)}`;
+  if(T==='exf'){h+=fld('The update','One point per line.',ctx.rte('lines',s.lines,'e.g. Most of the drop is in vocals, where teachers want two more weeks.'))
+    +fld('Payments we are expecting','Optional. Who, how many and by when.',`${(s.pays||[]).map((p,k)=>`<div class="sxf-3" data-py="${k}"><input class="in" data-pyf="c" maxlength="40" value="${e(p.c)}" placeholder="Centre, e.g. Alwarpet"><input class="in" data-pyf="n" maxlength="30" value="${e(p.n)}" placeholder="e.g. 3 families"><input class="in" data-pyf="by" maxlength="30" value="${e(p.by)}" placeholder="By, e.g. 12 Dec"><button class="ic del" data-sx="delpay" title="Remove">✕</button></div>`).join('')}${(s.pays||[]).length<6?'<button type="button" class="addc" data-sx="addpay">+ Add an expected payment</button>':''}`);}
+  else if(T==='exc')h+='<p class="sxf-note">Nothing to type: the table is built from the Examinations page.</p>';
+  else if(T==='soc')h+=`<label class="fl">Followers today <small>Type it every week; the trend line builds from these.</small><input class="in" data-f="fol" inputmode="numeric" value="${e(s.fol==null?'':s.fol)}" placeholder="e.g. 2486"></label>`
+    +fld('What we tried, and how it went','One point per line.',ctx.rte('lines',s.lines,'e.g. Reels of first songs got 3 times the reach of photos.'));
+  else if(T==='ptm')h+=PTMS.map(([k,l])=>fld(l,'One point per line.',ctx.rte(k,s[k],''))).join('');
+  else if(T==='eng')h+=`<label class="fl">What the activity was<textarea class="in" data-f="what" maxlength="300" placeholder="e.g. Learners recorded one piece at home; teachers picked a winner for each course.">${e(s.what||'')}</textarea></label>`
+    +fld('Figures','Up to three, like Entries or Courses.',`${(s.figs||[]).map((f,k)=>`<div class="sxf-3 two" data-g="${k}"><input class="in" data-gf="v" maxlength="12" value="${e(f.v)}" placeholder="e.g. 64"><input class="in" data-gf="l" maxlength="30" value="${e(f.l)}" placeholder="e.g. Entries"><button class="ic del" data-sx="delfig" title="Remove">✕</button></div>`).join('')}${(s.figs||[]).length<3?'<button type="button" class="addc" data-sx="addfig">+ Add a figure</button>':''}`)
+    +fld('What we did','One point per line.',ctx.rte('l1',s.l1,''))+fld('What we learnt','',ctx.rte('l2',s.l2,''))+fld('Next time','',ctx.rte('l3',s.l3,''));
+  else if(T==='adm')h+=insF('vis','Insight: centre visits','e.g. Saturday walk-ins doubled after the school-gate flyers.')+insF('trial','Insight: trial class experience','')+insF('conv','Insight: demo to conversion','')+insF('fol','Insight: post-visit follow-up','')+insF('pipe','Insight: admission pipeline','');
+  else if(T==='ren')h+=insF('due','Insight: due and renewed','e.g. Most of those yet to commit are waiting for exam results.')+insF('wnr','Insight: will not renew','e.g. Two are moving cities.')+insF('ext','Insight: extensions and compensations','')
+    +fld('Learnings from renewal conversations','One point per line.',ctx.rte('lines',s.lines,'e.g. Parents renew faster when the teacher joins the call.'));
+  h+='</div>';
+  const mx={soc:3,ptm:3,eng:3}[T];
+  if(mx)h+=`<div class="fl">${T==='soc'?'Best posts this week <small>Up to 3, with their likes and comments.</small>':'Photos and videos <small>Up to 3, in any mix.</small>'}${mediaSlots(s,ctx,mx,T==='soc')}</div>`;
+  return h+'</div>';
+}
+function blankPurp(s){
+  const T=s.tpl;s.cen='';
+  if(T==='exf')s.pays=[];if(T==='soc'){s.fol='';s.media=[];}if(T==='ptm'){s.l1=[];s.l2=[];s.l3=[];s.l4=[];s.media=[];}
+  if(T==='eng'){s.what='';s.figs=[{v:'',l:''}];s.l1=[];s.l2=[];s.l3=[];s.media=[];}if(T==='adm'||T==='ren')s.ins={};
+  return s;
+}
+
 /* ── Insights to use: the Daily Insights, read while building slides, added to the slide being edited ── */
 const IKIND={obs:'Observation',con:'Concern',bri:'Bright spot',idea:'New idea',lrn:'Learning',res:'Result'};
 let INS=null,INSCTX=null,INSAPI=null;
-const insCanAdd=t=>isStory(t)||['upd','cii','num','lrn','tm','t1p','t2p','t1v','t2v'].includes(t);
+const insCanAdd=t=>isStory(t)||['upd','cii','num','lrn','tm','t1p','t2p','t1v','t2v','exf','soc','ren'].includes(t);
 function insHost(){let h=document.getElementById('sxins');if(!h){h=document.createElement('div');h.id='sxins';document.body.appendChild(h);
   h.addEventListener('click',insClick);h.addEventListener('change',ev=>{if(ev.target.id==='sxinsa'){INS.area=ev.target.value;drawIns();}});}return h;}
 async function openInsights(ctx,api){
@@ -591,8 +797,127 @@ const css=`
 .sxf-add{display:flex;flex-direction:column;gap:10px;align-items:flex-start;justify-content:center}
 .sxf-url{display:flex;gap:8px;width:100%}.sxf-url .in{flex:1}
 .sxf-err{font:500 12.5px Onest,sans-serif;color:#B42318}
+/* purpose slides */
+.sxp{background:#FBFAFF;--Z:var(--z,1)}
+.sxp .top{position:absolute;left:72px;top:60px;right:320px;z-index:3}
+.sxp .lab{display:inline-flex;align-items:center;gap:10px;font:800 14px Onest,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#2F55D4}
+.sxp .lab i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-size:15px;letter-spacing:0;background:#E2EAFF}
+.sxp .lab>span{font:600 15px Onest,sans-serif;letter-spacing:0;text-transform:none;color:#6a6488;margin-left:8px}
+.sxp h1{font:800 54px/1.04 Onest,sans-serif;letter-spacing:-2px;color:#01073C;margin-top:16px}
+.sxp h1 em{font-style:normal;background:linear-gradient(90deg,#4101F7,#DD30B1 60%,#F5906F);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sxp .sec{font:800 12px Onest,sans-serif;letter-spacing:.18em;text-transform:uppercase;margin-bottom:12px}
+.sxp .pfoot{position:absolute;left:72px;right:300px;bottom:32px;font:600 13px Onest,sans-serif;color:#8a83a6;z-index:3}
+.sxp .pf-wait,.sxp .pf-err{font:600 18px Onest,sans-serif;color:#8a83a6;padding:30px 0}.sxp .pf-err{color:#B42318}
+.sxp .sxt li{font-size:calc(18px*var(--Z));margin-bottom:8px}
+.sxp .sx-none{font-size:calc(16px*var(--Z))}
+.sxp .m{position:absolute;z-index:2;border-radius:20px;overflow:hidden;background:#EDE8F6;box-shadow:0 0 0 6px #fff,0 30px 60px -24px rgba(90,30,120,.45)}
+.sxp .m .md,.sxp .im .md{position:absolute;inset:0;width:100%;height:100%}
+.sxp .m .md img,.sxp .m .md video,.sxp .m .md iframe,.sxp .im .md img,.sxp .im .md video,.sxp .im .md iframe{width:100%;height:100%;object-fit:cover;border:0;display:block}
+.sxp .md.contain img{object-fit:contain;background:#fff}
+.sxp .ph{position:absolute;inset:0;display:grid;place-items:center;font:600 15px Onest,sans-serif;color:#6a6488}
+.sxp .md.ig{background:#fff}.sxp .md.vthumb.ig{background:linear-gradient(160deg,#ffb37d,#ff6fa8 45%,#7a4bff)}
+.sxp .igo{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font:700 12px Onest,sans-serif;color:#fff;background:rgba(1,7,60,.75);padding:7px 12px;border-radius:999px;text-decoration:none;white-space:nowrap}
+/* exams */
+.sx-exf,.sx-exc{background:radial-gradient(700px 480px at 100% 0%,rgba(155,182,255,.5),transparent 60%),radial-gradient(600px 420px at 0% 100%,rgba(241,182,250,.4),transparent 60%),#FBFAFF}
+.sx-exf .flow{position:absolute;left:72px;right:72px;top:232px;display:grid;grid-template-columns:1fr 52px 1fr 52px 1fr 52px 1fr;align-items:stretch}
+.sx-exf .flow.f0{display:block}
+.sx-exf .st{border-radius:24px;background:#fff;box-shadow:0 30px 60px -36px rgba(47,85,212,.5);padding:22px 24px;position:relative;overflow:hidden}
+.sx-exf .st::before{content:"";position:absolute;left:0;top:0;right:0;height:6px;background:var(--c)}
+.sx-exf .st .n{font:800 12px Onest,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--t)}
+.sx-exf .st .q{font:700 17px/1.35 Onest,sans-serif;color:#01073C;margin-top:8px;min-height:46px}
+.sx-exf .st b{display:block;font:800 72px/1 Onest,sans-serif;letter-spacing:-3px;color:#01073C;margin-top:16px}
+.sx-exf .st .of{font:600 15px Onest,sans-serif;color:#4a4466;margin-top:6px}
+.sx-exf .st .nt{font:600 12.5px/1.4 Onest,sans-serif;color:#8a83a6;margin-top:10px}
+.sx-exf .ar{display:flex;align-items:center;justify-content:center}.sx-exf .ar i{font-style:normal;font:800 26px Onest,sans-serif;color:#9AA8E8}
+.sx-exf .low{position:absolute;left:72px;right:72px;top:560px;bottom:70px;display:grid;grid-template-columns:1fr 470px;gap:24px;align-items:start}
+.sx-exf .low.one{grid-template-columns:1fr}
+.sx-exf .cm{border-radius:24px;background:linear-gradient(135deg,#EEF3FF,#F6EEFF);padding:22px 28px;box-shadow:inset 4px 0 0 #7B5CFA}
+.sx-exf .cm .sec{color:#6A3FE0}.sx-exf .cm .sxt li.bul::before,.sx-soc .tr .sxt li.bul::before{background:linear-gradient(135deg,#7B5CFA,#DD30B1)}.sx-eng .c .sxt li.bul::before{background:#9DB2FF}
+.sx-exf .pay{border-radius:24px;background:#fff;box-shadow:0 30px 60px -36px rgba(47,85,212,.5);padding:22px 28px}
+.sx-exf .pay .sec{color:#2F55D4}
+.sx-exf .pay .l{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:baseline;padding:9px 0;border-bottom:1px solid #F1ECFB;font:600 16px Onest,sans-serif;color:#4a4466}
+.sx-exf .pay .l b{font:800 16px Onest,sans-serif;color:#01073C}.sx-exf .pay .l em{font-style:normal;font:700 13px Onest,sans-serif;color:#3341B8;background:#EEF0FF;padding:4px 8px;border-radius:7px}
+.sx-exc .tb{position:absolute;left:72px;right:72px;top:228px;bottom:76px}
+.sx-exc table{width:100%;border-collapse:collapse;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 30px 60px -36px rgba(47,85,212,.5)}
+.sx-exc th{font:800 11.5px Onest,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6275B8;text-align:right;padding:14px 22px;background:#F5F7FF;vertical-align:bottom}
+.sx-exc th.l,.sx-exc td.l{text-align:left}.sx-exc th.g{text-align:center;border-bottom:1px solid #E2E8FF;padding:10px 22px 6px}
+.sx-exc td{font:600 calc(18px*var(--Z)) Onest,sans-serif;color:#1c1940;text-align:right;padding:calc(12px*var(--Z)) 22px;border-top:1px solid #F1ECFB;white-space:nowrap}
+.sx-exc td.l{font-weight:800;color:#01073C;white-space:normal}.sx-exc td.tt{font-weight:800;color:#01073C}
+.sx-exc .bar{display:inline-block;vertical-align:middle;height:8px;border-radius:4px;background:linear-gradient(90deg,#7B8FF0,#6A3FE0);margin-right:10px}
+.sx-exc tr.t td{background:#F6F3FF;font-weight:800;color:#01073C;border-top:2px solid #E3DAFF}
+.sx-exc .sep{border-left:1.5px solid #EEF0FF}
+/* social media */
+.sx-soc{background:radial-gradient(700px 480px at 0% 0%,rgba(255,211,232,.7),transparent 60%),radial-gradient(600px 420px at 100% 100%,rgba(255,224,199,.6),transparent 60%),radial-gradient(500px 380px at 100% 0%,rgba(201,184,255,.5),transparent 60%),#FFFBFD}
+.sx-soc .lab{color:#B0268F}.sx-soc .lab i{background:linear-gradient(135deg,#FEDA75,#FA7E1E,#D62976,#962FBF);color:#fff}
+.sx-soc .L{position:absolute;left:72px;top:240px;width:560px;bottom:70px}
+.sx-soc .fol{border-radius:26px;background:#fff;box-shadow:0 30px 60px -36px rgba(176,38,143,.45);padding:22px 28px}
+.sx-soc .fol .sec,.sx-soc .R .sec{color:#B0268F}
+.sx-soc .fol .n{display:flex;align-items:baseline;gap:14px}.sx-soc .fol .n b{font:800 72px/1 Onest,sans-serif;letter-spacing:-3px;color:#01073C}.sx-soc .fol .n span{font:700 15px Onest,sans-serif;color:#6A3FE0;background:#F1EAFE;padding:5px 10px;border-radius:8px}
+.sx-soc .fol svg{display:block;margin-top:14px}.sx-soc .fol .ax{display:flex;justify-content:space-between;font:600 12px Onest,sans-serif;color:#8a83a6;margin-top:6px}
+.sx-soc .fol .nt{font:600 13px Onest,sans-serif;color:#8a83a6;margin-top:10px}
+.sx-soc .tr{margin-top:22px}.sx-soc .tr .sec{color:#6A3FE0}
+.sx-soc .R{position:absolute;left:680px;right:72px;top:240px}
+.sx-soc .posts{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.sx-soc .po{border-radius:22px;background:#fff;box-shadow:0 0 0 6px #fff,0 30px 60px -28px rgba(90,30,120,.45);overflow:hidden}
+.sx-soc .po:nth-child(1){transform:rotate(-1.5deg)}.sx-soc .po:nth-child(2){transform:rotate(1deg)}.sx-soc .po:nth-child(3){transform:rotate(-.5deg)}
+.sx-soc .po .im{aspect-ratio:4/5;position:relative;background:#EDE8F6}
+.sx-soc .po .st{display:flex;gap:6px;align-items:center;padding:12px 14px 4px;font:700 14px Onest,sans-serif;color:#01073C}
+.sx-soc .po .st em{font-style:normal;color:#8a83a6;font-weight:600}
+.sx-soc .po p{padding:2px 14px 14px;font:500 13.5px/1.45 Onest,sans-serif;color:#4a4466}
+.sx-soc .crown{font:800 10.5px Onest,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,#FA7E1E,#D62976);padding:4px 8px;border-radius:7px;margin-left:auto}
+/* PTM class */
+.sx-ptm{background:radial-gradient(800px 520px at 0% 0%,#FFE6D3 0%,transparent 60%),radial-gradient(700px 520px at 100% 100%,#F3DCFF 0%,transparent 60%),radial-gradient(500px 380px at 100% 0%,#DCE4FF 0%,transparent 60%),#FFFBF8}
+.sx-ptm .lab{color:#C9502A}.sx-ptm .lab i{background:#FFE4D6;color:#C9502A}
+.sx-ptm .cols{position:absolute;left:72px;top:232px;width:880px;bottom:76px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.sx-ptm .cols{grid-template-rows:minmax(0,1fr)}
+.sx-ptm.wide .cols{width:auto;right:72px}
+.sx-ptm.p2 .cols{grid-template-columns:1fr}
+.sx-ptm .col{display:flex;flex-direction:column;gap:18px;min-height:0}
+.sx-ptm .bx{border-radius:22px;background:rgba(255,255,255,.9);box-shadow:0 30px 60px -36px rgba(120,40,100,.4);padding:calc(20px*var(--Z)) 22px;flex:none}
+.sx-ptm .bx .sec{display:flex;align-items:center;gap:8px}.sx-ptm .bx .sec i{font-style:normal;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:12px;letter-spacing:0}
+.sx-ptm .bx .sxt li{font-weight:600;color:#1c1940}
+.sx-ptm .bx.a .sec{color:#6A3FE0}.sx-ptm .bx.a .sec i{background:#7B5CFA}.sx-ptm .bx.a .sxt li.bul::before{background:#7B5CFA}
+.sx-ptm .bx.b .sec{color:#17714A}.sx-ptm .bx.b .sec i{background:#2BA36B}.sx-ptm .bx.b .sxt li.bul::before{background:#2BA36B}
+.sx-ptm .bx.c .sec{color:#A15C00}.sx-ptm .bx.c .sec i{background:#E3A008}.sx-ptm .bx.c .sxt li.bul::before{background:#E3A008}
+.sx-ptm .bx.d .sec{color:#C9502A}.sx-ptm .bx.d .sec i{background:#F5906F}
+.sx-ptm .bx.d .sxt li.bul::before{content:"“";background:none;top:-.15em;width:auto;height:auto;font:800 1.4em Onest,sans-serif;color:#F5906F}
+/* learner engagement */
+.sx-eng{background:radial-gradient(700px 480px at 100% 0%,rgba(157,193,255,.6),transparent 60%),radial-gradient(600px 420px at 0% 100%,rgba(255,211,232,.55),transparent 60%),#FAFBFF}
+.sx-eng .L{position:absolute;left:72px;top:240px;width:560px}
+.sx-eng .what{font:700 24px/1.4 Onest,sans-serif;color:#01073C;letter-spacing:-.4px}
+.sx-eng .part{display:flex;gap:16px;margin-top:22px}
+.sx-eng .part div{border-radius:20px;background:#fff;box-shadow:0 24px 50px -30px rgba(47,85,212,.45);padding:14px 20px}.sx-eng .part b{display:block;font:800 44px/1 Onest,sans-serif;letter-spacing:-1.5px;background:linear-gradient(90deg,#2F55D4,#DD30B1);-webkit-background-clip:text;background-clip:text;color:transparent}.sx-eng .part span{font:700 11.5px Onest,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6275B8}
+.sx-eng .R{position:absolute;left:690px;right:72px;top:240px;bottom:76px;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-content:start}
+.sx-eng .c{border-radius:24px;background:#fff;box-shadow:0 30px 60px -36px rgba(47,85,212,.5);padding:20px 24px}
+.sx-eng .c.w{grid-column:1/3}
+.sx-eng .c .sec{color:#2F55D4}.sx-eng .c.l .sec{color:#6A3FE0}.sx-eng .c.n .sec{color:#C9502A}
+.sx-eng .c .sxt li{font-weight:600;color:#1c1940}
+/* admissions and renewals */
+.sx-tbl{background:radial-gradient(700px 460px at 100% 0%,rgba(155,182,255,.45),transparent 60%),#F8F9FF}
+.sx-tbl .lab{color:#24418F}.sx-tbl .lab i{background:#E2EAFF;color:#24418F}
+.sx-tbl .tbl{position:absolute;left:72px;right:72px;top:226px;display:flex;flex-direction:column;gap:10px}
+.sx-adm .tbl{bottom:76px}
+.sx-tbl .hd{display:grid;grid-template-columns:300px 440px 1fr;gap:22px;font:800 11.5px Onest,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#6275B8;padding:0 24px}
+.sx-tbl .r{display:grid;grid-template-columns:300px 440px 1fr;gap:22px;align-items:center;border-radius:20px;background:#fff;box-shadow:0 20px 40px -30px rgba(47,85,212,.55);padding:calc(14px*var(--Z)) 24px;min-height:calc(88px*var(--Z));flex:none}
+.sx-tbl .r .a{display:flex;align-items:center;gap:12px;font:800 19px/1.25 Onest,sans-serif;color:#01073C}
+.sx-tbl .r .a i{flex:none;width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#2F55D4,#7B8FF0);color:#fff;display:grid;place-items:center;font-style:normal;font-size:15px}
+.sx-ren .r .a i{background:linear-gradient(135deg,#6A3FE0,#DD30B1)}
+.sx-tbl .r .f{display:flex;align-items:baseline;gap:8px 16px;flex-wrap:wrap}
+.sx-tbl .r .f>b{font:800 40px/1 Onest,sans-serif;letter-spacing:-1.5px;color:#01073C}
+.sx-tbl .r .f small{font:600 14px/1.35 Onest,sans-serif;color:#4a4466}
+.sx-tbl .r .f .d{font:700 12.5px Onest,sans-serif;padding:4px 9px;border-radius:8px;background:#EEF0FF;color:#3341B8}
+.sx-tbl .r .f .d.up{background:#E7F6EE;color:#17714A}.sx-tbl .r .f .d.dn{background:#FDE8E8;color:#B42318}
+.sx-tbl .r .f .mini{display:flex;gap:6px;flex-wrap:wrap;width:100%}.sx-tbl .r .f .mini span{font:700 12.5px Onest,sans-serif;padding:5px 9px;border-radius:8px;background:#F4F1FB;color:#4a4466;white-space:nowrap}.sx-tbl .r .f .mini b{font:800 14px Onest,sans-serif;color:#01073C}
+.sx-tbl .r .c{font:600 calc(16.5px*var(--Z))/1.45 Onest,sans-serif;color:#1c1940;border-left:3px solid #C9D5FF;padding-left:16px}
+.sx-tbl .r .c.none{color:#8a83a6;font-style:italic;font-weight:500}
+.sx-ren .lrn{position:absolute;left:72px;right:72px;top:560px;max-height:270px;border-radius:22px;background:linear-gradient(135deg,#EEF3FF,#F6EEFF);box-shadow:inset 4px 0 0 #7B5CFA;padding:20px 26px}
+.sx-ren.p2 .lrn{top:232px;max-height:598px}
+.sx-ren .lrn .sec{color:#6A3FE0}.sx-ren .lrn .sxt li{font-weight:600;color:#1c1940;margin-bottom:6px}
+.sx-ren .lrn .sxt li.bul::before{background:linear-gradient(135deg,#7B5CFA,#DD30B1)}
+/* form */
+.sxf-post{display:flex;gap:6px;margin:4px 0}.sxf-post .in{flex:1;min-width:0}
 `;
 document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
 
-window.Story={KINDS,PARTS,isStory,is:t=>!!KINDS[t],render,split,blank,picker,pickerClick,pickerInput,pickerReset,form,onInput,onClick,rdy,WP,dirtyWording,dropWording,clear:()=>CACHE.clear(),ytId,igId,openInsights};
+window.Story={KINDS,PARTS,isStory,isPurp,is:t=>!!KINDS[t]||isPurp(t),render,split,blank,picker,pickerClick,pickerInput,pickerReset,form,onInput,onClick,rdy,WP,dirtyWording,dropWording,clear:()=>CACHE.clear(),ytId,igId,openInsights};
 })();
