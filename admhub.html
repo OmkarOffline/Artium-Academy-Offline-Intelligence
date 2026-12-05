@@ -1036,9 +1036,9 @@ async function load(){
 function startRv(){
   document.documentElement.classList.add('rvonly');
   const done=m=>{try{parent.postMessage({qa:'rv',msg:m||''},location.origin);}catch(e){}};
-  let opened=false;
+  let opened=false,saved='';
   const open=()=>{if(opened)return;opened=true;
-    const ok=AdmVisit.register({centre:null,visits:[],onSaved:(c,j)=>done('Saved to the sheet'+(j&&j.row?', in row '+j.row:'')+'.'),onClose:()=>done()});
+    const ok=AdmVisit.register({centre:null,visits:[],onSaved:(c,j)=>{saved='Saved to the sheet'+(j&&j.row?', in row '+j.row:'')+'.';},onClose:()=>setTimeout(()=>done(saved),0)});
     if(ok===false)done('Only Centre Managers can register a centre visit.');};
   RowEdit.start(()=>open());
   setTimeout(()=>{if(!opened){opened=true;done('Could not open the form. Please try again.');}},9000);
