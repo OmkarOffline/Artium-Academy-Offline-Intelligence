@@ -10,9 +10,23 @@
 .ssfab:hover{transform:scale(1.06)}
 .ssfab svg{width:24px;height:24px}
 .ssfab[hidden],body.ssopen .ssfab{display:none}
-.ssfab::before{content:"Find a student.";position:absolute;right:60px;top:50%;transform:translateY(-50%);background:#01073C;color:#fff;font:600 13px Onest,system-ui,sans-serif;
+.ssfab::before{content:"Quick actions.";position:absolute;right:60px;top:50%;transform:translateY(-50%);background:#01073C;color:#fff;font:600 13px Onest,system-ui,sans-serif;
   padding:7px 12px;border-radius:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
 .ssfab:hover::before{opacity:1}
+body.qaopen .ssfab::before{opacity:0}
+.qam{position:fixed;right:24px;bottom:84px;z-index:61;width:340px;background:#fff;border-radius:22px;border:1.5px solid #EEE9FB;box-shadow:0 30px 70px -22px rgba(1,7,60,.5);padding:10px;font-family:Onest,system-ui,sans-serif}
+.qam[hidden]{display:none}
+.qam *{box-sizing:border-box;margin:0;padding:0}
+.qam h6{font:800 10.5px Onest,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8a83a6;padding:8px 12px 6px}
+.qai{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:0;border-radius:14px;background:none;cursor:pointer;text-align:left;font:700 15px Onest,system-ui,sans-serif;color:#01073C}
+.qai:hover,.qai:focus-visible{background:#F4EEFF;outline:none}
+.qai .ic{width:34px;height:34px;border-radius:11px;background:#F1ECFF;color:#4101F7;display:grid;place-items:center;flex:none}
+.qai .ic svg{width:18px;height:18px}
+.qai[disabled]{cursor:default;color:#8a83a6}.qai[disabled]:hover{background:none}
+.qai[disabled] .ic{background:#F4F1FB;color:#B3ACCB}
+.qai small{margin-left:auto;font:700 10.5px Onest,system-ui,sans-serif;letter-spacing:.04em;color:#6a6488;background:#EFEBFA;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.qasep{height:1.5px;background:#F1ECFB;margin:6px 8px}
+body.ssopen .qam{display:none}
 .ssov{--f:Onest,system-ui,sans-serif;--ink:#01073C;--ink2:#4a4466;--ink3:#6a6488;--ink4:#8a83a6;--v:#4101F7;
   position:fixed;inset:0;z-index:90;background:rgba(1,7,60,.38);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;justify-content:center;align-items:flex-start;padding:13vh 16px 16px;font-family:var(--f)}
 .ssov[hidden]{display:none}
@@ -109,6 +123,7 @@
 .ssload{padding:30px 40px;font:500 15px var(--f);color:var(--ink3)}
 @media (max-width:640px){
   .ssfab{right:16px;bottom:16px;width:44px;height:44px}
+  .qam{right:16px;bottom:72px;width:min(340px,calc(100vw - 32px))}
   .ssov{padding:12px}
   .sssin{height:64px;padding:0 14px 0 18px}.sssin input{font-size:18px}
   .ssfoot{display:none}.ssit .go{display:none}
@@ -119,6 +134,11 @@
 
   const ICON={
     search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>',
+    bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
+    x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    pin2:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    cart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6h15l-2 9H8L6 6z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>',
+    again:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>',
     lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
     pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
     note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>'
@@ -145,12 +165,14 @@
   const phone=p=>{ const d=digits(p); return d.length===10?d.slice(0,5)+' '+d.slice(5):String(p||''); };
   
   // ── the button and the two layers ──
-  const fab=document.createElement('button');fab.className='ssfab';fab.hidden=true;fab.setAttribute('aria-label','Find a student');fab.innerHTML=ICON.search;
+  const fab=document.createElement('button');fab.className='ssfab';fab.hidden=true;fab.setAttribute('aria-label','Quick actions');fab.setAttribute('aria-haspopup','menu');fab.setAttribute('aria-expanded','false');fab.innerHTML=ICON.bolt;
+  const qa=document.createElement('div');qa.className='qam';qa.hidden=true;qa.setAttribute('role','menu');
+  qa.innerHTML='<h6>Quick actions</h6><button class="qai" type="button" role="menuitem" data-qa="find"><span class="ic">'+ICON.search+'</span>Find a learner.</button><button class="qai" type="button" role="menuitem" data-qa="visit"><span class="ic">'+ICON.pin2+'</span>Register a Centre Visit.</button><div class="qasep"></div><button class="qai" type="button" role="menuitem" disabled><span class="ic">'+ICON.cart+'</span>Register a Fresh Sale.<small>Coming soon.</small></button><button class="qai" type="button" role="menuitem" disabled><span class="ic">'+ICON.again+'</span>Register a Renewal.<small>Coming soon.</small></button>';
   const ov=document.createElement('div');ov.className='ssov';ov.hidden=true;
   ov.innerHTML='<div class="ssbox" role="dialog" aria-label="Find a student"><div class="sssin">'+ICON.search+'<input autocomplete="off" spellcheck="false"><button class="ssesc" type="button">ESC</button></div><div class="sscap"></div><div class="sslist"></div><div class="ssfoot"><span><b>↑</b><b>↓</b>to move.</span><span><b>Enter</b>to open.</span><span><b>Esc</b>to close.</span></div></div>';
   const dv=document.createElement('div');dv.className='ssov dl';dv.hidden=true;
   dv.innerHTML='<div class="ssdlg" role="dialog"></div>';
-  document.body.append(fab,ov,dv);
+  document.body.append(fab,qa,ov,dv);
   const inp=ov.querySelector('input'), cap=ov.querySelector('.sscap'), list=ov.querySelector('.sslist'), dlg=dv.querySelector('.ssdlg');
 
   // Shown once someone is signed in
@@ -178,7 +200,20 @@
     else load().then(()=>{ if(!ov.hidden) draw(); }).catch(()=>{});
   }
   function closeAll(){ ov.hidden=true; dv.hidden=true; document.body.classList.remove('ssopen'); }
-  fab.addEventListener('click',openSearch);
+  // ── the quick actions menu ──
+  function setMenu(on){ qa.hidden=!on; document.body.classList.toggle('qaopen',on); fab.setAttribute('aria-expanded',String(on)); fab.innerHTML=on?ICON.x:ICON.bolt; }
+  function loadJs(src){ return new Promise((ok,no)=>{ if(document.querySelector('script[data-qa-src="'+src+'"]')) return ok(); const s=document.createElement('script'); s.src=src; s.dataset.qaSrc=src; s.onload=ok; s.onerror=()=>no(new Error(src)); document.head.appendChild(s); }); }
+  let REGP=null;
+  function openRegister(){
+    if(!REGP) REGP=loadJs('rowedit.js?v=20261205b').then(()=>loadJs('admvisit.js?v=20261205b')).then(()=>new Promise(ok=>{ let done=false; const go=()=>{ if(!done){ done=true; ok(); } }; RowEdit.start(()=>go()); setTimeout(go,6000); }));
+    REGP.then(()=>{ if(window.RowEdit&&RowEdit.toast&&!RowEdit.centres().length){ RowEdit.toast('Only Centre Managers can register a centre visit.'); return; }
+      AdmVisit.register({visits:[]}); })
+      .catch(()=>{ REGP=null; (window.RowEdit&&RowEdit.toast?RowEdit.toast('Could not open the form. Please try again.'):0); });
+  }
+  fab.addEventListener('click',()=>setMenu(qa.hidden));
+  qa.addEventListener('click',e=>{ const b=e.target.closest('[data-qa]'); if(!b) return; setMenu(false); if(b.dataset.qa==='find') openSearch(); else openRegister(); });
+  document.addEventListener('mousedown',e=>{ if(!qa.hidden&&!qa.contains(e.target)&&!fab.contains(e.target)) setMenu(false); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!qa.hidden){ setMenu(false); fab.focus(); } });
   ov.querySelector('.ssesc').addEventListener('click',closeAll);
   ov.addEventListener('mousedown',e=>{ if(e.target===ov) closeAll(); });
   dv.addEventListener('mousedown',e=>{ if(e.target===dv) closeAll(); });
