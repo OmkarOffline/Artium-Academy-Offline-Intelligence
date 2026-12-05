@@ -489,6 +489,7 @@ table.cxt{border-collapse:separate;border-spacing:0}
 .tleg{display:flex;gap:16px;flex-wrap:wrap;font:500 13px var(--f);color:var(--ink3);margin-top:8px}.tleg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
 @media(max-width:1000px){.brow{grid-template-columns:1fr;gap:12px}.bg5{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.bg5{grid-template-columns:1fr}.dlx{padding:20px 18px}.acts .bx,.acts .bs{flex:1}}
+html.rvonly,html.rvonly body{background:transparent!important}html.rvonly body>*:not(#rv-bg):not(#re-t):not(script){display:none!important}
 </style>
 </head>
 <body>
@@ -1030,6 +1031,18 @@ async function load(){
   }catch(e){document.getElementById('updated').textContent='Error — '+e.message;document.getElementById('dot').className='dot error';}
   busy=false;render();
 }
+/* Register a centre visit from the quick actions button: the site's landing page opens this page in a see-through layer (admhub.html#register),
+   which shows only the form and tells the landing page when it is closed or saved. */
+function startRv(){
+  document.documentElement.classList.add('rvonly');
+  const done=m=>{try{parent.postMessage({qa:'rv',msg:m||''},location.origin);}catch(e){}};
+  let opened=false;
+  const open=()=>{if(opened)return;opened=true;
+    const ok=AdmVisit.register({centre:null,visits:[],onSaved:(c,j)=>done('Saved to the sheet'+(j&&j.row?', in row '+j.row:'')+'.'),onClose:()=>done()});
+    if(ok===false)done('Only Centre Managers can register a centre visit.');};
+  RowEdit.start(()=>open());
+  setTimeout(()=>{if(!opened){opened=true;done('Could not open the form. Please try again.');}},9000);
+}
 window.artiumRefresh=()=>load();window.artiumBusy=()=>busy;
 /* Analysis wheel: how many centre visits turned into admissions, by course, demo teacher, age group and lead source. */
 function drillVisits(items){const T=listTable(items);return T.n?T.html(200):'<div class="empty">No visitors here.</div>';}
@@ -1044,7 +1057,7 @@ if(window.ArtiumWheel){
     const nm={course:'course',teacher:'demo teacher',age:'age group',source:'lead source'}[k];
     return{title:'Visits converted by '+nm,sub:'Of the visitors in each period, how many have joined.',...R};}});
 }
-load();
+if(location.hash==='#register')startRv();else load();
 </script>
 </body>
 </html>

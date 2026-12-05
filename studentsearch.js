@@ -202,14 +202,17 @@ body.ssopen .qam{display:none}
   function closeAll(){ ov.hidden=true; dv.hidden=true; document.body.classList.remove('ssopen'); }
   // ── the quick actions menu ──
   function setMenu(on){ qa.hidden=!on; document.body.classList.toggle('qaopen',on); fab.setAttribute('aria-expanded',String(on)); fab.innerHTML=on?ICON.x:ICON.bolt; }
-  function loadJs(src){ return new Promise((ok,no)=>{ if(document.querySelector('script[data-qa-src="'+src+'"]')) return ok(); const s=document.createElement('script'); s.src=src; s.dataset.qaSrc=src; s.onload=ok; s.onerror=()=>no(new Error(src)); document.head.appendChild(s); }); }
-  let REGP=null;
+  // The form is the Register Centre Visit form of the Admissions page: it opens in a see-through layer over the current page and closes itself when done.
+  let RVF=null;
+  function rvNote(t){ let el=document.getElementById('qa-t'); if(!el){ el=document.createElement('div'); el.id='qa-t'; el.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:120;background:#01073C;color:#fff;font:600 14px Onest,system-ui,sans-serif;padding:11px 18px;border-radius:14px;box-shadow:0 14px 30px -12px rgba(1,7,60,.6)'; document.body.appendChild(el); }
+    el.textContent=t; el.hidden=false; clearTimeout(rvNote.t); rvNote.t=setTimeout(()=>{ el.hidden=true; },4500); }
+  function closeRegister(){ if(RVF){ RVF.remove(); RVF=null; } }
   function openRegister(){
-    if(!REGP) REGP=loadJs('rowedit.js?v=20261205b').then(()=>loadJs('admvisit.js?v=20261205b')).then(()=>new Promise(ok=>{ let done=false; const go=()=>{ if(!done){ done=true; ok(); } }; RowEdit.start(()=>go()); setTimeout(go,6000); }));
-    REGP.then(()=>{ if(window.RowEdit&&RowEdit.toast&&!RowEdit.centres().length){ RowEdit.toast('Only Centre Managers can register a centre visit.'); return; }
-      AdmVisit.register({visits:[]}); })
-      .catch(()=>{ REGP=null; (window.RowEdit&&RowEdit.toast?RowEdit.toast('Could not open the form. Please try again.'):0); });
+    closeRegister();
+    RVF=document.createElement('iframe'); RVF.src='admhub.html#register'; RVF.title='Register a centre visit'; RVF.setAttribute('allowtransparency','true');
+    RVF.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:95;color-scheme:normal'; document.body.appendChild(RVF);
   }
+  window.addEventListener('message',e=>{ if(e.origin!==location.origin||!RVF||e.source!==RVF.contentWindow||!e.data||e.data.qa!=='rv') return; if(e.data.msg) rvNote(e.data.msg); closeRegister(); });
   fab.addEventListener('click',()=>setMenu(qa.hidden));
   qa.addEventListener('click',e=>{ const b=e.target.closest('[data-qa]'); if(!b) return; setMenu(false); if(b.dataset.qa==='find') openSearch(); else openRegister(); });
   document.addEventListener('mousedown',e=>{ if(!qa.hidden&&!qa.contains(e.target)&&!fab.contains(e.target)) setMenu(false); });

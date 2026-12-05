@@ -89,7 +89,7 @@
     return `<div class="dup"><b>This number has visited before.</b> ${L.slice(0, 3).map(x => `${esc(x.name)}, ${esc(x.course || 'no course')}, ${fmtD(x.date)}`).join('; ')}. A sibling or another course is fine: it is saved as a new trial.</div>`;
   }
   function draw() {
-    let bg = document.getElementById('rv-bg'); if (!R) { if (bg) bg.remove(); return; }
+    let bg = document.getElementById('rv-bg'); if (!R) { if (bg) bg.remove(); if (CLOSE) { const c = CLOSE; CLOSE = null; c(); } return; }
     if (!bg) { bg = document.createElement('div'); bg.id = 'rv-bg'; bg.className = 'veil'; document.body.appendChild(bg); bg.addEventListener('click', e => { if (e.target === bg && !R.busy) { R = null; draw(); } }); }
     const Lk = (window.RowEdit && RowEdit.visits(R.v.centre)) || { opts: {}, cols: {} }, o = Lk.opts || {}, cols = Lk.cols || {};
     const FU = ['Considering', 'Payment Link Shared', 'Batch Assignment Pending', 'Will Join Later', 'Not Interested', 'Unsuitable Request', 'Admission Restricted', 'Suggested to Other Centre', 'EFAC'];
@@ -152,14 +152,17 @@
       if (cb) cb(c, j);
     } catch (e) { if (R) { R.busy = false; R.err = e.message || String(e); status(); } }
   }
+  let CLOSE = null;
   function register(opts) {
     if (!document.getElementById('rv-css')) { const s = document.createElement('style'); s.id = 'rv-css'; s.textContent = css; document.head.appendChild(s); }
     const centres = (window.RowEdit && RowEdit.centres()) || [];
-    if (!centres.length) { if (window.RowEdit) RowEdit.toast('Only Centre Managers can register a centre visit.'); return; }
+    if (!centres.length) { if (window.RowEdit) RowEdit.toast('Only Centre Managers can register a centre visit.'); return false; }
+    CLOSE = opts.onClose || null;
     R = { centres, visits: opts.visits || [], onSaved: opts.onSaved, again: opts.again || '', err: '', busy: false,
       v: Object.assign({ centre: centres.includes(opts.centre) ? opts.centre : centres[0], date: iso(new Date()) }, opts.prefill || {}) };
     if (!centres.includes(R.v.centre)) R.v.centre = centres[0];
     draw();
+    return true;
   }
   document.addEventListener('click', e => {
     if (!R) return; const b = e.target.closest('button'); if (!b) return;
