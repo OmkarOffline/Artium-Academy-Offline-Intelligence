@@ -1034,5 +1034,157 @@ const css=`
 `;
 document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
 
-window.Story={KINDS,PARTS,isStory,isPurp,isMin,openResult,is:t=>!!KINDS[t]||isPurp(t)||isMin(t),render,split,blank,picker,pickerClick,pickerInput,pickerReset,form,onInput,onClick,rdy,WP,dirtyWording,dropWording,clear:()=>CACHE.clear(),ytId,igId,openInsights};
+/* ── Presenting, shared by the Weekly Offline Review and the Execs Call ──
+   1. Points one at a time: on a slide with several points, each click shows the next one.
+   2. Speaker view: a speaker opens it on their phone; it follows the shared screen and shows their notes, what comes next and a timer. */
+
+// The points of a slide, in the order they are shown. Each point is a list of elements shown together
+// (a small label goes with what follows it). A slide with fewer than two points shows everything at once.
+function points(root){
+  if(!root)return[];
+  const q=(s,r)=>[...(r||root).querySelectorAll(s)],one=(s,r)=>q(s,r).map(x=>[x]);
+  const lis=(r)=>{const out=[];let pend=[];(r?q(':scope > li',r):[]).forEach(li=>{if(li.classList.contains('sp'))return;if(li.classList.contains('h1')){pend.push(li);return;}out.push(pend.concat([li]));pend=[];});if(pend.length)out.push(pend);return out;};
+  const kids=(r,lab)=>{const out=[];let pend=[];if(!r)return out;[...r.children].forEach(c=>{if(c.matches(lab)){pend.push(c);return;}out.push(pend.concat([c]));pend=[];});if(pend.length)out.push(pend);return out;};
+  const has=s=>!!root.querySelector(s);
+  let g=[];
+  if(has('.ci')){const c=q('.ci .ic2');g=[[root.querySelector('.ci .band')],c[0]?[c[0]]:[],c[1]?[root.querySelector('.ci .arw'),c[1]].filter(Boolean):[]].filter(x=>x.length&&x[0]);}
+  else if(has('.s-b > .flow')){const cs=q('.s-b > .flow .u');g=cs.length>1?cs.map(x=>[x]):cs.length?lis(cs[0].querySelector('ul')):[];}
+  else if(has('.s-b > .tx')){g=lis(root.querySelector('.s-b > .tx > ul'));}
+  else if(has('.sx-cin')||has('.sx-iin')||has('.sx-fu')){q('.sv').forEach(v=>g=g.concat(kids(v,'.sec,small')));if(has('.sx-pg'))g.push([root.querySelector('.sx-pg')]);}
+  else if(has('.sx-tm')||has('.sx-lrn')){g=lis(root.querySelector('.sxt'));}
+  else if(has('.sx-num')){g=one('.figs > .nfg').concat(lis(root.querySelector('.sv > .sxt')));}
+  else if(has('.sx-exf')){g=kids(root.querySelector('.sx-exf > .flow:not(.f0)'),'.ar').concat(one('.sx-exf .low > *'));}
+  else if(has('.sx-soc')){g=one('.sx-soc .L > *');const po=q('.sx-soc .R .po'),sec=root.querySelector('.sx-soc .R > .sec');po.forEach((p,k)=>g.push(k||!sec?[p]:[sec,p]));}
+  else if(has('.sx-ptm')){const bx=q('.sx-ptm .bx');bx.sort((a,b)=>(+((a.querySelector('.sec i')||{}).textContent)||0)-(+((b.querySelector('.sec i')||{}).textContent)||0));g=bx.map(x=>[x]);}
+  else if(has('.sx-eng')){g=one('.sx-eng .L > *').concat(one('.sx-eng .R > .c'));}
+  else if(has('.sx-adm')||has('.sx-ren')){g=one('.tbl > .r').concat(one('.sx-ren > .lrn'));}
+  else if(has('.sx-flw')){g=one('.sx-flw .list > .r');}
+  else if(has('.sx-agr')){g=one('.sx-agr .dec li');const r=q('.sx-agr .fu .r');r.forEach((x,k)=>g.push(k?[x]:q('.sx-agr .fu > .sec,.sx-agr .fu > .hd').concat([x])));}
+  g=g.filter(x=>x.length&&!x.every(el=>el.classList.contains('sx-none')));
+  return g.length>1?g:[];
+}
+// Show the first n points; the newest one comes in gently
+function showPoints(G,n,anim){
+  G.forEach((grp,k)=>grp.forEach(el=>{el.classList.toggle('pt-h',k>=n);el.classList.remove('pt-in');if(anim&&k===n-1){void el.offsetWidth;el.classList.add('pt-in');}}));
+}
+// Speaker view's copy of the slide: every point shown, the ones still to come faded
+function dimPoints(G,n){G.forEach((grp,k)=>grp.forEach(el=>el.classList.toggle('pt-dim',k>=n)));}
+const ptText=grp=>{const t=grp.filter(el=>!el.matches('.ar,.arw')).map(el=>{const w=document.createTreeWalker(el,4),o=[];while(w.nextNode())o.push(w.currentNode.nodeValue);return o.join(' ').replace(/\s+/g,' ').replace(/\s+([.,;:!?])/g,'$1').trim();}).filter(String).join(' · ');return t.length>120?t.slice(0,117).replace(/\s+\S*$/,'')+'…':t;};
+
+// The presenting screen tells the data service where it is, so phones can follow
+let PUBT=0,PUBS=null,PUBST=false,HB=0;
+function presPub(deck,state,opt){
+  opt=opt||{};if(opt.start)PUBST=true;
+  PUBS={deck,state};clearTimeout(PUBT);clearInterval(HB);
+  const send=()=>{if(!PUBS)return;const b=Object.assign({},PUBS,PUBST?{start:true}:{});PUBST=false;if(state.end)PUBS=null;Promise.resolve().then(()=>window.ArtiumAuth.call('presSet',b)).catch(()=>{});};
+  PUBT=setTimeout(send,opt.now?0:250);
+  if(!state.end)HB=setInterval(send,60000);
+}
+
+// ── Speaker view ──
+// a: what the page provides: deck, title, per(), ensure(per), seq() → [{pid,pname,sid,k,label,notes,html()}], pages(), mine(), close()
+let SV=null;
+const fmtT=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0');};
+function spkOpen(a){
+  spkClose(true);
+  let mine='';try{mine=localStorage.getItem('artium_spk_'+a.deck)||'';}catch(e){}
+  SV={a,st:null,off:0,key:'',busy:false,mine,poll:0,tick:0,err:''};
+  let h=document.getElementById('spkv');if(!h){h=document.createElement('div');h.id='spkv';document.body.appendChild(h);
+    h.addEventListener('click',e=>{if(e.target.closest('[data-spkx]'))spkClose();});
+    h.addEventListener('change',e=>{if(e.target.id==='spkme'&&SV){SV.mine=e.target.value;try{localStorage.setItem('artium_spk_'+SV.a.deck,SV.mine);}catch(x){}spkDraw(true);}});}
+  document.documentElement.classList.add('spk-on');
+  h.innerHTML=`<div class="spk"><div class="spk-h"><div><small>Speaker view</small><b>${e(a.title)}</b></div><div class="tm" id="spktm">–</div></div><div id="spkb"><div class="spk-wait"><b>Connecting…</b></div></div></div>`;
+  spkPoll();SV.poll=setInterval(spkPoll,2500);SV.tick=setInterval(spkTick,1000);
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{if(SV)SV.wl=w;}).catch(()=>{});}catch(x){}
+}
+function spkClose(quiet){
+  if(!SV)return;clearInterval(SV.poll);clearInterval(SV.tick);try{SV.wl&&SV.wl.release();}catch(x){}
+  const a=SV.a;SV=null;const h=document.getElementById('spkv');if(h)h.innerHTML='';
+  document.documentElement.classList.remove('spk-on');if(!quiet&&a.close)a.close();
+}
+const spkLive=()=>!!(SV&&SV.st&&!SV.st.end&&Date.now()+SV.off-(SV.st.at||0)<3*60e3);
+function spkTick(){const t=document.getElementById('spktm');if(t)t.textContent=spkLive()?fmtT(Date.now()+SV.off-SV.st.start):'–';}
+async function spkPoll(){
+  if(!SV||SV.busy)return;SV.busy=true;
+  try{const j=await window.ArtiumAuth.call('presGet',{deck:SV.a.deck});if(!SV)return;
+    if(j.error)throw new Error(j.error==='not-allowed'?'You don\'t have access to this presentation.':j.error);
+    SV.st=j.state||null;SV.off=(+j.now||Date.now())-Date.now();SV.err='';
+    if(spkLive()&&SV.st.per&&SV.st.per!==SV.a.per()){spkDraw(true,'Opening '+(SV.a.deck==='execs'?'this month\'s':'this week\'s')+' slides…');await SV.a.ensure(SV.st.per);}
+  }catch(x){if(SV)SV.err=x.message||'Could not reach the data service.';}
+  if(SV){SV.busy=false;spkDraw();}
+}
+// Called by the page when its slides change (new data, live figures arriving)
+function spkRedraw(){if(SV)spkDraw(true);}
+function spkDraw(force,msg){
+  if(!SV)return;const b=document.getElementById('spkb');if(!b)return;spkTick();
+  const a=SV.a,st=SV.st;
+  if(msg){b.innerHTML=`<div class="spk-wait"><b>${e(msg)}</b></div>`;SV.key='';return;}
+  if(!spkLive()){SV.key='';
+    b.innerHTML=`<div class="spk-wait"><i class="spk-dot"></i><b>Waiting for the presentation to start.</b><span>Nobody is presenting the ${e(a.title)} right now. This screen follows the shared screen as soon as someone presses Present all.</span>${SV.err?`<span class="er">${e(SV.err)}</span>`:''}</div>${spkMine(null,-1)}<button type="button" class="spk-x" data-spkx>Leave Speaker view</button>`;return;}
+  const S=a.seq();let i=S.findIndex(x=>x.pid===st.pid&&x.sid===st.sid&&x.k===(st.k||0));if(i<0)i=Math.min(S.length-1,st.pos||0);
+  const x=S[i];
+  if(!x){b.innerHTML=`<div class="spk-wait"><b>Loading the slides…</b></div>`;SV.key='';return;}
+  const key=i+'|'+x.pid+'|'+x.sid+'|'+x.k;
+  // the slide itself is drawn again only when it changes, so videos and photos don't flicker
+  if(force||key!==SV.key||!document.getElementById('spkm')){
+    b.innerHTML=`<div class="spk-live"><i></i>Following the shared screen<span>Slide ${i+1} of ${S.length}</span></div>
+      <div class="spk-mini" id="spkmw"><div class="slide" id="spkm">${x.html()}</div></div><div class="spk-pt" id="spkpt"></div>
+      <div class="spk-sec">${x.pname?e(x.pname)+' · ':''}${e(x.label)}</div><div id="spkrest"></div>`;
+    SV.key=key;spkFit();
+  }
+  const G=points(document.getElementById('spkm')),pts=G.length,pt=Math.min(pts,st.pt||0);
+  dimPoints(G,pt);
+  document.getElementById('spkpt').innerHTML=pts?`<span>Point ${pt} of ${pts}</span><span class="d">${G.map((_,k)=>`<i class="${k<pt?'on':''}"></i>`).join('')}</span>`:'';
+  const N=x.notes||[];
+  const notes=N.length?`<ul class="spk-n">${N.map((l,k)=>`<li class="${pts&&pt&&k===pt-1?'on':''}">${e(l)}</li>`).join('')}</ul>`:`<p class="spk-none">No notes for this slide. Add them in Edit, under Notes for the speaker.</p>`;
+  const nx=S[i+1];
+  const next=pts&&pt<pts?`<div class="spk-nx"><small>Next click</small><b>Point ${pt+1}: ${e(ptText(G[pt]))}</b></div>`
+    :nx?`<div class="spk-nx"><small>Up next</small><b>${nx.pname&&nx.pid!==x.pid?e(nx.pname)+' · ':''}${e(nx.label)}</b></div>`:`<div class="spk-nx"><small>Up next</small><b>This is the last slide.</b></div>`;
+  document.getElementById('spkrest').innerHTML=`<div class="spk-h2">Your notes</div>${notes}${next}${spkMine(S,i)}<button type="button" class="spk-x" data-spkx>Leave Speaker view</button>`;
+}
+// Which section is mine, and how far away it is
+function spkMine(S,i){
+  const a=SV.a,P=a.pages();if(!P.length)return'';
+  let me=SV.mine;if(!me||!P.some(p=>p.id===me))me=a.mine()||'';
+  let tell='';
+  if(me&&S){const nm=(P.find(p=>p.id===me)||{}).name||'';
+    if(S[i]&&S[i].pid===me)tell=`<b class="now">Your section, ${e(nm)}, is on screen now.</b>`;
+    else{const k=S.findIndex((x,j)=>j>i&&x.pid===me);
+      tell=k>i?`<b>Your section, ${e(nm)}, starts in ${k-i} slide${k-i>1?'s':''}.</b>`:S.some(x=>x.pid===me)?`<b>Your section, ${e(nm)}, is done.</b>`:`<b>${e(nm)} has no slides this time.</b>`;}}
+  return`<div class="spk-me">${tell}<label>My section<select id="spkme"><option value="">Choose…</option>${P.map(p=>`<option value="${e(p.id)}"${p.id===me?' selected':''}>${e(p.name)}</option>`).join('')}</select></label></div>`;
+}
+function spkFit(){const w=document.getElementById('spkmw'),m=document.getElementById('spkm');if(!w||!m)return;const s=w.clientWidth/1600;w.style.height=(900*s)+'px';m.style.transform=`scale(${s})`;}
+addEventListener('resize',()=>{if(SV)spkFit();});
+
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pt-h{opacity:0!important;pointer-events:none}
+.pt-in{animation:ptIn .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ptIn{from{opacity:0;translate:0 22px}to{opacity:1;translate:0 0}}
+.pt-dim{opacity:.22}
+@media (prefers-reduced-motion:reduce){.pt-in{animation:none}}
+html.spk-on,html.spk-on body{overflow:hidden}
+#spkv .spk{position:fixed;inset:0;z-index:90;overflow:auto;background:#FBF8FF;padding:16px 16px 40px;font-family:Onest,sans-serif;color:#01073C;-webkit-overflow-scrolling:touch}
+#spkv .spk>*{max-width:640px;margin-left:auto;margin-right:auto}
+.spk-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px 14px}
+.spk-h small{display:block;font:700 11px Onest,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7B5CFA}.spk-h b{display:block;font:800 19px/1.2 Onest,sans-serif;letter-spacing:-.4px;margin-top:3px}
+.spk-h .tm{font:800 26px Onest,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.5px;color:#4101F7;background:#fff;border:1.5px solid #ECE4FD;border-radius:14px;padding:6px 14px;flex:none}
+.spk-live{display:flex;align-items:center;gap:8px;font:700 13px Onest,sans-serif;color:#4101F7;margin-bottom:10px}.spk-live i{width:9px;height:9px;border-radius:50%;background:#4101F7;box-shadow:0 0 0 4px rgba(65,1,247,.15);animation:spkp 1.6s ease-in-out infinite}.spk-live span{margin-left:auto;color:#6a6488;font-weight:600}
+@keyframes spkp{50%{box-shadow:0 0 0 7px rgba(65,1,247,.05)}}
+.spk-mini{position:relative;width:100%;border-radius:12px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(1,7,60,.45);background:#fff}
+.spk-mini .slide{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;pointer-events:none}
+.spk-pt{display:flex;align-items:center;gap:10px;font:700 13px Onest,sans-serif;color:#4a4466;margin:10px 2px 0;min-height:18px}.spk-pt .d{display:flex;gap:5px}.spk-pt .d i{width:18px;height:5px;border-radius:4px;background:#E2DAF5}.spk-pt .d i.on{background:linear-gradient(90deg,#4101F7,#DD30B1)}
+.spk-sec{font:600 13px Onest,sans-serif;color:#6a6488;margin:8px 2px 0}
+.spk-h2{font:700 11px Onest,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7B5CFA;margin:20px 2px 8px}
+.spk-n{list-style:none;margin:0;padding:16px 18px;background:#fff;border:1.5px solid #ECE4FD;border-radius:16px}
+.spk-n li{font:500 18px/1.5 Onest,sans-serif;color:#4a4466;padding:4px 0}.spk-n li.on{font-weight:800;color:#01073C}
+.spk-none{font:500 15px/1.5 Onest,sans-serif;color:#8a83a6;background:#fff;border:1.5px dashed #E2DAF5;border-radius:16px;padding:14px 16px;margin:0}
+.spk-nx{margin-top:14px;background:#F3EEFF;border-radius:16px;padding:14px 16px}.spk-nx small{display:block;font:700 11px Onest,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7B5CFA}.spk-nx b{display:block;font:700 16px/1.4 Onest,sans-serif;margin-top:4px}
+.spk-me{margin-top:14px;background:#fff;border:1.5px solid #ECE4FD;border-radius:16px;padding:14px 16px}.spk-me b{display:block;font:700 16px/1.4 Onest,sans-serif;margin-bottom:10px}.spk-me b.now{color:#4101F7}
+.spk-me label{display:flex;align-items:center;gap:10px;font:600 13px Onest,sans-serif;color:#6a6488}.spk-me select{flex:1;height:38px;border-radius:10px;border:1.5px solid #E2DAF5;background:#fff;font:600 14px Onest,sans-serif;color:#01073C;padding:0 8px}
+.spk-wait{background:#fff;border:1.5px solid #ECE4FD;border-radius:18px;padding:26px 20px;text-align:center}.spk-wait b{display:block;font:800 19px/1.3 Onest,sans-serif}.spk-wait span{display:block;font:500 15px/1.5 Onest,sans-serif;color:#6a6488;margin-top:8px}.spk-wait .er{color:#B42318}
+.spk-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#C9B5FA;margin-bottom:12px;animation:spkp 1.6s ease-in-out infinite}
+.spk-x{display:block;margin:22px auto 0;height:44px;padding:0 22px;border:1.5px solid #E2DAF5;border-radius:999px;background:#fff;font:700 14px Onest,sans-serif;color:#4a4466;cursor:pointer}
+</style>`);
+
+window.Story={KINDS,PARTS,isStory,isPurp,isMin,openResult,is:t=>!!KINDS[t]||isPurp(t)||isMin(t),render,split,blank,picker,pickerClick,pickerInput,pickerReset,form,onInput,onClick,rdy,WP,dirtyWording,dropWording,clear:()=>CACHE.clear(),ytId,igId,openInsights,points,showPoints,presPub,spkOpen,spkClose,spkRedraw,spkOn:()=>!!SV};
 })();
