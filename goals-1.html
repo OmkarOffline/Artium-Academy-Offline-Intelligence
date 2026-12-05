@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goals</title>
+<link rel="icon" type="image/png" sizes="32x32" href="brand/emblem-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="brand/emblem-64.png">
+<link rel="apple-touch-icon" href="brand/emblem-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="auth.js"></script>
+<script src="goalform.js"></script>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  :root{--display:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    --bg:#F6F3FC;--border:#E4E1EA;--line:#EFEDF2;--ink:#1D1B22;--ink2:#3B3742;--muted:#6B6774;--faint:#9A96A3;--ghost:#B3AFBB;
+    --accent:#4101f7;--accent-soft:#F2ECF8;--gold:#7a7196;--ok:#1F7A4D;--ok-soft:#E5F4EC;--bad:#B42318;
+    --shadow:0 1px 2px rgba(31,26,36,.04),0 12px 28px -18px rgba(75,31,111,.28)}
+  body{background:var(--bg);font-family:var(--body);color:var(--ink2);-webkit-font-smoothing:antialiased}
+  .page{max-width:1500px;margin:0 auto;padding:36px 48px 64px}
+  .page-header{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:24px}
+  .eyebrow{font:700 11px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+  h1{font:600 38px/1.15 var(--display);letter-spacing:-.015em;color:var(--ink)}
+  .subtitle{font-size:15px;color:var(--muted);margin-top:6px}
+  .updated{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}.dot.loading{background:var(--gold);animation:pulse 1s infinite}.dot.error{background:var(--bad)}
+  @keyframes pulse{50%{opacity:.35}}
+  .centre-toggle{display:inline-flex;gap:4px;background:#fff;border:1px solid var(--border);border-radius:18px;padding:5px;box-shadow:var(--shadow);margin-bottom:18px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .ct-btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:0;background:none;border-radius:13px;padding:9px 20px 10px;cursor:pointer;white-space:nowrap;text-align:left}
+  .ct-btn small{font:700 9.5px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .ct-btn span{font:600 15px/1.2 var(--display);color:var(--ink2)}
+  .ct-btn:hover{background:var(--accent-soft)}
+  .ct-btn[aria-pressed="true"]{background:var(--accent);box-shadow:0 6px 16px -8px rgba(65,1,247,.6)}.ct-btn[aria-pressed="true"] span{color:#fff}.ct-btn[aria-pressed="true"] small{color:#d9ccff}
+  .hr{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+  .bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  .period{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:6px;box-shadow:var(--shadow);flex-wrap:wrap}
+  .seg{display:inline-flex;gap:2px;background:#F4F2F7;border-radius:11px;padding:3px}
+  .seg button{border:0;background:none;border-radius:9px;padding:7px 12px;font:600 12.5px var(--body);color:var(--ink2);cursor:pointer;white-space:nowrap}
+  .seg button[aria-pressed="true"]{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(31,26,36,.15)}
+  .mbtn{width:32px;height:34px;border:0;border-radius:10px;background:var(--bg);color:var(--ink2);font-size:16px;cursor:pointer}.mbtn:hover{background:var(--accent-soft);color:var(--accent)}
+  .mlabel{min-width:130px;text-align:center;font:600 15px var(--display);color:var(--ink)}
+  .range{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .range input{font:500 14px var(--body);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:6px 9px}
+  .by{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .k{background:#fff;border:1px solid var(--border);border-radius:14px;padding:10px 16px;box-shadow:var(--shadow);min-width:110px}
+  .k small{display:block;font:700 10px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .k b{font:600 22px/1.3 var(--display);color:var(--ink)}.k em{font:500 12px var(--body);font-style:normal;color:var(--muted);margin-left:4px}
+  .card{background:#fff;border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:980px}
+  th{text-align:left;padding:11px 14px;background:#F7F4FD;font:600 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tbody tr{cursor:pointer}tbody tr:hover td{background:#FCFBFE}tr.sel td{background:#F6F0FC}
+  tbody tr:last-child td{border-bottom:0}
+  td b{display:block;font:600 14px var(--display);color:var(--ink)}td small{display:block;font-size:11.5px;color:var(--faint);margin-top:2px}
+  td.nw{white-space:nowrap}
+  .ontime{color:var(--ok)!important;font-weight:600}.late{color:var(--bad)!important;font-weight:600}
+  .pb{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);white-space:nowrap}.pb span{width:70px;height:6px;border-radius:6px;background:var(--line);overflow:hidden}.pb i{display:block;height:100%;background:var(--ok)}
+  .gl{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px 4px 9px;font:600 12px var(--body);white-space:nowrap}
+  .gl i{width:7px;height:7px;border-radius:50%;background:currentColor}
+  .gl.tbp{background:#FDECEB;color:#B42318}.gl.inp{background:#FBF1DC;color:#9A6200}.gl.cmp{background:var(--ok-soft);color:var(--ok)}.gl.draft{background:#EFE7F8;color:#4101f7}
+  .vbar{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}
+  .vgrp{display:flex;align-items:center;gap:8px}
+  .vl{font:700 10.5px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  /* Filters card and dropdowns (same as Course Performance) */
+  .filters{background:#fff;border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);margin-bottom:26px}
+  .filters-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;cursor:pointer;user-select:none}
+  .filters-head .t{display:flex;align-items:center;gap:10px;font:600 16px var(--display);color:var(--ink)}
+  .filters-head .t svg{color:var(--accent)}
+  .f-badge{background:var(--accent-soft);color:var(--accent);font:600 12px var(--body);border-radius:999px;padding:3px 10px}
+  .f-badge.on{background:var(--accent);color:#fff}
+  .f-chev{width:32px;height:32px;border-radius:999px;background:#fff;border:1px solid var(--border);color:var(--muted);display:grid;place-items:center;transition:transform .2s}
+  .filters.closed .f-chev{transform:rotate(-90deg)}
+  .filters.closed .filters-body{display:none}
+  .filters-body{border-top:1px solid var(--line);padding:18px 22px 20px}
+  .f-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+  .f-group{display:flex;flex-direction:column;gap:6px}
+  .f-group label{font:600 12px var(--body);color:var(--ink2)}
+  .f-group select{height:42px;border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:0 12px;font:500 14px var(--body);color:var(--ink);cursor:pointer}
+  .f-group select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(65,1,247,.12)}
+  .f-group select.set{background:var(--accent-soft);border-color:#E0D4EE;color:var(--accent);font-weight:600}
+  .f-clear{margin-top:14px;border:0;background:none;color:var(--accent);font:600 13px var(--body);cursor:pointer;padding:0}
+  .f-clear:disabled{color:var(--ghost);cursor:default}
+  .ms{position:relative;display:flex;flex-direction:column;gap:6px}
+  .ms>label{font:600 12px var(--body);color:var(--ink2)}
+  .ms>button{display:flex;align-items:center;justify-content:space-between;gap:8px;height:42px;border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:0 12px;font:500 14px var(--body);color:var(--ink);cursor:pointer;text-align:left;width:100%}
+  .ms>button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ms>button svg{flex:none;color:var(--muted)}
+  .ms>button:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(65,1,247,.12)}
+  .ms.set>button{background:var(--accent-soft);border-color:#E0D4EE;color:var(--accent);font-weight:600}
+  .ms .pop{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:20;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 18px 40px -18px rgba(31,16,41,.35);padding:6px}
+  .ms .pop label{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;font-size:13.5px;color:var(--ink2);cursor:pointer}
+  .ms .pop label:hover{background:var(--accent-soft)}
+  .ms .pop input{width:16px;height:16px;accent-color:#4101f7}
+  .ms .pop .pf{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:4px;padding:6px 6px 2px}
+  .ms .pop .pf button{border:0;background:none;color:var(--accent);font:600 12.5px var(--body);cursor:pointer}
+  .filters:not(.closed){position:relative;z-index:5}
+  .filters-body{overflow:visible}
+  .f-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  @media (max-width:900px){.f-grid{grid-template-columns:1fr}}
+  .ms .pop{max-height:340px;overflow:auto}
+  .ms .pop .n{margin-left:auto;font-size:11.5px;color:var(--faint)}
+  .tagbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:18px}
+  .tagbar .vl{margin-right:4px}
+  .tg{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:#fff;border-radius:999px;padding:5px 6px 5px 12px;font:600 12.5px var(--body);color:var(--ink2);cursor:pointer}
+  .tg span{font-size:11px;color:var(--muted);background:#F3F1F6;border-radius:999px;padding:1px 7px}
+  .tg:hover{border-color:#CDBFE0}.tg[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}.tg[aria-pressed="true"] span{background:rgba(255,255,255,.2);color:#fff}
+  .tgc{border:0;background:none;color:var(--accent);font:600 12.5px var(--body);cursor:pointer;margin-left:4px}
+  .tchip{display:inline-block;font:600 11px var(--body);color:#7A5A22;background:#F6EEDF;border-radius:6px;padding:2px 7px;margin-right:6px}
+  /* List view */
+  table.gt{min-width:900px}
+  table.gt td{padding:14px 16px;vertical-align:middle}
+  table.gt th{padding:12px 16px}
+  .gt-g{min-width:300px;max-width:460px}
+  .gt-g b{display:block;font:600 14.5px/1.4 var(--display);color:var(--ink)}
+  .gt-m{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin-top:5px;font-size:12px;color:var(--faint)}
+  .gt-c{display:flex;flex-direction:column;gap:5px}
+  .cd{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink2);white-space:nowrap}
+  .cd i{width:8px;height:8px;border-radius:50%;background:#B3AFBB;flex:none}
+  .cd.tbp i{background:#B42318}.cd.inp i{background:#C98A1B}.cd.cmp i{background:#1F7A4D}
+  .cd em{font-style:normal;font-size:12px;color:var(--faint)}
+  tr.gh td{background:#FAF8FC;padding:10px 16px;font:700 10.5px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);cursor:default}
+  tr.gh td i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+  tr.gh td span{margin-left:8px;font:600 11px var(--body);letter-spacing:0;color:var(--muted);background:#fff;border:1px solid var(--border);border-radius:999px;padding:1px 7px}
+  tbody tr.gh:hover td{background:#FAF8FC}
+  .ring.sm{width:38px;height:38px}.ring.sm span{width:30px;height:30px;font-size:10.5px}
+  /* Goal cards, grouped by what needs attention */
+  .gsec{margin-bottom:22px}
+  .gsec h3{display:flex;align-items:center;gap:9px;font:700 11px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin:0 4px 10px}
+  .gsec h3 i{width:9px;height:9px;border-radius:50%}
+  .gsec h3 span{font:600 11.5px var(--body);letter-spacing:0;color:var(--muted);background:#fff;border:1px solid var(--border);border-radius:999px;padding:1px 8px}
+  .glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:12px}
+  .gc{position:relative;display:flex;gap:16px;align-items:stretch;width:100%;text-align:left;background:#fff;border:1px solid var(--border);border-radius:18px;padding:16px 18px 16px 22px;box-shadow:var(--shadow);cursor:pointer;font:inherit;color:inherit;transition:transform .15s,box-shadow .15s,border-color .15s;overflow:hidden}
+  .gc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#B42318}
+  .gc.inp::before{background:#C98A1B}.gc.cmp::before{background:#1F7A4D}.gc.draft::before{background:#8D6BB5}
+  .gc:hover{transform:translateY(-2px);box-shadow:0 18px 34px -22px rgba(75,31,111,.45);border-color:#DCCFEA}
+  .gc.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(65,1,247,.14),var(--shadow)}
+  .gc-main{flex:1;min-width:0}
+  .gc-t{font:600 15.5px/1.35 var(--display);color:var(--ink)}
+  .gc-src{font-size:12px;color:var(--faint);margin-top:3px}
+  .gc-cen{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .cp{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:3px 4px 3px 9px;font:600 12px var(--body);background:#F4F2F7;color:var(--ink2)}
+  .cp>i{width:8px;height:8px;border-radius:50%;background:#B3AFBB}
+  .cp.tbp>i{background:#B42318}.cp.inp>i{background:#C98A1B}.cp.cmp>i{background:#1F7A4D}
+  .cp.cmp{background:var(--ok-soft);color:var(--ok)}
+  .avs{display:inline-flex}
+  .avs b{width:22px;height:22px;border-radius:50%;background:#8D6BB5;color:#fff;font:700 9.5px/22px var(--body);text-align:center;border:2px solid #fff;margin-left:-6px}
+  .avs b:first-child{margin-left:0}.avs b:nth-child(2){background:#5B7BC4}.avs b:nth-child(3){background:#b07cf7}
+  .avs b img,.av img,.bav i img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}.av,.avs b{overflow:hidden}
+  .mav{display:inline-flex;flex:none;vertical-align:middle;margin:0 2px}.mav i{width:20px;height:20px;border-radius:50%;overflow:hidden;color:#fff;display:grid;place-items:center;font:600 8.5px var(--body);font-style:normal;box-shadow:0 0 0 2px #fff;margin-left:-5px}.mav i:first-child{margin-left:0}.mav img{width:100%;height:100%;object-fit:cover;display:block}
+  .wav{display:flex;align-items:center;gap:9px}.wav .mav i{width:26px;height:26px;font-size:10px}
+  .avs b.none{background:#E4E1EA;color:var(--muted)}
+  .gc-side{flex:none;width:150px;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:8px;text-align:right}
+  .due{font:600 12px/1.35 var(--body);color:var(--muted)}
+  .due.bad{color:#B42318}.due.warn{color:#9A6200}.due.ok{color:var(--ok)}.due.mut{color:var(--faint);font-weight:500}
+  .ring{--p:0;width:46px;height:46px;border-radius:50%;background:conic-gradient(#1F7A4D calc(var(--p)*1%),#EEEAF2 0);display:grid;place-items:center}
+  .ring span{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;font:600 11.5px var(--display);color:var(--ink)}
+  .rl{font-size:11px;color:var(--faint);margin-top:-4px;text-align:center;max-width:110px}
+  .stg{display:block;font-size:11px;color:var(--faint);margin-top:4px;white-space:nowrap}
+  @media (max-width:640px){.glist{grid-template-columns:1fr}.gc-side{width:110px}}
+  /* Goals | Tasks */
+  .kind{display:inline-flex;gap:4px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:5px;box-shadow:var(--shadow);margin-bottom:18px}
+  .kind button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:none;border-radius:12px;padding:9px 22px 10px;cursor:pointer;text-align:left}
+  .kind button{font:600 16px var(--display);color:var(--ink2)}.kind small{font:600 10px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .kind button[aria-pressed="true"]{background:var(--accent);box-shadow:0 6px 16px -8px rgba(65,1,247,.6);color:#fff}.kind button[aria-pressed="true"] small{color:#d9ccff}
+  .tk-row{display:grid;grid-template-columns:minmax(0,1fr) 240px 160px 150px 210px 70px;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .tk-row:last-child{border-bottom:0}.tk-row.hl{background:#F6F0FC}
+  .tk-row b{display:block;font:600 15px/1.35 var(--display);color:var(--ink)}
+  .tk-row .ds{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tk-row .src{display:inline-block;margin-top:5px;font:600 11.5px var(--body);color:var(--accent)}
+  .tk-row .who{font-size:13.5px;color:var(--ink2)}.tk-row .who small{display:block;font-size:12px;color:var(--faint)}
+  /* Board: one header row of statuses, columns as soft wells, compact cards */
+  .board{--colbg:#EFEDE9}
+  .bhead,.lrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .bhead{position:sticky;top:0;z-index:3;background:var(--bg);padding:6px 0 10px}
+  .bh{display:flex;align-items:center;gap:9px;padding:0 6px}
+  .bh b{font:600 13.5px var(--body);color:var(--ink)}
+  .bh span{font:500 13px var(--body);color:var(--faint)}
+  .bh .bplus{margin-left:auto;width:26px;height:26px;border:0;border-radius:7px;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+  .bh .bplus:hover{background:#fff;color:var(--accent);box-shadow:0 1px 2px rgba(31,26,36,.08)}
+  .bcol{background:var(--colbg);border-radius:14px;padding:8px;min-height:150px;display:flex;flex-direction:column;gap:8px;transition:background .15s,box-shadow .15s}
+  .bcol.over{background:#E9E1F3;box-shadow:inset 0 0 0 1.5px #CDB8E6}
+  .lane2{margin-top:6px}.lane2 .bcol{min-height:72px}
+  .lh{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;padding:12px 6px 10px;cursor:pointer;text-align:left;font:600 13.5px var(--body);color:var(--ink)}
+  .lh svg{color:var(--faint);transition:transform .15s}.lane2.shut .lh svg{transform:rotate(-90deg)}.lane2.shut .lrow{display:none}
+  .lh i{width:8px;height:8px;border-radius:3px}.lh span{font-weight:500;color:var(--faint)}
+  .lh::after{content:"";flex:1;height:1px;background:#E6E2DC;margin-left:6px}
+  .bc{position:relative;background:#fff;border:1px solid #E7E4EA;border-radius:11px;padding:12px 13px 11px;box-shadow:0 1px 2px rgba(31,26,36,.05);
+    display:flex;flex-direction:column;gap:7px;transition:border-color .15s,box-shadow .15s}
+  .bc:hover{border-color:#D6CEE0;box-shadow:0 4px 14px -6px rgba(31,26,36,.18)}
+  .bc[draggable="true"]{cursor:grab}.bc.drag{opacity:.35}.bc.hl{border-color:var(--accent);box-shadow:0 0 0 3px rgba(65,1,247,.12)}
+  .bct{display:flex;gap:9px;align-items:flex-start}
+  .bsi{position:relative;flex:none;width:16px;height:16px;margin-top:2px;display:grid;place-items:center;border-radius:50%}
+  .bsi select{position:absolute;inset:-4px;opacity:0;cursor:pointer;width:24px;height:24px}
+  .bsi:hover{box-shadow:0 0 0 4px #F1EDF5}
+  .bc h4{font:600 14px/1.42 var(--body);color:var(--ink);letter-spacing:-.005em}
+  .bc.done h4{color:var(--muted);text-decoration:line-through;text-decoration-color:#C9C4CF}
+  .bd{font-size:12.5px;line-height:1.5;color:var(--muted);margin:-2px 0 0 25px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .bp{display:flex;flex-wrap:wrap;gap:5px;margin-left:25px}.bp:empty{display:none}
+  .pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border:1px solid #E7E4EA;border-radius:6px;background:#fff;font:500 11.5px var(--body);color:var(--ink2);white-space:nowrap;text-decoration:none}
+  .pill i{width:7px;height:7px;border-radius:50%;background:var(--tc)}
+  .pill.mail{color:#4101f7;background:#F6F1FB;border-color:#E6DAF3}
+  .pill.src{color:var(--accent)}
+  .bf{display:flex;align-items:center;gap:8px;margin-left:25px;font:500 12px var(--body);color:var(--muted)}
+  .bdue{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.bdue.bad{color:var(--bad);font-weight:600}
+  .bctr{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--faint)}
+  .bav{display:flex;flex:none;margin-left:auto}.bav i{width:22px;height:22px;border-radius:50%;color:#fff;display:grid;place-items:center;font:600 9.5px var(--body);font-style:normal;box-shadow:0 0 0 2px #fff;margin-left:-6px}
+  .bav i:first-child{margin-left:0}.bav i.more{background:#E9E5EE;color:var(--ink2)}
+  .bx{position:absolute;top:8px;right:8px;display:flex;gap:2px;padding:2px;background:#fff;border:1px solid #E7E4EA;border-radius:8px;box-shadow:0 4px 12px -4px rgba(31,26,36,.18);opacity:0;transform:translateY(-2px);transition:opacity .12s,transform .12s;pointer-events:none}
+  .bc:hover .bx,.bc:focus-within .bx{opacity:1;transform:none;pointer-events:auto}
+  .bib{width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:6px;background:none;color:var(--muted);cursor:pointer}
+  .bib:hover{background:var(--accent-soft);color:var(--accent)}
+  .bempty{font-size:12.5px;color:var(--faint);text-align:center;padding:18px 0}
+  .badd{border:0;background:none;color:var(--muted);font:500 12.5px var(--body);text-align:left;padding:6px 8px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:6px}.badd:hover{background:#fff;color:var(--accent)}
+  @media (hover:none){.bx{opacity:1;pointer-events:auto;transform:none;position:static;align-self:flex-end;box-shadow:none}}
+  @media (max-width:1000px){.bhead{display:none}.lrow{grid-template-columns:1fr}}
+  .ttags{display:flex;flex-wrap:wrap;gap:6px}
+  .ttag{border:1px solid var(--border);background:#fff;border-radius:999px;padding:5px 12px;font:600 12.5px var(--body);color:var(--ink2);cursor:pointer;white-space:nowrap}
+  .ttag:hover{border-color:#CDBFE0}.ttag[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .opp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;border:1px solid var(--border);border-radius:11px;background:var(--bg);padding:5px}
+  .opp .p{display:inline-flex;gap:4px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:999px;padding:3px 4px 3px 10px;font:600 13px var(--body);color:var(--ink)}
+  .opp .p button{border:0;background:none;color:var(--faint);cursor:pointer;font-size:14px;padding:0 5px}
+  .opp select{border:0;background:none;font:500 13px var(--body);color:var(--accent);padding:5px;cursor:pointer;max-width:100%}
+  .tk-cols{background:#F7F4FD;border-bottom:1px solid var(--line);padding-top:10px;padding-bottom:10px}
+  .tk-cols span{font:600 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .tk-row select.gl{padding-right:26px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-opacity='.45' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+  .tk-row .em{font-size:12.5px;color:var(--faint)}
+  .tk-row select.gl{border:0;cursor:pointer;font:600 12px var(--body);appearance:none;-webkit-appearance:none;padding:5px 12px}
+  .tk-h{padding:10px 18px;background:#F7F4FD;border-bottom:1px solid var(--line);font:700 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);display:flex;gap:8px;align-items:center}
+  .tk-h i{width:8px;height:8px;border-radius:50%}
+  .tscrim{position:fixed;inset:0;background:rgba(29,27,34,.45);display:flex;justify-content:center;align-items:flex-start;padding:40px 16px;z-index:30;overflow:auto}
+  .tdlg{width:560px;max-width:100%;background:#fff;border-radius:22px;box-shadow:0 30px 80px -20px rgba(0,0,0,.45)}
+  .tdlg .dh{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--line)}.tdlg .dh h2{font:600 21px var(--display);color:var(--ink)}
+  .tdlg .db{padding:16px 24px;display:flex;flex-direction:column;gap:14px}
+  .tdlg .f{display:flex;flex-direction:column;gap:6px}.tdlg .f label{font:700 10.5px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .tdlg .in{border:1px solid var(--border);border-radius:11px;background:var(--bg);padding:9px 12px;font:500 14px var(--body);color:var(--ink);width:100%}
+  .tdlg textarea.in{min-height:110px;resize:vertical;line-height:1.5}
+  .tdlg .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tdlg .df{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 24px;border-top:1px solid var(--line)}
+  .tdlg .x{border:0;background:none;font-size:24px;color:var(--muted);cursor:pointer}
+  /* Subtasks of a task */
+  .sbt{display:inline-flex;align-items:center;gap:8px;margin-top:6px;border:1px solid var(--border);background:#fff;border-radius:999px;padding:3px 10px 3px 8px;font:600 12px var(--body);color:var(--ink2);cursor:pointer}
+  .sbt .sbar{width:46px;height:5px;border-radius:5px;background:#EEE8FB;overflow:hidden}.sbt .sbar i{display:block;height:100%;background:linear-gradient(90deg,#7b2cf0,#dd30b1)}
+  .sbt svg{transition:transform .15s}.sbt.on svg{transform:rotate(180deg)}
+  .sbl{list-style:none;margin:8px 0 2px;display:flex;flex-direction:column;gap:2px}
+  .sbl li{display:flex;align-items:center;gap:9px;padding:5px 6px;border-radius:8px;font-size:13.5px;color:var(--ink2)}
+  .sbl li:hover{background:#F7F4FD}.sbl li.dn span{text-decoration:line-through;color:var(--faint)}
+  .sbl .bsi{margin-top:0}
+  .sbl small{margin-left:auto;font-size:12px;color:var(--faint);white-space:nowrap}.sbl small.bad{color:var(--bad)}
+  .bc .sbt{margin:8px 0 0 25px;align-self:flex-start;width:auto;max-width:max-content}.bc .sbl{margin-left:19px}
+  .tdlg .subs{display:flex;flex-direction:column;gap:8px}
+  .tdlg.tedit{width:780px}
+  .btn.dng{border-color:#F0C4BF;color:var(--bad)}.btn.dng:hover:not(:disabled){background:#FDECEB;color:var(--bad)}.btn.dng.sure{background:var(--bad);border-color:var(--bad);color:#fff}.btn.dng.sure:hover:not(:disabled){background:#9A1D12;color:#fff}
+  .dq{font-size:13px;color:var(--bad);font-weight:600;line-height:1.4;max-width:430px}
+  .tdlg .sr{display:grid;grid-template-columns:16px minmax(0,1fr) 150px 140px 24px;gap:8px;align-items:center;border-radius:10px;position:relative}
+  .tdlg .sr .dg{cursor:grab;color:#b9b2cf;font-size:15px;letter-spacing:-3px;text-align:center;user-select:none;line-height:1}.tdlg .sr .dg:hover{color:var(--accent)}
+  .tdlg .sr.dragging{opacity:.4}
+  .tdlg .sr.dro-t::before,.tdlg .sr.dro-b::after{content:"";position:absolute;left:0;right:0;height:3px;border-radius:3px;background:var(--accent)}
+  .tdlg .sr.dro-t::before{top:-5px}.tdlg .sr.dro-b::after{bottom:-5px}
+  .tdlg .sec,.tdlg .plain{border:1px solid #e3d6fb;background:#faf7ff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .tdlg .plain.solo{border:0;background:none;padding:0}
+  .tdlg [data-sk].dro-in{outline:2px dashed var(--accent);outline-offset:2px}
+  .tdlg .sh{display:flex;align-items:center;gap:10px}
+  .tdlg .sh .tag{font:700 10px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);flex:none}
+  .tdlg .sh .in{font-weight:700;border-color:transparent;background:transparent;padding:6px 8px}.tdlg .sh .in:focus{background:#fff;border-color:var(--border)}
+  .tdlg .sh .ct{font-size:12px;color:var(--faint);white-space:nowrap;margin-left:auto}
+  .tdlg .sh button,.tdlg .sr button{border:0;background:none;color:var(--faint);font-size:15px;cursor:pointer}
+  .tdlg .sh.del{font-size:13px;color:var(--ink2);flex-wrap:wrap}.tdlg .sh.del button{border:1px solid var(--border);background:#fff;border-radius:8px;padding:5px 10px;font:600 12.5px var(--body);color:var(--ink2)}
+  .tdlg .sempty{font-size:12.5px;color:var(--faint);padding:2px 4px}
+  .tdlg .own{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:10px;background:#fff;padding:0 6px 0 8px;height:37px}
+  .tdlg .own i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 10px var(--body);color:#fff;font-style:normal;overflow:hidden}.tdlg .own i img{width:100%;height:100%;object-fit:cover}
+  .tdlg .own select{flex:1;min-width:0;border:0;background:transparent;font:600 13px var(--body);color:var(--ink);outline:0;cursor:pointer}
+  .tdlg .note{font-size:12.5px;color:var(--muted);background:#f1eafe;border-radius:10px;padding:9px 12px}
+  .tdlg .adds{display:flex;gap:10px;flex-wrap:wrap}
+  .via{font-style:normal;font-size:11.5px;color:var(--faint);font-weight:500}
+  .sbl li.sgh{padding:10px 6px 4px;gap:10px;background:none!important}.sbl li.sgh b{font:800 13.5px var(--body);color:var(--ink)}.sbl li.sgh small{margin-left:0}
+  .sbl li.sgh .sg-bar{width:90px;height:5px;border-radius:5px;background:#ece4ff;overflow:hidden}.sbl li.sgh .sg-bar i{display:block;height:100%;background:linear-gradient(90deg,#6601fd,#dd30b1)}
+  .sbl .so{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:600 12px var(--body);color:var(--ink2);white-space:nowrap}
+  .sbl .so i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 9px var(--body);color:#fff;font-style:normal;overflow:hidden}.sbl .so i img{width:100%;height:100%;object-fit:cover}
+  .sbl .so+small{margin-left:0}
+
+  .tdlg .sr .in{padding:8px 10px}
+  .tdlg .sr button{border:0;background:none;color:var(--faint);font-size:15px;cursor:pointer}
+  .tdlg .addsub{align-self:flex-start;border:1.5px dashed #CDBDF7;background:none;border-radius:10px;padding:8px 14px;font:700 13px var(--body);color:var(--accent);cursor:pointer}
+  .tk-row .sl{display:block;font-size:12px;color:var(--faint);margin-top:2px}.tk-row .sl.warn{color:#9A6200}
+  /* A task opened: details, subtasks and its updates */
+  .tvw{width:680px;max-width:100%;max-height:calc(100vh - 40px);display:flex;flex-direction:column}
+  .tvw .db{overflow:auto;gap:16px}
+  .tvw .meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted)}.tvw .meta b{color:var(--ink2);font-weight:600}
+  .tvw .dsc{font-size:14px;line-height:1.6;color:var(--ink2);white-space:pre-wrap}
+  .tvw .lab{font:700 10.5px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+  .tvw .sbl{margin:0}
+  .tk-row b.tt,.bc h4.tt{cursor:pointer}.tk-row b.tt:hover,.bc h4.tt:hover{color:var(--accent)}
+  .sbt.upc{margin-left:6px}.bc .sbt.upc{margin-left:25px}
+  @media (max-width:1000px){.tk-row{grid-template-columns:1fr}}
+  .empty{padding:40px;text-align:center;color:var(--muted);font-size:14px}
+  /* Goal details */
+  .det{margin-top:18px}
+  /* Goal opened: mission first, then objectives, methods, learnings, updates; where it is implemented is a quiet line at the end */
+  .det{padding:0;overflow:hidden}
+  .hero{background:linear-gradient(120deg,#2a0a8f,#5a14f5 62%,#8a3ff0);color:#fff;padding:26px 32px 30px}
+  .hero .t{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap}
+  .hero .eb{font:700 11px var(--body);letter-spacing:.16em;text-transform:uppercase;color:#cfc2ff;margin-bottom:8px}
+  .det .hero h2{font:600 26px/1.25 var(--display);color:#fff;max-width:900px}
+  .hero .meta{font-size:13px;color:#d8ceff;margin-top:10px;line-height:1.9}.hp{display:inline-block;border-radius:999px;padding:3px 10px;font:600 11.5px var(--body);background:rgba(255,255,255,.16);color:#fff;margin-right:6px}
+  .hero .btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .hb{display:inline-flex;align-items:center;height:36px;padding:0 14px;border:1px solid rgba(255,255,255,.38);border-radius:11px;background:none;color:#fff;font:600 13px var(--display);cursor:pointer;white-space:nowrap}.hb:hover{background:rgba(255,255,255,.14)}.hb.pri{background:#fff;color:var(--accent);border-color:#fff}
+  .hgl{display:inline-flex;border-radius:999px;padding:5px 12px;font:600 12px var(--body);background:rgba(255,255,255,.2);color:#fff}.hgl.inp{background:#FBF1DC;color:#9A6200}.hgl.cmp{background:var(--ok-soft);color:var(--ok)}
+  .mis{margin-top:24px;padding-top:22px;border-top:1px solid rgba(255,255,255,.22)}.mis .l{font:700 11px var(--body);letter-spacing:.16em;text-transform:uppercase;color:#ffb3e6;margin-bottom:10px}
+  .mp{font:500 21px/1.5 var(--display);max-width:1050px;color:#fff}.mp p{margin:0 0 6px}.mp.mut{font-size:15px;font-weight:400;opacity:.75}
+  .dbody{padding:28px 32px 32px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:22px}@media (max-width:1000px){.two{grid-template-columns:1fr}}
+  .box,.learnc{border-radius:16px;padding:22px 26px;box-shadow:0 10px 24px -20px rgba(75,31,111,.5)}.box{border:1px solid var(--border);background:#fff}
+  .learnc{margin-top:22px;background:linear-gradient(180deg,#F4EEFF,#FBF9FF);border:1px solid #D9C9F7}
+  .h{display:flex;align-items:center;gap:12px;margin-bottom:14px}.h i{width:34px;height:34px;border-radius:11px;background:var(--accent);color:#fff;font:700 15px var(--display);display:flex;align-items:center;justify-content:center;font-style:normal}
+  .learnc .h i{background:linear-gradient(135deg,#6601FD,#DD30B1)}
+  .h b{font:600 19px var(--display);color:var(--ink)}.h small{display:block;font:400 12px var(--body);color:var(--faint);margin-top:1px}
+  .rx{font-size:15px;line-height:1.65;color:var(--ink2)}.rx p{margin:0 0 8px}.rx ul{margin:0;padding-left:22px}.rx li{margin:6px 0}.rx h3{font:600 16px var(--display);color:var(--ink);margin:10px 0 6px}.rx.emp{color:var(--faint);font-size:14px}
+  .updh{margin-top:38px;padding-top:28px;border-top:2px solid var(--line)}.lab2{font:600 24px var(--display);color:var(--ink)}.sub2{font-size:13.5px;color:var(--faint);margin:3px 0 16px}
+  .post2{border:1.5px solid #D9C9F7;border-radius:16px;padding:12px 14px;background:#FCFAFF;margin-bottom:8px}.post2 textarea{width:100%;border:0;background:none;resize:vertical;min-height:54px;font:400 15px/1.55 var(--body);color:var(--ink);outline:none}
+  .post2 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.post2 .row .sp{flex:1}.post2 .att{display:flex;flex-wrap:wrap;gap:6px}
+  .u2{display:flex;gap:14px;padding:18px 0;border-bottom:1px solid var(--line)}.u2 .av{width:38px;height:38px;font-size:14px;flex:none}
+  .u2 .who{display:flex;gap:10px;align-items:baseline}.u2 .who b{font:600 14px var(--display);color:var(--ink)}.u2 .who small{font-size:12px;color:var(--faint)}
+  .u2 .ut{font-size:15.5px;line-height:1.65;color:var(--ink2);margin-top:4px;max-width:980px;white-space:pre-wrap}
+  .sys2{padding:10px 0;font-size:12.5px;color:var(--faint);border-bottom:1px dashed var(--line)}.sys2 b{color:var(--ink2);font-weight:600}
+  .quiet{margin-top:26px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--faint)}.quiet>span{margin-right:4px}
+  .ic{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;border:1px dashed var(--border);background:none;font:400 12px var(--body);color:var(--faint)}
+  .ic.y{background:var(--ok-soft);border:1px solid #BFE3CF;color:var(--ok);font-weight:600}button.ic{cursor:pointer}button.ic:hover{border-color:var(--accent);color:var(--accent)}button.ic.y:hover{color:var(--ok);border-color:var(--ok)}
+
+  .det-top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .det h2{font:600 21px/1.3 var(--display);color:var(--ink)}
+  .det .from{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.6}.det .from b{color:var(--accent);font-weight:600}
+  .btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid var(--border);border-radius:11px;background:#fff;color:var(--ink2);font:600 13px var(--display);cursor:pointer;white-space:nowrap}
+  .btn:hover{background:var(--accent-soft);color:var(--accent)}.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}.btn:disabled{opacity:.55;cursor:default}
+  .desc{margin-top:14px;padding:14px 16px;border-radius:12px;background:#FAF8FC;border-left:3px solid #C9B6DE;font-size:14px;line-height:1.65;color:var(--ink2)}
+  .desc p{margin:0 0 8px}.desc p:last-child,.desc ul:last-child{margin-bottom:0}.desc h3{font:600 17px/1.35 var(--display);color:var(--ink);margin:12px 0 6px}.desc h3:first-child{margin-top:0}.desc ul{margin:0 0 8px;padding-left:22px}.desc li{margin:2px 0}
+  .lab{font:700 10.5px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:20px 0 10px}
+  .grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start}
+  .mx{width:100%;border-collapse:separate;border-spacing:0;min-width:0;border:1px solid var(--border);border-radius:14px;overflow:hidden}
+  .mx th{background:#F7F4FD;font-size:10.5px}.mx td{padding:9px 12px;cursor:default;vertical-align:middle}
+  .mx tbody tr:hover td{background:none}.mx td.t{font-size:13.5px;color:var(--ink)}.mx td.t small{font-size:11.5px}
+  .mx tr.cen td{background:#FCFBFD;font-weight:600}
+  select.ss{border:1px solid var(--border);border-radius:999px;padding:4px 8px;font:600 12px var(--body);cursor:pointer;background:#fff}
+  select.ss.tbp{background:#FDECEB;color:#B42318;border-color:#F6CFCB}select.ss.inp{background:#FBF1DC;color:#9A6200;border-color:#F0DDB5}select.ss.cmp{background:var(--ok-soft);color:var(--ok);border-color:#BFE3CF}
+  .own{font-size:11.5px;color:var(--faint);font-weight:400;display:block;margin-top:2px}
+  .feed{display:flex;flex-direction:column;gap:2px}
+  .upd{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .av{flex:none;width:30px;height:30px;border-radius:50%;background:#8D6BB5;color:#fff;font:600 12px/30px var(--display);text-align:center}
+  .upd .tx{font-size:13.5px;line-height:1.55;color:var(--ink2);white-space:pre-wrap;min-width:0}.upd .tx small{display:block;color:var(--faint);font-size:11.5px;white-space:normal}
+  .sys{font-size:12.5px;color:var(--muted);padding:6px 0 6px 40px}.sys b{color:var(--ink2);font-weight:600}
+  .files{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .files a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:9px;padding:5px 9px;font-size:12.5px;color:var(--accent);text-decoration:none;background:#fff}
+  .post{margin-top:12px;border:1px solid var(--border);border-radius:14px;background:var(--bg);padding:10px}
+  .post textarea{width:100%;border:0;background:none;resize:vertical;min-height:60px;font:400 14px/1.5 var(--body);color:var(--ink);outline:none}
+  .post .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.post .row .sp{flex:1}
+  .post .att{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--border);border-radius:999px;padding:3px 5px 3px 10px;font-size:12px}
+  .chip button{width:18px;height:18px;border-radius:50%;border:0;background:#F1EDF5;cursor:pointer;font-size:10px}
+  .msg{font-size:12.5px;color:var(--bad)}
+  @media (max-width:1000px){.grid2{grid-template-columns:1fr}.page{padding:24px 16px 48px}h1{font-size:28px}}
+
+  /* ── Artium brand (Colours & Typography): Onest, violet and pink on a deep-navy header band ── */
+  :root{
+    --display:'Onest',system-ui,sans-serif;--body:'Onest',system-ui,sans-serif;
+    --bg:#F6F3FC;--card:#fff;--border:#dcd5ee;--line:#ece4ff;
+    --ink:#120e2b;--ink2:#4a4466;--muted:#6a6488;--faint:#7a7196;--ghost:#b9b2cf;
+    --accent:#4101f7;--accent-soft:#f1eafe;--gold:#7a7196;
+    --shadow:0 1px 2px rgba(18,14,43,.04),0 18px 40px -26px rgba(65,1,247,.35);
+    --violet:#6601fd;--violet2:#4101f7;--purple:#7b2cf0;--pink:#dd30b1;
+  }
+  html,body{overflow-x:hidden}
+  body{background:#F6F3FC;font-family:var(--body);font-variant-numeric:tabular-nums}
+  .page{position:relative;z-index:0;padding-top:34px}
+  .page-header{position:relative;align-items:flex-end}
+  .page-header::before{content:"";position:absolute;z-index:-1;left:calc(50% - 50vw);width:100vw;top:-34px;bottom:calc(-1 * var(--band,62px));
+    background:radial-gradient(120% 140% at 85% -20%,#4101f7 0%,rgba(65,1,247,0) 55%),linear-gradient(135deg,#2B0256 0%,#160240 55%,#01064c 100%)}
+  .page-header .eyebrow,.page-header .subtitle{display:none}
+  .page-header h1{font:800 46px/1.05 var(--display);letter-spacing:-.02em;padding-bottom:4px;
+    background:linear-gradient(90deg,#FFFFFF 0%,#F1B6FA 45%,#9BB6FF 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .page-header .updated{color:#cec8ea}
+  .page-header .dot{background:#4ade80}.page-header .dot.loading{background:#F1B6FA}.page-header .dot.error{background:#ff8a80}
+  /* Centre toggle and segmented buttons: brand violet */
+  .ct-btn small{color:var(--faint)}
+  .ct-btn span{font-weight:700;color:var(--ink)}
+  .ct-btn:hover{background:#F4F1FB}
+  .ct-btn[aria-pressed="true"]{background:linear-gradient(135deg,#6601fd,#4101f7);box-shadow:0 8px 18px -10px rgba(65,1,247,.8)}
+  .ct-btn[aria-pressed="true"] small{color:#d9ccff}
+  .seg button[aria-pressed="true"]{color:var(--violet2)}
+  h2,h3{font-family:var(--display)}
+  /* Goals: brand tags and cards */
+  .tchip{color:#6b3fc7;background:#f1eafe}
+
+  /* ── Colour Foundations refresh (Nov 2026): light header like the newer pages, the brand's segmented tabs,
+     calm single surfaces. Status colours keep one meaning each across Goals and Tasks:
+     lilac = to be picked (not started) · pink = in progress (work in motion) · green = completed · violet = yet to email ·
+     red only for past target / past due. Ember = where you are (Goals or Tasks). ── */
+  :root{--display:'Onest',system-ui,sans-serif;--body:'Onest',system-ui,sans-serif;--border:#DCD5EE;--line:#F1EDF9;--ink:#01073C;--ink2:#4A4466;--muted:#6A6488;--faint:#7A7196}
+  body{background:#FBFAFF}
+  .page{padding-top:40px}
+  .page-header::before{display:none}
+  .page-header h1{font:700 50px/1.06 var(--display);letter-spacing:-1.6px;background:linear-gradient(90deg,#4101F7 0%,#6601FD 35%,#DD30B1 75%,#F1B6FA 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .page-header .updated{color:#6A6488}.page-header .dot{background:#3DDC97}.page-header .dot.loading{background:#F5906F}
+  /* Goals / Tasks: the brand's segmented track, with an Ember underline on the one you're on */
+  .kind{background:#EFEAF9;border:0;box-shadow:none;border-radius:22px;padding:6px}
+  .kind button{position:relative;border-radius:17px;color:#01073C}
+  .kind button:hover{background:rgba(255,255,255,.55)}
+  .kind small{color:#6A6488}
+  .kind button[aria-pressed="true"]{background:#fff;color:#01073C;box-shadow:0 1px 2px rgba(1,7,60,.06),0 14px 30px -18px rgba(201,80,42,.55)}
+  .kind button[aria-pressed="true"] small{color:#A8431E}
+  .kind button[aria-pressed="true"]::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#C9502A,#F5906F)}
+  .filters{border:0;border-radius:22px;box-shadow:0 1px 2px rgba(1,7,60,.05),0 24px 50px -40px rgba(1,7,60,.35)}
+  .period{background:#EFEAF9;border:0;box-shadow:none;border-radius:18px;padding:5px}
+  .seg{background:transparent}
+  .seg button{border-radius:12px}
+  .seg button[aria-pressed="true"]{background:#fff;color:#01073C;box-shadow:0 1px 2px rgba(1,7,60,.06),0 10px 22px -14px rgba(1,7,60,.4)}
+  /* Counts: one quiet row, no boxes */
+  .k{border:0;box-shadow:none;background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(1,7,60,.04)}
+  .card{border:0;border-radius:26px;box-shadow:0 1px 2px rgba(1,7,60,.05),0 40px 80px -50px rgba(1,7,60,.3)}
+  .gl.tbp{background:#F3F1F8;color:#6A6488}
+  .gl.inp{background:#FCEAF7;color:#A3187F}
+  .gl.cmp{background:#E3FAF0;color:#137A4F}
+  .gl.draft{background:#F1EAFE;color:#4101F7}
+  .tchip{color:#5B2BB8;background:#F4EEFF}
+  @media (max-width:900px){.page-header h1{font-size:34px;letter-spacing:-1px}}
+  .ring{background:conic-gradient(#4101F7 calc(var(--p)*1%),#ECE7F8 0)}
+  /* links and files on a task; the problem a task was made for */
+  .lkf{display:flex;flex-direction:column;gap:8px}
+  .lkr{display:grid;grid-template-columns:24px 1fr 1.3fr 30px;gap:8px;align-items:center}
+  .lkr.f1{grid-template-columns:24px 1fr 30px;min-height:40px;padding:0 4px 0 8px;border-radius:10px;background:#FAF8FF;border:1px solid var(--line);font-size:13.5px;color:var(--ink)}
+  .lkr.f1 a{color:var(--accent);font-weight:600;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lkr.f1 em{font-style:normal;color:var(--faint)}
+  .lkr .ic{text-align:center}
+  .lkr button{border:0;background:none;color:var(--faint);font-size:14px;cursor:pointer;height:30px;border-radius:8px}.lkr button:hover{background:var(--accent-soft);color:var(--bad)}
+  .lka{display:flex;gap:14px;flex-wrap:wrap}.f .lka label.addsub{cursor:pointer;font:700 13px var(--body);letter-spacing:0;text-transform:none;color:var(--accent);display:inline-flex;align-items:center;gap:6px}
+  .psl{display:inline-flex;align-items:center;gap:8px;max-width:100%;border-radius:10px;background:#F7F3FF;padding:6px 10px;font:700 12.5px var(--body);color:#3A0FB8;text-decoration:none;margin-top:2px}
+  .psl span{font:800 9.5px var(--body);letter-spacing:.14em;text-transform:uppercase;color:#8F6BF8;flex:none}
+  .psl:hover{background:#EFE7FF}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="page-header">
+    <div><div class="eyebrow">Planner</div><h1>Goals</h1><div class="subtitle" id="subtitle">Goals, with the centres that have implemented them</div></div>
+    <div class="hr"><div class="updated"><span class="dot loading" id="dot"></span><span id="updated">Loading…</span></div>
+      <button class="btn pri" type="button" id="newgoal" hidden style="height:42px;padding:0 18px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New goal</button></div>
+  </header>
+  <div class="kind" id="kind"><button type="button" data-k="goals" aria-pressed="true">Goals<small>Long-term</small></button><button type="button" data-k="tasks" aria-pressed="false">Tasks<small id="tcount">Short-term, one-time</small></button></div>
+  <section class="filters closed" id="fbox">
+    <div class="filters-head" id="fhead">
+      <div class="t"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Filters<span class="f-badge" id="f-badge">All optional</span></div>
+      <span class="f-chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span>
+    </div>
+    <div class="filters-body">
+      <div class="f-grid" id="fsel"></div>
+      <button class="f-clear" id="fclr" type="button" disabled>Clear filters</button>
+    </div>
+  </section>
+  <div class="bar">
+    <div class="period">
+      <div class="seg" id="mode"><button type="button" data-m="month" aria-pressed="true">Month</button><button type="button" data-m="range" aria-pressed="false">Date range</button></div>
+      <span id="pmonth" style="display:flex;align-items:center;gap:6px"><button class="mbtn" id="prev" aria-label="Previous month">‹</button><span class="mlabel" id="mlabel">—</span><button class="mbtn" id="next" aria-label="Next month">›</button></span>
+      <span id="prange" class="range" hidden><input type="date" id="from" aria-label="From"> to <input type="date" id="to" aria-label="To"></span>
+    </div>
+    <div class="by">Show goals <div class="seg" id="basis"><button type="button" data-b="active" aria-pressed="true">Active</button><button type="button" data-b="created" aria-pressed="false">Created</button><button type="button" data-b="completed" aria-pressed="false">Completed</button></div> in this period</div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="vbar"><div class="vgrp"><span class="vl">View</span><div class="seg" id="view"><button type="button" data-v="list" aria-pressed="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-2px;margin-right:5px"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>List</button><button type="button" data-v="cards" aria-pressed="false">▦ Cards</button></div></div>
+    <div class="vgrp"><span class="vl">Group by</span><div class="seg" id="groupby"><button type="button" data-g="status" aria-pressed="true">Status</button><button type="button" data-g="tag" aria-pressed="false">Tag</button><button type="button" data-g="none" aria-pressed="false">None</button></div></div></div>
+  <div id="t"><div class="card empty">Loading…</div></div>
+  <div class="card det" id="det" hidden></div>
+  <div id="tasksv" hidden></div>
+  <div id="twin"></div>
+  <div id="tvwin"></div>
+</div>
+
+<script>
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MONTH_FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const ST={tbp:'To be picked',inp:'In progress',cmp:'Completed'};
+/* Stage names by % (same as the Offline Centres and Start pages) */
+const STAGE=p=>p>=100?'Beautifully done':p>=95?'One nudge away':p>80?'So close now':p>60?'Momentum is building':p>40?'Halfway, going strong':p>20?'Finding its feet':p>0?'First steps taken':'Ready to begin';
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NOW=new Date(),TODAY=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());
+const day=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const fromIso=s=>{if(!s)return null;const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],+m[2]-1,+m[3]):new Date(s);};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmtD=d=>d?d.getDate()+' '+MON[d.getMonth()]+(d.getFullYear()!==NOW.getFullYear()?' '+d.getFullYear():''):'—';
+const days=(a,b)=>Math.round((day(b)-day(a))/864e5);
+const ago=s=>{const d=new Date(s),m=Math.round((Date.now()-d)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':m<2880?'Yesterday':fmtD(d);};
+let G=[],ACT=[],INITS={},STAFF=[],CAN=false,ME='',CENTRES=['Alwarpet','Thoraipakkam','Borewell Road'],SEL=null;
+const TAGS=['Academics','Learner Experience','Finance','Hiring','Marketing','Operations','People Management','Product / Tech','Social Media','Design & Content','Teacher Experience'];
+let VIEW='list',GROUP='status',TAGF=[];
+try{const v=JSON.parse(localStorage.getItem('artium_goals_view')||'{}');if(v.view)VIEW=v.view;if(v.group)GROUP=v.group;}catch(e){}
+const saveView=()=>{try{localStorage.setItem('artium_goals_view',JSON.stringify({view:VIEW,group:GROUP}));}catch(e){}};
+let CSEL=[],PSEL=[],OPEN_F=null;
+const inC=c=>!CSEL.length||CSEL.includes(c);
+const csOf=g=>Object.keys(g.centres||{}).filter(inC);
+let mode='month',basis='active',viewY=NOW.getFullYear(),viewM=NOW.getMonth(),rFrom=null,rTo=null,FILES=[];
+
+function period(){if(mode==='month')return{a:new Date(viewY,viewM,1),b:new Date(viewY,viewM+1,0),label:MONTH_FULL[viewM]+' '+viewY};
+  const a=rFrom||new Date(viewY,viewM,1),b=rTo||new Date(viewY,viewM+1,0);return{a,b,label:fmtD(a)+' – '+fmtD(b)};}
+// With one centre chosen, a goal's status, completion and progress are that centre's
+const cv=g=>{if(!CSEL.length)return{status:g.status,completed:g.completed};const C=csOf(g).map(c=>g.centres[c]);if(!C.length)return{status:g.status,completed:g.completed};
+  if(C.every(x=>x.s==='cmp')){const d=C.map(x=>x.done).filter(Boolean).sort();return{status:'cmp',completed:d.length?d[d.length-1]:null};}
+  return{status:C.some(x=>x.s==='inp'||x.s==='cmp')?'inp':'tbp',completed:null};};
+const ownerOf=g=>true;   // goals have no single owner any more
+const created=g=>day(new Date(g.created)),completed=g=>{const c=cv(g).completed;return c?day(new Date(c)):null;},target=g=>fromIso(g.target);
+const pairs=g=>{let t=0,d=0;Object.keys(g.centres||{}).filter(inC).forEach(c=>{t++;if(g.centres[c].s==='cmp')d++;});return{t,d};};
+const meS=()=>STAFF.find(p=>p.email===ME);
+const canSet=(g,c)=>CAN||(!!g.centres[c]&&!!meS()&&/centre manager|center manager|centre head|center head/i.test(meS().role)&&String(meS().centre||'').toLowerCase().includes(c.toLowerCase()));
+const canPost=g=>CAN||!!meS();
+const whereOf=g=>{const i=INITS[g.init];return i?i.path+' › '+i.n:'';};
+
+function render(){
+  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  document.querySelectorAll('#basis button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===basis));
+  document.getElementById('pmonth').style.display=mode==='month'?'flex':'none';document.getElementById('prange').hidden=mode!=='range';
+  const P=period();document.getElementById('mlabel').textContent=P.label;
+  if(mode==='range'){document.getElementById('from').value=iso(P.a);document.getElementById('to').value=iso(P.b);}
+  const inP=d=>d&&d>=P.a&&d<=P.b;
+  document.getElementById('subtitle').textContent=!CSEL.length?'Goals across all centres, with the centres that have implemented them':'Goals for '+CSEL.join(', ')+' — status, completion and progress are worked out for '+(CSEL.length===1?'this centre':'these centres');
+  document.getElementById('newgoal').hidden=!CAN;
+  const list=G.filter(g=>csOf(g).length).filter(g=>!TAGF.length||(g.tags||[]).some(t=>TAGF.includes(t))).filter(g=>!PSEL.length||ownerOf(g)).filter(g=>basis==='created'?inP(created(g)):basis==='completed'?inP(completed(g)):(created(g)<=P.b&&(!completed(g)||completed(g)>=P.a)))
+    .sort((a,b)=>(a.draft-b.draft)||({inp:0,tbp:1,cmp:2}[cv(a).status]-{inp:0,tbp:1,cmp:2}[cv(b).status])||(target(a)||9e15)-(target(b)||9e15));
+  const live=list.filter(g=>!g.draft),cnt=s=>live.filter(g=>cv(g).status===s).length,done=live.filter(g=>completed(g));
+  const avg=done.length?Math.round(done.reduce((s,g)=>s+days(created(g),completed(g)),0)/done.length):null;
+  const onTime=done.filter(g=>target(g)&&completed(g)<=target(g)).length,withT=done.filter(g=>target(g)).length;
+  document.getElementById('chips').innerHTML=[['Goals',live.length],['To be picked',list.filter(t=>t.status==='tbp').length],['In progress',list.filter(t=>t.status==='inp').length],['Completed',cnt('cmp')],
+    ['Average time to complete',avg==null?'—':avg+(avg===1?' day':' days')],['Completed on time',withT?onTime+' of '+withT:'—']]
+    .map(([l,v])=>`<div class="k"><small>${l}</small><b>${v}</b></div>`).join('');
+  document.querySelectorAll('#view button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===VIEW));
+  document.querySelectorAll('#groupby button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===GROUP));
+  renderFilters();
+  const t=document.getElementById('t');
+  if(!list.length){t.innerHTML=`<div class="card empty">No goals ${basis==='created'?'created':basis==='completed'?'completed':'open'} in ${esc(P.label)}${TAGF.length||CSEL.length||PSEL.length?' with these filters':''}.${CAN?' Use <b>New goal</b>, or make one from a Desired state line on the Offline Centres page.':''}</div>`;}
+  else{
+    const grp=g=>{const s=cv(g).status,tg=target(g);if(g.draft)return'draft';if(s==='cmp')return'cmp';if(tg&&tg<TODAY)return'late';return s;};
+    let groups;
+    if(GROUP==='status')groups=[['late','Past target','#B42318'],['inp','In progress','#DD30B1'],['tbp','To be picked','#B7B0CC'],['draft','Yet to email','#8D6BB5'],['cmp','Completed','#1F7A4D']].map(([k,l,c])=>[l,c,list.filter(g=>grp(g)===k)]);
+    else if(GROUP==='tag')groups=(TAGF.length?TAGS.filter(x=>TAGF.includes(x)):TAGS).map(tg=>[tg,'#7a7196',list.filter(g=>(g.tags||[]).includes(tg))]).concat([['No tag','#B3AFBB',list.filter(g=>!(g.tags||[]).length)]]);
+    else groups=[[null,null,list]];
+    groups=groups.filter(x=>x[2].length);
+    if(VIEW==='cards')t.innerHTML=groups.map(([l,c,L])=>`<section class="gsec">${l?`<h3><i style="background:${c}"></i>${esc(l)}<span>${L.length}</span></h3>`:''}<div class="glist">${L.map(gcard).join('')}</div></section>`).join('');
+    else t.innerHTML=`<div class="card"><div class="tw"><table class="gt"><thead><tr><th>Goal</th><th>Centres</th><th>Due</th><th>Progress</th><th>Status</th></tr></thead><tbody>${groups.map(([l,c,L])=>(l?`<tr class="gh"><td colspan="5"><i style="background:${c}"></i>${esc(l)}<span>${L.length}</span></td></tr>`:'')+L.map(grow).join('')).join('')}</tbody></table></div></div>`;
+  }
+  renderDet();
+}
+const PH=e=>{try{return(window.ArtiumAuth&&ArtiumAuth.photo&&ArtiumAuth.photo(e))||'';}catch(err){return'';}};
+const phImg=e=>{const u=PH(e);return u?`<img src="${esc(u)}" alt="">`:'';};
+const mav=os=>os.length?`<span class="mav">${os.slice(0,3).map(o=>`<i style="background:${avc(o.email)}">${phImg(o.email)||esc(initials(o.name||o.email))}</i>`).join('')}</span>`:'';
+const ini=n=>String(n||'?').split(/[\s.@]+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+function dueOf(g){const c=completed(g),tg=target(g);
+  if(g.draft)return[tg?'Target '+fmtD(tg):'No target yet','mut'];
+  if(c){const d=tg?days(c,tg):null;return['Done '+fmtD(c)+(d==null?'':d>0?' · '+d+(d===1?' day':' days')+' early':d===0?' · on the day':' · '+(-d)+(-d===1?' day':' days')+' late'),d!=null&&d<0?'bad':'ok'];}
+  if(tg){const d=days(TODAY,tg);return[d<0?(-d)+(-d===1?' day':' days')+' past target':d===0?'Due today':'Due '+fmtD(tg)+' · in '+d+(d===1?' day':' days'),d<0?'bad':d<=3?'warn':''];}
+  return['No target date','mut'];}
+const tagChips=g=>(g.tags||[]).map(t=>`<span class="tchip">${esc(t)}</span>`).join('');
+function grow(g){
+  const p=pairs(g),cs=Object.keys(g.centres||{}).filter(inC),[due,dc]=dueOf(g),pc=p.t?Math.round(p.d/p.t*100):0,s=cv(g).status;
+  return`<tr class="${SEL===g.id?'sel':''}" data-g="${g.id}"><td class="gt-g"><b>${esc(g.title)}</b><div class="gt-m">${tagChips(g)}<span>${whereOf(g)?esc(whereOf(g)):'Standalone goal'}</span></div></td>
+    <td><div class="gt-c">${cs.map(k=>{const C=g.centres[k],st=g.draft?'':C.s==='cmp'?'cmp':'';return`<span class="cd ${st}" title="${esc(k)}${g.draft?'':st==='cmp'?' — Implemented':' — Not yet implemented'}"><i></i>${esc(k)}</span>`;}).join('')}</div></td>
+    <td class="nw"><span class="due ${dc}">${due}</span></td>
+    <td>${g.draft?'<span class="due mut">—</span>':`<span class="ring sm" style="--p:${pc}" title="${p.d} of ${p.t} implemented"><span>${p.d}/${p.t}</span></span><small class="stg">${STAGE(pc)}</small>`}</td>
+    <td>${g.draft?'<span class="gl draft"><i></i>Yet to email</span>':`<span class="gl ${s}"><i></i>${ST[s]}</span>`}</td></tr>`;
+}
+function gcard(g){
+  const c=completed(g),tg=target(g),p=pairs(g),cs=Object.keys(g.centres||{}).filter(inC),s=cv(g).status;
+  const[due,dc]=dueOf(g);
+  const pc=p.t?Math.round(p.d/p.t*100):0;
+  return`<button type="button" class="gc ${g.draft?'draft':s}${SEL===g.id?' sel':''}" data-g="${g.id}">
+    <div class="gc-main"><div class="gc-t">${esc(g.title)}</div><div class="gc-src">${tagChips(g)}${whereOf(g)?esc(whereOf(g)):'Standalone goal'} · created ${fmtD(created(g))}</div>
+      <div class="gc-cen">${cs.map(k=>{const C=g.centres[k],st=g.draft?'':C.s==='cmp'?'cmp':'';
+        return`<span class="cp ${st}" title="${esc(k)}${g.draft?'':st==='cmp'?' — Implemented':' — Not yet implemented'}"><i></i>${esc(k)}</span>`;}).join('')}</div></div>
+    <div class="gc-side"><span class="due ${dc}">${due}</span>
+      ${g.draft?'<span class="gl draft"><i></i>Yet to email</span>':`<span class="ring" style="--p:${pc}" title="${p.d} of ${p.t} implemented"><span>${p.d}/${p.t}</span></span><span class="rl">${STAGE(pc)}</span>`}</div></button>`;
+}
+function stSel(g,task,c,s){
+  return`<span class="gl ${s}"><i></i>${ST[s]}</span>`;
+}
+function renderDet(){
+  const el=document.getElementById('det'),g=G.find(x=>x.id===SEL);
+  if(!g){el.hidden=true;return;}el.hidden=false;
+  const cs=Object.keys(g.centres||{}).filter(inC),c=completed(g),tg=target(g);
+  const rich=h=>GoalForm.descText(h)?GoalForm.descHtml(h):'';
+  const mission=rich(g.mission),objectives=rich(g.objectives||(g.mission?'':g.desc)),methods=rich(g.methods),learnings=rich(g.learnings);
+  const acts=ACT.filter(a=>a.goal===g.id).slice().reverse();
+  const feed=acts.map(a=>{
+    const who=esc(a.name||a.by.split('@')[0]);
+    if(a.kind==='update')return`<div class="u2"><span class="av">${phImg(a.by)||esc((a.name||a.by).charAt(0).toUpperCase())}</span><div><div class="who"><b>${who}</b><small>${ago(a.at)}</small></div><div class="ut">${esc(a.text)}</div>${a.files&&a.files.length?`<div class="files">${a.files.map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${f.image?'🖼':'📎'} ${esc(f.name)}</a>`).join('')}</div>`:''}</div></div>`;
+    if(a.kind==='status'){let x={};try{x=JSON.parse(a.text);}catch(e){}return`<div class="sys2"><b>${who}</b> marked ${esc(x.centre)} as <b>${x.s==='cmp'?'implemented':'not yet implemented'}</b> · ${ago(a.at)}</div>`;}
+    return`<div class="sys2"><b>${who}</b> ${esc(a.text.charAt(0).toLowerCase()+a.text.slice(1))} · ${ago(a.at)}</div>`;}).join('');
+  const impl=cs.map(k=>{const C=g.centres[k],on=C.s==='cmp',can=!g.draft&&canSet(g,k);
+    const inner=on?`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${esc(k)}`:esc(k);
+    return can?`<button type="button" class="ic ${on?'y':'n'}" data-impl="${g.id}|${esc(k)}|${on?0:1}" title="${on?'Click to mark as not yet implemented':'Click to mark as implemented'}">${inner}</button>`:`<span class="ic ${on?'y':'n'}">${inner}</span>`;}).join('');
+  const sec=(ic,t,sub,html,empty,cls)=>`<div class="${cls||'box'}"><div class="h"><i>${ic}</i><b>${t}<small>${sub}</small></b></div>${html?`<div class="rx">${html}</div>`:`<div class="rx emp">${empty}</div>`}</div>`;
+  el.innerHTML=`<div class="hero"><div class="t"><div>${whereOf(g)?`<div class="eb">${esc(whereOf(g))}</div>`:''}<h2>${esc(g.title)}</h2>
+      <div class="meta">${(g.tags||[]).map(t=>`<span class="hp">${esc(t)}</span>`).join('')} Created ${fmtD(created(g))}${g.createdByName?' by '+esc(g.createdByName):''} · Target ${tg?fmtD(tg):'not set'} · ${c?'Completed '+fmtD(c)+' in '+days(created(g),c)+' days':g.draft?'Saved, not emailed to the centre managers yet':'Open for '+days(created(g),TODAY)+' days'}</div></div>
+      <div class="btns">${g.draft?'<span class="hgl">Yet to email</span>':`<span class="hgl ${cv(g).status}">${ST[cv(g).status]}</span>`}${CAN&&g.draft?'<button class="hb pri" type="button" id="sendmail">✉ Email centre managers</button>':''}${CAN?'<button class="hb" type="button" id="edit">Edit goal</button>':''}<button class="hb" type="button" id="closeDet" aria-label="Close">✕</button></div></div>
+    <div class="mis"><div class="l">Mission</div>${mission?`<div class="mp rich">${mission}</div>`:`<div class="mp mut">No mission written yet.${CAN?' Use Edit goal to add it.':''}</div>`}</div></div>
+  <div class="dbody"><div class="two">
+    ${sec('◎','Objectives','What we are trying to achieve',objectives,'Not written yet.')}
+    ${sec('➜','Recommended methods','How we suggest going about it',methods,'Not written yet.')}</div>
+    ${sec('✦','Learnings','What worked, what did not',learnings,'Nothing recorded yet. Once the goal is done, write down what worked, what did not, and what we would do differently.','learnc')}
+    <div class="updh"><div class="lab2">Updates</div><div class="sub2">What is happening on the ground. Every centre manager can post.</div></div>
+    ${canPost(g)&&!g.draft?`<div class="post2"><textarea id="ptext" placeholder="Write an update for the team…" rows="2"></textarea><div class="att" id="patt"></div>
+        <div class="row"><label class="btn" style="height:34px">📎 Add photos or files<input type="file" id="pfile" multiple hidden></label><span class="msg" id="pmsg"></span><span class="sp"></span><button class="btn pri" type="button" id="post" style="height:34px">Post update</button></div></div>`:''}
+    <div>${feed||'<div class="sys2" style="padding-left:0">No updates yet.</div>'}</div>
+    <div class="quiet"><span>Implemented at</span>${impl}</div></div>`;
+  FILES=[];
+}
+/* Files: photos are shrunk to 1600px before upload */
+function readFile(f){return new Promise((res,rej)=>{
+  const r=new FileReader();r.onerror=()=>rej(new Error('Couldn\'t read '+f.name));
+  if(/^image\/(jpeg|png|webp)$/.test(f.type)){r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res({name:f.name.replace(/\.\w+$/,'')+'.jpg',type:'image/jpeg',data:c.toDataURL('image/jpeg',.85)});};im.onerror=()=>res({name:f.name,type:f.type,data:r.result});im.src=r.result;};}
+  else r.onload=()=>res({name:f.name,type:f.type||'application/octet-stream',data:r.result});
+  r.readAsDataURL(f);});}
+document.getElementById('det').addEventListener('change',async e=>{
+  const x=e.target;
+  if(x.id==='pfile'){for(const f of x.files){if(f.size>8*1024*1024){document.getElementById('pmsg').textContent=f.name+' is over 8 MB.';continue;}if(FILES.length<6)FILES.push(f);}x.value='';
+    document.getElementById('patt').innerHTML=FILES.map((f,i)=>`<span class="chip">${esc(f.name)}<button type="button" data-rf="${i}">✕</button></span>`).join('');return;}
+});
+document.getElementById('det').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='closeDet'){SEL=null;render();return;}
+  if(b.dataset.impl){const[id,centre,on]=b.dataset.impl.split('|');b.disabled=true;try{await ArtiumAuth.call('goalStatus',{id,task:'',centre,s:on==='1'?'cmp':'tbp'});await load(true);}catch(err){alert('Couldn\'t save: '+err.message);b.disabled=false;}return;}
+  if(b.dataset.rf!=null){FILES.splice(+b.dataset.rf,1);document.getElementById('patt').innerHTML=FILES.map((f,i)=>`<span class="chip">${esc(f.name)}<button type="button" data-rf="${i}">✕</button></span>`).join('');return;}
+  if(b.id==='sendmail'){const g=G.find(x=>x.id===SEL),cs=Object.keys(g.centres||{});
+    const miss=!GoalForm.descText(g.mission)?'Write the mission first. It goes first in the email.':'';
+    if(miss){alert(miss);return;}
+    if(!confirm('Email the centre managers of '+cs.join(', ')+' about this goal now?'))return;
+    b.disabled=true;try{await ArtiumAuth.call('saveGoal',{goal:{...g,draft:false}});await load(true);}catch(err){alert('Couldn\'t send: '+err.message);b.disabled=false;}return;}
+  if(b.id==='edit'){const g=G.find(x=>x.id===SEL),i=INITS[g.init];GoalForm.open({goal:g,init:i?{id:g.init,n:i.n,path:i.path,dept:''}:null,staff:STAFF,onSaved:()=>load(true)});return;}
+  if(b.id==='post'){const text=document.getElementById('ptext').value.trim(),m=document.getElementById('pmsg');
+    if(!text&&!FILES.length){m.textContent='Write an update or add a file.';return;}
+    b.disabled=true;m.textContent=FILES.length?'Uploading…':'';
+    try{const files=await Promise.all(FILES.map(readFile));await ArtiumAuth.call('goalUpdate',{id:SEL,text,files});await load(true);}
+    catch(err){m.textContent='Couldn\'t post: '+err.message;b.disabled=false;}}
+});
+document.getElementById('t').addEventListener('click',e=>{const r=e.target.closest('[data-g]');if(!r)return;SEL=SEL===r.dataset.g?null:r.dataset.g;render();if(SEL)setTimeout(()=>document.getElementById('det').scrollIntoView({behavior:'smooth',block:'start'}),50);});
+document.getElementById('view').onclick=e=>{const b=e.target.closest('button');if(b){VIEW=b.dataset.v;saveView();render();}};
+document.getElementById('groupby').onclick=e=>{const b=e.target.closest('button');if(b){GROUP=b.dataset.g;saveView();render();}};
+/* ── Filters: tags, centre and POC; pick any number of each. Empty = everything. ── */
+const CHEV='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
+function fdefs(){
+  const pocs=new Map();G.forEach(g=>Object.values(g.centres||{}).forEach(C=>(C.owners||[]).forEach(o=>{if(o.email&&!pocs.has(o.email))pocs.set(o.email,o.name||o.email);})));
+  let isT=false;try{isT=KIND==='tasks';}catch(e){}
+  if(isT)TASKS.forEach(t=>tOwners(t).forEach(o=>{if(o.email&&!pocs.has(o.email))pocs.set(o.email,o.name||o.email);}));
+  const n=(f)=>v=>G.filter(f(v)).length,nt=f=>v=>TASKS.filter(f(v)).length;
+  if(isT)return[{id:'tag',label:'Tags',all:'All tags',sel:TAGF,set:v=>TAGF=v,opts:TAGS.map(t=>[t,t,nt(t=>x=>(x.tags||[]).includes(t))(t)])},
+    {id:'centre',label:'Centre',all:'All centres',sel:CSEL,set:v=>CSEL=v,opts:CENTRES.map(c=>[c,c,nt(c=>x=>String(x.centre||'').split(', ').includes(c))(c)])},
+    {id:'poc',label:'POC',all:'Everyone',sel:PSEL,set:v=>PSEL=v,opts:[...pocs].sort((a,b)=>a[1].localeCompare(b[1])).map(([e,nm])=>[e,nm,nt(e=>x=>tOwners(x).some(o=>o.email===e))(e)])}];
+  return[{id:'tag',label:'Tags',all:'All tags',sel:TAGF,set:v=>TAGF=v,opts:TAGS.map(t=>[t,t,n(t=>g=>(g.tags||[]).includes(t))(t)])},
+    {id:'centre',label:'Centre',all:'All centres',sel:CSEL,set:v=>CSEL=v,opts:CENTRES.map(c=>[c,c,n(c=>g=>!!(g.centres||{})[c])(c)])}];}
+function renderFilters(){
+  const F=fdefs();
+  document.getElementById('fsel').innerHTML=F.map(f=>{const names=f.sel.map(v=>(f.opts.find(o=>o[0]===v)||[v,v])[1]);
+    const txt=!f.sel.length?f.all:f.sel.length<=2?names.join(', '):f.sel.length+' selected';
+    return`<div class="ms${f.sel.length?' set':''}" data-f="${f.id}"><label>${f.label}</label><button type="button" aria-haspopup="true" aria-expanded="${OPEN_F===f.id}"><span>${esc(txt)}</span>${CHEV}</button>
+      ${OPEN_F===f.id?`<div class="pop">${f.opts.length?f.opts.map(([v,l,c])=>`<label><input type="checkbox" value="${esc(v)}"${f.sel.includes(v)?' checked':''}>${esc(l)}<span class="n">${c}</span></label>`).join(''):'<label style="color:var(--faint)">Nothing to choose</label>'}
+        <div class="pf"><button type="button" data-all>Select all</button><button type="button" data-none>Clear</button></div></div>`:''}</div>`;}).join('');
+  const k=F.filter(f=>f.sel.length).length,bd=document.getElementById('f-badge');
+  bd.textContent=k?k+' active':'All optional';bd.classList.toggle('on',!!k);
+  document.getElementById('fclr').disabled=!k;
+}
+const fixSel=()=>{if(SEL){const g=G.find(x=>x.id===SEL);if(!g||!csOf(g).length)SEL=null;}};
+document.getElementById('fhead').onclick=()=>{document.getElementById('fbox').classList.toggle('closed');};
+document.getElementById('fbox').addEventListener('click',e=>{
+  if(e.target.id==='fclr'){TAGF=[];CSEL=[];PSEL=[];OPEN_F=null;render();return;}
+  const ms=e.target.closest('.ms');if(!ms)return;const f=fdefs().find(x=>x.id===ms.dataset.f);
+  if(e.target.closest('.ms>button')){OPEN_F=OPEN_F===f.id?null:f.id;render();return;}
+  if(e.target.closest('[data-all]')){f.set(f.opts.map(o=>o[0]));fixSel();render();return;}
+  if(e.target.closest('[data-none]')){f.set([]);render();return;}
+});
+document.getElementById('fbox').addEventListener('change',e=>{const ms=e.target.closest('.ms');if(!ms)return;fdefs().find(x=>x.id===ms.dataset.f).set([...ms.querySelectorAll('input:checked')].map(i=>i.value));fixSel();render();});
+document.addEventListener('click',e=>{if(OPEN_F&&!e.target.closest('.ms')){OPEN_F=null;render();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&OPEN_F){OPEN_F=null;render();}});
+// A goal that doesn't come from a Desired state line
+document.getElementById('newgoal').onclick=()=>GoalForm.open({staff:STAFF,lineCentres:CSEL.length?CSEL.slice():null,onSaved:j=>{load(true).then(()=>j&&j.id&&openGoal(j.id));}});
+document.getElementById('mode').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;render();}};
+document.getElementById('basis').onclick=e=>{const b=e.target.closest('button');if(b){basis=b.dataset.b;render();}};
+document.getElementById('prev').onclick=()=>{viewM--;if(viewM<0){viewM=11;viewY--;}render();};
+document.getElementById('next').onclick=()=>{viewM++;if(viewM>11){viewM=0;viewY++;}render();};
+['from','to'].forEach(id=>document.getElementById(id).onchange=e=>{const d=fromIso(e.target.value);if(!d)return;if(id==='from')rFrom=d;else rTo=d;if(rFrom&&rTo&&rFrom>rTo)[rFrom,rTo]=[rTo,rFrom];render();});
+// Open a goal (from the Offline Centres page, the bell, or an email link)
+window.openGoal=id=>{const g=G.find(x=>x.id===id);if(g&&!csOf(g).length)CSEL=[];if(g&&PSEL.length&&!ownerOf(g))PSEL=[];if(g&&TAGF.length&&!(g.tags||[]).some(t=>TAGF.includes(t)))TAGF=[];if(!g){try{sessionStorage.setItem('artium_open_goal',id);}catch(e){}return;}
+  SEL=id;const P=period(),c=completed(g);if(!(created(g)<=P.b&&(!c||c>=P.a))){basis='active';mode='month';const d=c||TODAY;viewY=d.getFullYear();viewM=d.getMonth();}render();setTimeout(()=>document.getElementById('det').scrollIntoView({behavior:'smooth',block:'start'}),80);};
+async function load(keep){
+  try{
+    const j=await ArtiumAuth.call('goals',{});
+    G=j.goals||[];TASKS=j.tasks||[];ACT=j.activity||[];INITS=j.inits||{};STAFF=j.staff||[];CAN=!!j.canEdit;ME=j.me||'';CENTRES=j.centres||CENTRES;
+    const t=new Date();document.getElementById('updated').textContent='Updated '+t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});document.getElementById('dot').className='dot';
+    render();
+    if(!keep){let id=null;try{id=sessionStorage.getItem('artium_open_goal');sessionStorage.removeItem('artium_open_goal');}catch(e){}
+      try{const m=window.top.location.hash.match(/[&?]g=(\w+)/);if(m)id=m[1];}catch(e){}
+      if(id)openGoal(id);
+      try{const m=window.top.location.hash.match(/[&?]t=(\w+)/);if(m)openTask(m[1]);}catch(e){}}
+  }catch(err){document.getElementById('updated').textContent='Error — '+err.message;document.getElementById('dot').className='dot error';document.getElementById('t').innerHTML='<tbody><tr><td class="empty">Couldn\'t load the goals.</td></tr></tbody>';}
+}
+
+/* ── Tasks: short-term, one-time work with one owner. Made here or from a teacher's request on Teacher Experience. ── */
+let TASKS=[],KIND='goals',TSEL=null,tbusy=false;
+try{KIND=localStorage.getItem('artium_goals_kind')==='tasks'?'tasks':'goals';}catch(e){}
+const TST={tbp:'To be picked',inp:'In progress',cmp:'Completed'};
+const renderGoals=render;
+render=function(){
+  document.querySelectorAll('#kind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===KIND));
+  const open=TASKS.filter(t=>t.status!=='cmp').length;
+  document.getElementById('tcount').textContent=open?open+' open':'Short-term, one-time';
+  const tasks=KIND==='tasks';
+  ['.bar','#chips','.vbar','#t'].forEach(q=>document.querySelector(q).hidden=tasks);
+  document.getElementById('tasksv').hidden=!tasks;
+  renderGoals();
+  if(tasks){document.getElementById('det').hidden=true;document.getElementById('newgoal').lastChild.textContent='New task';
+    document.getElementById('subtitle').textContent='Short-term, one-time tasks, with their owners';renderTasks();}
+  else document.getElementById('newgoal').lastChild.textContent='New goal';
+};
+const tDue=t=>t.due?fromIso(t.due):null;
+function tGroup(t){if(t.status==='cmp')return'cmp';const d=tDue(t);if(d&&d<TODAY)return'late';return t.status;}
+function renderTasks(){
+  const list=TASKS.filter(t=>!CSEL.length||String(t.centre||'').split(', ').some(c=>CSEL.includes(c))).filter(t=>!PSEL.length||tOwners(t).some(o=>PSEL.includes(o.email))).filter(t=>!TAGF.length||(t.tags||[]).some(x=>TAGF.includes(x)))
+    .sort((a,b)=>(tDue(a)||9e15)-(tDue(b)||9e15));
+  const cnt=k=>list.filter(t=>tGroup(t)===k).length;
+  document.getElementById('chips').hidden=false;
+  document.getElementById('chips').innerHTML=[['Open tasks',list.filter(t=>t.status!=='cmp').length],['Past due',cnt('late')],['To be picked',list.filter(t=>t.status==='tbp').length],['In progress',list.filter(t=>t.status==='inp').length],['Yet to send',list.filter(t=>t.draft).length],['Completed',cnt('cmp')]]
+    .map(([l,v])=>`<div class="k"><small>${l}</small><b>${v}</b></div>`).join('');
+  const el=document.getElementById('tasksv');
+  const sw=`<div class="vbar" style="margin:0 0 12px"><div class="vgrp"><span class="vl">View</span><div class="seg" id="tview"><button type="button" data-tv="list" aria-pressed="${TVIEW==='list'}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-2px;margin-right:5px"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>List</button><button type="button" data-tv="board" aria-pressed="${TVIEW==='board'}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-2px;margin-right:5px"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Board</button></div></div><div class="vgrp"><span class="vl">Group by</span><div class="seg" id="tgroup"><button type="button" data-tg="status" aria-pressed="${TGROUP==='status'}" title="${TVIEW==='board'?'The board\'s columns are the statuses':''}">Status</button><button type="button" data-tg="tag" aria-pressed="${TGROUP==='tag'}">Tag</button><button type="button" data-tg="none" aria-pressed="${TGROUP==='none'}">None</button></div></div></div>`;
+  if(!list.length){el.innerHTML=sw+`<div class="card empty">No tasks yet.${CAN?' Use <b>New task</b>, or make one from a teacher\'s request on the Teacher Experience page.':''}</div>`;return;}
+  const G2=[['late','Past due','#B42318'],['inp','In progress','#DD30B1'],['tbp','To be picked','#B7B0CC'],['cmp','Completed','#1F7A4D']];
+  if(TVIEW==='board'){
+    if(TGROUP!=='tag'){el.innerHTML=sw+boardHtml([['',list]]);return;}
+    el.innerHTML=sw+boardHtml(TAGS.map(x=>[x,list.filter(t=>(t.tags||[]).includes(x))]).concat([['No tag',list.filter(t=>!(t.tags||[]).length)]]).filter(l=>l[1].length));return;}
+  el.innerHTML=sw+`<div class="card" style="overflow:hidden"><div class="tk-row tk-cols"><span>Task</span><span>Owner</span><span>Due</span><span>Status</span><span>Sent</span><span></span></div>${TGROUP==='none'?list.map(taskRow).join(''):(TGROUP==='tag'?TAGS.map(x=>[x,x,'#7a7196']).concat([['','No tag','#B3AFBB']]):G2).map(([k,l,c])=>{const xs=TGROUP==='tag'?list.filter(t=>k?(t.tags||[]).includes(k):!(t.tags||[]).length):list.filter(t=>tGroup(t)===k);if(!xs.length)return'';
+    return`<div class="tk-h"><i style="background:${c}"></i>${l} · ${xs.length}</div>`+xs.map(taskRow).join('');}).join('')}</div>`;
+}
+const tOwners=t=>t.owners&&t.owners.length?t.owners:t.owner?[t.owner]:[];
+/* Subtasks: a chip with how many are done; it opens the checklist (owners and editors tick them) */
+let SOPEN=new Set();
+const sst=x=>x.s||(x.done?'cmp':'tbp');
+const tUpd=t=>ACT.filter(a=>a.goal===t.id&&a.kind==='update');
+function updChip(t){const n=tUpd(t).length;if(!n&&!canT(t))return'';
+  return`<button type="button" class="sbt upc" data-tview="${t.id}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>${n?n+' update'+(n===1?'':'s'):'Add an update'}</button>`;}
+function subsHtml(t){const xs=t.subs||[];if(!xs.length)return'';const d=xs.filter(x=>sst(x)==='cmp').length,on=SOPEN.has(t.id),can=canT(t);
+  const own=x=>{if(!x.owner)return'';const o=STAFF.find(p=>p.email===x.owner),n=o?o.name:x.owner;return`<span class="so" title="${esc(n)}"><i style="background:${avc(x.owner)}">${phImg(x.owner)||esc(initials(n))}</i>${esc(String(n).split(' ')[0])}</span>`;};
+  const li=x=>{const dd=x.due?fromIso(x.due):null,late=dd&&dd<TODAY&&sst(x)!=='cmp',k=sst(x);
+    return`<li class="${k==='cmp'?'dn':''}"><span class="bsi" title="${TST[k]}">${SICON[k]}${can?`<select data-sub="${t.id}|${x.id}" aria-label="Status of this subtask">${Object.keys(TST).map(s=>`<option value="${s}"${s===k?' selected':''}>${TST[s]}</option>`).join('')}</select>`:''}</span><span>${esc(x.title)}</span>${own(x)}${x.due?`<small class="${late?'bad':''}">${k==='cmp'?'':late?'Past due · ':'By '}${fmtD(dd)}</small>`:''}</li>`;};
+  const gs=[''].concat(t.secs||[]).map(sc=>({sc,it:xs.filter(x=>(x.sec||'')===sc)})).filter(g=>g.it.length);
+  return`<button type="button" class="sbt${on?' on':''}" data-sopen="${t.id}"><span class="sbar"><i style="width:${Math.round(d/xs.length*100)}%"></i></span>${d} of ${xs.length} subtasks${ICHEV}</button>`
+    +(on?`<ul class="sbl">${gs.map(g=>{const gd=g.it.filter(x=>sst(x)==='cmp').length;
+      return(g.sc?`<li class="sgh"><b>${esc(g.sc)}</b><span class="sg-bar"><i style="width:${Math.round(gd/g.it.length*100)}%"></i></span><small>${gd} of ${g.it.length} done</small></li>`:'')+g.it.map(li).join('');}).join('')}</ul>`:'');}
+// The Slack message sent with the email: to whom it went, and who wasn't found on Slack
+function slackNote(t){const s=t.slack;if(!s)return'';const nm=e=>{const o=tOwners(t).find(x=>x.email===e);return o?(o.name||e).split(' ')[0]:e;};
+  if(s.missing&&s.missing.length)return`<span class="sl warn" title="${esc(s.error||'')}">Slack: not sent to ${esc(s.missing.map(nm).join(', '))}</span>`;
+  return s.sent&&s.sent.length?`<span class="sl">Slack message sent</span>`:'';}
+const canT=t=>CAN||tOwners(t).some(o=>o.email===ME);
+const emailLabel=t=>{const o=tOwners(t);return o.length===1?'Send to '+(o[0].name||'').split(' ')[0]:'Send to '+o.length+' owners';};
+function dueText(t){const d=tDue(t),late=d&&d<TODAY&&t.status!=='cmp',left=d?days(TODAY,d):0;
+  return[t.status==='cmp'?(t.completed?'Done '+fmtD(day(new Date(t.completed))):'Done'):d?(late?(-left)+' day'+(-left===1?'':'s')+' past due':'Due '+fmtD(d)+(left===0?' · today':left===1?' · tomorrow':left<=7?' · in '+left+' days':'')):'No due date',late];}
+/* Board: a column for each status; drag a card to another column, or use its status menu */
+let TGROUP=(()=>{try{return localStorage.getItem('artium_tasks_group')||'status';}catch(e){return'status';}})();
+let TVIEW=(()=>{try{return localStorage.getItem('artium_tasks_view')||'list';}catch(e){return'list';}})();
+// Tag colours (the same as Key Updates and Teacher Experience), and a colour per person for the avatars
+const TAGC={'Academics':['#8A4A1F','#F8EEE6'],'Learner Experience':['#4101f7','#F2ECF8'],'Finance':['#1F4E79','#E6EEF6'],'Hiring':['#3E4C9A','#E9EBF7'],'Marketing':['#A0306E','#F8E8F1'],
+  'Operations':['#3D5A6C','#E7EEF2'],'People Management':['#2F6F8F','#E3F0F5'],'Product / Tech':['#2557C7','#E7EEFB'],'Social Media':['#8E3FB5','#F3E9F9'],'Design & Content':['#4A5568','#ECEEF1'],'Teacher Experience':['#9C4A5E','#F7E9ED']};
+const AVC=['#6B4E9B','#2F6F8F','#9C4A5E','#3E4C9A','#8A4A1F','#3D5A6C','#A0306E','#2557C7'];
+const avc=e=>{let h=0;for(const ch of String(e))h=(h*31+ch.charCodeAt(0))>>>0;return AVC[h%AVC.length];};
+const initials=n=>String(n).split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+const ICAL='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
+const IMAIL='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6 8.5-6"/></svg>';
+const IEDIT='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+const IUPD='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h7M12 8.5v7"/></svg>';
+const IPLUS='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+const ICHEV='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const SICON={tbp:'<svg width="15" height="15" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="#9A96A3" stroke-width="1.6" stroke-dasharray="2.6 2.1"/></svg>',
+  inp:'<svg width="15" height="15" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="#C98A1B" stroke-width="1.6"/><path d="M8 4.2a3.8 3.8 0 0 1 0 7.6z" fill="#C98A1B"/></svg>',
+  cmp:'<svg width="15" height="15" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#1F7A4D"/><path d="M5 8.2l2 2 4-4.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+const BCOLS=[['tbp','To be picked'],['inp','In progress'],['cmp','Completed']];
+function cardHtml(t){const [due,late]=dueText(t),os=tOwners(t),can=canT(t),k=t.status;
+  return`<article class="bc${k==='cmp'?' done':''}${TSEL===t.id?' hl':''}" id="task-${t.id}" data-card="${t.id}"${can?' draggable="true"':''}>
+    <div class="bct"><span class="bsi" title="${TST[k]}">${SICON[k]}${can?`<select data-tst="${t.id}" aria-label="Status">${Object.keys(TST).map(s=>`<option value="${s}"${s===k?' selected':''}>${TST[s]}</option>`).join('')}</select>`:''}</span><h4 class="tt" data-tview="${t.id}">${esc(t.title)}</h4></div>
+    ${t.desc&&t.desc!==t.title?`<p class="bd">${esc(t.desc)}</p>`:''}
+    <div class="bp">${(t.tags||[]).map(x=>`<span class="pill" style="--tc:${(TAGC[x]||['#9A96A3'])[0]}"><i></i>${esc(x)}</span>`).join('')}${t.draft?`<span class="pill mail" title="Not sent to the owners yet">${IMAIL.replace(/14/g,'12')}Yet to send</span>`:''}${t.source&&t.source.kind==='texp'?`<a class="pill src" href="#" data-tsrc="1">↳ Teacher conversation</a>`:''}</div>
+    ${t.psTitle?`<div>${psChip(t)}</div>`:''}${subsHtml(t)}${updChip(t)?`<div>${updChip(t)}</div>`:''}
+    <div class="bf"><span class="bdue${late?' bad':''}">${ICAL.replace(/13/g,'12')}${esc(due.replace(/^Due /,''))}</span>${lfCount(t)?`<span class="bctr">${lfCount(t).slice(3)}</span>`:''}${t.centre?`<span class="bctr">· ${esc(t.centre)}</span>`:''}
+      <span class="bav" title="${esc(os.map(o=>o.name||o.email).join(', '))}">${os.slice(0,3).map(o=>`<i style="background:${avc(o.email)}">${phImg(o.email)||esc(initials(o.name||o.email))}</i>`).join('')}${os.length>3?`<i class="more">+${os.length-3}</i>`:''}</span></div>
+    ${can?`<div class="bx">${!t.draft?`<button class="bib" data-tquick="${t.id}" title="Write an update">${IUPD}</button>`:''}${CAN&&t.draft?`<button class="bib" data-temail="${t.id}" title="${esc(emailLabel(t))}">${IMAIL}</button>`:''}${CAN?`<button class="bib" data-tedit="${t.id}" title="Edit">${IEDIT}</button>`:''}</div>`:''}
+  </article>`;}
+// lanes: [[name, tasks]]; a name of '' means no lanes
+function boardHtml(lanes){
+  const all=lanes.flatMap(l=>l[1]),uniq=new Set(all.map(t=>t.id));
+  const head=`<div class="bhead">${BCOLS.map(([k,l])=>{const n=[...uniq].filter(id=>TASKS.find(t=>t.id===id).status===k).length;
+    return`<div class="bh">${SICON[k]}<b>${l}</b><span>${n}</span>${k==='tbp'&&CAN?`<button class="bplus" data-badd title="New task">${IPLUS}</button>`:''}</div>`;}).join('')}</div>`;
+  const row=(xs,lane)=>`<div class="lrow">${BCOLS.map(([k])=>{const ys=xs.filter(t=>t.status===k).sort((a,b)=>(tDue(a)||9e15)-(tDue(b)||9e15));
+    return`<div class="bcol" data-col="${k}">${ys.map(cardHtml).join('')||(lane?'':`<div class="bempty">${k==='tbp'?'Nothing waiting.':k==='inp'?'Nothing in progress.':'Nothing completed yet.'}</div>`)}${k==='tbp'&&CAN&&!lane?`<button class="badd" data-badd>${IPLUS}New task</button>`:''}</div>`;}).join('')}</div>`;
+  return`<div class="board">${head}${lanes.map(([n,xs])=>n?`<div class="lane2"><button class="lh" type="button" data-lane>${ICHEV}<i style="background:${(TAGC[n]||['#B3AFBB'])[0]}"></i>${esc(n)}<span>${xs.length}</span></button>${row(xs,true)}</div>`:row(xs,false)).join('')}</div>`;
+}
+function taskRow(t){
+  const d=tDue(t),can=canT(t),late=d&&d<TODAY&&t.status!=='cmp';
+  const left=d?days(TODAY,d):0;
+  const due=t.status==='cmp'?(t.completed?'Done '+fmtD(day(new Date(t.completed))):'Done'):d?(late?(-left)+' day'+(-left===1?'':'s')+' past due':'Due '+fmtD(d)+(left===0?' · today':left===1?' · tomorrow':left<=7?' · in '+left+' days':'')):'No due date';
+  const src=t.source&&t.source.kind==='texp'?`<a class="src" href="#" data-tsrc="1">From a teacher's request ›</a>`:'';
+  // the status can be changed straight from the list, whether or not the task has been emailed
+  const st=can?`<select class="gl ${t.status}" data-tst="${t.id}" aria-label="Status">${Object.keys(TST).map(k=>`<option value="${k}"${k===t.status?' selected':''}>${TST[k]}</option>`).join('')}</select>`:`<span class="gl ${t.status}"><i></i>${TST[t.status]}</span>`;
+  return`<div class="tk-row${TSEL===t.id?' hl':''}" id="task-${t.id}"><div><b class="tt" data-tview="${t.id}">${esc(t.title)}</b>${(t.tags||[]).length?`<div class="gt-m" style="margin-top:4px">${tagChips(t)}</div>`:''}${t.desc&&t.desc!==t.title?`<div class="ds">${esc(t.desc)}</div>`:''}${src}${t.psTitle?`<div style="margin-top:6px">${psChip(t)}</div>`:''}<div>${subsHtml(t).replace(/<ul class="sbl">[\s\S]*<\/ul>$/,'')}${updChip(t)}</div>${(subsHtml(t).match(/<ul class="sbl">[\s\S]*<\/ul>$/)||[''])[0]}</div>
+    <div class="who wav">${mav(tOwners(t))}<div style="min-width:0">${esc(tOwners(t).map(o=>o.name||o.email).join(', '))}<small>${esc(t.centre||'')}</small></div></div><div class="who" style="color:${late?'var(--bad)':'inherit'}">${due}</div><div>${st}</div>
+    <div style="display:flex;gap:8px;align-items:center">${t.draft?(CAN?`<button class="btn" style="height:32px" data-temail="${t.id}">${esc(emailLabel(t))}</button>`:'')+`<span class="gl draft"><i></i>Yet to send</span>`
+      :`<span class="em">Sent${t.emailedAt?' '+fmtD(day(new Date(t.emailedAt))):''}${slackNote(t)}</span>`}</div>
+    <div style="display:flex;justify-content:flex-end">${CAN?`<button class="btn" style="height:32px" data-tedit="${t.id}">Edit</button>`:''}</div></div>`;
+}
+// a profile photo was added or changed: redraw the owner pictures
+window.addEventListener('artium-photos',()=>{try{render();}catch(e){}});
+document.getElementById('kind').onclick=e=>{const b=e.target.closest('button');if(!b)return;KIND=b.dataset.k;try{localStorage.setItem('artium_goals_kind',KIND);}catch(err){}SEL=null;render();};
+document.getElementById('tasksv').addEventListener('click',async e=>{
+  const m=e.target.closest('[data-temail]');if(m){if(!confirm('Send this task now, by email and on Slack? You\'ll be copied on the email.'))return;await tcall('emailTask',{id:m.dataset.temail});return;}
+  const ed=e.target.closest('[data-tedit]');if(ed){taskWin(TASKS.find(t=>t.id===ed.dataset.tedit));return;}
+  const s=e.target.closest('[data-tsrc]');if(s){e.preventDefault();try{window.top.location.hash='texp';}catch(err){}}
+});
+document.getElementById('tasksv').addEventListener('click',e=>{const g=e.target.closest('[data-tg]');if(g){TGROUP=g.dataset.tg;try{localStorage.setItem('artium_tasks_group',TGROUP);}catch(err){}render();return;}
+  const b=e.target.closest('[data-tv]');if(!b)return;TVIEW=b.dataset.tv;try{localStorage.setItem('artium_tasks_view',TVIEW);}catch(err){}render();},true);
+let DRAG=null;
+document.getElementById('tasksv').addEventListener('dragstart',e=>{const c=e.target.closest('[data-card]');if(!c)return;DRAG=c.dataset.card;c.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',DRAG);}catch(err){}});
+document.getElementById('tasksv').addEventListener('dragend',e=>{const c=e.target.closest('[data-card]');if(c)c.classList.remove('drag');document.querySelectorAll('.bcol.over').forEach(x=>x.classList.remove('over'));});
+document.getElementById('tasksv').addEventListener('dragover',e=>{const col=e.target.closest('[data-col]');if(!col||!DRAG)return;e.preventDefault();document.querySelectorAll('.bcol.over').forEach(x=>{if(x!==col)x.classList.remove('over');});col.classList.add('over');});
+document.getElementById('tasksv').addEventListener('drop',e=>{const col=e.target.closest('[data-col]');if(!col||!DRAG)return;e.preventDefault();const t=TASKS.find(x=>x.id===DRAG);DRAG=null;col.classList.remove('over');
+  if(t&&t.status!==col.dataset.col){t.status=col.dataset.col;render();tcall('taskStatus',{id:t.id,s:col.dataset.col});}});
+document.getElementById('tasksv').addEventListener('click',e=>{if(e.target.closest('[data-badd]')){taskWin(null);return;}const l=e.target.closest('[data-lane]');if(l)l.parentNode.classList.toggle('shut');});
+document.getElementById('tasksv').addEventListener('change',e=>{const s=e.target.closest('[data-tst]');if(s)tcall('taskStatus',{id:s.dataset.tst,s:s.value});
+  const b=e.target.closest('[data-sub]');if(b){const [id,sub]=b.dataset.sub.split('|'),t=TASKS.find(x=>x.id===id),x=t&&(t.subs||[]).find(y=>y.id===sub);if(x){x.s=b.value;x.done=b.value==='cmp';render();}tcall('taskSub',{id,sub,s:b.value});}});
+document.getElementById('tasksv').addEventListener('click',e=>{const q=e.target.closest('[data-tquick]');if(q){e.stopPropagation();quickUpd(q.dataset.tquick);return;}const v=e.target.closest('[data-tview]');if(v){e.stopPropagation();taskView(v.dataset.tview);return;}const o=e.target.closest('[data-sopen]');if(!o)return;e.stopPropagation();const id=o.dataset.sopen;if(SOPEN.has(id))SOPEN.delete(id);else SOPEN.add(id);render();},true);
+document.getElementById('newgoal').addEventListener('click',e=>{if(KIND!=='tasks')return;e.stopImmediatePropagation();taskWin(null);},true);
+async function tcall(action,body,msg){
+  document.getElementById('dot').className='dot loading';
+  try{const j=await ArtiumAuth.call(action,body);G=j.goals||G;TASKS=j.tasks||[];document.getElementById('dot').className='dot';render();return true;}
+  catch(err){if(msg)msg.textContent='Couldn\'t save: '+err.message+'.';else alert('Couldn\'t save: '+err.message+'.');document.getElementById('dot').className='dot';return false;}
+}
+let DFHTML='';
+function taskWin(t){
+  const staff=STAFF.filter(s=>s.email),w=document.getElementById('twin');
+  w.innerHTML=`<div class="tscrim"><div class="tdlg tedit" role="dialog" aria-label="Task"><div class="dh"><h2>${t?'Edit the task':'New task'}</h2><button class="x" data-x>×</button></div>
+    <div class="db"><div class="f"><label for="xt">Task</label><input class="in" id="xt" value="${esc(t?t.title:'')}" placeholder="What needs doing?"></div>
+      <div class="f"><label for="xd">Details</label><textarea class="in" id="xd" placeholder="Anything the owners need to know.">${esc(t?t.desc:'')}</textarea></div>
+      <div class="f"><label>Links and files</label><div class="lkf" id="xlf"></div></div>
+      <div class="f"><label>For</label><div class="opp" id="xo"></div></div>
+      <div class="f"><label>Tags</label><div class="ttags">${TAGS.map(x=>`<button type="button" class="ttag" data-ttag="${esc(x)}" aria-pressed="${!!(t&&(t.tags||[]).includes(x))}">${esc(x)}</button>`).join('')}</div></div>
+      <div class="f" style="max-width:240px"><label for="xdue">Due</label><input class="in" type="date" id="xdue" value="${t&&t.due?t.due:''}"></div>
+      <div class="f"><label>Subtasks</label><div class="subs" id="xs"></div></div></div>
+    <div class="df"><div class="dl" style="display:flex;align-items:center;gap:12px">${t?'<button class="btn dng" type="button" id="xdel">Delete task</button>':''}<span class="msg" id="xmsg" style="font-size:13px;color:var(--bad)"></span></div><div class="dr" style="display:flex;gap:8px"><button class="btn" data-x>Cancel</button>${t&&!t.draft?'':`<button class="btn" id="xnow">Save and send now</button>`}<button class="btn pri" id="xsave">${t&&!t.draft?'Save':'Save task — send later'}</button></div></div></div></div>`;
+  // owners: as many as needed, each removable
+  let OW=t?tOwners(t).map(o=>o.email):[];let VIA=new Set(t?tOwners(t).filter(o=>o.via).map(o=>o.email):[]);
+  const drawOw=()=>{w.querySelector('#xo').innerHTML=OW.map(e=>{const s=staff.find(x=>x.email===e)||{name:e};return`<span class="p">${esc(s.name)}${VIA.has(e)?' <em class="via">via a subtask</em>':''}<button type="button" data-rmo="${esc(e)}" aria-label="Remove">✕</button></span>`;}).join('')+
+    `<select id="xadd" aria-label="Add an owner"><option value="">+ ${OW.length?'Add another owner':'Choose an owner'}</option>${staff.filter(s=>!OW.includes(s.email)).map(s=>`<option value="${esc(s.email)}">${esc(s.name)} · ${esc(s.role)}${s.centre?', '+esc(s.centre):''}</option>`).join('')}</select>`;};
+  drawOw();
+  // links (a name and a web address) and files (kept ones, plus new ones uploaded when the task is saved)
+  let LK=t&&t.links?t.links.map(l=>({...l})):[],FK=t&&t.files?t.files.slice():[],FN=[];
+  const drawLf=()=>{w.querySelector('#xlf').innerHTML=LK.map((l,i)=>`<div class="lkr"><span class="ic">🔗</span><input class="in" data-lk="name" data-i="${i}" value="${esc(l.name)}" placeholder="Name, e.g. Progress note draft"><input class="in" data-lk="url" data-i="${i}" value="${esc(l.url)}" placeholder="https://…"><button type="button" data-rml="${i}" aria-label="Remove">✕</button></div>`).join('')
+    +FK.map((f,i)=>`<div class="lkr f1"><span class="ic">${f.image?'🖼':'📎'}</span><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a><button type="button" data-rmf="${i}" aria-label="Remove">✕</button></div>`).join('')
+    +FN.map((f,i)=>`<div class="lkr f1"><span class="ic">${/^image\//.test(f.type)?'🖼':'📎'}</span><span>${esc(f.name)} <em>· ${f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(f.size/1024))+' KB'}, uploads when you save</em></span><button type="button" data-rmn="${i}" aria-label="Remove">✕</button></div>`).join('')
+    +`<div class="lka"><button type="button" class="addsub" id="xaddl">${IPLUS} Add a link</button><label class="addsub">${IPLUS} Attach a photo or file<input type="file" id="xfile" multiple hidden></label></div>`;};
+  drawLf();
+  // subtasks: a title, an owner and a date each, grouped in sections; drag the handle to move one to another place or section
+  const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  let SECS=((t&&t.secs)||[]).map(n=>({k:uid('c'),name:n}));
+  ((t&&t.subs)||[]).forEach(x=>{if(x.sec&&!SECS.some(c=>c.name===x.sec))SECS.push({k:uid('c'),name:x.sec});});
+  let SB=t&&t.subs?t.subs.map(x=>({id:x.id,title:x.title,due:x.due||'',owner:x.owner||'',sk:(SECS.find(c=>c.name===x.sec)||{}).k||''})):[];
+  let SECDEL=null,DR=null;
+  const ownSel=x=>{const o=staff.find(p=>p.email===x.owner);
+    return`<label class="own">${x.owner?`<i style="background:${avc(x.owner)}">${phImg(x.owner)||esc(initials(o?o.name:x.owner))}</i>`:''}<select data-sf="owner" aria-label="Owner of this subtask"><option value="">Owner</option>${staff.map(p=>`<option value="${esc(p.email)}"${p.email===x.owner?' selected':''}>${esc(p.name)}</option>`).join('')}${x.owner&&!o?`<option value="${esc(x.owner)}" selected>${esc(x.owner)}</option>`:''}</select></label>`;};
+  const sRow=(x,i)=>`<div class="sr" data-si="${i}"><span class="dg" draggable="true" data-drag="${i}" title="Drag to move this subtask" aria-label="Drag to move this subtask">⋮⋮</span><input class="in" data-sf="title" value="${esc(x.title)}" placeholder="e.g. Call the vendor">${ownSel(x)}<input class="in" type="date" data-sf="due" value="${x.due}" aria-label="By"><button type="button" data-rms="${i}" aria-label="Remove">✕</button></div>`;
+  const grp=c=>{const sk=c?c.k:'',items=SB.map((x,i)=>[x,i]).filter(([x])=>(x.sk||'')===sk),nm=c?(c.name.trim()||'this section'):'';
+    const head=!c?(SECS.length?'<div class="sh"><span class="tag">No section</span></div>':''):SECDEL===c.k
+      ?`<div class="sh del"><span>Remove “${esc(c.name)}”?</span><button type="button" data-secdel="${c.k}|keep">Keep its subtasks</button><button type="button" data-secdel="${c.k}|drop">Delete them too</button><button type="button" data-secdel="${c.k}|no">Cancel</button></div>`
+      :`<div class="sh"><span class="tag">Section</span><input class="in" data-secname="${c.k}" value="${esc(c.name)}" placeholder="Section name, e.g. Hosting" aria-label="Section name"><span class="ct">${items.length} subtask${items.length===1?'':'s'}</span><button type="button" data-rsec="${c.k}" aria-label="Remove the section">✕</button></div>`;
+    return`<div class="${c?'sec':'plain'+(SECS.length?'':' solo')}" data-sk="${sk}">${head}${items.map(([x,i])=>sRow(x,i)).join('')}${!items.length&&c?'<div class="sempty">Drag a subtask here, or add one.</div>':''}<button type="button" class="addsub" data-addsub="${sk}">${IPLUS} Add a subtask${c?' to '+esc(nm):''}</button></div>`;};
+  const drawSb=()=>{w.querySelector('#xs').innerHTML=grp(null)+SECS.map(grp).join('')+`<div class="adds"><button type="button" class="addsub" id="xaddsec">${IPLUS} Add a section</button></div><div class="note">Anyone you choose as a subtask owner is added as an owner of the task as well.</div>`;};
+  drawSb();
+  const clearDrop=()=>w.querySelectorAll('.dro-t,.dro-b,.dro-in').forEach(r=>r.classList.remove('dro-t','dro-b','dro-in'));
+  w.ondragstart=e=>{const d=e.target.closest&&e.target.closest('[data-drag]');if(!d)return;DR=+d.dataset.drag;e.dataTransfer.effectAllowed='move';
+    try{e.dataTransfer.setData('text/plain','subtask');const r=d.closest('.sr');e.dataTransfer.setDragImage(r,20,16);setTimeout(()=>r.classList.add('dragging'),0);}catch(x){}};
+  w.ondragend=()=>{DR=null;clearDrop();w.querySelectorAll('.dragging').forEach(r=>r.classList.remove('dragging'));};
+  w.ondragover=e=>{if(DR===null)return;const box=e.target.closest('[data-sk]');if(!box)return;e.preventDefault();clearDrop();
+    const row=e.target.closest('.sr');if(row){if(+row.dataset.si!==DR){const r=row.getBoundingClientRect();row.classList.add(e.clientY<r.top+r.height/2?'dro-t':'dro-b');}}else box.classList.add('dro-in');};
+  w.ondrop=e=>{if(DR===null)return;const box=e.target.closest('[data-sk]');if(!box)return;e.preventDefault();clearDrop();
+    const row=e.target.closest('.sr');if(row&&+row.dataset.si===DR){DR=null;drawSb();return;}
+    const mv=SB[DR],sk=box.dataset.sk;let before=null,after=false;
+    if(row){const r=row.getBoundingClientRect();after=e.clientY>=r.top+r.height/2;before=SB[+row.dataset.si];}
+    SB.splice(DR,1);mv.sk=sk;
+    if(before){const j=SB.indexOf(before);SB.splice(after?j+1:j,0,mv);}
+    else{const last=SB.map((x,i)=>[x,i]).filter(([x])=>(x.sk||'')===sk).pop();SB.splice(last?last[1]+1:SB.length,0,mv);}
+    DR=null;drawSb();};
+  w.oninput=e=>{const sc=e.target.dataset.secname;if(sc){const c=SECS.find(x=>x.k===sc);if(c)c.name=e.target.value;return;}
+    if(e.target.dataset.lk){LK[+e.target.dataset.i][e.target.dataset.lk]=e.target.value;return;}
+    const r=e.target.closest('[data-si]');if(r&&e.target.dataset.sf)SB[+r.dataset.si][e.target.dataset.sf]=e.target.value;};
+  w.onchange=e=>{if(e.target.id==='xfile'){const m=w.querySelector('#xmsg');for(const f of e.target.files){if(f.size>8*1024*1024){m.textContent=f.name+' is over 8 MB.';continue;}if(FK.length+FN.length<12)FN.push(f);}e.target.value='';drawLf();return;}
+    if(e.target.id==='xadd'&&e.target.value){OW.push(e.target.value);VIA.delete(e.target.value);drawOw();return;}
+    if(e.target.dataset.sf==='owner'){const r=e.target.closest('[data-si]'),x=SB[+r.dataset.si];x.owner=e.target.value;
+      if(x.owner&&!OW.includes(x.owner)){OW.push(x.owner);VIA.add(x.owner);drawOw();}drawSb();}};
+  w.onclick=async e=>{
+    if(e.target.closest('[data-x]')){if(!tbusy)w.innerHTML='';return;}
+    const rm=e.target.closest('[data-rmo]');if(rm){const em=rm.dataset.rmo;if(SB.some(x=>x.owner===em)){w.querySelector('#xmsg').textContent='They own a subtask. Change that subtask\'s owner first.';return;}OW=OW.filter(x=>x!==em);VIA.delete(em);drawOw();return;}
+    if(e.target.closest('#xaddl')){LK.push({name:'',url:''});drawLf();const ins=w.querySelectorAll('[data-lk=name]');if(ins.length)ins[ins.length-1].focus();return;}
+    const rml=e.target.closest('[data-rml]');if(rml){LK.splice(+rml.dataset.rml,1);drawLf();return;}
+    const rmf=e.target.closest('[data-rmf]');if(rmf){FK.splice(+rmf.dataset.rmf,1);drawLf();return;}
+    const rmn=e.target.closest('[data-rmn]');if(rmn){FN.splice(+rmn.dataset.rmn,1);drawLf();return;}
+    const as=e.target.closest('[data-addsub]');if(as){const sk=as.dataset.addsub;SB.push({id:uid('s'),title:'',due:'',owner:'',sk});drawSb();const ins=w.querySelectorAll('[data-sk="'+sk+'"] [data-sf=title]');if(ins.length)ins[ins.length-1].focus();return;}
+    if(e.target.closest('#xaddsec')){SECS.push({k:uid('c'),name:''});drawSb();const ins=w.querySelectorAll('[data-secname]');if(ins.length)ins[ins.length-1].focus();return;}
+    const rsec=e.target.closest('[data-rsec]');if(rsec){const k=rsec.dataset.rsec;if(SB.some(x=>x.sk===k)){SECDEL=k;}else SECS=SECS.filter(c=>c.k!==k);drawSb();return;}
+    const sd=e.target.closest('[data-secdel]');if(sd){const [k,act]=sd.dataset.secdel.split('|');SECDEL=null;
+      if(act==='keep'){SB.forEach(x=>{if(x.sk===k)x.sk='';});SECS=SECS.filter(c=>c.k!==k);}else if(act==='drop'){SB=SB.filter(x=>x.sk!==k);SECS=SECS.filter(c=>c.k!==k);}drawSb();return;}
+    const rs=e.target.closest('[data-rms]');if(rs){SB.splice(+rs.dataset.rms,1);drawSb();return;}
+    const tb=e.target.closest('[data-ttag]');if(tb){tb.setAttribute('aria-pressed',tb.getAttribute('aria-pressed')!=='true');return;}
+    if(e.target.id==='xdel'){   // ask first: this removes the task, its subtasks and its updates for good
+      const df=w.querySelector('.df');DFHTML=df.innerHTML;
+      df.innerHTML='<span class="dq">Delete this task for good? Its subtasks and updates go with it, and this cannot be undone.</span><div style="display:flex;gap:8px;align-items:center"><span class="msg" id="xmsg" style="font-size:13px;color:var(--bad)"></span><button class="btn" type="button" id="xdelno">Keep it</button><button class="btn dng sure" type="button" id="xdelyes">Yes, delete it</button></div>';return;}
+    if(e.target.id==='xdelno'){w.querySelector('.df').innerHTML=DFHTML;return;}
+    if(e.target.id==='xdelyes'){
+      tbusy=true;e.target.disabled=true;
+      const ok=await tcall('deleteTask',{id:t.id},w.querySelector('#xmsg'));
+      tbusy=false;if(ok){if(typeof TV!=='undefined'&&TV===t.id)TV=null;w.innerHTML='';}else e.target.disabled=false;return;}
+    if(e.target.id!=='xsave'&&e.target.id!=='xnow')return;
+    const msg=w.querySelector('#xmsg');
+    if(!w.querySelector('#xt').value.trim()){msg.textContent='Give the task a title.';return;}if(!OW.length){msg.textContent='Choose who the task is for.';return;}
+    if(SECS.some(c=>!c.name.trim())){msg.textContent='Give every section a name.';return;}
+    if(new Set(SECS.map(c=>c.name.trim().toLowerCase())).size<SECS.length){msg.textContent='Section names must be different.';return;}
+    if(LK.some(l=>l.url.trim()&&!/^https?:\/\/\S+$/i.test(l.url.trim()))){msg.textContent='Each link needs a full web address, starting with https://.';return;}
+    if(e.target.id==='xnow'&&!confirm('Send this task now, by email and on Slack? You\'ll be copied on the email.'))return;
+    tbusy=true;e.target.disabled=true;
+    let addFiles=[];if(FN.length){msg.style.color='var(--muted)';msg.textContent='Uploading '+FN.length+' file'+(FN.length>1?'s':'')+'…';try{addFiles=await Promise.all(FN.map(readFile));}catch(err){msg.style.color='';msg.textContent=err.message+'.';tbusy=false;e.target.disabled=false;return;}}
+    const ok=await tcall('saveTask',{task:{links:LK.filter(l=>l.url.trim()).map(l=>({name:l.name.trim(),url:l.url.trim()})),files:FK.map(f=>({id:f.id})),addFiles,id:t?t.id:'',title:w.querySelector('#xt').value,desc:w.querySelector('#xd').value,owners:OW.map(e=>({email:e,via:VIA.has(e)})),tags:[...w.querySelectorAll('[data-ttag][aria-pressed=true]')].map(b=>b.dataset.ttag),due:w.querySelector('#xdue').value,secs:SECS.map(c=>c.name.trim()),subs:SB.filter(x=>x.title.trim()).map(x=>({id:x.id,title:x.title,due:x.due,owner:x.owner,sec:((SECS.find(c=>c.k===x.sk)||{}).name||'').trim()})),emailNow:e.target.id==='xnow'}},msg);
+    tbusy=false;if(ok)w.innerHTML='';else e.target.disabled=false;
+  };
+}
+/* A task opened: its details, subtasks and updates; owners and editors post updates (with photos or files) */
+let TV=null,TFILES=[];
+function taskView(id){TV=id;TFILES=[];drawTV();}
+// a task made from a problem statement: a link back to it; links and files kept on the task
+function psChip(t){return t.psTitle?`<a class="psl" href="#" data-psopen="${esc(t.ps)}"><span>For problem</span>${esc(t.psTitle)} ›</a>`:'';}
+function lfHtml(t){const L=t.links||[],F=t.files||[];if(!L.length&&!F.length)return'';
+  return`<div><div class="lab">Links and files</div><div class="files">${L.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">🔗 ${esc(l.name||l.url)}</a>`).join('')}${F.map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${f.image?'🖼':'📎'} ${esc(f.name)}</a>`).join('')}</div></div>`;}
+function lfCount(t){const a=(t.links||[]).length,b=(t.files||[]).length;return(a?` · 🔗 ${a} link${a>1?'s':''}`:'')+(b?` · 📎 ${b} file${b>1?'s':''}`:'');}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-psopen]');if(!a)return;e.preventDefault();e.stopPropagation();try{window.parent.location.hash='problems&p='+a.dataset.psopen;}catch(x){}},true);
+function drawTV(){
+  const w=document.getElementById('tvwin'),t=TASKS.find(x=>x.id===TV);if(!t){w.innerHTML='';TV=null;return;}
+  const keep=document.getElementById('ttext'),draft=keep?keep.value:'';
+  const [due,late]=dueText(t),can=canT(t),os=tOwners(t);
+  const feed=tUpd(t).slice().reverse().map(a=>{const who=esc(a.name||a.by.split('@')[0]);
+    return`<div class="upd"><span class="av">${phImg(a.by)||esc((a.name||a.by).charAt(0).toUpperCase())}</span><div class="tx">${esc(a.text)}<small>${who} · ${ago(a.at)}</small>${a.files&&a.files.length?`<div class="files">${a.files.map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${f.image?'🖼':'📎'} ${esc(f.name)}</a>`).join('')}</div>`:''}</div></div>`;}).join('');
+  const subs=(t.subs||[]).length?(()=>{const on=SOPEN.has(t.id);SOPEN.add(t.id);const h=subsHtml(t).replace(/^<button[\s\S]*?<\/button>/,'');if(!on)SOPEN.delete(t.id);return h;})():'';
+  w.innerHTML=`<div class="tscrim" data-tvx><div class="tdlg tvw" role="dialog" aria-label="Task"><div class="dh"><h2>${esc(t.title)}</h2><button class="x" data-tvc>×</button></div>
+    <div class="db"><div class="meta"><span class="gl ${t.status}"><i></i>${TST[t.status]}</span><span><b>For</b> ${os.map(o=>esc(o.name||o.email)+(o.via?' <em class="via">via a subtask</em>':'')).join(', ')}</span><span style="${late?'color:var(--bad)':''}"><b>Due</b> ${esc(due.replace(/^Due /,''))}</span>${t.centre?`<span><b>Centre</b> ${esc(t.centre)}</span>`:''}</div>
+      ${(t.tags||[]).length?`<div class="gt-m">${tagChips(t)}</div>`:''}
+      ${t.desc&&t.desc!==t.title?`<div class="dsc">${esc(t.desc)}</div>`:''}
+      ${psChip(t)}${lfHtml(t)}
+      ${subs?`<div id="tvsubs"><div class="lab">Subtasks</div>${subs}</div>`:''}
+      <div><div class="lab">Updates</div><div class="feed">${feed||'<div class="sys" style="padding-left:0">No updates yet.</div>'}</div>
+      ${can?`<div class="post"><textarea id="ttext" placeholder="Write an update, e.g. what was discussed or decided…"></textarea><div class="att" id="tatt"></div>
+        <div class="row"><label class="btn" style="height:32px">📎 Add photos or files<input type="file" id="tfile" multiple hidden></label><span class="msg" id="tmsg"></span><span class="sp"></span><button class="btn pri" type="button" id="tpost" style="height:32px">Post update</button></div></div>`:''}</div></div></div></div>`;
+  const ta=document.getElementById('ttext');if(ta&&draft){ta.value=draft;}
+  drawTatt();
+}
+/* Write an update straight from the board: a small window, the update goes into the task */
+function quickUpd(id){const t=TASKS.find(x=>x.id===id);if(!t)return;TV=id;TFILES=[];
+  document.getElementById('tvwin').innerHTML=`<div class="tscrim" data-tvx><div class="tdlg" role="dialog" aria-label="Write an update"><div class="dh"><h2>Write an update</h2><button class="x" data-tvc>×</button></div>
+    <div class="db"><div class="sys" style="padding:0;font-size:13.5px">On <b>${esc(t.title)}</b></div>
+      <div class="post" style="margin-top:0"><textarea id="ttext" placeholder="What was discussed or decided…" style="min-height:120px"></textarea><div class="att" id="tatt"></div>
+        <div class="row"><label class="btn" style="height:32px">📎 Add photos or files<input type="file" id="tfile" multiple hidden></label><span class="msg" id="tmsg"></span><span class="sp"></span><button class="btn pri" type="button" id="tpost" data-quick="1" style="height:32px">Post update</button></div></div></div></div></div>`;
+  setTimeout(()=>{const a=document.getElementById('ttext');if(a)a.focus();},30);}
+function drawTatt(){const a=document.getElementById('tatt');if(a)a.innerHTML=TFILES.map((f,i)=>`<span class="chip">${esc(f.name)}<button type="button" data-trf="${i}">✕</button></span>`).join('');}
+document.getElementById('tvwin').addEventListener('click',async e=>{
+  if(e.target.closest('[data-tvc]')||e.target.matches('[data-tvx]')){TV=null;document.getElementById('tvwin').innerHTML='';return;}
+  const r=e.target.closest('[data-trf]');if(r){TFILES.splice(+r.dataset.trf,1);drawTatt();return;}
+  const b=e.target.closest('#tpost');if(!b)return;
+  const text=document.getElementById('ttext').value.trim(),m=document.getElementById('tmsg');
+  if(!text&&!TFILES.length){m.textContent='Write an update or add a file.';return;}
+  b.disabled=true;m.textContent=TFILES.length?'Uploading…':'';
+  try{const files=await Promise.all(TFILES.map(readFile));await ArtiumAuth.call('taskUpdate',{id:TV,text,files});document.getElementById('ttext').value='';TFILES=[];await load(true);
+    if(b.dataset.quick){TV=null;document.getElementById('tvwin').innerHTML='';}else drawTV();}
+  catch(err){m.textContent='Couldn\'t post: '+err.message+'.';b.disabled=false;}
+});
+document.getElementById('tvwin').addEventListener('change',e=>{
+  if(e.target.id==='tfile'){const m=document.getElementById('tmsg');for(const f of e.target.files){if(f.size>8*1024*1024){m.textContent=f.name+' is over 8 MB.';continue;}if(TFILES.length<6)TFILES.push(f);}e.target.value='';drawTatt();return;}
+  const b=e.target.closest('[data-sub]');if(b){const [id,sub]=b.dataset.sub.split('|'),t=TASKS.find(x=>x.id===id),x=t&&(t.subs||[]).find(y=>y.id===sub);if(x){x.s=b.value;x.done=b.value==='cmp';render();drawTV();}
+    tcall('taskSub',{id,sub,s:b.value}).then(drawTV);}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&TV){TV=null;document.getElementById('tvwin').innerHTML='';}});
+window.openTask=id=>{KIND='tasks';TSEL=id;CSEL=[];PSEL=[];render();setTimeout(()=>{const r=document.getElementById('task-'+id);if(r)r.scrollIntoView({behavior:'smooth',block:'center'});if(TASKS.some(x=>x.id===id))taskView(id);},80);};
+load();
+</script>
+</body>
+</html>

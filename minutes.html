@@ -47,6 +47,11 @@ select.in{padding-right:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chip{display:inline-flex;align-items:center;gap:6px;font:600 14px var(--f);padding:7px 8px 7px 12px;border-radius:999px;background:#F4F1FB;color:var(--ink)}
 .chip button{width:20px;height:20px;border:0;border-radius:50%;background:#fff;color:var(--ink3);font:700 11px/20px var(--f)}
+.att{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:700 14.5px var(--f);color:var(--ink3)}
+.att:hover{border-color:#B9A4F7}
+.att.on{background:#E7F6EE;border-color:#8FD3B0;color:#17714A}
+span.att.on{padding-right:8px}span.att.on button{background:#fff;color:#17714A}
+.cnt{font:500 13px var(--f);color:var(--ink4);margin-top:10px}
 .chip.o{background:#EEF0FF;color:#3341B8;font-size:13px;padding:5px 6px 5px 10px}
 .pk{position:relative}
 .pk .in{width:240px}
@@ -186,8 +191,10 @@ const RTE=(ls,ph)=>`<div class="rtw"><div class="rtb" role="toolbar" aria-label=
 /* ── data ── */
 const ST=()=>(D&&D.staff)||[];
 const nm=em=>{const s=ST().find(x=>x.email===em);return s?s.name:em;};
+const REG=()=>(D&&D.regulars)||[];
+const first=em=>String(nm(em)).split(/\s+/)[0];
 const sub=em=>{const s=ST().find(x=>x.email===em);return s?[s.role,s.centre].filter(Boolean).join(' · '):'';};
-function blankM(){const held=iso(WEEK)<=TODAY&&TODAY<=iso(addD(WEEK,6))?TODAY:iso(WEEK);return{held,time:'',by:(D&&D.me)||'',present:(D&&D.me)?[D.me]:[],notes:[],res:[''],fus:[]};}
+function blankM(){const held=iso(WEEK)<=TODAY&&TODAY<=iso(addD(WEEK,6))?TODAY:iso(WEEK);return{held,time:'',by:(D&&D.me)||'',present:[],notes:[],res:[''],fus:[]};}
 function fromServer(m){if(!m)return blankM();return{held:m.held||iso(WEEK),time:m.time||'',by:m.by||'',present:(m.present||[]).slice(),notes:(m.notes||[]).slice(),res:(m.res||[]).length?m.res.slice():[''],
   fus:(m.fus||[]).map(f=>({id:f.id,task:f.task||'',what:f.what||'',owners:(f.owners||[]).slice(),due:f.due||'',c:f.c||'',ps:f.ps||'',live:f.live||null})),sent:m.sent||[]};}
 async function call(a,b){const j=await ArtiumAuth.call(a,b||{});if(j&&j.error)throw new Error(j.error==='not-allowed'?'you don\'t have permission for this':j.error);return j;}
@@ -243,7 +250,10 @@ function editHtml(){
   return`<div class="card"><div class="sec">The meeting</div>
     <div class="row"><label class="fl">Held on<input class="in" type="date" data-mf="held" value="${e(M.held)}"></label><label class="fl">At<input class="in" type="time" data-mf="time" value="${e(M.time)}"></label>
       <label class="fl">Minutes by<select class="in" data-mf="by" style="width:240px">${ST().map(s=>`<option value="${e(s.email)}"${s.email===M.by?' selected':''}>${e(s.name)}</option>`).join('')}</select></label></div>
-    <div class="fl" style="margin-top:18px">Present</div><div class="chips" style="margin-top:8px">${M.present.map(p=>`<span class="chip">${e(nm(p))}<button type="button" data-unp="${e(p)}" aria-label="Remove">✕</button></span>`).join('')}${picker('present','Add someone by name…')}</div></div>
+    <div class="fl" style="margin-top:18px">Present <small style="color:var(--ink4)">Click a name to mark them present. Anyone not marked is shown as absent.</small></div>
+    <div class="chips" style="margin-top:8px">${REG().map(p=>{const on=M.present.includes(p);return`<button type="button" class="att${on?' on':''}" data-att="${e(p)}" aria-pressed="${on}" title="${e(nm(p))}">${on?'✓ ':''}${e(first(p))}</button>`;}).join('')}</div>
+    <div class="chips" style="margin-top:10px">${M.present.filter(p=>!REG().includes(p)).map(p=>`<span class="chip att on">✓ ${e(first(p))}<button type="button" data-unp="${e(p)}" aria-label="Remove">✕</button></span>`).join('')}${picker('present','Someone else was there…')}</div>
+    <div class="cnt">${M.present.length} present${REG().filter(p=>!M.present.includes(p)).length?' · absent: '+e(REG().filter(p=>!M.present.includes(p)).map(first).join(', ')):''}.</div></div>
   ${prevHtml(true)}
   <div class="card"><div class="sec">Notes</div><div class="hint">Type during the meeting, or paste your notes afterwards. Headings keep the notes in order.</div>${RTE([],'e.g. Key Updates, then the points discussed…')}</div>
   <div class="card"><div class="sec">Resolutions</div><div class="hint">What the meeting resolved, one per line.</div>
@@ -262,7 +272,7 @@ function editHtml(){
 function readHtml(){
   const m=D.m;
   const notes=m&&(m.notes||[]).length?`<div class="rd">${(()=>{let h='',ul=false;m.notes.forEach(l=>{const b=l.startsWith('- '),hd=l.startsWith('# ');if(b&&!ul){h+='<ul>';ul=true;}if(!b&&ul){h+='</ul>';ul=false;}const t=b||hd?l.slice(2):l;h+=hd?`<h4>${inl(t)}</h4>`:b?`<li>${inl(t)}</li>`:`<div>${inl(t)}</div>`;});return h+(ul?'</ul>':'');})()}</div>`:'<div class="none">No notes.</div>';
-  return`<div class="card"><div class="sec">The meeting</div>${m?`<div class="ro">${e(dLong(m.held))}${m.time?', '+e(m.time):''} · minutes by ${e(nm(m.by))}</div><div class="ro" style="margin-top:6px">Present: ${e((m.present||[]).map(nm).join(', ')||'not recorded')}.</div>`:'<div class="none">No minutes were saved for this week.</div>'}</div>
+  return`<div class="card"><div class="sec">The meeting</div>${m?`<div class="ro">${e(dLong(m.held))}${m.time?', '+e(m.time):''} · minutes by ${e(nm(m.by))}</div><div class="ro" style="margin-top:6px">Present: ${e((m.present||[]).map(nm).join(', ')||'not recorded')}.</div>${REG().filter(x=>!(m.present||[]).includes(x)).length?`<div class="ro">Absent: ${e(REG().filter(x=>!(m.present||[]).includes(x)).map(nm).join(', '))}.</div>`:''}`:'<div class="none">No minutes were saved for this week.</div>'}</div>
   ${prevHtml(false)}${m?`<div class="card"><div class="sec">Notes</div>${notes}</div>
   <div class="card"><div class="sec">Resolutions</div>${(m.res||[]).length?m.res.map(r=>`<div class="resl"><span class="ck">✓</span><span class="ro">${inl(dot(r.replace(/^-\s+/,'')))}</span></div>`).join(''):'<div class="none">None.</div>'}</div>
   <div class="card"><div class="sec">Follow-ups</div>${(m.fus||[]).length?`<table class="fu"><tr><th>What</th><th>Owners</th><th>Due</th><th>For</th></tr>${m.fus.map(f=>`<tr><td>${e(dot(f.what))}</td><td>${(f.owners||[]).map(o=>`<span class="ow">${e(nm(o))}</span>`).join('')}</td><td>${f.due?e(dShort(f.due)):'–'}</td><td>${e(forTxt(f))}</td></tr>`).join('')}</table>`:'<div class="none">None.</div>'}</div>`:''}`;
@@ -281,13 +291,13 @@ main.addEventListener('input',ev=>{
   if(d.mf){M[d.mf]=t.value;touch();if(d.mf==='held')drawWeek();return;}
   if(d.ri!=null){M.res[+d.ri]=t.value;touch();return;}
   if(d.ff){const f=M.fus[+t.closest('[data-fi]').dataset.fi];if(d.ff==='for'){const v=t.value;f.c=v.startsWith('c:')?v.slice(2):'';f.ps=v.startsWith('p:')?v.slice(2):'';}else f[d.ff]=t.value;touch();return;}
-  if(d.pki){PICK={key:d.pki,q:t.value,i:0,skip:d.pki==='present'?M.present:(M.fus[+d.pki.slice(3)]||{owners:[]}).owners};redrawPicker();return;}
+  if(d.pki){PICK={key:d.pki,q:t.value,i:0,skip:d.pki==='present'?M.present.concat(REG()):(M.fus[+d.pki.slice(3)]||{owners:[]}).owners};redrawPicker();return;}
 });
 main.addEventListener('change',async ev=>{
   const t=ev.target;if(t.dataset.tkdue&&t.value){await taskOp(t.dataset.tkdue,'due',t.value);return;}
   if(t.dataset.ff==='for'||t.dataset.mf==='by'){touch();}
 });
-main.addEventListener('focusin',ev=>{const d=ev.target.dataset;if(d.pki&&!(PICK&&PICK.key===d.pki)){PICK={key:d.pki,q:'',i:0,skip:d.pki==='present'?M.present:(M.fus[+d.pki.slice(3)]||{owners:[]}).owners};redrawPicker();}});
+main.addEventListener('focusin',ev=>{const d=ev.target.dataset;if(d.pki&&!(PICK&&PICK.key===d.pki)){PICK={key:d.pki,q:'',i:0,skip:d.pki==='present'?M.present.concat(REG()):(M.fus[+d.pki.slice(3)]||{owners:[]}).owners};redrawPicker();}});
 main.addEventListener('keydown',ev=>{
   const d=ev.target.dataset;if(!d.pki||!PICK)return;
   const L=[...document.querySelectorAll('.pk .dd [data-pk]')];
@@ -299,7 +309,7 @@ document.addEventListener('mousedown',ev=>{if(PICK&&!ev.target.closest('.pk')){P
 function addPerson(key,em){
   if(key==='present'){if(!M.present.includes(em))M.present.push(em);}
   else{const f=M.fus[+key.slice(3)];if(f&&!f.owners.includes(em))f.owners.push(em);}
-  PICK={key,q:'',i:0,skip:key==='present'?M.present:M.fus[+key.slice(3)].owners};touch();redrawPicker();
+  PICK={key,q:'',i:0,skip:key==='present'?M.present.concat(REG()):M.fus[+key.slice(3)].owners};touch();redrawPicker();
 }
 main.addEventListener('mousedown',ev=>{if(ev.target.closest('[data-rt],[data-pk]'))ev.preventDefault();});
 main.addEventListener('paste',ev=>{if(ev.target.closest('.rte')){ev.preventDefault();const t=(ev.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t);}});
@@ -313,6 +323,7 @@ main.addEventListener('click',async ev=>{
     rtState();touch();return;}
   const pk=ev.target.closest('[data-pk]');if(pk&&PICK){addPerson(PICK.key,pk.dataset.pk);return;}
   const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.att){M.present=M.present.includes(d.att)?M.present.filter(x=>x!==d.att):M.present.concat(d.att);touch();redrawKeepNotes();return;}
   if(d.unp){M.present=M.present.filter(x=>x!==d.unp);touch();redrawKeepNotes();return;}
   if(d.uno){const f=M.fus[+b.closest('[data-fi]').dataset.fi];f.owners=f.owners.filter(x=>x!==d.uno);touch();redrawKeepNotes();return;}
   if(d.unr!=null){M.res.splice(+d.unr,1);if(!M.res.length)M.res=[''];touch();redrawKeepNotes();return;}
@@ -359,7 +370,8 @@ function openEmail(){
   if(DIRTY){if(!confirm('Save the minutes first, so the email has the latest version?'))return;save().then(ok=>{if(ok)openEmail();});return;}
   const m=D.m||{},pres=m.present||[];
   const own=[...new Set((m.fus||[]).flatMap(f=>f.owners||[]))].filter(x=>!pres.includes(x));
-  EM={list:pres.map(x=>({e:x,on:true,why:''})).concat(own.map(x=>({e:x,on:true,why:'Owns a follow-up'}))),q:'',i:0,ok:false,busy:false,msg:''};
+  const abs=REG().filter(x=>!pres.includes(x)&&!own.includes(x));
+  EM={list:pres.map(x=>({e:x,on:true,why:''})).concat(abs.map(x=>({e:x,on:true,why:'Absent'})),own.map(x=>({e:x,on:true,why:'Owns a follow-up'}))),q:'',i:0,ok:false,busy:false,msg:''};
   drawEmail();
 }
 function drawEmail(){
