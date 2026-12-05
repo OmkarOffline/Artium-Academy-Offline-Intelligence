@@ -1195,7 +1195,7 @@ function renderCohort(){
     if(!x||!x.due)return'<td class="cx"><span class="na">–</span></td>';const p=x.ren/x.due*100;
     return`<td class="cx"><button type="button" class="pcb ${cBand(p)}${cur?' now':''}${isSel(v,c)?' sel':''}" data-cc="${encodeURIComponent(v)}|${c}"><b>${Math.round(p)}%</b>${noSmall?'':`<small>${n(x.ren)} of ${n(x.due)}</small>`}</button></td>`;};
   const ncell=(val,v,c)=>`<td class="nc">${val?`<button type="button" class="nb${isSel(v,c)?' sel':''}" data-cc="${encodeURIComponent(v)}|${c}">${n(val)}</button>`:'<span class="na">0</span>'}</td>`;
-  const months=[];for(let k=W.a;k<=W.b;k++)months.push(k);
+  const months=[];for(let k=W.b;k>=W.a;k--)months.push(k);   // latest month first, oldest to the right
   const grp=(g,r)=>{if(CFOLD[g])return'<td class="fz"></td>';
     if(g==='perf')return CGRP.perf[1].map(([c])=>pcell(r.s[c],r.v,c)).join('')+'<td class="gap"></td>';
     const s=r.s;return ncell(s.ydue,r.v,'ydue')+ncell(s.yren,r.v,'yren')+(s.ypct==null?'<td class="cx"><span class="na">–</span></td>':pcell({due:s.ydue,ren:s.yren},r.v,'ydue',false,true))
