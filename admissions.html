@@ -12,7 +12,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="auth.js"></script>
 <script src="wheel.js?v=20261203a"></script>
-<script src="rowedit.js"></script>
+<script src="rowedit.js?v=20261205b"></script>
+<script src="admvisit.js?v=20261205b"></script>
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   :root{
@@ -395,23 +396,21 @@ const LOST=/not interested|unsuitable|admission restricted|suggested to other|ef
 function build(data,fresh){
   const out=[];
   CENTRES.forEach(c=>(data[c.name]||[]).forEach(r=>{const date=valid(parseDate(r[0]));if(!date)return;
-    const x={kind:'visit',r,centre:c.name,date,name:String(r[1]||'').trim(),phone:String(r[2]||'').replace(/\D/g,'').slice(-10),age:String(r[3]||'').trim(),src:String(r[4]||'').trim(),
+    const ps=AdmVisit.phones(r[2]);
+    const x={kind:'visit',r,centre:c.name,date,name:String(r[1]||'').trim(),phones:ps,phone:ps[0]||'',age:String(r[3]||'').trim(),src:String(r[4]||'').trim(),
       vt:String(r[5]||'').trim(),course:String(r[6]||'').trim(),demo:String(r[7]||'').trim(),teacher:String(r[8]||'').trim(),status:String(r[9]||'').trim(),
       ncd:valid(parseDate(r[10])),note:String(r[11]||'').trim(),prob:String(r[12]||'').trim(),ed:valid(parseDate(r[13])),ea:parseNum(r[14]),
       conv:/^y/i.test(String(r[15]||'').trim()),act:parseNum(r[16]),cd:valid(parseDate(r[17]))};
     x.yes=/^y/i.test(x.prob);x.no=/^n/i.test(x.prob);x.fs=[];
     out.push(x);}));
-  // Admissions come from Fresh Sales (one row per learner). Each is matched to the visit with the same phone number at that centre:
-  // the latest visit on or before the admission (allowing 3 days for late entries). Family members joining on one phone share that visit.
-  const byPhone=new Map();out.forEach(x=>{if(x.phone.length===10){const k=x.centre+'|'+x.phone;(byPhone.get(k)||byPhone.set(k,[]).get(k)).push(x);}});
+  // Admissions come from Fresh Sales (one row per learner). One admission goes to one visit (admvisit.js): the mobile number and centre find the
+  // visits on or before the admission (3 days for late entries), then the learner's name, the course and the latest visit decide.
   F=[];CENTRES.forEach(c=>(fresh[c.name]||[]).forEach(r=>{const date=valid(parseDate(r[0]));if(!date)return;
     const f={centre:c.name,date,id:String(r[1]||'').trim(),name:String(r[2]||'').trim(),phone:String(r[3]||'').replace(/\D/g,'').slice(-10),course:String(r[4]||'').trim(),type:String(r[5]||'').trim(),amt:parseNum(r[6])};
-    const lim=new Date(date);lim.setDate(lim.getDate()+3);
-    f.visit=(byPhone.get(c.name+'|'+f.phone)||[]).filter(x=>x.date<=lim).sort((a,b)=>b.date-a.date)[0]||null;
-    if(f.visit)f.visit.fs.push(f);
     F.push(f);}));
+  AdmVisit.match(out,F);
   out.forEach(x=>{
-    if(x.fs.length){x.conv=true;x.cd=new Date(Math.min(...x.fs.map(f=>f.date)));x.act=x.fs.reduce((s,f)=>s+f.amt,0);}
+    if(x.fs.length)x.conv=true;
     x.state=x.conv?'paid':LOST.test(x.status)||x.no?'lost':x.ed&&x.ed<TODAY?'late':'wait';
     x.inPipe=x.yes&&!!x.ed&&x.ea>0;
     x.tat=x.conv&&x.cd?Math.max(0,days(x.date,x.cd)):null;            // visit to admission, in days

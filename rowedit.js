@@ -3,6 +3,54 @@
    where x = {centre, tab: 'fs' | 'rn', r: the row as sent by the data service (r[40] = its row number in the tab)}.
    Editing is checked again by the data service: the learner's Student ID, name, phone and package expiry must match exactly one row,
    a cell is only written if it still says what the form showed, formulas are never written, and every change is logged. */
+/* ── Batch schedule: two classes, each a day and a start time within the centre's hours ──
+   Tuesday to Saturday 1 pm to 9 pm, Sunday 8 am to 4 pm, Monday closed. Classes are one hour, on the hour. Both classes may be on the same day.
+   Kept in the sheet as "Tuesday 5:00 pm, Thursday 5:00 pm", or blank while it is yet to decide. */
+window.ArtiumBatch = (function () {
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const DAYS = ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const HOURS = { Sunday: [8, 16], Tuesday: [13, 21], Wednesday: [13, 21], Thursday: [13, 21], Friday: [13, 21], Saturday: [13, 21] };
+  const tm = h => (h % 12 || 12) + ':00 ' + (h < 12 ? 'am' : 'pm');
+  const hourOf = t => { const m = String(t || '').match(/^(\d{1,2}):00\s*(am|pm)$/i); return m ? (+m[1] % 12) + (/pm/i.test(m[2]) ? 12 : 0) : -1; };
+  const slots = d => { const o = HOURS[d], L = []; if (o) for (let h = o[0]; h + 1 <= o[1]; h++) L.push(tm(h)); return L; };
+  const parse = s => { s = String(s || '').trim(); if (!s) return null;
+    const P = s.split(/\s*,\s*/).map(p => { const m = p.match(/^(\w+day)\s+(\d{1,2}:00\s*[ap]m)$/i); if (!m) return null;
+      const d = DAYS.find(x => x.toLowerCase() === m[1].toLowerCase()), t = tm(hourOf(m[2])); return d && slots(d).includes(t) ? { d, t } : null; });
+    return P.length === 2 && P[0] && P[1] ? P : null; };
+  let styled = false;
+  const css = `.bt-tk{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:#01073C;cursor:pointer;margin:2px 0 8px;letter-spacing:0;text-transform:none}.bt-tk input{width:18px;height:18px;accent-color:#4101F7}
+  .bt-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bt-c{border-radius:14px;background:#FBFAFF;box-shadow:0 0 0 1.5px #EEE8FB;padding:10px 12px}.bt-c b{display:block;font-size:13px;font-weight:700;color:#01073C;margin-bottom:8px}
+  .bt-r{display:grid;grid-template-columns:1.2fr 1fr;gap:8px}.bt-r select{height:40px;border:0;border-radius:11px;box-shadow:0 0 0 1.5px #E6DEFB;padding:0 10px;font:inherit;font-size:14px;font-weight:600;color:#01073C;background:#fff;width:100%}
+  .bt-g.off{opacity:.4;pointer-events:none}.bt-h{display:block;font-size:12px;color:#8A84A3;margin-top:8px;line-height:1.45}
+  @media(max-width:560px){.bt-g{grid-template-columns:1fr}}`;
+  function html(id, val) {
+    if (!styled) { const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); styled = true; }
+    const P = parse(val) || [{ d: '', t: '' }, { d: '', t: '' }], tbd = !String(val || '').trim();
+    const one = (k, x, lab) => `<div class="bt-c"><b>${lab}</b><div class="bt-r"><select id="${id}-d${k}" data-bday="${id}-t${k}" aria-label="${lab}, day"><option value="">Day</option>${DAYS.map(d => `<option${d === x.d ? ' selected' : ''}>${d}</option>`).join('')}</select>
+      <select id="${id}-t${k}" aria-label="${lab}, time"><option value="">Time</option>${slots(x.d).map(t => `<option${t === x.t ? ' selected' : ''}>${t}</option>`).join('')}</select></div></div>`;
+    return `<label class="bt-tk"><input type="checkbox" id="${id}-tbd" data-btbd="${id}"${tbd ? ' checked' : ''}>Yet to decide</label>
+      <div class="bt-g${tbd ? ' off' : ''}" id="${id}-g">${one(1, P[0], 'First class')}${one(2, P[1], 'Second class')}</div>
+      <span class="bt-h">Times follow the centre’s hours: 1:00 pm to 9:00 pm from Tuesday to Saturday, and 8:00 am to 4:00 pm on Sunday. Monday is closed. Both classes can be on the same day, back to back.</span>`;
+  }
+  // {v: the text for the sheet} or {err}
+  function read(id) {
+    const g = k => { const e = document.getElementById(id + '-' + k); return e ? e.value : ''; };
+    const tb = document.getElementById(id + '-tbd'); if (!tb || tb.checked) return { v: '' };
+    let A = [{ d: g('d1'), t: g('t1') }, { d: g('d2'), t: g('t2') }];
+    if (A.some(x => !x.d || !x.t)) return { err: 'Please pick a day and a time for both classes, or tick “Yet to decide”.' };
+    if (A[0].d === A[1].d && A[0].t === A[1].t) return { err: 'The two classes can’t be at the same time.' };
+    if (A[0].d === A[1].d && hourOf(A[1].t) < hourOf(A[0].t)) A = [A[1], A[0]];
+    return { v: A.map(x => x.d + ' ' + x.t).join(', ') };
+  }
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if (el.dataset && el.dataset.bday) { const t = document.getElementById(el.dataset.bday); if (!t) return; const was = t.value;
+      t.innerHTML = '<option value="">Time</option>' + slots(el.value).map(x => `<option${x === was ? ' selected' : ''}>${x}</option>`).join(''); }
+    if (el.dataset && el.dataset.btbd) { const g = document.getElementById(el.dataset.btbd + '-g'); if (g) g.classList.toggle('off', el.checked); }
+  });
+  return { html, read, parse, slots, DAYS };
+})();
+
 (function () {
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -29,15 +77,23 @@
     },
     visit: {
       row: r => r[18], sheet: () => 'Centre Visits', title: r => cell(r, 1), action: 'visitUpdate',
-      checks: r => ['Visited ' + cell(r, 0), cell(r, 1), cell(r, 2).replace(/\D/g, '').slice(-10)],
-      params: (x, r) => ({ centre: x.centre, date: cell(r, 0), name: cell(r, 1), phone: cell(r, 2) }),
+      checks: r => ['Visited ' + cell(r, 0), cell(r, 1), cell(r, 6), cell(r, 2).replace(/\D/g, '').slice(-10)].filter(Boolean),
+      params: (x, r) => ({ centre: x.centre, date: cell(r, 0), name: cell(r, 1), phone: cell(r, 2), course: cell(r, 6) }),
       link: x => { const L = VISITS && VISITS[x.centre]; return L ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(L.id)}/edit#gid=${L.gid}&range=A${x.r[18]}` : ''; },
-      fields: x => { const L = (VISITS && VISITS[x.centre]) || { opts: {} }, o = (k, i) => { const a = L.opts[k] || [], c = cell(x.r, i); return c && !a.includes(c) ? [c].concat(a) : a; };
-        return [['note', 'note', 11, 'Call progress / feedback'], ['ncd', 'date', 10, 'Next call date'], ['prob', o('prob', 12).length ? 'select' : 'text', 12, 'Probability of conversion', o('prob', 12)],
-          ['ed', 'date', 13, 'Expected date of conversion'], ['amt', 'money', 14, 'Expected amount']]
-          .concat(L.status ? [['status', o('status', 9).length ? 'select' : 'text', 9, 'Conversion status', o('status', 9)]] : []); }
+      fields: x => { const L = (VISITS && VISITS[x.centre]) || { opts: {} }, o = (k, i, d) => { const a = (L.opts[k] && L.opts[k].length ? L.opts[k] : d || []).filter(v => !(k === 'status' && L.fu && /^converted$/i.test(v))), c = cell(x.r, i); return c && !a.includes(c) ? [c].concat(a) : a; };
+        const cols = L.cols || {}, LV = ['Preparatory', 'Intermediate', 'Proficient', 'Advanced'];
+        return [['note', 'note', 11, L.fu ? 'Latest update' : 'Call progress / feedback']]
+          .concat(L.status ? [['status', o('status', 9, L.fu ? FU_STATUS : null).length ? 'select' : 'text', 9, L.fu ? 'Follow-up status' : 'Conversion status', o('status', 9, L.fu ? FU_STATUS : null)]] : [])
+          .concat([['ncd', 'date', 10, L.merged ? 'Next call date / expected date of payment' : 'Next call date'], ['prob', o('prob', 12).length ? 'select' : 'text', 12, 'Probability of conversion', o('prob', 12)]])
+          .concat(L.merged ? [] : [['ed', 'date', 13, 'Expected date of conversion']])
+          .concat([['amt', 'money', 14, 'Expected amount']])
+          .concat(cols.ft ? [['ft', o('ft', 27).length ? 'select' : 'text', 27, 'Final teacher', o('ft', 27)]] : [])
+          .concat(cols.lvl ? [['lvl', 'select', 28, 'Course level', o('lvl', 28, LV)]] : [])
+          .concat(cols.batch ? [['batch', 'batch', 29, 'Batch schedule']] : []); }
     }
   };
+  // the follow-up statuses (new Centre Visits template); Converted is worked out from Fresh Sales, so it is never chosen
+  const FU_STATUS = ['Considering', 'Payment Link Shared', 'Batch Assignment Pending', 'Will Join Later', 'Not Interested', 'Unsuitable Request', 'Admission Restricted', 'Suggested to Other Centre', 'EFAC'];
   const kind = x => K[x.kind === 'visit' ? 'visit' : 'learner'];
   const key = x => [x.kind || 'l', x.centre, x.tab || '', kind(x).row(x.r), kind(x).title(x.r)].join('|');
   const num = s => String(s || '').replace(/[,\s₹]/g, '');
@@ -74,21 +130,31 @@
     const T = x && x.r && kind(x), n = T && T.row(x.r);
     if (!n) return '<td class="re-c"><span style="color:#B7B0CC">—</span></td>';
     const k = key(x), ln = T.link(x); REG[k] = x;
-    return `<td class="re-c"><b>${esc(n)}</b><small>${T.sheet(x)}</small>${ln ? `<a class="re-go" href="${ln}" target="artium_sheet" rel="noopener" title="Opens in one Google Sheets tab, reused for every row">Open row<svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a>` : ''}${CAN.includes(x.centre) ? `<button type="button" class="re-ed" data-re="${esc(k)}">Edit</button><button type="button" class="re-pk" data-pkg="${esc(k)}">Create package</button><button type="button" class="re-fu" data-fu="${esc(k)}">Follow-up message</button>` : ''}</td>`;
+    return `<td class="re-c"><b>${esc(n)}</b><small>${T.sheet(x)}</small>${ln ? `<a class="re-go" href="${ln}" target="artium_sheet" rel="noopener" title="Opens in one Google Sheets tab, reused for every row">Open row<svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a>` : ''}${CAN.includes(x.centre) ? `<button type="button" class="re-ed" data-re="${esc(k)}">Edit</button><button type="button" class="re-pk" data-pkg="${esc(k)}">Create package</button><button type="button" class="re-fu" data-fu="${esc(k)}">Follow-up message</button>${bmBtn(x, k, 're-fu')}` : ''}</td>`;
+  }
+  // Batch message (visitors with a Batch Schedule column): on when the batch is decided
+  function bmBtn(x, k, cls, ic) {
+    if (x.kind !== 'visit') return ''; const L = VISITS && VISITS[x.centre]; if (!L || !(L.cols || {}).batch) return '';
+    const on = !!cell(x.r, 29);
+    return `<button type="button" class="${cls}" data-bm="${esc(k)}"${on ? '' : ' disabled title="The batch schedule is yet to decide." style="opacity:.45;cursor:default"'}>${ic || ''}Batch message</button>`;
   }
   function draw() {
     let bg = document.getElementById('re-bg'); if (!OPEN) { if (bg) bg.remove(); return; }
     const x = REG[OPEN.k], r = x.r, T = kind(x), F = T.fields(x), keep = OPEN.form || {};
     const now = i => esc(cell(r, i)) || '<em>Empty</em>';
+    // Follow-up Status (when the sheet has no status of its own), Final Teacher, Course Level and Batch Schedule are kept on the dashboard, not in the sheet
+    const VL = x.kind === 'visit' ? ((VISITS && VISITS[x.centre]) || {}) : {}, onDash = f => x.kind === 'visit' && (['ft', 'lvl', 'batch'].includes(f) || (f === 'status' && VL.store));
+    const where = f => onDash(f) ? 'On the dashboard now' : 'In the sheet now';
     if (!bg) { bg = document.createElement('div'); bg.id = 're-bg'; bg.className = 're-bg'; document.body.appendChild(bg); bg.addEventListener('click', e => { if (e.target === bg) close(); }); }
     const inp = ([f, t, i, lab, o]) => {
       const val = keep[f] != null ? keep[f] : shown(t, cell(r, i));
+      if (t === 'batch') return `<div class="re-f w"><span class="re-l">${lab}</span>${window.ArtiumBatch.html('re-batch', keep[f] != null ? keep[f] : cell(r, i))}<small>${where(f)}: ${now(i)}</small></div>`;
       if (t === 'note') return `<div class="re-f w"><span class="re-l">${lab} · add a note</span><div class="re-n"><span>${today()}:</span><textarea id="re-${f}" rows="2" placeholder="What was discussed?">${esc(keep[f] || '')}</textarea></div>
         <small>Goes on top with today's date, then a line break, then what's already there:</small><div class="re-p">${cell(r, i) ? esc(cell(r, i)) : '<em>Nothing yet</em>'}</div></div>`;
       const field = t === 'select' ? `<select id="re-${f}">${cell(r, i) ? '' : '<option value="">Not set</option>'}${o.map(v => `<option${v === val ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`
         : t === 'date' ? `<input type="date" id="re-${f}" value="${val}">` : t === 'text' ? `<input type="text" id="re-${f}" value="${esc(val)}">`
         : `<input type="number" min="0" step="1" id="re-${f}" value="${esc(val)}" placeholder="${t === 'money' ? '₹' : '0'}">`;
-      return `<label class="re-f"><span class="re-l">${lab}</span>${field}<small>In the sheet now: ${now(i)}</small></label>`;
+      return `<label class="re-f"><span class="re-l">${lab}</span>${field}<small>${where(f)}: ${now(i)}</small></label>`;
     };
     bg.innerHTML = `<div class="re-bx" role="dialog" aria-label="Update">
       <div class="re-h"><div><b>Update ${esc(T.title(r))}</b><span>${esc(x.centre)} · ${T.sheet(x)} · row ${esc(T.row(r))}</span></div>
@@ -102,9 +168,14 @@
   function close() { OPEN = null; draw(); }
   async function save() {
     const x = REG[OPEN.k], r = x.r, T = kind(x), F = T.fields(x), form = {}, changes = {}, before = {}, LAB = {};
-    F.forEach(([f, t, i, lab]) => { LAB[f] = lab; const el = document.getElementById('re-' + f), v = el ? String(el.value || '').trim() : ''; form[f] = v;
+    let bad = '';
+    F.forEach(([f, t, i, lab]) => { LAB[f] = lab; let v;
+      if (t === 'batch') { const b = window.ArtiumBatch.read('re-batch'); if (b.err) { bad = b.err; return; } v = b.v; }
+      else { const el = document.getElementById('re-' + f); v = el ? String(el.value || '').trim() : ''; }
+      form[f] = v;
       if (t === 'note' ? v : v !== shown(t, cell(r, i))) { changes[f] = t === 'money' ? num(v) : v; before[f] = cell(r, i); } });
     OPEN.form = form;
+    if (bad) { OPEN.err = bad; draw(); return; }
     if (!Object.keys(changes).length) { OPEN.err = 'Nothing has changed yet.'; draw(); return; }
     OPEN.busy = true; OPEN.err = ''; draw();
     const IDX = {}; F.forEach(([f, , i]) => IDX[f] = i);
@@ -114,7 +185,8 @@
         throw new Error('Someone changed ' + j.fields.map(f => LAB[f]).join(', ') + ' in the sheet after you opened this. The newer value is shown now. Nothing was saved, so please check and save again.'); }
       if (j && j.error) throw new Error(j.error === 'not-found' ? 'Couldn’t find exactly this row in the sheet (one of the checked details has changed). Nothing was saved. Please use Open row.'
         : j.error === 'many' ? 'More than one row matches these details, so nothing was saved. Please use Open row.' : j.error === 'not-allowed' ? 'You can only edit rows for your own centre.' : j.error);
-      Object.keys(j.values || {}).forEach(f => r[IDX[f]] = j.values[f]);
+      Object.keys(j.values || {}).forEach(f => { if (IDX[f] != null) r[IDX[f]] = j.values[f]; });
+      if (x.kind === 'visit') { if (j.values && j.values.ncd != null && IDX.ed == null) r[13] = j.values.ncd; }   // one merged next call / payment date column
       const nm = T.title(r); close(); toast('Saved to the sheet · ' + nm); if (onSaved) onSaved(x);
     } catch (e) { if (OPEN) { OPEN.busy = false; OPEN.err = e.message || String(e); draw(); } }
   }
@@ -133,15 +205,18 @@
       const T = x && x.r && kind(x), n = T && T.row(x.r); if (!n) return '';
       const k = key(x), ln = T.link(x); REG[k] = x;
       const ic = {
-        go: '<path d="M7 17L17 7M8 7h9v9"/>', ed: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', pk: '<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/>', fu: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'
+        go: '<path d="M7 17L17 7M8 7h9v9"/>', ed: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', pk: '<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/>', fu: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', bm: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'
       }, svg = k2 => `<svg viewBox="0 0 24 24">${ic[k2]}</svg>`;
-      return `<div class="re-ac">${ln ? `<a class="re-b" href="${ln}" target="artium_sheet" rel="noopener" title="Opens in one Google Sheets tab, reused for every row">${svg('go')}Open row</a>` : ''}${CAN.includes(x.centre) ? `<button type="button" class="re-b" data-re="${esc(k)}">${svg('ed')}Edit</button><button type="button" class="re-b" data-pkg="${esc(k)}">${svg('pk')}Create package</button><button type="button" class="re-b" data-fu="${esc(k)}">${svg('fu')}Follow-up message</button>` : ''}</div>`;
+      return `<div class="re-ac">${ln ? `<a class="re-b" href="${ln}" target="artium_sheet" rel="noopener" title="Opens in one Google Sheets tab, reused for every row">${svg('go')}Open row</a>` : ''}${CAN.includes(x.centre) ? `<button type="button" class="re-b" data-re="${esc(k)}">${svg('ed')}Edit</button><button type="button" class="re-b" data-pkg="${esc(k)}">${svg('pk')}Create package</button><button type="button" class="re-b" data-fu="${esc(k)}">${svg('fu')}Follow-up message</button>${bmBtn(x, k, 're-b', svg('bm'))}` : ''}</div>`;
     },
     // for pages with their own row cells (Teacher Performance): the Create package button, and the row behind a button
     pkgButton(x) { if (!x || !x.r || !CAN.includes(x.centre)) return ''; const k = key(x); REG[k] = x; return `<button type="button" class="re-pk" data-pkg="${esc(k)}">Create package</button><button type="button" class="re-fu" data-fu="${esc(k)}">Follow-up message</button>`; },
     _reg: k => REG[k],
     // can this person edit rows of that centre?
     canEdit: c => CAN.includes(c),
+    // the Centre Visits details of a centre (dropdown options, which columns exist), and the centres this person can edit
+    visits: c => (VISITS && VISITS[c]) || null,
+    centres: () => CAN.slice(),
     /* Save a few learner fields straight from a list (no form): vals = {ext: '7', done: '2026-11-12'}. Same checks as Edit:
        the row must match, each cell must still say what the page showed, nothing else is written. Resolves with the saved values. */
     async quickSave(x, vals) {
@@ -445,6 +520,62 @@
   });
   document.addEventListener('input', e => { if (F && e.target.dataset.futa !== undefined) F.edit = e.target.value; });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && F) { F = null; fuDraw(); } });
+  /* ── Batch message (Centre Visits): the decided batch, from the visitor's row: course and level, teacher (the final teacher, or the demo teacher), both classes ── */
+  let B = null;
+  function bmText() {
+    const r = B.x.r, nm = cell(r, 1), first = nm.split(/\s+/)[0] || nm, c = B.x.centre, me = (FEE && FEE.me) || '', P = B.par;
+    const g = /^m/i.test(cell(r, 19)) ? 'him' : /^f/i.test(cell(r, 19)) ? 'her' : 'them';
+    const name = (B.sal ? B.sal + ' ' : '') + nm, hi = P ? 'Hi 😊' : `Hi ${name} 😊`;
+    const cls = (window.ArtiumBatch.parse(cell(r, 29)) || []), lv = cell(r, 28), tch = cell(r, 27) || cell(r, 8);
+    const course = cell(r, 6);
+    return `${hi}\n\nThank you for choosing Artium Academy, ${c}, for ${P ? first + "'s" : 'your'} ${withEmoji(course)} classes. We're so happy to have ${P ? g : 'you'} with us!\n\nHere are the batch details we've confirmed:\n\n`
+      + `*Course:* ${course}${lv ? ', ' + lv + ' level' : ''}\n` + (tch ? `*Teacher:* ${tch}\n` : '')
+      + (cls[0] ? `*First class:* ${cls[0].d}, ${cls[0].t}\n*Second class:* ${cls[1].d}, ${cls[1].t}\n` : '')
+      + `\nIf you have any questions before the first class, just reply here. I'm always happy to help 🙏\n\nWarm regards,\n${me}\nArtium Academy, ${c}`;
+  }
+  const waHtml = t => esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>');
+  function bmDraw() {
+    let bg = document.getElementById('bm-bg'); if (!B) { if (bg) bg.remove(); return; }
+    if (!bg) { bg = document.createElement('div'); bg.id = 'bm-bg'; bg.className = 'pk-bg'; document.body.appendChild(bg); bg.addEventListener('click', e => { if (e.target === bg) { B = null; bmDraw(); } }); }
+    const r = B.x.r, nm = cell(r, 1), age = cell(r, 3), ph = cell(r, 2).replace(/\D/g, '').slice(-10), phs = ph.replace(/(\d{5})(\d{5})/, '$1 $2');
+    const cls = window.ArtiumBatch.parse(cell(r, 29)), tch = cell(r, 27) || cell(r, 8), lv = cell(r, 28), text = B.edit != null ? B.edit : bmText();
+    const seg = (v, l) => `<button type="button" data-bmpar="${v}" aria-pressed="${String(B.par) === v}">${l}</button>`;
+    const row = (l, v) => `<div class="bm-r"><span>${l}</span><b>${v ? esc(v) + '.' : '<em>Not set yet.</em>'}</b></div>`;
+    bg.innerHTML = `<div class="pk-bx" style="grid-template-columns:minmax(0,1fr) 430px"><div>
+      <h2>Batch message · ${esc(nm)}</h2><div class="pk-sub">${esc(B.x.centre)} · Centre Visits · row ${esc(r[18] || '')}</div>
+      <div class="pk-k"><i>${esc(cell(r, 6))}${lv ? ' · ' + esc(lv) : ''}</i>${age ? `<i>Age group ${esc(age)}</i>` : ''}${ph ? `<i>${esc(phs)}</i>` : ''}</div>
+      <span class="pk-l">Batch details, from the row</span>
+      <div class="bm-s">${row('Course', cell(r, 6) + (lv ? ', ' + lv + ' level' : ''))}${row('Teacher', tch)}${row('First class', cls ? cls[0].d + ', ' + cls[0].t : '')}${row('Second class', cls ? cls[1].d + ', ' + cls[1].t : '')}</div>
+      <span class="pk-l" style="margin-top:16px">Speak to</span>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div class="pk-seg fu-seg" style="display:inline-flex">${seg('false', 'Visitor')}${seg('true', 'Parent')}</div>
+        ${B.par ? `<span class="pk-sub" style="margin:0">${B.kid ? 'Parent, because the age group is ' + esc(age) + '.' : ''}</span>` : `<select data-bmsal>${['', 'Mr.', 'Ms.', 'Mrs.'].map(s => `<option value="${s}"${B.sal === s ? ' selected' : ''}>${s ? 'Address as ' + s : 'No salutation'}</option>`).join('')}</select>`}</div>
+      <div class="fu-hint">Everything fills in from the visitor’s row. The teacher is the Final teacher, or the Demo teacher when no final teacher is set. You can edit the text before copying.</div></div>
+      <div><div class="pk-mh"><b>Preview · as it will look on WhatsApp</b><span>${B.edit != null ? '<button data-bmre>Back to the generated text</button>' : '<button data-bmed>Edit the text</button>'} <button data-bmx>Close</button></span></div>
+        ${B.edit != null ? `<textarea class="pk-ta" data-bmta>${esc(text)}</textarea>` : `<div class="pk-wa"><div class="pk-wt"><i></i><div><b>${esc(B.par ? nm + '’s parent' : (B.sal ? B.sal + ' ' : '') + nm)}</b><small>${ph ? '+91 ' + esc(phs) : ''}</small></div></div><div class="pk-wb">${waHtml(text)}<span class="t">now</span></div></div>`}
+        <button class="pk-cp" data-bmcp${cls ? '' : ' disabled'}>Copy message</button>${cls ? '' : '<div class="pk-sub">The batch schedule is yet to decide, so there is nothing to send yet.</div>'}</div></div>`;
+  }
+  function bmOpen(x) {
+    if (!styled) { const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s); styled = true; }
+    if (!document.getElementById('bm-css')) { const s = document.createElement('style'); s.id = 'bm-css'; s.textContent = '.bm-s{border-radius:16px;box-shadow:0 0 0 1.5px #EEE8FB;padding:2px 16px}.bm-r{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #F4F1FB}.bm-r:first-child{border-top:0}.bm-r span{font-size:13px;font-weight:600;color:#6A6488}.bm-r b{color:#01073C;text-align:right}.bm-r em{font-style:normal;color:#B7B0CC;font-weight:500}'; document.head.appendChild(s); }
+    const kid = /^(0 to 5|6 to 12)$/i.test(cell(x.r, 3));
+    B = { x, kid, par: kid, sal: '', edit: null }; bmDraw(); load().then(() => { if (B) bmDraw(); }).catch(() => {});
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b && b.dataset.bm !== undefined) { e.preventDefault(); e.stopPropagation(); if (b.disabled) return; const x = window.RowEdit && RowEdit._reg(b.dataset.bm); if (x) bmOpen(x); return; }
+    if (!B || !b) return; const d = b.dataset;
+    if (d.bmx !== undefined) { B = null; bmDraw(); }
+    else if (d.bmpar) { B.par = d.bmpar === 'true'; B.edit = null; bmDraw(); }
+    else if (d.bmed !== undefined) { B.edit = bmText(); bmDraw(); }
+    else if (d.bmre !== undefined) { B.edit = null; bmDraw(); }
+    else if (d.bmcp !== undefined) { const t = B.edit != null ? B.edit : bmText();
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { b.textContent = 'Copied ✓'; setTimeout(() => { if (b.isConnected) b.textContent = 'Copy message'; }, 1800); })
+        .catch(() => { B.edit = t; bmDraw(); const ta = document.querySelector('[data-bmta]'); if (ta) { ta.focus(); ta.select(); } }); }
+  }, true);
+  document.addEventListener('change', e => { if (!B) return; const el = e.target; if (el.dataset.bmsal !== undefined) { B.sal = el.value; B.edit = null; bmDraw(); } });
+  document.addEventListener('input', e => { if (B && e.target.dataset.bmta !== undefined) B.edit = e.target.value; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && B) { B = null; bmDraw(); } });
+  window.BatchMessage = { open: bmOpen };
   window.FollowUp = { open: fuOpen };
   window.Package = { open };
 })();

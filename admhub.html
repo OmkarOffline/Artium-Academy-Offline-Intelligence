@@ -9,7 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="auth.js"></script>
-<script src="rowedit.js"></script>
+<script src="rowedit.js?v=20261205b"></script>
+<script src="admvisit.js?v=20261205b"></script>
 <script src="wheel.js?v=20261203a"></script>
 <style>
 
@@ -406,6 +407,7 @@ table.cxt{border-collapse:separate;border-spacing:0}
 @media(max-width:760px){.hero{padding:24px 16px 14px;flex-wrap:wrap}h1{font-size:36px}.page{padding:0 16px 64px}.sec{padding:20px 16px 22px}.lh{padding:20px 16px 14px}.calc2{grid-template-columns:24px 1fr 80px}.sc5{grid-template-columns:1fr}.cards{grid-template-columns:1fr}}
 
 /* ── Admissions hub ── */
+.rvbar{display:flex;justify-content:flex-end;margin:0 0 16px}.rvbar .anl{display:inline-flex;align-items:center;gap:8px}.rvbar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .st{display:inline-block;border-radius:999px;padding:3px 10px;font:700 11.5px var(--f);white-space:nowrap}
 .s-dec{background:#F1EAFE;color:#4101F7}.s-cl{background:#EAF0FF;color:#2F4DB8}.s-won{background:#E3F7EE;color:#137A4F}.s-x{background:#EFEAF9;color:#6A6488}.s-no{background:#fff;color:#6A6488;box-shadow:inset 0 0 0 1px #DCD5EE}
 .anl{border:0;border-radius:14px;padding:12px 22px;font:700 14px var(--f);color:#fff;background:linear-gradient(135deg,#4101F7,#6601FD);box-shadow:0 12px 24px -12px rgba(65,1,247,.8);cursor:pointer}
@@ -558,26 +560,26 @@ const pill=(s)=>{const g=GRP[s];return s?`<span class="st s-${g}">${esc(s)}</spa
    A visit row from the data service: [0 visit date, 1 visitor, 2 phone, 3 age group, 4 lead source, 5 visit type, 6 course, 7 demo taken, 8 demo teacher, 9 status,
    10 next call date, 11 notes, 12 probability, 13 expected date, 14 expected amount, 15 converted YES/NO, 16 actual collections, 17 date of conversion, 18 row number,
    19 gender, 20 registration, 21 discovery source, 22 who saw the ad, 23 locality, 24 demo experience, 25 demo type, 26 appointment booked]
-   Admissions come from Fresh Sales and are matched to a visit by phone number and centre: the latest visit on or before the admission (3 days of slack). */
+   27 final teacher, 28 course level, 29 batch schedule, 30 registered on, 31 email ID, 32 apartment name]
+   Admissions come from Fresh Sales. One admission goes to one visit (admvisit.js): the mobile number and centre find the visits on or before the admission
+   (3 days of slack), then the learner's name, the course and the latest visit decide. */
 let J=null,V=[],F=[],VMAP=new Map(),LK={},loaded=false;
 const vkey=x=>x.centre+'|'+cell(x.r,18);
 function build(){
   const data=(J&&J.visits)||{},fresh=(J&&J.fresh)||{},out=[];
   CENTRES.forEach(c=>(data[c.name]||[]).forEach(r=>{const date=valid(parseDate(r[0]));if(!date)return;
-    const x={kind:'visit',r,centre:c.name,date,name:String(r[1]||'').trim(),phone:String(r[2]||'').replace(/\D/g,'').slice(-10),age:String(r[3]||'').trim(),src:String(r[4]||'').trim(),
+    const ps=AdmVisit.phones(r[2]);
+    const x={kind:'visit',r,centre:c.name,date,name:String(r[1]||'').trim(),phones:ps,phone:ps[0]||'',age:String(r[3]||'').trim(),src:String(r[4]||'').trim(),
       vt:String(r[5]||'').trim(),course:String(r[6]||'').trim(),demo:String(r[7]||'').trim(),teacher:String(r[8]||'').trim(),status:String(r[9]||'').trim(),
       ncd:valid(parseDate(r[10])),note:String(r[11]||'').trim(),prob:String(r[12]||'').trim(),ed:valid(parseDate(r[13])),ea:parseNum(r[14]),
       conv:/^y/i.test(String(r[15]||'').trim()),act:parseNum(r[16]),cd:valid(parseDate(r[17]))};
     x.st=normSt(x.status);x.fs=[];out.push(x);}));
-  const byPhone=new Map();out.forEach(x=>{if(x.phone.length===10){const k=x.centre+'|'+x.phone;(byPhone.get(k)||byPhone.set(k,[]).get(k)).push(x);}});
   F=[];CENTRES.forEach(c=>(fresh[c.name]||[]).forEach(r=>{const date=valid(parseDate(r[0]));if(!date)return;
     const f={centre:c.name,date,id:String(r[1]||'').trim(),name:String(r[2]||'').trim(),phone:String(r[3]||'').replace(/\D/g,'').slice(-10),course:String(r[4]||'').trim(),type:String(r[5]||'').trim(),amt:parseNum(r[6])};
-    const lim=new Date(date);lim.setDate(lim.getDate()+3);
-    f.visit=(byPhone.get(c.name+'|'+f.phone)||[]).filter(x=>x.date<=lim).sort((a,b)=>b.date-a.date)[0]||null;
-    if(f.visit)f.visit.fs.push(f);
     F.push(f);}));
+  AdmVisit.match(out,F);
   out.forEach(x=>{
-    if(x.fs.length){x.conv=true;x.cd=new Date(Math.min(...x.fs.map(f=>f.date)));x.act=x.fs.reduce((s,f)=>s+f.amt,0);}
+    if(x.fs.length)x.conv=true;
     x.bs=(x.conv||x.st==='Converted')?'Converted':x.st;       // where the visitor stands now: a Fresh Sales admission always means Converted
     x.demoOk=/^y/i.test(x.demo);
   });
@@ -660,7 +662,7 @@ function listView(defId){
   const {t,L}=LS[id],P=period();
   const q=LQ.trim().toLowerCase(),qd=q.replace(/\D/g,'');
   let items=uniq(L);
-  if(q.length>=2)items=items.filter(x=>x.name.toLowerCase().includes(q)||(qd.length>=3&&x.phone.includes(qd)));
+  if(q.length>=2)items=items.filter(x=>x.name.toLowerCase().includes(q)||(qd.length>=3&&(x.phones||[x.phone]).some(p=>p.includes(qd))));
   items.sort((a,b)=>b.date-a.date||String(a.name).localeCompare(String(b.name)));
   const T=listTable(items),total=uniq(L).length;
   return`<section class="sec lst" id="lst"><div class="lh"><h3>${esc(t)} <span>· ${esc(P.label)} · ${n(total)} visitor${total===1?'':'s'}</span></h3>
@@ -813,13 +815,15 @@ function renderBoard(){
   if(!loaded){out.innerHTML='<div class="sec"><div class="empty">Loading…</div></div>';return;}
   const P=period(),mine=mineF(),VP=V.filter(x=>mine(x)&&inP(x.date,P)),by=s=>VP.filter(x=>x.bs===s);
   const warn=CENTRES.filter(c=>(!sel()||c.name===sel())&&noCol(c.name)).map(c=>c.name);
-  const wtxt=warn.length?`<div class="warn"><b>${warn.join(' and ')}</b> ${warn.length>1?'have':'has'} no status column in the centre visit sheet yet, so visitors there can be seen but not moved. Add a column headed “Latest Status” to that sheet.</div>`:'';
+  const wtxt=warn.length?`<div class="warn"><b>${warn.join(' and ')}</b> ${warn.length>1?'have':'has'} no status column in the centre visit sheet yet, so visitors there can be seen but not moved. Add a column headed “Follow-up Status” to that sheet.</div>`:'';
+  const canReg=window.RowEdit&&RowEdit.centres&&RowEdit.centres().some(c=>LK[c]);
+  const rbar=canReg?`<div class="rvbar"><button type="button" class="anl" data-rvopen><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Register centre visit</button></div>`:'';
   const box=s=>{const L=by(s[0]),won=s[0]==='Converted',open=BOPEN===s[0]&&!won;
     let lst='';
     if(open){const it=L.slice().sort((a,b)=>(a.ncd?0:1)-(b.ncd?0:1)||(a.ncd&&b.ncd?a.ncd-b.ncd:0)||b.date-a.date||String(a.name).localeCompare(String(b.name)));
       lst=`<div class="dl" data-dl="${esc(s[0])}"><div class="dl-h"><span>${n(L.length)} visitor${L.length===1?'':'s'}</span><span>Next call first</span></div>${it.length?it.slice(0,BSHOW).map(vcard).join('')+(it.length>BSHOW?`<button type="button" class="more" id="bmore">Show ${Math.min(30,it.length-BSHOW)} more</button>`:''):'<div class="emp">Nobody here.</div>'}</div>`;}
     return`<div><button type="button" class="bk c${s[1]}${open?' open':''}${won?' lock':''}" data-bs="${esc(s[0])}" data-box="${won?'':'1'}"><div class="t">${esc(SNAME(s[0]))}${won?LOCK:CHEV}</div><span class="vv">${n(L.length)}</span><span class="d">${esc(s[2])}</span></button>${lst}</div>`;};
-  out.innerHTML=`${wtxt}<section class="sec" style="position:relative"><div class="qh" style="margin-bottom:10px"><span class="no">01</span><h2>${n(VP.length)} centre visit${VP.length===1?'':'s'} in ${esc(mode==='month'?MONTH_FULL[viewM]:P.label)}</h2><button type="button" class="ib" data-info="b" aria-expanded="${!!INFO.b}" aria-label="About this section">i</button></div>${info('b')}
+  out.innerHTML=`${rbar}${wtxt}<section class="sec" style="position:relative"><div class="qh" style="margin-bottom:10px"><span class="no">01</span><h2>${n(VP.length)} centre visit${VP.length===1?'':'s'} in ${esc(mode==='month'?MONTH_FULL[viewM]:P.label)}</h2><button type="button" class="ib" data-info="b" aria-expanded="${!!INFO.b}" aria-label="About this section">i</button></div>${info('b')}
     <div class="bfoot">Click a box to see its visitors. Drag a visitor to another box to change their status. On a phone, open a visitor and use Move to.</div>
     ${GROUPS.map((g,i)=>{const ss=STS.filter(s=>s[1]===g[0]),tot=ss.reduce((t,s)=>t+by(s[0]).length,0);
       return`<div class="brow${i?'':' first'}"><div class="bl"><b>${g[1]}</b><span>${g[2]}</span><i class="cn">${n(tot)} visitor${tot===1?'':'s'}</i></div><div class="bg5">${ss.map(box).join('')}</div></div>`;}).join('')}</section>`;
@@ -840,8 +844,8 @@ const WHYL={'Not Interested':'Reason','Admission Restricted':'Reason','Unsuitabl
 const endDot=t=>{t=String(t||'').trim();return t&&!/[.!?]$/.test(t)?t+'.':t;};
 function moveProblem(x,to){
   const l=LK[x.centre];if(!l)return'';
-  if(l.status===false)return x.centre+' has no status column in its centre visit sheet yet. Add a column headed “Latest Status” first.';
-  const o=l.opts&&l.opts.status;if(o&&!o.includes(to))return '“'+to+'” is not in the status dropdown of '+x.centre+' yet. Add it to the dropdown in the sheet first.';
+  if(l.status===false)return x.centre+' has no status column in its centre visit sheet yet. Add a column headed “Follow-up Status” first.';
+  const o=l.opts&&l.opts.status;if(o&&o.length&&!o.includes(to))return '“'+to+'” is not in the status dropdown of '+x.centre+' yet. Add it to the dropdown in the sheet first.';
   return'';
 }
 function openMove(key,to){
@@ -883,7 +887,7 @@ async function saveMove(){
   if(note)changes.note=note;
   MV.busy=true;MV.err='';drawMove();
   try{
-    const j=await ArtiumAuth.call('visitUpdate',{centre:x.centre,date:cell(r,0),name:cell(r,1),phone:cell(r,2),changes,before});
+    const j=await ArtiumAuth.call('visitUpdate',{centre:x.centre,date:cell(r,0),name:cell(r,1),phone:cell(r,2),course:cell(r,6),changes,before});
     if(j&&j.error==='changed'){const IDX={status:9,ncd:10,amt:14};Object.keys(j.current||{}).forEach(f=>{if(IDX[f]!=null)r[IDX[f]]=j.current[f];});
       throw new Error('Someone changed '+j.fields.map(f=>({status:'the status',ncd:'the next call date',amt:'the expected amount'}[f]||f)).join(' and ')+' in the sheet after you opened this. The newer value is shown now. Nothing was saved, so please check and try again.');}
     if(j&&j.error)throw new Error(j.error==='not-found'?'Couldn’t find exactly this row in the sheet. Nothing was saved. Please use Open row.':j.error==='many'?'More than one row matches, so nothing was saved. Please use Open row.':j.error==='not-allowed'?'You can only edit rows for your own centre.':j.error);
@@ -899,15 +903,18 @@ function drawCard(){
   const x=VMAP.get(CARD);if(!x){CARD=null;return drawCard();}
   const r=x.r,f=(l,v)=>`<div class="${v?'':'e'}"><small>${l}</small><b>${esc(v)||'—'}</b></div>`;
   if(!box){const d=document.createElement('div');d.id='dcd';d.className='veil';document.getElementById('dlgs').appendChild(d);d.addEventListener('click',e=>{if(e.target===d){CARD=null;drawCard();}});}
-  const can=canMove(x)&&!noCol(x.centre);
+  const can=canMove(x)&&!noCol(x.centre),lk=LK[x.centre]||{};
   document.getElementById('dcd').innerHTML=`<div class="dlx" role="dialog" aria-label="Visitor"><div class="dh2"><div><div class="kk">Centre visit · ${esc(x.centre)}</div><h3>${esc(x.name)||'Visitor'}.</h3>
     <div class="meta">${pill(x.bs)}<span>${esc(tel(x.phone))}</span><span>·</span><span>Visited ${fmtD(x.date)}</span></div></div><button type="button" class="xbtn" data-cx aria-label="Close">×</button></div>
-    <div class="dsec"><h4>The visit</h4><div class="g3">${f('Visitor’s name',x.name)}${f('Phone number',tel(x.phone))}${f('Gender',cell(r,19))}${f('Age group',x.age)}${f('Registration',cell(r,20))}${f('Lead source',x.src)}${f('Visit type',x.vt)}${f('Discovery source',cell(r,21))}${f('Who saw the ad',cell(r,22))}${f('Course',x.course)}${f('Locality',cell(r,23))}${f('Appointment booked?',cell(r,26))}</div></div>
-    <div class="dsec"><h4>The demo</h4><div class="g3">${f('Demo taken',x.demo)}${f('Demo teacher',x.teacher)}${f('Demo type',cell(r,25))}${f('Demo experience',cell(r,24))}</div></div>
-    <div class="dsec"><h4>Admissions pipeline</h4><div class="g3">${f('Status',x.status||'')}${f('Next call date',x.ncd?fmtD(x.ncd):'')}${f('Probability of conversion',x.prob)}${f('Expected date of conversion',x.ed?fmtD(x.ed):'')}
-      ${f('Expected amount (net)',x.ea>0?inr(x.ea):'')}${f('Actual net collections',x.act>0?inr(x.act):'')}${f('Date of conversion',x.cd?fmtD(x.cd):'')}${f('Learners admitted',x.fs.length?x.fs.map(a=>a.name).join(', '):'')}</div>
+    <div class="dsec"><h4>The visit</h4><div class="g3">${f('Visitor’s name',x.name)}${f('Mobile number',x.phones&&x.phones.length>1?x.phones.map(tel).join(', '):tel(x.phone))}${f('Gender',cell(r,19))}${f('Age group',x.age)}${f(lk.fu?'Lead registered?':'Registration',cell(r,20))}${f('Lead source',x.src)}${f('Visit type',x.vt)}${f('Discovery source',cell(r,21))}${f('Who saw the ad',cell(r,22))}${f('Course',x.course)}${f('Locality',cell(r,23))}${cell(r,32)?f('Apartment',cell(r,32)):''}${cell(r,31)?f('Email ID',cell(r,31)):''}${cell(r,26)?f('Appointment booked?',cell(r,26)):''}</div></div>
+    <div class="dsec"><h4>The trial class</h4><div class="g3">${f('Demo taken',x.demo)}${f('Demo teacher',x.teacher)}${lk.cols&&lk.cols.ft?f('Final teacher',cell(r,27)):''}${lk.cols&&lk.cols.lvl?f('Course level',cell(r,28)):''}${cell(r,25)?f('Demo type',cell(r,25)):''}${cell(r,24)?f('Demo experience',cell(r,24)):''}</div>
+      ${lk.cols&&lk.cols.batch?`<div class="g3" style="margin-top:12px">${f('Batch schedule',cell(r,29)?cell(r,29).replace(/,\s*/,' and '):'Yet to decide')}</div>`:''}</div>
+    <div class="dsec"><h4>Admissions pipeline</h4><div class="g3">${f(lk.fu?'Follow-up status':'Status',x.status||'')}${f(lk.merged?'Next call / expected payment':'Next call date',x.ncd?fmtD(x.ncd):'')}${f('Probability of conversion',x.prob)}${lk.merged?'':f('Expected date of conversion',x.ed?fmtD(x.ed):'')}
+      ${f('Expected amount (net)',x.ea>0?inr(x.ea):'')}${f('Actual net collections',x.act>0?inr(x.act):'')}${f('Date of conversion',x.cd?fmtD(x.cd):'')}${f('Turnaround time',x.fs.length?x.tat+' day'+(x.tat===1?'':'s'):'')}
+      ${f('No. of transactions',x.fs.length?String(x.fs.length):'')}${f('Learners admitted',x.fs.length?x.fs.map(a=>a.name+(a.course?' ('+a.course+')':'')).join(', '):'')}${cell(r,30)?f('Registered on',cell(r,30)):''}</div>
+      ${x.unsure?'<div class="warn" style="margin:12px 0 0">Matched by mobile number only. More than one visit shares this number and the names in Fresh Sales and Centre Visits don’t match, so please check this one.</div>':''}
       <div class="fb" style="margin-top:12px">${x.note?esc(x.note):'No notes yet.'}</div></div>
-    <div class="dfoot">${window.RowEdit?RowEdit.actions(x):''}${can&&x.bs!=='Converted'?`<div class="mvr"><select id="mvsel" aria-label="Move to">${STS.filter(s=>s[0]&&s[0]!=='Converted'&&s[0]!==x.bs).map(s=>`<option>${esc(s[0])}</option>`).join('')}</select><button type="button" data-mvgo>Move to…</button></div>`:''}</div></div>`;
+    <div class="dfoot">${window.RowEdit?RowEdit.actions(x):''}${canMove(x)?`<button type="button" class="re-b" data-another="${esc(vkey(x))}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Log another trial</button>`:''}${can&&x.bs!=='Converted'?`<div class="mvr"><select id="mvsel" aria-label="Move to">${STS.filter(s=>s[0]&&s[0]!=='Converted'&&s[0]!==x.bs).map(s=>`<option>${esc(s[0])}</option>`).join('')}</select><button type="button" data-mvgo>Move to…</button></div>`:''}</div></div>`;
 }
 
 /* ── Landing ── */
@@ -963,6 +970,11 @@ document.getElementById('analyse').onclick=()=>{try{if(window.ArtiumWheel&&Artiu
 function openPipeline(){Q='';store('artium_ad_q','');resetList();render();try{window.parent.location.hash='admissions';if(window.parent===window)location.href='admissions.html';}catch(e){location.href='admissions.html';}}
 document.addEventListener('click',e=>{
   const t=e.target;
+  const an=t.closest('[data-another]');if(an){const x=VMAP.get(an.dataset.another);if(x){const r=x.r;CARD=null;drawCard();
+    AdmVisit.register({centre:x.centre,visits:V,onSaved:registered,
+      prefill:{centre:x.centre,date:iso(x.date),name:x.name,phone:x.phone,email:cell(r,31),gender:cell(r,19),age:x.age,apt:cell(r,32),loc:cell(r,23),vt:x.vt,src:x.src,disc:cell(r,21),lreg:cell(r,20)},
+      again:x.name+(x.course?' ('+x.course+')':'')});}return;}
+  if(t.closest('[data-rvopen]')){AdmVisit.register({centre:sel(),visits:V,onSaved:registered});return;}
   if(t.closest('[data-mvx]')){MV=null;drawMove();return;}
   if(t.closest('[data-mvs]')){saveMove();return;}
   if(t.closest('[data-cx]')){CARD=null;drawCard();return;}
@@ -976,7 +988,7 @@ document.addEventListener('click',e=>{
   if(t.id==='more'){SHOW+=50;render();return;}
   if(t.id==='bmore'){BSHOW+=30;render();return;}
 });
-let REOPEN=false;document.addEventListener('keydown',e=>{if(e.key==='Escape')REOPEN=!!document.querySelector('.re-bg');},true);   // the row editor closes itself on Escape; then the card should stay
+let REOPEN=false;document.addEventListener('keydown',e=>{if(e.key==='Escape')REOPEN=!!document.querySelector('.re-bg,.pk-bg,#rv-bg');},true);   // the row editor closes itself on Escape; then the card should stay
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(MV&&!MV.busy){MV=null;drawMove();}else if(CARD&&!REOPEN){CARD=null;drawCard();}}
   if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('vc')){e.preventDefault();CARD=e.target.dataset.card;drawCard();}});
 document.addEventListener('input',e=>{if(e.target.id==='lq'){LQ=e.target.value;SHOW=50;render();return;}if(e.target.id&&e.target.id.startsWith('mv-')&&MV)readMove();});
@@ -986,6 +998,20 @@ document.addEventListener('dragend',()=>{DRAG=null;document.querySelectorAll('.d
 document.addEventListener('dragover',e=>{const b=e.target.closest&&e.target.closest('[data-bs]');if(!DRAG||!b)return;e.preventDefault();document.querySelectorAll('.bk.drop').forEach(c=>{if(c!==b)c.classList.remove('drop');});b.classList.add('drop');});
 document.addEventListener('drop',e=>{const b=e.target.closest&&e.target.closest('[data-bs]');if(!DRAG||!b)return;e.preventDefault();const k=DRAG;DRAG=null;document.querySelectorAll('.drop,.dragging').forEach(c=>c.classList.remove('drop','dragging'));openMove(k,b.dataset.bs);});
 window.artiumOpenSub=q=>{try{sessionStorage.removeItem('artium_ad_open');}catch(e){}if(q===''||canSub(q)){Q=q;store('artium_ad_q',Q);resetList();render();window.scrollTo(0,0);}};
+// a new centre visit, saved from the Register form: add its row, then open its card
+function registered(centre,j){
+  if(j&&j.visit){(J.visits[centre]=J.visits[centre]||[]).push(j.visit);build();}
+  const k=centre+'|'+(j&&j.row);
+  const d=j&&j.visit?valid(parseDate(j.visit[0])):null;if(d&&mode==='month'){viewY=d.getFullYear();viewM=d.getMonth();}
+  BOPEN='';render();if(VMAP.has(k)){CARD=k;drawCard();}
+  toast(j&&j.visit?'Saved to the sheet, in row '+j.row+'.':'Saved to the sheet. Refresh to see it here.');
+  if(!(j&&j.visit))load();
+}
+// the bell: "Follow-up information to be recorded" opens that visitor's card on the board
+function openCardKey(k){if(!k)return;if(!loaded){PENDING=k;return;}Q='board';store('artium_ad_q',Q);resetList();render();
+  if(VMAP.has(k)){const x=VMAP.get(k);if(mode==='month'){viewY=x.date.getFullYear();viewM=x.date.getMonth();render();}CARD=k;drawCard();}else toast('That visit was not found. Please refresh.');}
+let PENDING=(()=>{try{const v=sessionStorage.getItem('artium_ad_card');sessionStorage.removeItem('artium_ad_card');return v;}catch(e){return null;}})();
+window.artiumOpenCard=k=>{try{sessionStorage.removeItem('artium_ad_card');}catch(e){}openCardKey(k);};
 
 let busy=false;
 async function load(){
@@ -995,6 +1021,7 @@ async function load(){
     J=await ArtiumAuth.call('admissions',{});
     if(J&&J.error)throw new Error(J.error);
     build();loaded=true;
+    if(PENDING){const k=PENDING;PENDING=null;setTimeout(()=>openCardKey(k),0);}
     if(!load.s&&window.RowEdit){load.s=1;RowEdit.start(x=>{if(x)build();render();});}
     ArtiumAuth.call('sheetLinks',{}).then(l=>{LK=(l&&l.visits)||{};render();}).catch(()=>{});
     const t=new Date();
