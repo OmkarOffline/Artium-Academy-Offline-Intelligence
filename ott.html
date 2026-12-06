@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline Teacher Training</title>
+<link rel="icon" type="image/png" sizes="32x32" href="brand/emblem-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="auth.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--v:#4101f7;--ink:#01073C;--ink2:#4A4466;--ink3:#6A6488;--ink4:#8A84A3;--line:#F1EDF9;--f:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif}
+body{font-family:var(--f);background:#FBFAFF;color:var(--ink2);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;position:relative;min-height:100vh}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.clouds{position:absolute;inset:0 0 auto 0;height:520px;pointer-events:none;overflow:hidden}
+.clouds i{position:absolute;border-radius:50%;filter:blur(70px)}
+.clouds .k1{width:640px;height:640px;left:-160px;top:-340px;background:#F1B6FA;opacity:.6}
+.clouds .k2{width:600px;height:600px;right:-140px;top:-300px;background:#9BB6FF;opacity:.55}
+.clouds .k3{width:480px;height:480px;right:30%;top:-120px;background:#FFC9B0;opacity:.4}
+.hero{position:relative;max-width:1400px;margin:0 auto;padding:40px 48px 10px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.eyebrow{font:700 12px var(--f);letter-spacing:1.68px;text-transform:uppercase;color:#6A6488;margin-bottom:4px}
+h1{font:800 50px/1.06 var(--f);letter-spacing:-1.6px;padding-bottom:4px;background:linear-gradient(90deg,#4101F7 0%,#6601FD 35%,#DD30B1 75%,#F1B6FA 100%);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.upd{font:500 13px var(--f);color:var(--ink3);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:#3DDC97}.dot.loading{background:#F5906F;animation:pulse 1s infinite}.dot.error{background:#B0204F}
+@keyframes pulse{50%{opacity:.35}}
+.page{position:relative;max-width:1400px;margin:0 auto;padding:0 48px 60px}
+.tabs{display:inline-flex;gap:4px;background:#EFEAF9;border-radius:20px;padding:5px;margin:14px 0 22px}
+.tabs button{border:0;background:none;font:700 14px var(--f);padding:10px 22px;border-radius:15px;color:var(--ink3)}
+.tabs button.on{background:#fff;color:var(--v);box-shadow:0 6px 16px -10px rgba(1,7,60,.4)}
+.sec{background:#fff;border-radius:26px;box-shadow:0 1px 2px rgba(1,7,60,.05),0 40px 80px -50px rgba(1,7,60,.3);margin-bottom:20px;padding:24px 28px}
+.h2{font:800 20px var(--f);letter-spacing:-.3px;color:var(--ink)}
+.row{display:flex;align-items:center;gap:10px}
+.lbl{font:700 11px var(--f);letter-spacing:.12em;text-transform:uppercase;color:var(--ink4);margin-bottom:7px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:0 22px;height:48px;font:700 15px var(--f);color:#fff;background:linear-gradient(135deg,#4101F7,#6601FD);box-shadow:0 12px 24px -12px rgba(65,1,247,.7)}
+.btn:disabled{opacity:.5;cursor:default}
+.ghost{display:inline-flex;align-items:center;height:44px;padding:0 18px;border:0;border-radius:14px;font:700 14px var(--f);color:var(--v);background:#F1EAFE}
+.lk{border:0;background:none;font:700 13px var(--f);color:var(--v);padding:0}
+.pill{display:inline-block;font:700 12px var(--f);padding:4px 10px;border-radius:20px;background:#F1EAFE;color:var(--v);white-space:nowrap}
+.pill.g{background:#F3F0F8;color:var(--ink2)}
+.seg{display:inline-flex;gap:4px;background:#EFEAF9;border-radius:16px;padding:4px;flex-wrap:wrap}
+.seg button{border:0;background:none;font:600 14px var(--f);padding:10px 16px;border-radius:12px;color:var(--ink3)}
+.seg button.on{background:#fff;color:var(--v);font-weight:700;box-shadow:0 4px 12px -8px rgba(1,7,60,.4)}
+.inp{width:100%;border:1.5px solid #E6DEFB;border-radius:14px;padding:12px 14px;font:500 15px var(--f);color:var(--ink);background:#fff;min-height:48px;outline:none}
+.inp:focus{border-color:var(--v)}
+textarea.inp{resize:vertical;line-height:1.5}
+.ib{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border:0;border-radius:9px;background:#F1EAFE;color:var(--v);font:800 14px Georgia,serif;font-style:italic}
+.ib.on{background:var(--v);color:#fff}
+.ibx{border-radius:18px;background:#F8F5FF;padding:16px 18px;font:500 13.5px/1.55 var(--f);color:var(--ink2);margin-top:14px}
+.ibx b{color:var(--ink)}
+.msg{padding:40px;text-align:center;color:var(--ink3);font-size:15px}
+.ok{border-radius:16px;background:#F1EAFE;color:var(--v);font:700 14px var(--f);padding:14px 18px;margin-bottom:18px}
+.err{border-radius:16px;background:#FCEAF0;color:#9b1d48;font:600 14px var(--f);padding:12px 16px;margin-top:14px}
+/* search */
+.sb{position:relative}
+.sb .inp{height:58px;font-size:17px;font-weight:600;padding-left:20px}
+.dd{margin-top:10px;border-radius:20px;background:#fff;box-shadow:0 0 0 1.5px #E6DEFB,0 30px 60px -30px rgba(1,7,60,.4);overflow:hidden}
+.it{display:flex;align-items:center;gap:14px;padding:14px 18px;border:0;border-bottom:1px solid #F4F0FC;background:#fff;width:100%;text-align:left}
+.it:hover{background:#F8F5FF}
+.av{width:44px;height:44px;border-radius:14px;background:#EFEAF9;color:var(--v);font:800 16px var(--f);display:flex;align-items:center;justify-content:center;flex:none}
+.nm{font:700 16px var(--f);color:var(--ink)}
+.sm{font-size:13px;color:var(--ink3);margin-top:3px}
+.st{margin-left:auto;text-align:right;font-size:12.5px;color:var(--ink3);flex:none}
+/* session form */
+.lh{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.lh .av{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#4101F7,#DD30B1);color:#fff;font-size:22px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.meta span{font:600 13px var(--f);color:var(--ink2);background:#F6F3FC;border-radius:10px;padding:5px 10px}
+.next{margin-left:auto;text-align:right}.next b{display:block;font:800 22px var(--f);color:var(--v)}.next small{color:var(--ink3);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin-top:20px}
+.full{grid-column:1/-1}
+.asp{display:flex;align-items:baseline;gap:12px;margin:30px 4px 12px}
+.asp b{font:800 26px var(--f);letter-spacing:-.5px;color:var(--ink)}
+.area{background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(1,7,60,.05),0 30px 60px -45px rgba(1,7,60,.3);margin-bottom:16px;overflow:hidden}
+.ah{display:flex;align-items:center;gap:12px;padding:18px 24px;border-bottom:1.5px solid var(--line)}
+.ah i{width:12px;height:12px;border-radius:4px}
+.ah b{font:800 18px var(--f);color:var(--ink)}
+.pr{padding:16px 24px;border-bottom:1px solid #F6F3FC}
+.pr:last-child{border-bottom:0}
+.pt{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.pt b{font:700 15.5px var(--f);color:var(--ink)}.pt .last{margin-left:auto;font:600 12.5px var(--f);color:var(--ink3)}
+.chips{display:grid;grid-template-columns:repeat(11,1fr);gap:6px}
+.chips button{height:46px;border-radius:12px;border:1.5px solid #ECE6FA;font:700 16px var(--f);color:var(--ink2);background:#fff}
+.chips button.prev{border:2px dashed #9C8AE8}
+.chips button.sel{background:var(--c);border-color:var(--c);color:#fff;border-style:solid}
+.low{margin-top:10px;background:#FBF6FF;border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--ink2);line-height:1.45}
+.low b{color:#8a2a8f}
+.rg{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.rg select{width:170px}
+.oct{padding:10px 16px;border-radius:14px;background:#F1EAFE}
+.oct b{font:800 22px var(--f);color:var(--v)}.oct small{display:block;font-size:12px;color:var(--ink3)}
+.foot{display:flex;gap:14px;align-items:center;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--ink3)}
+/* score sheet */
+.bar{display:flex;gap:14px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.bar .inp{width:340px;min-height:46px;height:46px}
+.wrap{background:#fff;border-radius:26px;box-shadow:0 1px 2px rgba(1,7,60,.05),0 40px 80px -50px rgba(1,7,60,.3);overflow:auto;max-height:78vh}
+table{width:max-content;border-collapse:separate;border-spacing:0;font-size:13.5px}
+th,td{border-bottom:1px solid #F1EDF9;text-align:left;vertical-align:top;background:#fff}
+thead th{position:sticky;z-index:3}
+.a th{top:0;height:38px;font:800 12px var(--f);letter-spacing:.12em;text-transform:uppercase;padding:12px 14px 6px;color:var(--ink4)}
+.r th{top:38px;height:34px;font:800 14px var(--f);padding:6px 14px 8px}
+.p th{top:72px;font:700 12.5px var(--f);color:var(--ink3);padding:8px 14px 10px;border-bottom:2px solid #E6DEFB}
+.stk{position:sticky;left:0;z-index:2;box-shadow:6px 0 12px -10px rgba(1,7,60,.3)}
+thead .stk{z-index:4}
+td{padding:12px 14px}
+.lrn{width:330px;min-width:330px}
+.ses{display:flex;gap:16px;align-items:center;margin-top:9px;flex-wrap:wrap}
+.cell{width:128px;min-width:128px;max-width:128px}
+.cw{width:200px;min-width:200px;max-width:200px}
+.oc{width:250px;min-width:250px;max-width:250px}
+td.oc{background:#FBFAFF}
+.sc{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.sc b{font:800 20px var(--f);color:var(--ink)}.sc small{font:700 12px var(--f);color:var(--v)}
+.sc b.na{color:var(--ink4)}
+.ct{font-size:13px;color:var(--ink2);line-height:1.45}
+/* dialogs */
+.ov{position:fixed;inset:0;background:rgba(1,7,60,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;overflow:auto}
+.dlg{width:100%;max-width:1120px;background:#fff;border-radius:30px;padding:30px 36px 32px;box-shadow:0 40px 90px -30px rgba(1,7,60,.6);margin:auto}
+.dlg.sm{max-width:600px}
+.top{display:flex;align-items:flex-start;gap:16px}
+.x{margin-left:auto;width:40px;height:40px;border:0;border-radius:12px;background:#F6F3FC;color:var(--ink3);font:700 18px var(--f);flex:none}
+.cmp{display:flex;gap:14px;align-items:center;margin:20px 0}
+.cmp div{flex:1;border-radius:18px;padding:14px 18px;background:#F6F3FC}
+.cmp b{display:block;font:800 34px var(--f);color:var(--ink)}.cmp small{color:var(--ink3);font-size:13px}
+.cmp .now{background:#FCEFE7}.cmp .now b{color:#C2541B}
+.leg{display:flex;gap:18px;align-items:center;margin:22px 0 8px;font-size:13px;color:var(--ink3);flex-wrap:wrap}
+.leg>span{display:inline-flex;align-items:center;gap:6px}
+.ldot{display:inline-block;width:12px;height:12px;border-radius:50%}
+.prow{display:grid;grid-template-columns:270px 1fr 120px;gap:18px;align-items:center;padding:12px 0;border-bottom:1px solid #F4F0FC}
+.prow .pn{font:800 16px var(--f);color:var(--ink);display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.prow.pa{padding:9px 0}.prow.pa .pn{font:600 14px var(--f);color:var(--ink2);padding-left:24px}
+.trk{position:relative;height:28px}
+.trk .ln{position:absolute;top:13px;left:0;right:0;height:2px;background:#EFEAF9}
+.trk .tk{position:absolute;top:9px;width:1px;height:10px;background:#E1D9F5}
+.trk .bar{position:absolute;top:11px;height:6px;border-radius:4px;opacity:.35}
+.trk .d{position:absolute;top:6px;width:16px;height:16px;border-radius:50%;margin-left:-8px;border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(1,7,60,.08)}
+.trk .d.s{width:10px;height:10px;top:9px;margin-left:-5px;border-width:2px}
+.chg{font:700 14px var(--f);text-align:right}.chg small{display:block;font:500 12px var(--f);color:var(--ink3)}
+.scale{display:grid;grid-template-columns:270px 1fr 120px;gap:18px;margin-top:6px}
+.scale div{display:flex;justify-content:space-between;font:600 11.5px var(--f);color:var(--ink4)}
+.dgrid{display:grid;grid-template-columns:repeat(4,auto);gap:6px 28px}
+.vrow{display:grid;grid-template-columns:260px 90px 1fr;gap:14px;padding:10px 0;border-bottom:1px solid #F4F0FC;font-size:14px}
+.vrow b{color:var(--ink)}
+@media (max-width:900px){.hero,.page{padding-left:18px;padding-right:18px}.grid{grid-template-columns:1fr}.chips{gap:4px}.chips button{height:42px;font-size:14px}.prow,.scale{grid-template-columns:150px 1fr 70px}.vrow{grid-template-columns:1fr 60px}.vrow span:last-child{grid-column:1/-1}.dgrid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="clouds"><i class="k1"></i><i class="k2"></i><i class="k3"></i></div>
+<div class="hero"><div><div class="eyebrow">Offline Teacher Training</div><h1 id="title">Diagnostics.</h1></div>
+  <div class="upd"><span class="dot loading" id="dot"></span><span id="updated">Loading…</span></div></div>
+<div class="page"><div class="tabs" id="tabs"><button data-tab="diag" class="on">Diagnostics</button><button data-tab="sheet">Score sheet</button></div><div id="out"></div></div>
+<div id="dlg"></div>
+<script>
+/* ══ Offline Teacher Training ══
+   Diagnostics: find a learner of the project's teachers, rate the singing parameters (0 to 10), and save the session.
+   A learner's first session is the input profile; later ones are Session 2, 3, …. Lowering a rating asks for a reason.
+   Score sheet: every assessed learner, their latest session, and their progress since the input profile.
+   Data: the data service's ott and ottSave actions (Code.gs). No phone numbers or emails reach this page. */
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MONTH_FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fromIso=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):null;};
+const fmtD=s=>{const d=fromIso(s);return d?d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear():'';};
+const fmtL=s=>{const d=fromIso(s);return d?d.getDate()+' '+MONTH_FULL[d.getMonth()]+' '+d.getFullYear():'';};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const inits=n=>String(n||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'·';
+const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
+const AREAS=[
+ {k:'tone',n:'Tone',asp:'phy',c:'#4101F7',p:[['range','Range','range'],['cont','Continuity across range'],['beauty','Beauty of tone'],['vert','Vertical placement','text'],['nasal','Nasal airflow','text']]},
+ {k:'mech',n:'Mechanics',asp:'phy',c:'#2F4DB8',p:[['prop','Propulsion'],['land','Pitch landing'],['slide','Sliding style'],['circ','Circular style (gamak)']]},
+ {k:'art',n:'Articulation',asp:'phy',c:'#B1286A',p:[['vow','Vowels'],['cons','Consonants'],['vmod','Vowel modification'],['bcb','Beauty and clarity balance']]},
+ {k:'pitch',n:'Pitch',asp:'non',c:'#C2541B',p:[['tonic','Tonic sense'],['psense','Pitch sense'],['phr','Phrasing'],['det','Detailing'],['expr','Expression and aesthetics']]},
+ {k:'rhy',n:'Rhythm',asp:'non',c:'#3B4A6B',p:[['reg','Regularity'],['cnt','Count sense: internal counting'],['off','Count sense: offbeat pickups and landings'],['meter','Count sense: meter and clusters'],['cross','Count sense: cross-pulsing']]}];
+const ASP={phy:['Physical','The voice as an instrument.'],non:['Non-physical','The musical mind, read through the singing.']};
+const RATED=AREAS.flatMap(a=>a.p.filter(p=>!p[2]).map(p=>p[0]));
+const NOTE=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const noteName=m=>NOTE[m%12]+(Math.floor(m/12)-1);
+const NOTES=[];for(let m=36;m<=84;m++)NOTES.push(m);   // C2 to C6
+const sesName=n=>n===1?'Input profile':'Session '+n;
+const octTxt=o=>(Math.round(o*100)/100)+(o===1?' octave':' octaves');
+const BY={anant:'Anant Vaidyanathan',teacher:'Teacher, independently'},RXBY={anant:'Anant Vaidyanathan',teacher:'Teacher',joint:'Jointly'};
+
+let D=null,ERR='',TAB='diag',Q='',SQ='',SEL=null,F=null,OK='',FERR='',SAVING=false,INFO={},DLG=null;
+
+const sessionsOf=sid=>(D?D.sessions:[]).filter(s=>s.sid===sid).sort((a,b)=>a.n-b.n);
+const learner=sid=>(D?D.learners:[]).find(l=>l.sid===sid);
+const lastRated=(ss,k)=>{for(let i=ss.length-1;i>=0;i--){const r=(ss[i].r||{})[k];if(r&&r.v!=null)return{v:r.v,n:ss[i].n};}return null;};
+const lastRange=ss=>{for(let i=ss.length-1;i>=0;i--){const g=ss[i].range;if(g&&g.oct!=null)return Object.assign({n:ss[i].n},g);}return null;};
+// A parameter not rated in a session keeps its latest earlier rating (so a partial session does not drag an area's average about)
+const snap=(ss,i)=>{const o={};for(let j=0;j<=i;j++)Object.keys(ss[j].r||{}).forEach(k=>{const v=ss[j].r[k].v;if(v!=null)o[k]={v,n:ss[j].n};});return o;};
+const areaAvg=(o,a)=>{const v=a.p.filter(p=>!p[2]).map(p=>(o[p[0]]||{}).v).filter(x=>x!=null);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null;};
+
+function newForm(sid){return{sid,date:iso(new Date()),song:'',how:'',diff:'',by:'',r:{},range:{lo:'',hi:'',c:''},text:{},overall:'',rx:'',rxBy:'',open:{}};}
+const ibtn=(k,extra)=>`<button class="ib${INFO[k]?' on':''}" data-info="${k}" title="More information"${extra||''}>i</button>`;
+
+/* ── Diagnostics ── */
+function drawDiag(){
+  if(!SEL){
+    const q=Q.trim().toLowerCase(),L=q?D.learners.filter(l=>l.name.toLowerCase().includes(q)).slice(0,12):[];
+    let h=`<div class="sec">${OK?`<div class="ok">${esc(OK)}</div>`:''}<div class="row" style="margin-bottom:16px"><div class="h2">Find a learner</div>${ibtn('find')}</div>`;
+    if(INFO.find)h+=`<div class="ibx" style="margin:-6px 0 16px">Learners of ${esc(D.teachers.join(', ').replace(/, ([^,]*)$/,' and $1'))}. Search by name. Phone numbers and emails are not shown. A learner reaches the Score sheet once their input profile is saved.</div>`;
+    h+=`<div class="sb"><input class="inp" id="q" placeholder="Search a learner by name" autocomplete="off" value="${esc(Q)}"></div>`;
+    if(q){h+='<div class="dd">';
+      if(!L.length)h+=`<div class="msg" style="padding:20px">No learner of the project's teachers matches “${esc(Q)}”.</div>`;
+      L.forEach(l=>{const ss=sessionsOf(l.sid),last=ss[ss.length-1],nm=esc(l.name).replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i'),'<mark style="background:#E9E0FF;color:var(--v);border-radius:3px">$1</mark>');
+        h+=`<button class="it" data-pick="${esc(l.sid)}"><span class="av">${esc(inits(l.name))}</span><span><div class="nm">${nm}</div><div class="sm">${esc([first(l.teacher)||l.teacher,l.course,l.level,l.age,l.centre].filter(Boolean).join(' · '))}</div></span>
+          <span class="st">${last?`<span class="pill">${esc(sesName(last.n))} done</span><br>On ${esc(fmtD(last.date))}`:'<span class="pill g">Not assessed yet</span><br>Next: Input profile'}</span></button>`;});
+      h+='</div>';}
+    return h+'</div>';
+  }
+  const l=learner(SEL)||{name:'',sid:SEL},ss=sessionsOf(SEL),n=(ss.length?ss[ss.length-1].n:0)+1,prevS=ss[ss.length-1];
+  const seg=(k,opts)=>`<div class="seg">${opts.map(([v,t])=>`<button data-f="${k}" data-v="${v}" class="${F[k]===v?'on':''}">${esc(t)}</button>`).join('')}</div>`;
+  let h=`<div class="sec"><div class="lh"><div class="av">${esc(inits(l.name))}</div><div><div class="h2">${esc(l.name)}</div>
+    <div class="meta">${[l.teacher&&'Teacher: '+(l.teacher),[l.course,l.level].filter(Boolean).join(' · '),l.age,l.gender==='M'?'Male':l.gender==='F'?'Female':l.gender,l.centre].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>
+    <div class="next"><small>This will be</small><b>${esc(sesName(n))}</b><small>${ss.length?ss.map(s=>esc(sesName(s.n))+' on '+esc(fmtD(s.date))).join(' · '):'The learner’s first session.'}</small><div style="margin-top:8px"><button class="lk" data-back>Choose another learner</button></div></div></div>
+   <div class="grid">
+    <div><div class="lbl">Date</div><input class="inp" type="date" data-in="date" value="${esc(F.date)}" max="${iso(new Date())}"></div>
+    <div><div class="lbl">Song used</div><input class="inp" data-in="song" value="${esc(F.song)}" placeholder="Name of the song"></div>
+    <div><div class="lbl">How the learner knows the song</div>${seg('how',[['listen','Picked up by listening'],['taught','Taught']])}</div>
+    <div><div class="lbl">Song difficulty</div>${seg('diff',[['simple','Simple'],['complex','Complex']])}</div>
+    <div class="full"><div class="lbl">Analysis done by</div><div class="row">${seg('by',[['anant','Anant Vaidyanathan'],['teacher',D.me?first(D.me)+', independently':'Teacher, independently']])}<span style="margin-left:auto">${ibtn('rate')}</span></div>
+     ${INFO.rate?`<div class="ibx"><b>How to rate.</b> Tap a number from 0 to 10, where 0 means the skill is absent. Leave a parameter untouched if it was not assessed.${prevS?` The dashed box is the learner’s latest earlier rating.`:''} Lowering a rating asks for a reason. Entered by ${esc(D.me||'you')}, from your login.</div>`:''}</div>
+   </div></div>`;
+  ['phy','non'].forEach(asp=>{
+    h+=`<div class="asp"><b>${ASP[asp][0]}</b><span class="note" style="font-size:14px">${ASP[asp][1]}</span></div>`;
+    AREAS.filter(a=>a.asp===asp).forEach(a=>{
+      h+=`<div class="area" style="--c:${a.c}"><div class="ah"><i style="background:${a.c}"></i><b>${a.n}</b></div>`;
+      a.p.forEach(([k,nm,t])=>{
+        h+='<div class="pr">';
+        if(t==='range'){const lr=lastRange(ss),g=F.range,lo=+g.lo,hi=+g.hi,ok=g.lo!==''&&g.hi!==''&&hi>lo,oct=ok?(hi-lo)/12:null;
+          const opt=v=>`<option value="">Pick a note</option>`+NOTES.map(m=>`<option value="${m}"${String(v)===String(m)?' selected':''}>${noteName(m)}</option>`).join('');
+          h+=`<div class="pt"><b>${nm}</b><span class="last">${lr?esc(sesName(lr.n))+': '+octTxt(lr.oct)+' ('+noteName(lr.lo)+' to '+noteName(lr.hi)+')':''}</span></div>
+            <div class="rg"><div><div class="lbl">Lowest note</div><select class="inp" data-rg="lo">${opt(g.lo)}</select></div><div><div class="lbl">Highest note</div><select class="inp" data-rg="hi">${opt(g.hi)}</select></div>
+            ${ok?`<div class="oct"><b>${octTxt(oct)}</b>${lr?`<small>${oct>lr.oct?'Up from':oct<lr.oct?'Down from':'Same as'} ${lr.oct} in ${esc(sesName(lr.n))}.</small>`:''}</div>`:g.lo!==''&&g.hi!==''?'<div class="note">The highest note must be above the lowest.</div>':''}</div>`;
+          if(g.why)h+=`<div class="low"><b>Smaller than ${lr?lr.oct:''} octaves.</b> Reason: ${esc(g.why)}</div>`;
+          h+=cmt('range',g.c);}
+        else if(t==='text'){h+=`<div class="pt"><b>${nm}</b></div><textarea class="inp" rows="2" data-tx="${k}" placeholder="Write what you hear.">${esc(F.text[k]||'')}</textarea>`;}
+        else{const pv=lastRated(ss,k),cur=F.r[k]||{};
+          h+=`<div class="pt"><b>${nm}</b><span class="last">${pv?esc(sesName(pv.n))+': '+pv.v:''}</span></div><div class="chips">`;
+          for(let i=0;i<=10;i++)h+=`<button data-rate="${k}" data-v="${i}" class="${pv&&pv.v===i?'prev':''} ${cur.v===i?'sel':''}">${i}</button>`;
+          h+='</div>';
+          if(cur.why)h+=`<div class="low"><b>Lowered from ${pv?pv.v:''} to ${cur.v}.</b> Reason: ${esc(cur.why)}</div>`;
+          h+=cmt(k,cur.c);}
+        h+='</div>';});
+      h+='</div>';});});
+  const done=RATED.filter(k=>(F.r[k]||{}).v!=null).length;
+  h+=`<div class="sec"><div class="lbl">Overall comment</div><textarea class="inp" rows="4" data-in="overall" placeholder="What you heard, in a few lines.">${esc(F.overall)}</textarea>
+    <div class="lbl" style="margin-top:20px">Prescription</div><textarea class="inp" rows="4" data-in="rx" placeholder="What the learner and teacher should work on before the next session.">${esc(F.rx)}</textarea>
+    <div class="lbl" style="margin-top:20px">Prescription given by</div>${seg('rxBy',[['anant','Anant Vaidyanathan'],['teacher','Teacher'],['joint','Jointly']])}
+    ${FERR?`<div class="err">${esc(FERR)}</div>`:''}
+    <div class="foot"><span class="note">${done} of ${RATED.length} parameters rated.</span><button class="btn" data-save ${SAVING?'disabled':''}>${SAVING?'Saving…':'Save '+esc(sesName(n))}</button></div></div>`;
+  return h;
+}
+function cmt(k,c){
+  if(F.open[k]||c)return `<textarea class="inp" rows="2" style="margin-top:10px" data-cm="${k}" placeholder="Comment">${esc(c||'')}</textarea>`;
+  return `<div style="margin-top:10px"><button class="lk" data-addc="${k}">+ Add a comment</button></div>`;
+}
+
+/* ── Score sheet ── */
+function drawSheet(){
+  const q=SQ.trim().toLowerCase(),done=D.learners.filter(l=>sessionsOf(l.sid).length).filter(l=>!q||l.name.toLowerCase().includes(q));
+  let h=`<div class="bar"><input class="inp" id="sq" placeholder="Search a learner" value="${esc(SQ)}" autocomplete="off"><span class="note" style="font-size:14px">${done.length} ${done.length===1?'learner':'learners'} assessed.</span>${ibtn('sheet')}</div>`;
+  if(INFO.sheet)h+=`<div class="ibx" style="margin:-4px 0 16px">Each row shows the learner’s latest session. A parameter not rated in that session shows its latest earlier rating, in grey. The small figure beside a rating is the change since the input profile. Scroll sideways for all the parameters. Open the input profile to see every rating and comment from the first session, or see progress for the whole journey.</div>`;
+  if(!done.length)return h+`<div class="sec msg">${q?'No assessed learner matches “'+esc(SQ)+'”.':'No learner has been assessed yet. Save an input profile in Diagnostics, and the learner appears here.'}</div>`;
+  let a='<tr class="a"><th class="stk lrn"></th><th class="oc"></th>',r='<tr class="r"><th class="stk lrn"></th><th class="oc"></th>',p='<tr class="p"><th class="stk lrn">Learner</th><th class="oc">Overall comment</th>';
+  ['phy','non'].forEach(asp=>{const as=AREAS.filter(x=>x.asp===asp);a+=`<th colspan="${as.reduce((s,x)=>s+x.p.length,0)}">${ASP[asp][0]}</th>`;
+    as.forEach(x=>{r+=`<th colspan="${x.p.length}" style="color:${x.c}"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${x.c};margin-right:7px"></span>${x.n}</th>`;x.p.forEach(([k,nm,t])=>p+=`<th class="${t==='text'?'cw':'cell'}">${nm}</th>`);});});
+  let b='';
+  done.forEach(l=>{const ss=sessionsOf(l.sid),L=ss[ss.length-1],I=ss[0],SN=snap(ss,ss.length-1);
+    b+=`<tr><td class="stk lrn"><div class="nm">${esc(l.name)}</div><div class="sm">${esc([first(l.teacher)||l.teacher,l.course,l.age].filter(Boolean).join(' · '))}</div>
+      <div class="ses"><span class="pill${L.n===1?' g':''}">${esc(sesName(L.n))} · ${esc(fmtD(L.date))}</span></div>
+      <div class="ses"><button class="lk" data-view="${esc(I.id)}">Open input profile</button>${L.n>1?`<button class="lk" data-view="${esc(L.id)}">Open ${esc(sesName(L.n))}</button>`:''}<button class="lk" data-prog="${esc(l.sid)}">See progress</button></div></td>
+      <td class="oc"><div class="ct">${esc(L.overall||'–')}</div></td>`;
+    AREAS.forEach(x=>x.p.forEach(([k,nm,t])=>{
+      if(t==='text'){b+=`<td class="cw"><div class="ct">${esc((L.text||{})[k]||'–')}</div></td>`;return;}
+      if(t==='range'){const g=L.range,g0=I.range;b+=`<td class="cell"><div class="sc">${g?`<b>${Math.round(g.oct*100)/100} oct</b>${L.n>1&&g0&&g.oct!==g0.oct?`<small>${g.oct>g0.oct?'+':'−'}${Math.round(Math.abs(g.oct-g0.oct)*100)/100}</small>`:''}`:'<b class="na">–</b>'}</div></td>`;return;}
+      const o=SN[k],v=o?o.v:null,v0=((I.r||{})[k]||{}).v,d=L.n>1&&v!=null&&v0!=null?v-v0:0,old=o&&o.n!==L.n;
+      b+=`<td class="cell"><div class="sc"${old?` title="Not rated in ${esc(sesName(L.n))}; this is the rating from ${esc(sesName(o.n))}."`:''}>${v!=null?`<b${old?' class="na"':''}>${v}</b>${d?`<small>${d>0?'+':'−'}${Math.abs(d)}</small>`:''}`:'<b class="na">–</b>'}</div></td>`;}));
+    b+='</tr>';});
+  return h+`<div class="wrap"><table><thead>${a}</tr>${r}</tr>${p}</tr></thead><tbody>${b}</tbody></table></div>`;
+}
+
+/* ── Dialogs: lowering a rating, one session, progress ── */
+function drawDlg(){
+  const el=document.getElementById('dlg');
+  if(!DLG){el.innerHTML='';document.body.style.overflow='';return;}
+  document.body.style.overflow='hidden';
+  let h='';
+  if(DLG.kind==='lower'){const nm=DLG.k==='range'?'Range':AREAS.flatMap(a=>a.p.map(p=>[p[0],p[1],a.n])).find(p=>p[0]===DLG.k);
+    const lab=DLG.k==='range'?'Tone · Range':nm[2]+' · '+nm[1],unit=DLG.k==='range'?' octaves':'';
+    h=`<div class="dlg sm"><div class="lbl">${esc(lab)}</div><div class="h2" style="font-size:24px">${DLG.k==='range'?'Record a smaller range?':'Lower this rating?'}</div>
+     <div class="note" style="font-size:15px;margin-top:8px;line-height:1.5">${esc(learner(SEL).name.split(' ')[0])} had ${DLG.was}${unit} in ${esc(sesName(DLG.n))}. ${DLG.k==='range'?'Range is expected to grow with training':'Ratings are expected to rise with training'}, so ${DLG.k==='range'?'a smaller range':'a lower rating'} needs a reason.</div>
+     <div class="cmp"><div><small>${esc(sesName(DLG.n))}</small><b>${DLG.was}</b></div><span style="font:700 20px var(--f);color:var(--ink4)">→</span><div class="now"><small>This session</small><b>${DLG.v}</b></div></div>
+     <div class="lbl">Why is it lower? (required)</div><textarea class="inp" rows="4" id="why" placeholder="What you heard this time.">${esc(DLG.why||'')}</textarea>
+     <div class="row" style="justify-content:flex-end;margin-top:22px;gap:12px"><button class="ghost" data-lowno>${DLG.k==='range'?'Cancel':'Keep '+DLG.was}</button><button class="btn" data-lowyes>${DLG.k==='range'?'Record '+DLG.v+' octaves':'Lower to '+DLG.v}</button></div></div>`;}
+  if(DLG.kind==='view'){const s=D.sessions.find(x=>x.id===DLG.id);
+    h=`<div class="dlg"><div class="top"><div><div class="lbl">${esc(sesName(s.n))} · ${esc(fmtL(s.date))}</div><div class="h2" style="font-size:26px">${esc(s.name)}</div></div><button class="x" data-close>✕</button></div>${detail(s,true)}`;
+    AREAS.forEach(a=>{h+=`<div class="ah" style="padding:22px 0 10px;border-bottom:1.5px solid var(--line)"><i style="background:${a.c}"></i><b>${a.n}</b></div>`;
+      a.p.forEach(([k,nm,t])=>{let v='–',c='';
+        if(t==='text')c=(s.text||{})[k]||'';
+        else if(t==='range'){if(s.range){v=Math.round(s.range.oct*100)/100+' oct';c=noteName(s.range.lo)+' to '+noteName(s.range.hi)+(s.range.c?'. '+s.range.c:'');}}
+        else{const x=(s.r||{})[k];if(x){v=x.v!=null?x.v:'–';c=[x.c,x.why?'Lowered from '+x.was+': '+x.why:''].filter(Boolean).join(' ');}}
+        h+=`<div class="vrow"><b>${esc(nm)}</b><span style="font:800 16px var(--f);color:var(--ink)">${t==='text'?'':esc(v)}</span><span>${esc(c)}</span></div>`;});});
+    h+='</div>';}
+  if(DLG.kind==='prog'){const l=learner(DLG.sid),ss=sessionsOf(DLG.sid),L=ss[ss.length-1],I=ss[0],det=ss.find(s=>s.id===DLG.info);
+    h=`<div class="dlg"><div class="top"><div><div class="lbl">Progress</div><div class="h2" style="font-size:26px">${esc(l.name)}</div>
+      <div class="meta">${[l.teacher&&'Teacher: '+l.teacher,[l.course,l.level].filter(Boolean).join(' · '),l.age,l.centre].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div></div><button class="x" data-close>✕</button></div>
+      <div class="leg">${ss.map((s,i)=>{const last=i===ss.length-1,c=i===0?'#C9BFEA':last?'var(--v)':'#9C8AE8';return `<span><i class="ldot" style="background:${c}${!last&&i>0?';width:9px;height:9px':''}"></i>${esc(sesName(s.n))} · ${esc(fmtD(s.date))} <button class="ib${DLG.info===s.id?' on':''}" style="width:24px;height:24px;font-size:12px" data-sinfo="${esc(s.id)}">i</button></span>`;}).join('')}
+      <span style="margin-left:auto">${ibtn('avg')}</span></div>
+      ${INFO.avg?`<div class="ibx" style="margin:0 0 14px">Each area’s figure is the average of its parameters in that session; a parameter not rated in a session keeps its latest earlier rating. Open an area to see its parameters. The change is from the input profile to the latest session.</div>`:''}
+      ${det?`<div class="ibx" style="margin:0 0 14px">${detail(det,false)}</div>`:''}
+      <div class="scale"><span></span><div>${Array.from({length:11},(_,i)=>`<span>${i}</span>`).join('')}</div><span style="font:600 11.5px var(--f);color:var(--ink4);text-align:right">Change</span></div>`;
+    const track=(vals,c)=>{const pts=vals.map((v,i)=>v==null?null:{v,i}).filter(Boolean);let t='<div class="trk"><div class="ln"></div>';for(let i=0;i<=10;i++)t+=`<div class="tk" style="left:${i*10}%"></div>`;
+      if(pts.length){const a=pts[0].v,z=pts[pts.length-1].v;t+=`<div class="bar" style="left:${Math.min(a,z)*10}%;width:${Math.abs(z-a)*10}%;background:${c}"></div>`;
+        pts.forEach((p,j)=>{const lastP=j===pts.length-1&&j>0,firstP=j===0;t+=`<div class="d${!lastP&&!firstP?' s':''}" title="${esc(sesName(ss[p.i].n))}: ${Math.round(p.v*10)/10}" style="left:${p.v*10}%;background:${firstP?'#C9BFEA':lastP?c:'#9C8AE8'}"></div>`;});}
+      return t+'</div>';};
+    const chg=(a,z)=>a==null||z==null||ss.length<2?'':(z-a>0?'+':z-a<0?'−':'')+(Math.round(Math.abs(z-a)*10)/10);
+    AREAS.forEach(a=>{const vals=ss.map((s,i)=>areaAvg(snap(ss,i),a)),open=DLG.open[a.k],r0=I.range,r1=L.range;
+      h+=`<div class="prow"><div class="pn"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${a.c}"></span>${a.n}<button class="lk" data-area="${a.k}">${open?'Hide parameters':'Show parameters'}</button></div>${track(vals,a.c)}
+        <div class="chg" style="color:${a.c}">${chg(vals[0],vals[vals.length-1])}${a.k==='tone'&&r1?`<small>Range ${r0&&ss.length>1&&r0.oct!==r1.oct?(Math.round(r0.oct*100)/100)+' → ':''}${Math.round(r1.oct*100)/100} octaves.</small>`:''}</div></div>`;
+      if(open)a.p.filter(p=>!p[2]).forEach(([k,nm])=>{const v=ss.map(s=>((s.r||{})[k]||{}).v??null),f=v.find(x=>x!=null),z=[...v].reverse().find(x=>x!=null);
+        h+=`<div class="prow pa"><div class="pn">${esc(nm)}</div>${track(v,a.c)}<div class="chg" style="color:${a.c};font-size:13px">${chg(f,z)}</div></div>`;});});
+    h+='</div>';}
+  el.innerHTML=`<div class="ov" data-ov>${h}</div>`;
+  const w=document.getElementById('why');if(w)w.focus();
+}
+function detail(s,box){
+  const song=[s.song,s.how==='listen'?'picked up by listening':s.how==='taught'?'taught':'',s.diff].filter(Boolean).join(' · ');
+  const h=`<div class="dgrid"><div><b>${esc(sesName(s.n))}</b><br>${esc(fmtL(s.date))}</div><div><b>Analysis by</b><br>${esc(s.by==='anant'?'Anant Vaidyanathan':s.by==='teacher'?(s.entered||'Teacher')+', independently':'Not recorded')}</div><div><b>Entered by</b><br>${esc(s.entered||'')}</div><div><b>Song</b><br>${esc(song||'Not recorded')}</div>
+    ${s.overall&&box?`<div style="grid-column:1/-1;margin-top:6px"><b>Overall comment</b><br>${esc(s.overall)}</div>`:''}
+    <div style="grid-column:1/-1;margin-top:6px"><b>Prescription${s.rxBy?', given '+(s.rxBy==='joint'?'jointly':'by '+RXBY[s.rxBy]):''}</b><br>${esc(s.rx||'None recorded.')}</div></div>`;
+  return box?`<div class="ibx" style="margin:16px 0 6px">${h}</div>`:h;
+}
+
+/* ── Drawing and events ── */
+function draw(){
+  document.getElementById('title').textContent=TAB==='diag'?'Diagnostics.':'Score sheet.';
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));
+  const out=document.getElementById('out');
+  if(ERR){out.innerHTML=`<div class="sec msg">${esc(ERR)}</div>`;return;}
+  if(!D){out.innerHTML='<div class="sec msg">Loading the project’s learners…</div>';return;}
+  out.innerHTML=TAB==='diag'?drawDiag():drawSheet();
+  drawDlg();
+}
+function keepFocus(id,fn){const el=document.getElementById(id),pos=el?el.selectionStart:null;fn();const n=document.getElementById(id);if(n){n.focus();if(pos!=null)n.setSelectionRange(pos,pos);}}
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='q'){Q=t.value;OK='';keepFocus('q',draw);return;}
+  if(t.id==='sq'){SQ=t.value;keepFocus('sq',draw);return;}
+  if(t.id==='why'&&DLG){DLG.why=t.value;return;}
+  if(!F)return;
+  if(t.dataset.in){F[t.dataset.in]=t.value;return;}
+  if(t.dataset.tx){F.text[t.dataset.tx]=t.value;return;}
+  if(t.dataset.cm){const k=t.dataset.cm;if(k==='range')F.range.c=t.value;else(F.r[k]=F.r[k]||{}).c=t.value;}
+});
+document.addEventListener('change',e=>{const t=e.target;if(!F)return;
+  if(t.dataset.in==='date'){F.date=t.value;return;}
+  if(t.dataset.rg){F.range[t.dataset.rg]=t.value;const g=F.range,lr=lastRange(sessionsOf(SEL));
+    if(g.lo!==''&&g.hi!==''&&+g.hi>+g.lo){const o=Math.round((g.hi-g.lo)/12*100)/100;
+      if(lr&&o<lr.oct){DLG={kind:'lower',k:'range',v:o,was:lr.oct,n:lr.n,why:g.why||''};}else delete g.why;}
+    draw();}
+});
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-ov]');if(!t)return;
+  if(t.dataset.ov!==undefined){if(e.target===t&&DLG&&DLG.kind!=='lower'){DLG=null;drawDlg();}return;}
+  const d=t.dataset;
+  if(d.tab){TAB=d.tab;OK='';draw();return;}
+  if(d.info){INFO[d.info]=!INFO[d.info];DLG&&DLG.kind==='prog'?drawDlg():draw();return;}
+  if(d.pick){SEL=d.pick;F=newForm(SEL);FERR='';OK='';Q='';draw();scrollTo(0,0);return;}
+  if(d.back!==undefined){if(hasInput()&&!confirm('Leave this session without saving it?'))return;SEL=null;F=null;FERR='';draw();return;}
+  if(d.f){F[d.f]=F[d.f]===d.v?'':d.v;draw();return;}
+  if(d.addc){F.open[d.addc]=1;draw();const n=document.querySelector(`[data-cm="${d.addc}"]`);if(n)n.focus();return;}
+  if(d.rate){const k=d.rate,v=+d.v,cur=F.r[k]=F.r[k]||{},pv=lastRated(sessionsOf(SEL),k);
+    if(cur.v===v){cur.v=null;delete cur.why;draw();return;}
+    if(pv&&v<pv.v){DLG={kind:'lower',k,v,was:pv.v,n:pv.n,why:cur.why||''};drawDlg();return;}
+    cur.v=v;delete cur.why;draw();return;}
+  if(d.lowyes!==undefined){const why=(DLG.why||'').trim();if(!why){const w=document.getElementById('why');w.style.borderColor='#B0204F';w.placeholder='A reason is required.';w.focus();return;}
+    if(DLG.k==='range')F.range.why=why;else{const c=F.r[DLG.k]=F.r[DLG.k]||{};c.v=DLG.v;c.why=why;}
+    DLG=null;draw();return;}
+  if(d.lowno!==undefined){if(DLG.k==='range'){F.range.hi='';delete F.range.why;}DLG=null;draw();return;}
+  if(d.save!==undefined){save();return;}
+  if(d.view){DLG={kind:'view',id:d.view};drawDlg();return;}
+  if(d.prog){DLG={kind:'prog',sid:d.prog,open:{},info:''};drawDlg();return;}
+  if(d.close!==undefined){DLG=null;drawDlg();return;}
+  if(d.area){DLG.open[d.area]=!DLG.open[d.area];drawDlg();return;}
+  if(d.sinfo){DLG.info=DLG.info===d.sinfo?'':d.sinfo;drawDlg();return;}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DLG&&DLG.kind!=='lower'){DLG=null;drawDlg();}});
+function hasInput(){return F&&(F.song||F.overall||F.rx||Object.values(F.r).some(x=>x.v!=null||x.c)||F.range.lo!==''||Object.values(F.text).some(Boolean));}
+async function save(){
+  FERR='';
+  if(!F.date){FERR='Pick the date of the session.';draw();return;}
+  const g=F.range;if((g.lo!=='')!==(g.hi!=='')){FERR='Pick both the lowest and the highest note for range, or neither.';draw();return;}
+  if(g.lo!==''&&+g.hi<=+g.lo){FERR='The highest note must be above the lowest note.';draw();return;}
+  const any=RATED.some(k=>(F.r[k]||{}).v!=null)||g.lo!=='';
+  if(!any){FERR='Rate at least one parameter before saving.';draw();return;}
+  const s={sid:F.sid,date:F.date,song:F.song.trim(),how:F.how,diff:F.diff,by:F.by,r:{},range:g.lo!==''?{lo:+g.lo,hi:+g.hi,c:g.c,why:g.why||''}:{},text:F.text,overall:F.overall.trim(),rx:F.rx.trim(),rxBy:F.rxBy};
+  Object.keys(F.r).forEach(k=>{const x=F.r[k];if(x.v!=null||x.c)s.r[k]={v:x.v,c:x.c||'',why:x.why||''};});
+  SAVING=true;draw();
+  try{const j=await ArtiumAuth.call('ottSave',{s});if(j&&j.error)throw new Error(j.error);
+    const nm=learner(F.sid).name,n=(sessionsOf(F.sid).slice(-1)[0]||{n:0}).n+1;D=j;OK=`${sesName(n)} saved for ${nm}.`;SEL=null;F=null;scrollTo(0,0);}
+  catch(e){FERR=/not-allowed/.test(e.message)?'You don’t have access to save sessions.':e.message;}
+  SAVING=false;draw();
+}
+async function load(){
+  document.getElementById('dot').className='dot loading';document.getElementById('updated').textContent='Loading…';
+  try{const j=await ArtiumAuth.call('ott',{});if(j&&j.error)throw new Error(j.error);D=j;ERR='';
+    const t=new Date();document.getElementById('updated').textContent='Updated '+t.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+' · '+t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('dot').className='dot';}
+  catch(e){ERR=/not-allowed/.test(e.message)?'You don’t have access to this page.':'Error: '+e.message+'.';document.getElementById('dot').className='dot error';document.getElementById('updated').textContent='Error.';}
+  draw();
+}
+window.artiumRefresh=load;
+draw();load();
+</script>
+</body>
+</html>
