@@ -71,6 +71,12 @@ textarea.inp{resize:vertical;line-height:1.5}
 .next{margin-left:auto;text-align:right}.next b{display:block;font:800 22px var(--f);color:var(--v)}.next small{color:var(--ink3);font-size:13px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin-top:20px}
 .full{grid-column:1/-1}
+.song{background:#FAF9FF;border:1px solid #E4DFFA;border-radius:20px;padding:18px 20px 20px;margin:4px 0 14px}
+.songh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.dh{display:flex;align-items:center;gap:14px;margin:16px 0 8px;flex-wrap:wrap}
+.seg.sm button{padding:7px 13px;font-size:13px}
+.chips.lv{grid-template-columns:repeat(8,1fr)}.chips.lv button{font-size:15px}
+.chips.lv button.sel{background:var(--v);border-color:var(--v);color:#fff}
 .asp{display:flex;align-items:baseline;gap:12px;margin:30px 4px 12px}
 .asp b{font:800 26px var(--f);letter-spacing:-.5px;color:var(--ink)}
 .area{background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(1,7,60,.05),0 30px 60px -45px rgba(1,7,60,.3);margin-bottom:16px;overflow:hidden}
@@ -144,7 +150,7 @@ td.oc{background:#FBFAFF}
 .dgrid{display:grid;grid-template-columns:repeat(4,auto);gap:6px 28px}
 .vrow{display:grid;grid-template-columns:260px 90px 1fr;gap:14px;padding:10px 0;border-bottom:1px solid #F4F0FC;font-size:14px}
 .vrow b{color:var(--ink)}
-@media (max-width:900px){.hero,.page{padding-left:18px;padding-right:18px}.grid{grid-template-columns:1fr}.chips{gap:4px}.chips button{height:42px;font-size:14px}.prow,.scale{grid-template-columns:150px 1fr 70px}.vrow{grid-template-columns:1fr 60px}.vrow span:last-child{grid-column:1/-1}.dgrid{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){.sp{display:none}.chips.lv{grid-template-columns:repeat(4,1fr)}.hero,.page{padding-left:18px;padding-right:18px}.grid{grid-template-columns:1fr}.chips{gap:4px}.chips button{height:42px;font-size:14px}.prow,.scale{grid-template-columns:150px 1fr 70px}.vrow{grid-template-columns:1fr 60px}.vrow span:last-child{grid-column:1/-1}.dgrid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -192,7 +198,8 @@ const lastRange=ss=>{for(let i=ss.length-1;i>=0;i--){const g=ss[i].range;if(g&&g
 const snap=(ss,i)=>{const o={};for(let j=0;j<=i;j++)Object.keys(ss[j].r||{}).forEach(k=>{const v=ss[j].r[k].v;if(v!=null)o[k]={v,n:ss[j].n};});return o;};
 const areaAvg=(o,a)=>{const v=a.p.filter(p=>!p[2]).map(p=>(o[p[0]]||{}).v).filter(x=>x!=null);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null;};
 
-function newForm(sid){return{sid,date:iso(new Date()),song:'',how:'',diff:'',by:'',r:{},range:{lo:'',hi:'',c:''},text:{},overall:'',rx:'',rxBy:'',open:{}};}
+const newSong=()=>({name:'',how:'',mode:'level',diff:''}),MAXSONGS=3;
+function newForm(sid){return{sid,date:iso(new Date()),songs:[newSong()],by:'',r:{},range:{lo:'',hi:'',c:''},text:{},overall:'',rx:'',rxBy:'',open:{}};}
 const ibtn=(k,extra)=>`<button class="ib${INFO[k]?' on':''}" data-info="${k}" title="More information"${extra||''}>i</button>`;
 
 /* ── Diagnostics ── */
@@ -217,9 +224,9 @@ function drawDiag(){
     <div class="next"><small>This will be</small><b>${esc(sesName(n))}</b><small>${ss.length?ss.map(s=>esc(sesName(s.n))+' on '+esc(fmtD(s.date))).join(' · '):'The learner’s first session.'}</small><div style="margin-top:8px"><button class="lk" data-back>Choose another learner</button></div></div></div>
    <div class="grid">
     <div><div class="lbl">Date</div><input class="inp" type="date" data-in="date" value="${esc(F.date)}" max="${iso(new Date())}"></div>
-    <div><div class="lbl">Song used</div><input class="inp" data-in="song" value="${esc(F.song)}" placeholder="Name of the song"></div>
-    <div><div class="lbl">How the learner knows the song</div>${seg('how',[['listen','Picked up by listening'],['taught','Taught']])}</div>
-    <div><div class="lbl">Song difficulty</div>${seg('diff',[['simple','Simple'],['complex','Complex']])}</div>
+    <div class="sp"></div>
+    <div class="full"><div class="lbl">Songs used in this session</div>${F.songs.map((g,i)=>songCard(g,i)).join('')}
+     ${F.songs.length<MAXSONGS?`<button class="lk" data-sadd style="font-size:15px">+ Add another song</button><span class="note" style="margin-left:10px">Up to three songs.</span>`:''}</div>
     <div class="full"><div class="lbl">Analysis done by</div><div class="row">${seg('by',[['anant','Anant Vaidyanathan'],['teacher',D.me?first(D.me)+', independently':'Teacher, independently']])}<span style="margin-left:auto">${ibtn('rate')}</span></div>
      ${INFO.rate?`<div class="ibx"><b>How to rate.</b> Tap a number from 0 to 10, where 0 means the skill is absent. Leave a parameter untouched if it was not assessed.${prevS?` The dashed box is the learner’s latest earlier rating.`:''} Lowering a rating asks for a reason. Entered by ${esc(D.me||'you')}, from your login.</div>`:''}</div>
    </div></div>`;
@@ -326,9 +333,29 @@ function drawDlg(){
   el.innerHTML=`<div class="ov" data-ov>${h}</div>`;
   const w=document.getElementById('why');if(w)w.focus();
 }
+const HOW=[['knew','Already knew it'],['taught','Taught in this session'],['heard','Heard and sang back']];
+function songCard(g,i){
+  const b=(attr,v,on,t)=>`<button ${attr}="${i}" data-v="${v}" class="${on?'on':''}">${esc(t)}</button>`;
+  return `<div class="song"><div class="songh"><div class="lbl" style="margin:0">Song ${i+1}</div>${i>0?`<button class="lk" data-srm="${i}">Remove this song</button>`:''}</div>
+    <div class="lbl">Song used</div><input class="inp" data-sname="${i}" value="${esc(g.name)}" placeholder="Name of the song" style="max-width:560px">
+    <div class="lbl" style="margin-top:16px">How the learner knows the song</div><div class="seg">${HOW.map(([v,t])=>b('data-shw',v,g.how===v,t)).join('')}</div>
+    <div class="dh"><div class="lbl" style="margin:0">Song difficulty</div><div class="seg sm">${b('data-smode','band',g.mode==='band','Low to high')}${b('data-smode','level',g.mode==='level','Level 1 to 8')}</div></div>
+    ${g.mode==='band'?`<div class="seg">${[['low','Low'],['medium','Medium'],['high','High']].map(([v,t])=>b('data-sdf',v,g.diff===v,t)).join('')}</div>`
+      :`<div class="chips lv">${[1,2,3,4,5,6,7,8].map(n=>`<button data-sdf="${i}" data-v="${n}" class="${String(g.diff)===String(n)?'sel':''}">Level ${n}</button>`).join('')}</div>`}</div>`;
+}
+// The songs of a saved session; sessions saved before songs were a list had one song with "listen"/"taught" and "simple"/"complex"
+function songsOf(s){
+  if(Array.isArray(s.songs))return s.songs;
+  return s.song||s.how||s.diff?[{name:s.song||'',how:s.how==='listen'?'heard':s.how||'',mode:'old',diff:s.diff||''}]:[];
+}
+function songText(g){
+  const h=(HOW.find(x=>x[0]===g.how)||[])[1];
+  const d=g.diff===''||g.diff==null?'':g.mode==='level'?'level '+g.diff:String(g.diff);
+  return [g.name,h&&h.toLowerCase(),d].filter(Boolean).join(' · ');
+}
 function detail(s,box){
-  const song=[s.song,s.how==='listen'?'picked up by listening':s.how==='taught'?'taught':'',s.diff].filter(Boolean).join(' · ');
-  const h=`<div class="dgrid"><div><b>${esc(sesName(s.n))}</b><br>${esc(fmtL(s.date))}</div><div><b>Analysis by</b><br>${esc(s.by==='anant'?'Anant Vaidyanathan':s.by==='teacher'?(s.entered||'Teacher')+', independently':'Not recorded')}</div><div><b>Entered by</b><br>${esc(s.entered||'')}</div><div><b>Song</b><br>${esc(song||'Not recorded')}</div>
+  const sg=songsOf(s).map(songText).filter(Boolean),song=sg.map(esc).join('<br>');
+  const h=`<div class="dgrid"><div><b>${esc(sesName(s.n))}</b><br>${esc(fmtL(s.date))}</div><div><b>Analysis by</b><br>${esc(s.by==='anant'?'Anant Vaidyanathan':s.by==='teacher'?(s.entered||'Teacher')+', independently':'Not recorded')}</div><div><b>Entered by</b><br>${esc(s.entered||'')}</div><div><b>${sg.length>1?'Songs':'Song'}</b><br>${song||'Not recorded'}</div>
     ${s.overall&&box?`<div style="grid-column:1/-1;margin-top:6px"><b>Overall comment</b><br>${esc(s.overall)}</div>`:''}
     <div style="grid-column:1/-1;margin-top:6px"><b>Prescription${s.rxBy?', given '+(s.rxBy==='joint'?'jointly':'by '+RXBY[s.rxBy]):''}</b><br>${esc(s.rx||'None recorded.')}</div></div>`;
   return box?`<div class="ibx" style="margin:16px 0 6px">${h}</div>`:h;
@@ -350,6 +377,7 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='sq'){SQ=t.value;keepFocus('sq',draw);return;}
   if(t.id==='why'&&DLG){DLG.why=t.value;return;}
   if(!F)return;
+  if(t.dataset.sname!==undefined){F.songs[+t.dataset.sname].name=t.value;return;}
   if(t.dataset.in){F[t.dataset.in]=t.value;return;}
   if(t.dataset.tx){F.text[t.dataset.tx]=t.value;return;}
   if(t.dataset.cm){const k=t.dataset.cm;if(k==='range')F.range.c=t.value;else(F.r[k]=F.r[k]||{}).c=t.value;}
@@ -369,6 +397,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-ov]
   if(d.pick){SEL=d.pick;F=newForm(SEL);FERR='';OK='';Q='';draw();scrollTo(0,0);return;}
   if(d.back!==undefined){if(hasInput()&&!confirm('Leave this session without saving it?'))return;SEL=null;F=null;FERR='';draw();return;}
   if(d.f){F[d.f]=F[d.f]===d.v?'':d.v;draw();return;}
+  if(d.sadd!==undefined){if(F.songs.length<MAXSONGS)F.songs.push(newSong());draw();return;}
+  if(d.srm!==undefined){F.songs.splice(+d.srm,1);draw();return;}
+  if(d.shw!==undefined){const g=F.songs[+d.shw];g.how=g.how===d.v?'':d.v;draw();return;}
+  if(d.smode!==undefined){const g=F.songs[+d.smode];if(g.mode!==d.v){g.mode=d.v;g.diff='';}draw();return;}
+  if(d.sdf!==undefined){const g=F.songs[+d.sdf];g.diff=String(g.diff)===d.v?'':d.v;draw();return;}
   if(d.addc){F.open[d.addc]=1;draw();const n=document.querySelector(`[data-cm="${d.addc}"]`);if(n)n.focus();return;}
   if(d.rate){const k=d.rate,v=+d.v,cur=F.r[k]=F.r[k]||{},pv=lastRated(sessionsOf(SEL),k);
     if(cur.v===v){cur.v=null;delete cur.why;draw();return;}
@@ -386,7 +419,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-ov]
   if(d.sinfo){DLG.info=DLG.info===d.sinfo?'':d.sinfo;drawDlg();return;}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DLG&&DLG.kind!=='lower'){DLG=null;drawDlg();}});
-function hasInput(){return F&&(F.song||F.overall||F.rx||Object.values(F.r).some(x=>x.v!=null||x.c)||F.range.lo!==''||Object.values(F.text).some(Boolean));}
+function hasInput(){return F&&(F.songs.some(g=>g.name||g.how||g.diff)||F.overall||F.rx||Object.values(F.r).some(x=>x.v!=null||x.c)||F.range.lo!==''||Object.values(F.text).some(Boolean));}
 async function save(){
   FERR='';
   if(!F.date){FERR='Pick the date of the session.';draw();return;}
@@ -394,7 +427,7 @@ async function save(){
   if(g.lo!==''&&+g.hi<=+g.lo){FERR='The highest note must be above the lowest note.';draw();return;}
   const any=RATED.some(k=>(F.r[k]||{}).v!=null)||g.lo!=='';
   if(!any){FERR='Rate at least one parameter before saving.';draw();return;}
-  const s={sid:F.sid,date:F.date,song:F.song.trim(),how:F.how,diff:F.diff,by:F.by,r:{},range:g.lo!==''?{lo:+g.lo,hi:+g.hi,c:g.c,why:g.why||''}:{},text:F.text,overall:F.overall.trim(),rx:F.rx.trim(),rxBy:F.rxBy};
+  const s={sid:F.sid,date:F.date,songs:F.songs.map(g=>({name:g.name.trim(),how:g.how,mode:g.mode,diff:g.mode==='level'&&g.diff!==''?+g.diff:g.diff})).filter(g=>g.name||g.how||g.diff!==''),by:F.by,r:{},range:g.lo!==''?{lo:+g.lo,hi:+g.hi,c:g.c,why:g.why||''}:{},text:F.text,overall:F.overall.trim(),rx:F.rx.trim(),rxBy:F.rxBy};
   Object.keys(F.r).forEach(k=>{const x=F.r[k];if(x.v!=null||x.c)s.r[k]={v:x.v,c:x.c||'',why:x.why||''};});
   SAVING=true;draw();
   try{const j=await ArtiumAuth.call('ottSave',{s});if(j&&j.error)throw new Error(j.error);
