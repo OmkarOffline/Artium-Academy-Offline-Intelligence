@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talent Billboard</title>
+<link rel="icon" type="image/png" sizes="32x32" href="brand/emblem-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="auth.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--v:#4101f7;--ink:#01073C;--ink2:#4A4466;--ink3:#6A6488;--ink4:#8A84A3;--line:#F1EDF9;--f:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --tal:#C2289B;--tals:#FCEAF6;--ris:#2557C7;--riss:#E7EEFB}
+body{font-family:var(--f);background:#FBFAFF;color:var(--ink2);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;position:relative;min-height:100vh}
+button,select{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.clouds{position:absolute;inset:0 0 auto 0;height:520px;pointer-events:none;overflow:hidden}
+.clouds i{position:absolute;border-radius:50%;filter:blur(70px)}
+.clouds .k1{width:640px;height:640px;left:-160px;top:-340px;background:#F1B6FA;opacity:.6}
+.clouds .k2{width:600px;height:600px;right:-140px;top:-300px;background:#9BB6FF;opacity:.55}
+.clouds .k3{width:480px;height:480px;right:30%;top:-120px;background:#FFC9B0;opacity:.4}
+.hero{position:relative;max-width:1400px;margin:0 auto;padding:40px 48px 22px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.eyebrow{font:700 12px var(--f);letter-spacing:1.68px;text-transform:uppercase;color:#6A6488;margin-bottom:4px}
+h1{font:800 50px/1.06 var(--f);letter-spacing:-1.6px;padding-bottom:4px;background:linear-gradient(90deg,#4101F7 0%,#6601FD 35%,#DD30B1 75%,#F1B6FA 100%);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.sub{font:500 18px var(--f);color:var(--ink);margin-top:10px}
+.upd{font:500 13px var(--f);color:var(--ink3);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:#3DDC97}.dot.loading{background:#F5906F;animation:pulse 1s infinite}.dot.error{background:#B0204F}
+@keyframes pulse{50%{opacity:.35}}
+.page{position:relative;max-width:1400px;margin:0 auto;padding:0 48px 80px}
+.fbar{background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(1,7,60,.05),0 30px 60px -44px rgba(1,7,60,.35);padding:18px 22px;display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+.dd{display:flex;flex-direction:column}.dd>label,.dd>span{font:700 10px var(--f);letter-spacing:.13em;text-transform:uppercase;color:var(--ink4);margin:0 0 6px 4px}
+.dd select{height:44px;min-width:130px;padding:0 36px 0 14px;border-radius:14px;border:0;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234A4466' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/16px;box-shadow:0 0 0 1.5px #E6DEFB;font:700 13.5px var(--f);color:var(--ink);appearance:none;-webkit-appearance:none}
+.dd select.set{box-shadow:0 0 0 1.5px #C9B8FF;color:var(--v)}
+.tg{display:flex;background:#F4F1FB;border-radius:14px;padding:4px;height:44px}
+.tg button{border:0;background:none;border-radius:11px;padding:0 14px;font:600 13.5px var(--f);color:var(--ink3);white-space:nowrap}
+.tg button.on{background:#fff;color:var(--ink);box-shadow:0 4px 12px -6px rgba(65,1,247,.4);font-weight:700}
+.vsep{width:1.5px;align-self:stretch;background:#EEE9F8;margin:4px 2px}
+.sp{flex:1}
+.clr{border:0;background:none;font:700 13px var(--f);color:var(--v);margin-bottom:12px}
+.bsec{margin-bottom:34px}
+.L-tal{--c:var(--tal);--cs:var(--tals)}.L-ris{--c:var(--ris);--cs:var(--riss)}
+.bsh{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.lic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--cs);color:var(--c);flex:none}.lic .i{width:22px;height:22px}
+.bsh h2{font:800 28px var(--f);letter-spacing:-.8px;color:var(--ink)}.bsh em{font:800 28px var(--f);font-style:normal;color:var(--c)}
+.bsh p{font:500 15px var(--f);color:var(--ink3);margin-top:2px}
+.nav{margin-left:auto;display:flex;gap:8px;align-items:center}
+.nav span{font:600 13px var(--f);color:var(--ink3);margin-right:6px}
+.nav button{width:40px;height:40px;border-radius:13px;border:0;background:#fff;box-shadow:0 0 0 1.5px #E2D6FF;color:var(--v);display:grid;place-items:center}
+.nav button:disabled{color:#C9C2E0;box-shadow:0 0 0 1.5px #EEE9F8;cursor:default}
+.row{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 48px 40px 4px;margin:0 -48px -26px -4px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.lc{position:relative;flex:none;width:300px;scroll-snap-align:start;overflow:hidden;background:#fff;border-radius:24px;padding:20px;box-shadow:0 1px 2px rgba(1,7,60,.05),0 30px 60px -44px rgba(1,7,60,.45)}
+.lc::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--c)}
+.lc .glow{position:absolute;right:-50px;top:-60px;width:160px;height:160px;border-radius:50%;background:var(--cs);filter:blur(10px)}
+.nm{position:relative;font:800 23px/1.15 var(--f);letter-spacing:-.5px;color:var(--ink)}
+.cn{position:relative;font:600 13px var(--f);color:var(--ink3);margin-top:4px}
+.kv{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-top:16px;padding:14px;border-radius:16px;background:#F8F5FF}
+.kv small,.tn small{display:block;font:700 9.5px var(--f);letter-spacing:.14em;text-transform:uppercase;color:var(--ink4)}
+.kv b{display:block;font:700 14px var(--f);color:var(--ink);margin-top:3px}.kv .w{grid-column:1/-1}
+.tn{position:relative;margin-top:16px}.tn p{font:500 14.5px/1.5 var(--f);color:var(--ink);font-style:italic;margin-top:5px}
+.rd{position:relative;display:flex;gap:10px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.rd .i{width:16px;height:16px;color:var(--c)}
+.rd b{display:block;font:700 13px var(--f);color:var(--ink)}.rd span{display:block;font:500 12.5px var(--f);color:var(--ink3);margin-top:1px}
+.lsheet{background:#fff;border-radius:26px;box-shadow:0 1px 2px rgba(1,7,60,.05),0 30px 60px -44px rgba(1,7,60,.35);padding:10px 26px 14px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:980px}
+th{font:700 10.5px var(--f);letter-spacing:.14em;text-transform:uppercase;color:var(--ink4);text-align:left;padding:14px 10px;border-bottom:1.5px solid #EEE9F8}
+td{padding:14px 10px;border-bottom:1px solid var(--line);font:500 14px var(--f);color:var(--ink2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n{font:800 16px var(--f);color:var(--ink)}td small{display:block;font:500 12.5px var(--f);color:var(--ink3);margin-top:2px}
+td.q{font-style:italic;color:var(--ink)}td.d b{font-weight:700;color:var(--ink)}
+.empty{background:#fff;border-radius:22px;padding:26px;font:500 15px var(--f);color:var(--ink3);box-shadow:0 1px 2px rgba(1,7,60,.05)}
+@media(max-width:760px){.hero{padding:28px 20px 18px}h1{font-size:38px}.page{padding:0 20px 60px}.row{margin-right:-20px;padding-right:20px}.lc{width:270px}}
+</style>
+</head>
+<body>
+<div class="clouds"><i class="k1"></i><i class="k2"></i><i class="k3"></i></div>
+<div class="hero"><div><div class="eyebrow">Learners</div><h1>Talent Billboard</h1><div class="sub">Who are our most promising learners?</div></div>
+  <div class="upd"><span class="dot loading" id="dot"></span><span id="updated">Loading…</span></div></div>
+<div class="page"><div id="bar"></div><div id="out"></div></div>
+<script>
+/* ══ Talent Billboard ══
+   Naturally Talented and Rising Fast learners, recommended by teachers on the Teachers page (Recommend Learners).
+   Data: the data service's talent action, every centre's. A teacher starts on their own recommendations and can switch to the whole institution;
+   Centre Managers and the site owner get a centre filter too. */
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fromIso=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):null;};
+const fmtD=d=>d&&!isNaN(d)?d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear():'';
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
+const AGES=['0 to 5','6 to 12','13 to 21','22 to 30','31 to 40','40+'],LEVELS=['Preparatory','Intermediate','Advanced'];
+const CEN=['Alwarpet','Thoraipakkam','Borewell Road'];
+const LISTS=[['tal','Naturally Talented','Innately gifted learners, to be fast-tracked.','<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'],
+  ['ris','Rising Fast','Progressing well, ready for more performance practice.','<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>']];
+let D=null,ERR='',F={cen:'',age:'',gen:'',lvl:'',course:''},VIEW=store('artium_tb_view')||'cards',MINE=true;
+const after=(a,b)=>{if(!a||!b)return'';let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;
+  if(m<1){const d=Math.max(0,Math.round((b-a)/864e5));return d+(d===1?' day':' days');}const y=Math.floor(m/12),mm=m%12;
+  return(y?y+(y===1?' year':' years'):'')+(y&&mm?' ':'')+(mm?mm+(mm===1?' month':' months'):'');};
+function rows(){
+  let R=(D&&D.recs)||[];
+  if(D&&D.kind==='teacher'&&MINE)R=R.filter(r=>r.mine);
+  return R.filter(r=>(!F.cen||r.centre===F.cen)&&(!F.age||r.age===F.age)&&(!F.gen||r.gender===F.gen)&&(!F.lvl||r.level===F.lvl)&&(!F.course||r.course===F.course))
+    .sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+}
+function drawBar(){
+  const R=(D&&D.recs)||[],T=D&&D.kind==='teacher';
+  const opts=(k,all,pref)=>{const v=[...new Set(R.map(r=>r[k]).filter(String))];const o=pref?pref.filter(x=>v.includes(x)).concat(v.filter(x=>!pref.includes(x)).sort()):v.sort();
+    return`<option value="">${all}</option>`+o.map(x=>`<option${F[{age:'age',gender:'gen',level:'lvl',course:'course'}[k]]===x?' selected':''}>${esc(x)}</option>`).join('');};
+  const sel=(id,lab,k,all,pref)=>`<div class="dd"><label for="${id}">${lab}</label><select id="${id}" class="${F[{age:'age',gender:'gen',level:'lvl',course:'course'}[k]]?'set':''}">${opts(k,all,pref)}</select></div>`;
+  const any=F.cen||F.age||F.gen||F.lvl||F.course;
+  document.getElementById('bar').innerHTML=`<div class="fbar">
+    ${T?`<div class="dd"><span>Show</span><div class="tg"><button type="button" data-mine="1" class="${MINE?'on':''}">My recommendations</button><button type="button" data-mine="0" class="${MINE?'':'on'}">Whole institution</button></div></div>`
+      :`<div class="dd"><span>Centre</span><div class="tg">${['',...CEN].map(c=>`<button type="button" data-cen="${esc(c)}" class="${F.cen===c?'on':''}">${c?esc(c):'All centres'}</button>`).join('')}</div></div>`}
+    <div class="vsep"></div>${sel('fage','Age group','age','All',AGES)}${sel('fgen','Gender','gender','All')}${sel('flvl','Course level','level','All levels',LEVELS)}${sel('fcourse','Course','course','All courses')}
+    ${any?'<button type="button" class="clr" data-clr>Clear filters</button>':''}<div class="sp"></div>
+    <div class="dd"><span>View</span><div class="tg"><button type="button" data-view="cards" class="${VIEW==='cards'?'on':''}">Cards</button><button type="button" data-view="list" class="${VIEW==='list'?'on':''}">List</button></div></div></div>`;
+}
+function draw(){
+  const out=document.getElementById('out');
+  if(ERR){document.getElementById('bar').innerHTML='';out.innerHTML=`<div class="empty">${esc(ERR)}</div>`;return;}
+  if(!D){out.innerHTML='<div class="empty">Loading…</div>';return;}
+  drawBar();
+  const R=rows();
+  out.innerHTML=LISTS.map(([k,t,ds,ic])=>{const L=R.filter(r=>r.list===k);
+    const head=`<div class="bsh"><span class="lic"><svg class="i" viewBox="0 0 24 24">${ic}</svg></span><div><h2>${t} <em>${L.length}</em></h2><p>${ds}</p></div>${VIEW==='cards'&&L.length?`<div class="nav"><span id="cnt-${k}"></span><button type="button" data-go="${k}|-1" aria-label="Back">${'<svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>'}</button><button type="button" data-go="${k}|1" aria-label="More">${'<svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>'}</button></div>`:''}</div>`;
+    if(!L.length)return`<div class="bsec L-${k}">${head}<div class="empty">Nobody here${R.length||((D.recs||[]).length)?' with these filters':' yet'}.</div></div>`;
+    if(VIEW==='list')return`<div class="bsec L-${k}">${head}<div class="lsheet"><table><thead><tr><th style="width:15%">Learner</th><th style="width:12%">Course</th><th style="width:10%">Level</th><th style="width:8%">Age group</th><th style="width:7%">Gender</th><th style="width:12%">Teacher</th><th>Teacher’s note</th><th style="width:15%">Recommended on</th></tr></thead><tbody>
+      ${L.map(r=>{const at=new Date(r.at),j=fromIso(r.joined);return`<tr><td class="n">${esc(r.name)}<small>${esc(r.centre)}</small></td><td>${esc(r.course)||'–'}</td><td>${esc(r.level)||'–'}</td><td>${esc(r.age)||'–'}</td><td>${esc(r.gender)||'–'}</td><td>${esc(r.teacher)}</td><td class="q">${r.why?'“'+esc(r.why)+'”':'–'}</td><td class="d"><b>${esc(fmtD(at))}</b>${j?`<small>${esc(after(j,at))} after joining</small>`:''}</td></tr>`;}).join('')}</tbody></table></div></div>`;
+    return`<div class="bsec L-${k}">${head}<div class="row" id="row-${k}">${L.map(r=>{const at=new Date(r.at),j=fromIso(r.joined);return`<div class="lc"><i class="glow"></i><div class="nm">${esc(r.name)}</div><div class="cn">${esc(r.centre)}</div>
+      <div class="kv"><div><small>Course</small><b>${esc(r.course)||'–'}</b></div><div><small>Level</small><b>${esc(r.level)||'–'}</b></div><div><small>Age group</small><b>${esc(r.age)||'–'}</b></div><div><small>Gender</small><b>${esc(r.gender)||'–'}</b></div><div class="w"><small>Teacher</small><b>${esc(r.teacher)}</b></div></div>
+      <div class="tn"><small>Teacher’s note</small><p>${r.why?'“'+esc(r.why)+'”':'<span style="font-style:normal;color:var(--ink4)">No note.</span>'}</p></div>
+      <div class="rd"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><div><b>Recommended on ${esc(fmtD(at))}</b>${j?`<span>${esc(after(j,at))} after joining in ${MON[j.getMonth()]} ${j.getFullYear()}</span>`:''}</div></div></div>`;}).join('')}</div></div>`;}).join('');
+  LISTS.forEach(([k])=>{const r=document.getElementById('row-'+k);if(r){r.addEventListener('scroll',()=>nav(k),{passive:true});nav(k);}});
+}
+function nav(k){   // the count and arrows above a row of cards
+  const r=document.getElementById('row-'+k),c=document.getElementById('cnt-'+k);if(!r||!c)return;
+  const cards=r.children,w=cards[0]?cards[0].offsetWidth+18:1,a=Math.round(r.scrollLeft/w)+1,vis=Math.max(1,Math.floor((r.clientWidth-48)/w));
+  c.textContent=cards.length<=vis?cards.length+(cards.length===1?' learner':' learners'):a+' to '+Math.min(cards.length,a+vis-1)+' of '+cards.length;
+  const [b,f]=c.parentNode.querySelectorAll('button');b.disabled=r.scrollLeft<4;f.disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-4;
+}
+document.addEventListener('click',e=>{const t=e.target;
+  const g=t.closest('[data-go]');if(g){const [k,d]=g.dataset.go.split('|'),r=document.getElementById('row-'+k);if(r)r.scrollBy({left:(+d)*(r.clientWidth-60),behavior:'smooth'});return;}
+  const m=t.closest('[data-mine]');if(m){MINE=m.dataset.mine==='1';draw();return;}
+  const c=t.closest('[data-cen]');if(c){F.cen=c.dataset.cen;draw();return;}
+  const v=t.closest('[data-view]');if(v){VIEW=v.dataset.view;store('artium_tb_view',VIEW);draw();return;}
+  if(t.closest('[data-clr]')){F={cen:'',age:'',gen:'',lvl:'',course:''};draw();}
+});
+document.addEventListener('change',e=>{const k={fage:'age',fgen:'gen',flvl:'lvl',fcourse:'course'}[e.target.id];if(k){F[k]=e.target.value;draw();}});
+addEventListener('resize',()=>LISTS.forEach(([k])=>nav(k)));
+async function load(){
+  document.getElementById('dot').className='dot loading';document.getElementById('updated').textContent='Loading…';
+  try{const j=await ArtiumAuth.call('talent',{});if(j&&j.error)throw new Error(j.error);D=j;ERR='';
+    if(D.kind==='teacher'&&!D.recs.some(r=>r.mine))MINE=false;
+    const t=new Date();document.getElementById('updated').textContent='Updated '+t.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+' · '+t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('dot').className='dot';}
+  catch(e){ERR=/not-allowed/.test(e.message)?'You don’t have access to this page.':'Error: '+e.message+'.';document.getElementById('dot').className='dot error';document.getElementById('updated').textContent='Error.';}
+  draw();
+}
+window.artiumRefresh=load;
+draw();load();
+</script>
+</body>
+</html>

@@ -542,7 +542,7 @@ const inits=nm=>String(nm||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join
 const CAP=90,T_MAL=63,T_UTIL=70,T_DEMO=60,T_RCE=80;
 
 /* ── State ── */
-const SUBS=[['summary','tsummary'],['renew','trenew'],['demo','tdemo'],['cohort','tcohort'],['catalog','tcatalog'],['marks','tmarks'],['active','tactive']];
+const SUBS=[['disc','tdisc'],['rec','trec'],['summary','tsummary'],['renew','trenew'],['demo','tdemo'],['cohort','tcohort'],['catalog','tcatalog'],['marks','tmarks'],['active','tactive']];
 const canSub=q=>{const s=SUBS.find(x=>x[0]===q);try{return!!s&&(window.ArtiumAuth.pages||[]).includes(s[1]);}catch(e){return false;}};
 let Q=(()=>{let v=null;try{v=sessionStorage.getItem('artium_tc_open');sessionStorage.removeItem('artium_tc_open');}catch(e){}v=v||store('artium_tc_q');return canSub(v)?v:'';})();
 let mode='month',viewY=NOW.getFullYear(),viewM=NOW.getMonth(),rFrom=null,rTo=null;
@@ -594,13 +594,13 @@ function compute(){
 }
 
 /* ── Drawing ── */
-const HEAD={'':['Teachers','Everything about teachers, in one place.'],summary:['Summary',''],renew:['Renewal Performance',''],demo:['Demo Performance',''],cohort:['Monthly Cohort Analysis',''],catalog:['Instrument Catalog',''],active:['Active Learners',''],marks:['Teacher Marks','Every probability of renewal and conversion marked by teachers, newest first.']};
+const HEAD={'':['Teachers','Everything about teachers, in one place.'],summary:['Summary',''],renew:['Renewal Performance',''],demo:['Demo Performance',''],cohort:['Monthly Cohort Analysis',''],catalog:['Instrument Catalog',''],active:['Active Learners',''],marks:['Teacher Marks','Every probability of renewal and conversion marked by teachers, newest first.'],disc:['Teacher Discussions','How is each teacher doing, and what do they need from us?'],rec:['Recommend Learners','Which learners should we know about?']};
 function render(){
   const land=document.getElementById('land'),sum=document.getElementById('sum'),back=document.getElementById('back');
   if(Q&&!canSub(Q))Q='';
   const inS=!!Q;land.hidden=inS;sum.hidden=!inS;back.hidden=!inS;
   document.getElementById('eyebrow').hidden=!inS;document.getElementById('h1').textContent=HEAD[Q][0];
-  document.getElementById('sub').textContent=Q==='summary'?(PICK?'A teacher’s latest performance, in one snapshot.':'Your latest performance, in one snapshot.'):Q==='cohort'?(PICK?'How each month’s renewal cohort of a teacher’s learners is doing, as the teacher sees it.':'How each month’s renewal cohort of your learners is doing.'):HEAD[Q][1];
+  document.getElementById('sub').textContent=Q==='disc'&&!PICK?'How are you doing, and what do you need from us?':Q==='rec'&&!PICK?'Which of your learners should we know about?':Q==='summary'?(PICK?'A teacher’s latest performance, in one snapshot.':'Your latest performance, in one snapshot.'):Q==='cohort'?(PICK?'How each month’s renewal cohort of a teacher’s learners is doing, as the teacher sees it.':'How each month’s renewal cohort of your learners is doing.'):HEAD[Q][1];
   const cat=Q==='catalog';document.querySelector('.hero').hidden=cat;document.querySelector('.clouds').hidden=cat;document.body.classList.toggle('catv',cat);
   document.getElementById('catw').hidden=!cat;document.getElementById('sumw').hidden=cat;
   if(cat){const f=document.getElementById('catf');if(!f.getAttribute('src'))f.src='tcatalog.html';}
@@ -610,6 +610,8 @@ function render(){
   document.getElementById('pmonth').hidden=mode!=='month';document.getElementById('prange').hidden=mode!=='range';
   document.getElementById('mlabel').textContent=MONTH_FULL[viewM]+' '+viewY;
   if(mode==='range'){const P=period();document.getElementById('from').value=iso(P.a);document.getElementById('to').value=iso(P.b);}
+  const tdq=Q==='disc'||Q==='rec';document.querySelector('#sumw .bar').style.display=tdq?'none':'';
+  if(tdq){if(window.TD)window.TD.render();return;}
   if(Q==='marks')document.getElementById('tpick').innerHTML='';else picker();
   document.querySelector('#sumw .per').style.display=Q==='active'?'none':'';   // Active Learners is always as of today
   if(Q==='cohort')renderCohort();else if(Q==='renew'||Q==='demo')renderPerf();else if(Q==='marks')renderMarks();else if(Q==='active')renderActive();else renderSummary();
@@ -621,6 +623,8 @@ function landing(){
   const card=(q,t1,t2,ic)=>`<button type="button" class="pc" data-q="${q}"><div class="mesh"><i class="m1"></i><i class="m2"></i></div><svg class="wm" viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>
     <div class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></div><div class="qq">${t1} <span>${t2}</span>.</div><i class="go">${arrow}</i></button>`;
   const list=[];
+  if(has('tdisc'))list.push(card('disc','Teacher','Discussions','<path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M19 9h1a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v2l-3-2"/>'));
+  if(has('trec'))list.push(card('rec','Recommend','Learners','<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'));
   if(has('tsummary'))list.push(card('summary','Teacher','Summary','<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'));
   if(has('tactive'))list.push(card('active','Active','Learners','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M17 4.5a3.5 3.5 0 0 1 0 7M21.5 20c0-2.9-1.6-5-4-5.7"/>'));
   if(has('trenew'))list.push(card('renew','Renewal','Performance','<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>'));
@@ -1152,7 +1156,8 @@ window.artiumOpenSub=q=>{try{sessionStorage.removeItem('artium_tc_open');}catch(
 async function load(){
   render();
   if(['renew','demo','marks'].some(canSub))ArtiumAuth.call('tmarks',{}).then(j=>{if(j&&j.error)throw new Error(j.error);setMK(j);render();}).catch(e=>{MK.err='The probabilities could not be loaded ('+e.message+').';render();});
-  if(!['summary','cohort','renew','demo','marks','active'].some(canSub)){loaded=true;document.getElementById('dot').className='dot';document.getElementById('updated').textContent='Updated just now.';return;}   // the catalog loads its own data
+  if(['disc','rec'].some(canSub)&&window.TD)window.TD.load();
+  if(!['summary','cohort','renew','demo','marks','active','disc','rec'].some(canSub)){loaded=true;document.getElementById('dot').className='dot';document.getElementById('updated').textContent='Updated just now.';return;}   // the catalog loads its own data
   document.getElementById('dot').className='dot loading';document.getElementById('updated').textContent='Loading…';
   try{
     const j=await ArtiumAuth.call('teacherSummary',{all:true});
@@ -1175,5 +1180,6 @@ async function load(){
 window.artiumRefresh=()=>{if(Q==='catalog'){const f=document.getElementById('catf');if(f.getAttribute('src'))f.contentWindow.location.reload();return;}load();};
 load();
 </script>
+<script src="tdisc.js?v=20261206a"></script>
 </body>
 </html>
