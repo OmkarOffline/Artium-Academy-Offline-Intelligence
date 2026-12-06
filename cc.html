@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control Centre</title>
+<link rel="icon" type="image/png" sizes="32x32" href="brand/emblem-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="auth.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--v:#4101f7;--ink:#01073C;--ink2:#4A4466;--ink3:#6A6488;--ink4:#8A84A3;--line:#F1EDF9;--f:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif}
+body{font-family:var(--f);background:#FBFAFF;color:var(--ink2);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;position:relative;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.clouds{position:absolute;inset:0 0 auto 0;height:520px;pointer-events:none;overflow:hidden}
+.clouds i{position:absolute;border-radius:50%;filter:blur(70px)}
+.clouds .k1{width:640px;height:640px;left:-160px;top:-340px;background:#F1B6FA;opacity:.6}
+.clouds .k2{width:600px;height:600px;right:-140px;top:-300px;background:#9BB6FF;opacity:.55}
+.clouds .k3{width:480px;height:480px;right:30%;top:-120px;background:#FFC9B0;opacity:.4}
+.hero{position:relative;max-width:1400px;margin:0 auto;padding:40px 48px 22px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.eyebrow{font:700 12px var(--f);letter-spacing:1.68px;text-transform:uppercase;color:#6A6488;margin-bottom:4px}
+h1{font:800 50px/1.06 var(--f);letter-spacing:-1.6px;padding-bottom:4px;background:linear-gradient(90deg,#4101F7 0%,#6601FD 35%,#DD30B1 75%,#F1B6FA 100%);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.sub{font:400 17px var(--f);color:var(--ink2);margin-top:8px}
+.upd{font:500 13px var(--f);color:var(--ink3);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#3DDC97}.dot.loading{background:#F5906F;animation:pulse 1s infinite}.dot.error{background:#B0204F}
+@keyframes pulse{50%{opacity:.35}}
+.page{position:relative;max-width:1400px;margin:0 auto;padding:0 48px 80px}
+.back{display:inline-flex;align-items:center;gap:8px;border:0;background:#fff;border-radius:14px;padding:10px 16px;font:600 13.5px var(--f);color:var(--v);box-shadow:0 1px 2px rgba(1,7,60,.06),0 10px 22px -16px rgba(1,7,60,.4);margin-bottom:14px}
+.back svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.per{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:7px;box-shadow:0 0 0 1px #EEE8FB}
+.per .t{display:inline-flex;background:#F4F1FB;border-radius:11px;padding:3px}
+.per .t button{border:0;background:none;padding:7px 13px;border-radius:9px;font:600 13px var(--f);color:var(--ink2)}
+.per .t button[aria-pressed="true"]{background:#fff;color:var(--v);box-shadow:0 1px 3px rgba(18,14,43,.12)}
+.per .m{width:34px;height:36px;border:0;border-radius:10px;background:#F4F1FB;display:grid;place-items:center;color:var(--ink2);font-size:16px}.per .m:hover{background:#EDE5FF;color:var(--v)}
+.per .l{min-width:150px;text-align:center;font:700 15px var(--f);color:var(--ink)}
+.sec{background:#fff;border-radius:28px;box-shadow:0 1px 2px rgba(1,7,60,.05),0 40px 80px -50px rgba(1,7,60,.3);margin-bottom:22px;padding:26px 30px 28px}
+.qh{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.qh .no{font:800 12px var(--f);letter-spacing:.14em;color:#A8431E}
+.qh h2{font:700 28px/1.15 var(--f);letter-spacing:-.7px;color:var(--v)}
+.k{position:relative;background:#F7F5FC;border-radius:20px;padding:18px 20px;min-width:0;text-align:left;border:0;display:flex;flex-direction:column;justify-content:flex-start;width:100%}
+.k.clk{background:#fff;box-shadow:0 0 0 1.5px #E6DEFB,0 16px 30px -24px rgba(65,1,247,.6);transition:box-shadow .15s,transform .15s}
+.k.clk:hover{box-shadow:0 0 0 2px var(--v),0 16px 30px -24px rgba(65,1,247,.7)}
+.k.clk.cur{box-shadow:0 0 0 2px var(--v)}
+.grp{margin-bottom:30px}.grp:last-child{margin-bottom:0}
+.gh{display:flex;align-items:baseline;gap:12px;margin:0 4px 12px}
+.gh h2{font:800 20px var(--f);letter-spacing:-.4px;color:var(--ink)}.gh span{font:600 13px var(--f);color:var(--ink4)}
+.rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(1,7,60,.05),0 30px 60px -44px rgba(65,1,247,.4);overflow:hidden}
+.pr{display:flex;align-items:center;gap:14px;min-width:0;padding:18px 20px;border:0;background:#fff;text-align:left;font-family:var(--f);cursor:pointer;box-shadow:inset -1px 0 0 var(--line),inset 0 -1px 0 var(--line);transition:background .15s}
+.pr:hover{background:#FAF7FF}
+.pi{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#F1EAFE}
+.pi svg{width:20px;height:20px;fill:none;stroke:var(--v);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.prt{flex:1;min-width:0;margin:0;padding:0}.prt b{display:block;font:700 15.5px var(--f);color:var(--ink)}.prt small{display:block;margin-top:3px;font:500 13px/1.4 var(--f);color:var(--ink3)}
+.pa{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#B9AEE0;transition:color .15s,background .15s,transform .15s}
+.pa svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pr:hover .pa{color:#fff;background:var(--v);transform:translateX(2px)}.pr:hover .prt b{color:var(--v)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+.per .lbl,.lbl{font:700 11px var(--f);letter-spacing:.12em;text-transform:uppercase;color:var(--ink4);margin:0 4px 0 6px}
+.qh .note{margin-left:auto;font:500 13px var(--f);color:var(--ink3)}
+.sec{padding:24px 28px 26px}
+.qh{margin-bottom:16px}.qh h2{font-size:24px}
+.ctrl{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:10px;flex-wrap:wrap}
+.ctrl .l,.ctrl .r{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.cp{position:relative;display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:8px 14px 8px 10px;box-shadow:0 0 0 1px #EEE8FB;font:700 14.5px var(--f);color:var(--ink)}
+.cp .av{width:30px;height:30px;border-radius:10px;background:#F1EAFE;display:grid;place-items:center;flex:none}
+.cp svg{width:16px;height:16px;fill:none;stroke:var(--v);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cp select{appearance:none;-webkit-appearance:none;border:0;background:none;font:700 14.5px var(--f);color:var(--ink);padding:0 22px 0 0;cursor:pointer;outline:0;min-width:130px}
+.cp .sd{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none}
+.cp small{display:block;font:500 12px var(--f);color:var(--ink4)}
+.cap{font:500 13px var(--f);color:var(--ink3);margin:0 4px 22px}.cap b{color:var(--ink);font-weight:700}
+.tg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.tg.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.tg.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.k{padding:15px 16px 14px;border-radius:16px;letter-spacing:0}.k *{letter-spacing:0}
+.k .t{font:600 13px var(--f);color:var(--ink3);padding-right:0}
+.k .v{font:800 28px/1.1 var(--f);color:var(--ink);margin-top:6px;letter-spacing:-.03em}
+.k .v.na{color:#C9C3DD}
+.k .x{margin-top:9px;padding-top:9px;border-top:1px solid #ECE6FA;display:flex;flex-direction:column;gap:3px}
+.k .x div{display:flex;justify-content:space-between;font:500 12.5px var(--f);color:var(--ink3)}.k .x b{font-weight:700;color:var(--ink)}
+.k .why{margin-top:9px;padding-top:9px;border-top:1px solid #ECE6FA;font:500 12.5px/1.4 var(--f);color:var(--ink4)}
+.k .lk{border:0;background:none;padding:0;color:var(--v);font:700 12.5px var(--f);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.tgt{margin-top:9px;padding-top:9px;border-top:1px solid #ECE6FA}
+.tgt .tr{display:flex;justify-content:space-between;font:500 12.5px var(--f);color:var(--ink3)}.tgt .tr b{font-weight:700;color:var(--ink)}
+.pb{position:relative;height:6px;border-radius:6px;background:#ECE6FA;margin:8px 0 7px}.pb i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#4101F7,#B42BD0)}
+.pb em{position:absolute;top:-3px;width:2px;height:12px;border-radius:2px;background:#01073C}
+.tgt .tr2{display:flex;justify-content:space-between;align-items:center;font:500 12px var(--f);color:var(--ink4);margin-top:6px}
+.tgt.no{font:500 12px var(--f);color:#C9C3DD}
+.gp{font:700 11.5px var(--f);padding:3px 8px;border-radius:999px}.gp.ah{background:#E5F4EA;color:#2F7549}.gp.bh{background:#FBE9F0;color:#B02A5B}.gp.nt{background:#F1EDF9;color:#6A6488}
+.sub2{display:inline-flex;background:#F4F1FB;border-radius:11px;padding:3px;margin-left:auto}
+.sub2 button{border:0;background:none;padding:6px 12px;border-radius:9px;font:600 12.5px var(--f);color:var(--ink2)}
+.sub2 button.on{background:#fff;color:var(--v);box-shadow:0 1px 3px rgba(18,14,43,.12)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;margin-bottom:22px}.two .sec{margin-bottom:0}
+.btb{width:100%;border-collapse:collapse;font:500 14px var(--f);color:var(--ink2)}
+.btb th{font:700 11.5px var(--f);letter-spacing:.1em;text-transform:uppercase;color:var(--ink4);text-align:left;padding:0 10px 8px;border-bottom:1px solid #ECE6FA;white-space:nowrap}
+.btb th.n,.btb td.n{text-align:right}
+.btb td{padding:9px 10px;border-bottom:1px solid #F4F1FB;height:auto;line-height:1.3;white-space:normal;vertical-align:middle}
+.btb td:first-child{color:var(--ink);font-weight:600}
+.btb .sb{display:flex;align-items:center;gap:10px;justify-content:flex-end}.btb .sb i{display:block;height:6px;border-radius:6px;background:#C9B8FF}
+.btb tr.tot td{border-bottom:0;border-top:1.5px solid #E2D6FD;font-weight:800;color:var(--ink)}
+.rng{display:flex;align-items:center;gap:8px;margin:0 4px 22px;flex-wrap:wrap}
+.rc{text-transform:none;letter-spacing:0;border:0;background:#fff;box-shadow:0 0 0 1px #EEE8FB;border-radius:11px;padding:7px 13px;font:600 13px var(--f);color:var(--ink2)}
+.rc.on{background:var(--v);color:#fff;box-shadow:none}
+.rng .sep{width:1px;height:22px;background:#E2D6FD;margin:0 4px}
+.rng input{border:0;background:#fff;box-shadow:0 0 0 1px #EEE8FB;border-radius:11px;padding:6px 10px;font:600 13px var(--f);color:var(--ink2)}
+.rng .tt2{font:500 13px var(--f);color:var(--ink4)}
+.wr{border-top:1px solid #F1EDF9;padding:18px 0 6px}.wr:first-of-type{border-top:0;padding-top:0}
+.wh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:6px}
+.wh .t{font:600 13.5px var(--f);color:var(--ink3)}.wh .v{font:800 24px var(--f);color:var(--ink);letter-spacing:-.02em;margin-top:2px}.wh .v small{font:500 12.5px var(--f);color:var(--ink4);margin-left:8px;letter-spacing:0}
+.wh .lg{display:flex;flex-wrap:wrap;gap:6px 16px;font:600 12.5px var(--f);color:var(--ink2);justify-content:flex-end}
+.wh .lg span{display:inline-flex;align-items:center;gap:6px}.wh .lg i{width:10px;height:3px;border-radius:3px}
+.cw{overflow-x:auto;scrollbar-width:thin;position:relative}.cw .in{position:relative}.cw svg{display:block}
+.cw .ml{font:600 11.5px Onest,sans-serif;fill:#8A84A3}.cw .pl{font:700 11.5px Onest,sans-serif;fill:#01073C}.cw .tl{font:600 11px Onest,sans-serif;fill:#4A4466}.cw .tl.b{font-weight:800;fill:#01073C}
+.cw .hl{position:absolute;top:16px;background:#F4EEFF;border-radius:10px;pointer-events:none;display:none}
+.cw .tip{position:absolute;min-width:200px;background:#fff;border-radius:14px;padding:11px 13px;box-shadow:0 0 0 1px #E6DEFB,0 18px 36px -18px rgba(1,7,60,.45);font:500 12.5px var(--f);color:var(--ink2);pointer-events:none;display:none;z-index:5}
+.tip b{display:block;font:800 13px var(--f);color:var(--ink);margin-bottom:6px}
+.tip div{display:flex;justify-content:space-between;gap:16px;padding:2px 0}.tip span{display:inline-flex;align-items:center;gap:7px}.tip i{width:9px;height:9px;border-radius:50%}
+.tip em{font-style:normal;font-weight:700;color:var(--ink)}.tip .tt{border-top:1px solid #ECE6FA;margin-top:5px;padding-top:6px;font-weight:700;color:var(--ink)}
+.sh{font:500 12px var(--f);color:var(--ink4);margin-top:4px}
+.chna{height:110px;display:grid;place-items:center;font:600 13px var(--f);color:#C9C3DD;background:repeating-linear-gradient(135deg,#FBFAFF 0 8px,#F6F3FD 8px 16px);border-radius:12px;margin:6px 0 4px;text-align:center;padding:0 16px}
+.mask{position:fixed;inset:0;background:rgba(1,7,60,.32);display:grid;place-items:center;z-index:50;padding:20px}
+.dlg{width:min(780px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:26px;padding:26px 28px;box-shadow:0 40px 90px -30px rgba(1,7,60,.5)}
+.dlg h3{font:800 22px var(--f);color:var(--ink);letter-spacing:-.4px}
+.dlg p{font:500 14px/1.55 var(--f);color:var(--ink2);margin-top:6px}
+.dlg .ft{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px;flex-wrap:wrap}
+.upd2{display:flex;gap:10px;align-items:flex-start;margin-top:14px;background:#F4EEFF;border-radius:14px;padding:11px 14px;font:500 13.5px/1.45 var(--f);color:var(--ink2)}.upd2 b{color:var(--ink)}.upd2 svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--v);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.btn{border:0;border-radius:12px;padding:10px 16px;font:700 13.5px var(--f)}.btn.p{background:var(--v);color:#fff}.btn.s{background:#F1EAFE;color:var(--v)}.btn:disabled{opacity:.6;cursor:default}
+.empty{padding:40px 10px;text-align:center;font:500 15px var(--f);color:var(--ink3)}
+@media(max-width:1100px){.tg,.tg.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:760px){.hero,.page{padding-left:16px;padding-right:16px}h1{font-size:36px}.rows{grid-template-columns:1fr}.tg,.tg.c3,.tg.c4{grid-template-columns:1fr}.sec{padding:18px 16px}}
+
+</style>
+</head>
+<body>
+<div class="clouds"><i class="k1"></i><i class="k2"></i><i class="k3"></i></div>
+<div class="hero"><div><div class="eyebrow" id="eyebrow" hidden>Control Centre</div><h1 id="h1">Control Centre</h1><div class="sub" id="sub">The key business areas, in one place.</div></div>
+  <div class="upd"><span class="dot loading" id="dot"></span><span id="updated">Loading…</span></div></div>
+<div class="page">
+  <button type="button" class="back" id="back" hidden><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Control Centre</button>
+  <div id="land"></div>
+  <div id="sum" hidden><div id="out"></div></div>
+</div>
+<script>
+/* ══ Control Centre ══
+   A landing page with one row per sub-page, like Teachers. Business Pulse is the first.
+   Business Pulse works out its numbers here, from what the site already reads: each centre's Fresh Sales and Renewals tabs, the
+   appointments, centre visits and marketing spend (the funnel), the Monthly Targets, and, from the data service, the instrument,
+   exam and other-income totals and who may see which centres and sections.
+   Lifetime = the monthly average over completed months; Current month = so far this month. */
+const CENTRES=[{city:'Chennai',name:'Alwarpet'},{city:'Chennai',name:'Thoraipakkam'},{city:'Bangalore',name:'Borewell Road'}];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH_FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function parseDate(str){
+  if(!str)return null;const s=String(str).trim();
+  const a=s.match(/^(\d{1,2})-([A-Za-z]+)-(\d{2,4})$/);
+  if(a){const m=MON.findIndex(x=>x.toLowerCase()===a[2].slice(0,3).toLowerCase());const y=a[3].length===2?2000+ +a[3]:+a[3];if(m>=0)return new Date(y,m,+a[1]);}
+  const b=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+  if(b){const y=b[3].length===2?2000+ +b[3]:+b[3];return new Date(y,+b[2]-1,+b[1]);}
+  const d=new Date(s);return isNaN(d)?null:d;
+}
+const parseNum=s=>s?parseFloat(String(s).replace(/[^0-9.\-]/g,''))||0:0;
+const mi=d=>d.getFullYear()*12+d.getMonth();
+const mmmyy=k=>MON[k%12]+' '+String(Math.floor(k/12)).slice(2);
+const TODAY=new Date(),TODAYK=TODAY.getFullYear()*10000+(TODAY.getMonth()+1)*100+TODAY.getDate();
+const ymi=k=>Math.floor(k/10000)*12+Math.floor(k/100)%100-1;
+const CUR=mi(TODAY),DAYS_TOTAL=new Date(TODAY.getFullYear(),TODAY.getMonth()+1,0).getDate(),DAYS_DONE=TODAY.getDate();
+const TGKEY=TODAY.getFullYear()+'-'+String(TODAY.getMonth()+1).padStart(2,'0');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
+const num=v=>Math.round(v).toLocaleString('en-IN');
+const inr=v=>{const a=Math.abs(v);if(a>=1e7)return '₹'+(a/1e7).toFixed(2)+' Cr';return '₹'+Math.round(a).toLocaleString('en-IN');};
+const pct=v=>(v*100).toFixed(1)+'%';
+const mos=v=>v.toFixed(1)+' months';
+const FMT={n:num,inr,pct,mo:mos};
+const R=(a,b)=>b?a/b:null;
+const ICON='<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const CHV='<svg class="sd" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+
+/* ── State ── */
+const SUBS=[['pulse','bpulse']];
+const canSub=q=>{const s=SUBS.find(x=>x[0]===q);try{return!!s&&(window.ArtiumAuth.pages||[]).includes(s[1]);}catch(e){return false;}};
+let Q=(()=>{let v=null;try{v=sessionStorage.getItem('artium_cc_open');sessionStorage.removeItem('artium_cc_open');}catch(e){}v=v||store('artium_cc_q');return canSub(v)?v:'';})();
+let ACC={centres:[],hide:[],other:{}},DATA={},FUN=null,TG={},MS={},START={},JR={},loaded=false,ERR='';
+let SC=store('artium_cc_c')||'All',VIEW=store('artium_cc_v')==='t'?'t':'s',PER=store('artium_cc_p')==='month'?'month':'life',RN=['all','ft','rp'].includes(store('artium_cc_rn'))?store('artium_cc_rn'):'all';
+let RANGE=store('artium_cc_r')||'12',CFROM='',CTO='',UM=false,UMSG='',UBUSY=false;
+
+/* ── Data ── */
+const trimRows=rows=>(rows||[]).map(r=>r.map(v=>String(v).trim()));
+async function rowsOf(c,tab,fresh){
+  let rows;
+  if(fresh){const j=await ArtiumAuth.call('rows',{centre:c,tab,fresh:true});rows=trimRows(j.rows);}
+  else rows=await ArtiumAuth.fetchRows(c,tab);
+  return rows.slice(2).filter(r=>r[0]&&r[0].toLowerCase()!=='date'&&(!r[2]||r[2]===c));
+}
+function classifyRenewals(fs,rn){   // first-time or repeated, by Learner ID, as on the other pages
+  const id=r=>(r[3]||'').trim().toUpperCase();
+  const order=rn.map((r,i)=>({r,i,d:parseDate(r[0])}));
+  const byId=new Map();order.forEach(o=>{const k=id(o.r);if(!k)return;(byId.get(k)||byId.set(k,[]).get(k)).push(o);});
+  const fsById=new Map();fs.forEach(r=>{const k=id(r);if(!k)return;(fsById.get(k)||fsById.set(k,[]).get(k)).push({r,d:parseDate(r[0])});});
+  const out=new Map();
+  order.forEach(o=>{const k=id(o.r);
+    const prior=k?(byId.get(k)||[]).filter(p=>p.d<o.d||(+p.d===+o.d&&p.i<o.i)):[];
+    if(prior.length){out.set(o.r,'rp');return;}
+    const adm=k?(fsById.get(k)||[]).filter(f=>!o.d||!f.d||f.d<=o.d):[];
+    out.set(o.r,adm.length?'ft':'rp');
+  });
+  return out;
+}
+const Z=()=>({conv:0,fsAmt:0,ren:0,rnAmt:0,ft:0,ftAmt:0,rp:0,rpAmt:0,dueFT:0,dueRP:0,appts:0,visits:0,spend:0,leads:0,b:{sub:{},age:{},gen:{},crs:{},lvl:{}}});
+const bump=(o,k)=>{o[k]=(o[k]||0)+1;};
+function brk(x,r){
+  const t=v=>String(v==null?'':v).replace(/\s+/g,' ').trim()||'Not recorded';
+  const mo=parseFloat(String(r[12]||'').replace(/[^0-9.]/g,'')),g=String(r[5]||'').trim().toUpperCase();
+  bump(x.b.sub,mo>0?(mo===1?'1 month':mo+' months'):'Not recorded');
+  bump(x.b.age,t(String(r[6]||'').replace(/\s*-\s*/g,' to ')));
+  bump(x.b.gen,g==='M'||g==='MALE'?'Male':g==='F'||g==='FEMALE'?'Female':'Not recorded');
+  bump(x.b.crs,t(r[8]));bump(x.b.lvl,t(r[9]));
+}
+function buildCentre(n){
+  const d=DATA[n],M={},g=k=>M[k]||(M[k]=Z()),cls=classifyRenewals(d.fs,d.rn),st={F:Infinity,R:Infinity,K:Infinity,A:Infinity,V:Infinity};
+  d.fs.forEach(r=>{const t=parseDate(r[0]);if(t){const x=g(mi(t));x.conv++;x.fsAmt+=parseNum(r[17]);brk(x,r);st.F=Math.min(st.F,mi(t));}
+    const e=parseDate(r[23]);if(e&&e.getFullYear()>=2020){g(mi(e)).dueFT++;st.R=Math.min(st.R,mi(e));}});
+  d.rn.forEach(r=>{const t=parseDate(r[0]);if(t){const x=g(mi(t)),a=parseNum(r[16]),c=cls.get(r);x.ren++;x.rnAmt+=a;x[c]++;x[c+'Amt']+=a;}
+    const e=parseDate(r[23]);if(e&&e.getFullYear()>=2020)g(mi(e)).dueRP++;});
+  const F=FUN&&FUN[n];
+  if(F){
+    if((F.mkt||[]).length){F.mkt.forEach(([k,ms,ml,gs,gl])=>{if(k>TODAYK)return;const x=g(ymi(k));x.spend+=ms+gs;x.leads+=ml+gl;st.K=Math.min(st.K,ymi(k));});}
+    if((F.appts||[]).length){F.appts.forEach(k=>{if(k<=TODAYK){g(ymi(k)).appts++;st.A=Math.min(st.A,ymi(k));}});}
+    if((F.visits||[]).length){F.visits.forEach(([v])=>{if(v>TODAYK)return;g(ymi(v)).visits++;st.V=Math.min(st.V,ymi(v));});}
+  }
+  MS[n]=M;START[n]=st;
+}
+/* Each learner's journey: the admission on Fresh Sales, then every renewal, matched by Learner ID.
+   Active = the last package (new expiry date, else the end date plus extension days) has not ended yet.
+   A learner who cannot be followed is left out of both lifetime figures and listed as not matched. */
+function buildJourneys(n){
+  const d=DATA[n],by=new Map(),unm=new Map(),idOf=r=>(r[3]||'').trim().toUpperCase();
+  const addU=(key,r,why)=>{const u=unm.get(key)||{key,name:r[1]||'',centre:n,id:idOf(r),rows:0,last:null,amt:0,why};u.rows++;const t=parseDate(r[0]);if(t&&(!u.last||t>u.last))u.last=t;u.amt+=parseNum(r[17])||parseNum(r[16]);unm.set(key,u);};
+  d.fs.forEach((r,i)=>{const id=idOf(r);if(!id){addU('fs#'+n+i,r,'No Learner ID on the admission.');return;}(by.get(id)||by.set(id,{fs:[],rn:[]}).get(id)).fs.push(r);});
+  d.rn.forEach((r,i)=>{const id=idOf(r);if(!id){addU('rn#'+n+i,r,'No Learner ID on the renewal.');return;}const j=by.get(id);if(!j){addU('id#'+n+id,r,'No admission on Fresh Sales with this Learner ID.');return;}j.rn.push(r);});
+  let active=0;const done=[];
+  by.forEach((j,id)=>{
+    const tx=j.fs.map(r=>({r,fs:1,d:parseDate(r[0])})).concat(j.rn.map(r=>({r,fs:0,d:parseDate(r[0])}))).filter(x=>x.d).sort((a,b)=>a.d-b.d||b.fs-a.fs);
+    if(!tx.length){return;}
+    const last=tx[tx.length-1].r,ne=parseDate(last[36]),e=parseDate(last[23]);
+    let end=null;if(ne&&ne.getFullYear()>=2020)end=ne;else if(e&&e.getFullYear()>=2020){end=new Date(e);end.setDate(end.getDate()+Math.round(parseNum(last[37])));}
+    if(!end){addU('id#'+n+id,last,'No package end date on the last entry.');return;}
+    if(end>=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate())){active++;return;}
+    if(/^renewed$/i.test(last[25])){addU('id#'+n+id,last,'Marked renewed, but no renewal entry follows.');return;}
+    const adm=tx[0].d;let coll=0;tx.forEach(x=>{coll+=x.fs?parseNum(x.r[17]):parseNum(x.r[16]);});
+    done.push({id,life:(end-adm)/864e5/(365.25/12),coll});
+  });
+  JR[n]={active,done,unm:Array.from(unm.values())};
+}
+function buildAll(){MS={};START={};JR={};ACC.centres.forEach(n=>{if(DATA[n]){buildCentre(n);buildJourneys(n);}});}
+
+/* ── Selection and sums ── */
+const sel=()=>SC==='All'||!ACC.centres.includes(SC)?ACC.centres.filter(n=>DATA[n]):[SC];
+function addTo(a,b){for(const f in a){if(f==='b'){for(const t in a.b)for(const k in b.b[t])a.b[t][k]=(a.b[t][k]||0)+b.b[t][k];}else a[f]+=b[f]||0;}return a;}
+const monthStats=(names,k)=>names.reduce((a,n)=>MS[n][k]?addTo(a,MS[n][k]):a,Z());
+const sumStats=(names,from,to)=>{const a=Z();for(let k=from;k<=to;k++)names.forEach(n=>{if(MS[n][k])addTo(a,MS[n][k]);});return a;};
+const startOf=(names,src)=>names.reduce((m,n)=>Math.min(m,START[n][src]),Infinity);
+
+/* ── Metrics ── */
+const due=x=>RN==='ft'?x.dueFT:RN==='rp'?x.dueRP:x.dueFT+x.dueRP;
+const ach=x=>RN==='ft'?x.ft:RN==='rp'?x.rp:x.ren;
+const MET={
+  land:{l:'Landings per month',k:'n',na:'Landings are not recorded in a sheet yet.'},
+  leads:{l:'Leads per month',k:'n',f:x=>x.leads,src:['K'],cnt:1,tg:'leads'},
+  l2l:{l:'Landings to leads',k:'pct',na:'Waits for landings to be recorded.'},
+  spend:{l:'Marketing spend per month',k:'inr',f:x=>x.spend,src:['K'],cnt:1,tg:'spend',budget:1},
+  cpl:{l:'Blended CPL',k:'inr',f:x=>R(x.spend,x.leads),src:['K'],low:1,tgf:t=>R(t.spend,t.leads)},
+  appts:{l:'Appointments per month',k:'n',f:x=>x.appts,src:['A'],cnt:1,tg:'appts'},
+  cpa:{l:'Cost per appointment',k:'inr',f:x=>R(x.spend,x.appts),src:['K','A'],low:1,tgf:t=>R(t.spend,t.appts)},
+  visits:{l:'Centre visits per month',k:'n',f:x=>x.visits,src:['V'],cnt:1,tg:'visits'},
+  cpcv:{l:'Cost per centre visit',k:'inr',f:x=>R(x.spend,x.visits),src:['K','V'],low:1,tgf:t=>R(t.spend,t.visits)},
+  a2v:{l:'Appointments to visits',k:'pct',f:x=>R(x.visits,x.appts),src:['A','V'],tgf:t=>R(t.visits,t.appts)},
+  conv:{l:'Conversions per month',k:'n',f:x=>x.conv,src:['F'],cnt:1,tg:'conv'},
+  v2c:{l:'Visit to conversion',k:'pct',f:x=>R(x.conv,x.visits),src:['V','F'],tgf:t=>R(t.conv,t.visits)},
+  atv:{l:'ATV, fresh sales',k:'inr',f:x=>R(x.fsAmt,x.conv),src:['F'],tgf:t=>R(t.fscol,t.conv)},
+  cac:{l:'Customer Acquisition Cost',k:'inr',f:x=>R(x.spend,x.conv),src:['K','F'],low:1,tgf:t=>R(t.spend,t.conv)},
+  rdue:{l:'Renewals due per month',k:'n',f:due,src:['R'],cnt:1},
+  rach:{l:'Renewals achieved per month',k:'n',f:ach,src:['R'],cnt:1,tg:'renewed',tgOnly:'all'},
+  reff:{l:'Renewal collection efficiency',k:'pct',f:x=>R(ach(x),due(x)),src:['R']}
+};
+const SECS=[
+  {n:1,t:'Marketing',m:['land','leads','l2l','spend','cpl'],c:5},
+  {n:2,t:'Appointments and centre visits',m:['appts','cpa','visits','cpcv','a2v'],c:5},
+  {n:3,t:'Centre visits and conversions',m:['conv','v2c','atv','cac'],c:4},
+  {n:4,t:'Renewals',m:['rdue','rach','reff'],c:3,tog:1},
+  {n:5,t:'LTV and customer lifespan',life:1},
+  {n:6,t:'Subscription-wise breakdown',bk:'sub',lab:'Subscription'},
+  {n:7,t:'Age group-wise breakdown',bk:'age',lab:'Age group'},
+  {n:8,t:'Gender-wise breakdown',bk:'gen',lab:'Gender'},
+  {n:9,t:'Course-wise breakdown',bk:'crs',lab:'Course'},
+  {n:10,t:'Course level-wise breakdown',bk:'lvl',lab:'Course level'}
+];
+const NAWHY={K:'Marketing spend and leads are not connected for this view.',A:'Appointments are not connected for this view.',V:'Centre visits are not connected for this view.',F:'No admissions yet.',R:'No renewals have come due yet.'};
+function windowFor(names,m){
+  const from=Math.max(...m.src.map(s=>startOf(names,s))),to=CUR-1;
+  return isFinite(from)&&from<=to?{from,to,n:to-from+1}:null;
+}
+const val=(m,x)=>m.f?m.f(x):null;
+function metricVals(names,m){
+  const w=windowFor(names,m);
+  const life=w?(()=>{const S=sumStats(names,w.from,w.to),v=val(m,S);return v==null?null:m.cnt?v/w.n:v;})():null;
+  const mtd=val(m,monthStats(names,CUR)),last=val(m,monthStats(names,CUR-1));
+  return {life,mtd,last,w};
+}
+/* The target for this month: counts sum the centres' targets; rates come from the targets they are made of */
+function targetFor(names,m){
+  const T=TG[TGKEY]||{},t={};let any=false;
+  names.forEach(n=>{const c=T[n];if(!c)return;any=true;for(const f in c)t[f]=(t[f]||0)+c[f];});
+  if(!any)return null;
+  if(m.tgOnly&&RN!==m.tgOnly)return null;
+  if(m.tg)return t[m.tg]!=null?t[m.tg]:null;
+  if(m.tgf){const v=m.tgf(t);return v==null||!isFinite(v)?null:v;}
+  return null;
+}
+function tgtHtml(m,names,mtd){
+  const tg=targetFor(names,m),f=FMT[m.k];
+  if(m.tg===undefined&&!m.tgf)return '<div class="tgt no">No target set.</div>';
+  if(tg==null||mtd==null)return '<div class="tgt no">No target set.</div>';
+  if(m.cnt){
+    const p=Math.min(100,Math.round(mtd/tg*100)),mark=Math.round(DAYS_DONE/DAYS_TOTAL*100),ok=mtd>=tg*DAYS_DONE/DAYS_TOTAL;
+    const pill=m.budget?`<span class="gp nt">${Math.round(mtd/tg*100)}% used</span>`:`<span class="gp ${ok?'ah':'bh'}">${ok?'On pace':'Behind pace'}</span>`;
+    return `<div class="tgt"><div class="tr"><span>${m.budget?'Budget this month':'Target this month'}</span><b>${f(tg)}</b></div><div class="pb"><i style="width:${p}%"></i><em style="left:${mark}%"></em></div><div class="tr2"><span>${m.budget?'of the budget':p+'% done'}</span>${pill}</div></div>`;
+  }
+  const d=mtd-tg,ok=m.low?d<=0:d>=0,flat=Math.abs(m.k==='pct'?d*100:d)<.05;
+  const txt=flat?'On target':m.k==='pct'?(d>=0?'▲ ':'▼ ')+Math.abs(d*100).toFixed(1)+' pts '+(ok?'ahead':'behind'):m.low?inr(Math.abs(d))+(ok?' under':' over'):(d>=0?'▲ ':'▼ ')+inr(Math.abs(d))+(ok?' ahead':' behind');
+  return `<div class="tgt"><div class="tr"><span>Target</span><b>${f(tg)}</b></div><div class="tr2"><span>This month</span><span class="gp ${flat||ok?'ah':'bh'}">${txt}</span></div></div>`;
+}
+function tile(id,names){
+  const m=MET[id];
+  if(m.na)return `<div class="k clk"><div class="t">${m.l}</div><div class="v na">NA</div><div class="why">${m.na}</div></div>`;
+  const miss=m.src.find(s=>!isFinite(startOf(names,s)));
+  if(miss)return `<div class="k clk"><div class="t">${m.l}</div><div class="v na">NA</div><div class="why">${NAWHY[miss]}</div></div>`;
+  const V=metricVals(names,m),f=FMT[m.k],g=v=>v==null?'—':f(v);
+  const big=PER==='life'?V.life:V.mtd;
+  const rows=PER==='life'?[['This month to date',V.mtd],['Last month',V.last]]:[['Lifetime average',V.life],['Last month',V.last]];
+  return `<div class="k clk"><div class="t">${m.l}</div><div class="v">${g(big)}</div>
+    <div class="x">${rows.map(r=>`<div><span>${r[0]}</span><b>${g(r[1])}</b></div>`).join('')}</div>${tgtHtml(m,names,V.mtd)}</div>`;
+}
+const tog=()=>`<div class="sub2" id="rntog">${[['all','Overall'],['ft','First-time'],['rp','Repeated']].map(x=>`<button type="button" data-rn="${x[0]}" class="${RN===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
+const sec=(s,body,extra)=>`<section class="sec"><div class="qh"><span class="no">${String(s.n).padStart(2,'0')}</span><h2>${s.t}</h2>${extra||''}</div>${body}</section>`;
+
+/* ── Lifetime: collections, LTV and lifespan (section 5) ── */
+function lifetimeTiles(names){
+  let coach=0,adm=0,active=0,unm=[],done=[],other=0;
+  names.forEach(n=>{const d=DATA[n];d.fs.forEach(r=>{if(parseDate(r[0])){adm++;coach+=parseNum(r[17]);}});d.rn.forEach(r=>{if(parseDate(r[0]))coach+=parseNum(r[16]);});
+    active+=JR[n].active;unm=unm.concat(JR[n].unm);done=done.concat(JR[n].done);const o=(ACC.other||{})[n]||{};other+=(o.ex||0)+(o.in||0)+(o.ot||0);});
+  const ch=Math.max(0,adm-active),nd=done.length;
+  const hist=adm?coach/adm:null,real=nd?done.reduce((a,x)=>a+x.coll,0)/nd:null,acl=nd?done.reduce((a,x)=>a+x.life,0)/nd:null;
+  // CAC over the months that have both spend and admissions
+  let cac=null;{const w=windowFor(names,{src:['K','F']});if(w){const S=sumStats(names,w.from,w.to);cac=R(S.spend,S.conv);}}
+  const t=(l,v,sub,extra)=>`<div class="k clk"><div class="t">${l}</div><div class="v${v==='NA'?' na':''}">${v}</div><div class="why">${sub}</div></div>`;
+  const um=unm.length?` <button type="button" class="lk" data-um="1">${unm.length} not matched.</button>`:'';
+  const ratio=v=>v!=null&&cac?(v/cac).toFixed(1)+'×':'NA';
+  return `<div class="tg c3">
+    ${t('Total lifetime collections',inr(coach+other),'Fresh sales, renewals, instruments, other income and exam fees.')}
+    ${t('Lifetime coaching collections',inr(coach),'Fresh sales and renewals only.')}
+    ${t('Lifetime admissions',num(adm),'Every admission on the fresh sales tab.')}
+    ${t('Churned learners',num(ch),'Lifetime admissions minus '+num(active)+' active learners.')}
+    ${t('Historical LTV',hist==null?'NA':inr(hist),'Coaching collections divided by lifetime admissions.')}
+    ${t('Realised LTV',real==null?'NA':inr(real),nd?'From '+num(nd)+' churned learners.'+um:'No completed journeys yet.'+um)}
+    ${t('Historical LTV / CAC',hist==null||!cac?'NA':ratio(hist),cac?'CAC over the months with spend and admissions.':'Waits for marketing spend.')}
+    ${t('Realised LTV / CAC',real==null||!cac?'NA':ratio(real),cac?'Same CAC as above.':'Waits for marketing spend.')}
+    ${t('Average Customer Lifespan',acl==null?'NA':mos(acl),nd?'From '+num(nd)+' completed journeys.'+um:'No completed journeys yet.'+um)}
+  </div>`;
+}
+const unmatched=names=>names.reduce((a,n)=>a.concat(JR[n].unm),[]).sort((a,b)=>(b.last||0)-(a.last||0));
+
+/* ── Breakdown tables (admissions) ── */
+const ageKey=s=>/below|under|<|less/i.test(s)?-1:/above|over|\+|more/i.test(s)?999:(parseFloat((String(s).match(/\d+/)||[500])[0]));
+function bkTable(s,names){
+  const w=PER==='life'?sumStats(names,Math.min(...names.map(n=>START[n].F)),CUR):monthStats(names,CUR);
+  const o=w.b[s.bk],keys=Object.keys(o);
+  if(!keys.length)return `<div class="empty">No admissions to show yet.</div>`;
+  const order=s.bk==='sub'?(a,b)=>(parseFloat(a)||999)-(parseFloat(b)||999):s.bk==='age'?(a,b)=>ageKey(a)-ageKey(b):s.bk==='lvl'?(a,b)=>a.localeCompare(b,undefined,{numeric:true}):(a,b)=>o[b]-o[a];
+  keys.sort((a,b)=>a==='Not recorded'?1:b==='Not recorded'?-1:order(a,b));
+  const tot=keys.reduce((t,k)=>t+o[k],0),mx=Math.max(...keys.map(k=>o[k]));
+  return `<table class="btb"><thead><tr><th>${s.lab}</th><th class="n">Admissions</th><th class="n">Share</th></tr></thead><tbody>${keys.map(k=>`<tr><td>${esc(k)}</td><td class="n">${num(o[k])}</td><td class="n"><span class="sb"><i style="width:${Math.round(o[k]/mx*70)}px"></i>${(o[k]/tot*100).toFixed(1)}%</span></td></tr>`).join('')}<tr class="tot"><td>Total</td><td class="n">${num(tot)}</td><td class="n">100%</td></tr></tbody></table>`;
+}
+
+/* ── Trends ── */
+const C5=['#4101F7','#2F6BFF','#DD30B1','#E8743B','#8A84A3','#0E9AA7','#B07A1F','#6B7BD6'];
+let CH={},CHN=0;
+function trendWindow(names){
+  const first=Math.min(...names.map(n=>START[n].F));let from,to=CUR-1;
+  if(RANGE==='custom'&&CFROM&&CTO){const a=CFROM.split('-'),b=CTO.split('-');from=+a[0]*12+ +a[1]-1;to=Math.min(+b[0]*12+ +b[1]-1,CUR);}
+  else if(RANGE==='ending'&&CTO){const b=CTO.split('-');to=Math.min(+b[0]*12+ +b[1]-1,CUR);from=to-11;}
+  else if(RANGE==='life')from=first;
+  else from=to-(+RANGE)+1;
+  from=Math.max(from,isFinite(first)?first:from);
+  if(!(from<=to))to=from;
+  return {from,to};
+}
+function chart(series,names,f,o){
+  const n=series[0].length,id='c'+(CHN++),BASE=Math.max(600,Math.min(1128,(document.querySelector('.page')?document.querySelector('.page').clientWidth:1200)-100)),G=96,
+    step=Math.max(o.multi?60:72,Math.floor((BASE-G)/n)),W=Math.max(BASE,step*n+G),H=o.multi?230:200,top=30,bot=30;
+  const flat=series.flat().filter(v=>v!=null).concat(o.tg!=null?[o.tg]:[]);
+  if(!flat.length)return `<div class="chna">Nothing recorded in this range.</div>`;
+  let mn=Math.min(...flat),mx=Math.max(...flat);if(mn===mx){mn-=1;mx+=1;}mn-=(mx-mn)*.08;mx+=(mx-mn)*.04;
+  const x=i=>step/2+i*step,y=v=>top+(1-(v-mn)/(mx-mn))*(H-top-bot);
+  let g='';[0,1,2,3].forEach(k=>{const yy=top+k*(H-top-bot)/3;g+=`<line x1="0" x2="${step*n}" y1="${yy}" y2="${yy}" stroke="#F1EDF9"/>`;});
+  if(o.tg!=null)g+=`<line x1="0" x2="${step*n+4}" y1="${y(o.tg)}" y2="${y(o.tg)}" stroke="#01073C" stroke-dasharray="5 5" stroke-width="1.2" opacity=".45"/><text x="${step*n+10}" y="${y(o.tg)+4}" class="tl">Target</text><text x="${step*n+10}" y="${y(o.tg)+18}" class="tl b">${f(o.tg)}</text>`;
+  o.mons.forEach((m,i)=>g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" class="ml">${m}</text>`);
+  series.forEach((sr,j)=>{
+    let d='',pen=false;sr.forEach((v,i)=>{if(v==null){pen=false;return;}d+=(pen?'L':'M')+x(i)+' '+y(v);pen=true;});
+    g+=`<path d="${d}" fill="none" stroke="${C5[j%8]}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    sr.forEach((v,i)=>{if(v==null)return;g+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.6" fill="#fff" stroke="${C5[j%8]}" stroke-width="2"/>`;
+      if(!o.multi)g+=`<text x="${x(i)}" y="${y(v)-11}" text-anchor="middle" class="pl">${f(v)}</text>`;});
+  });
+  CH[id]={series,names:o.names,f,mons:o.mons,step,top,H,bot,multi:o.multi,tg:o.tg};
+  return `<div class="cw${W>BASE?' sc':''}" data-ch="${id}"><div class="in" style="width:${W}px"><div class="hl"></div><svg width="${W}" height="${H}">${g}</svg><div class="tip"></div></div></div>${W>BASE?'<div class="sh">Scroll sideways for earlier months.</div>':''}`;
+}
+function trendRow(id,names,tw){
+  const m=MET[id];
+  if(m.na||m.src.find(s=>!isFinite(startOf(names,s))))return `<div class="wr"><div class="wh"><div><div class="t">${m.l}</div><div class="v na" style="color:#C9C3DD">NA</div></div></div><div class="chna">${esc(m.na||NAWHY[m.src.find(s=>!isFinite(startOf(names,s)))])}</div></div>`;
+  const f=FMT[m.k],ser=[],mons=[],w=windowFor(names,m);
+  for(let k=tw.from;k<=tw.to;k++){mons.push(mmmyy(k));const S=monthStats(names,k),ok=w&&k>=w.from;ser.push(ok?val(m,S):null);}
+  const lastV=ser.length?ser[ser.length-1]:null,tg=targetFor(names,m);
+  return `<div class="wr"><div class="wh"><div><div class="t">${m.l}</div><div class="v">${lastV==null?'—':f(lastV)}<small>${mons[mons.length-1]||''}</small></div></div></div>${chart([ser],names,f,{names:[m.l],mons,tg:tg!=null&&m.cnt&&!m.budget?tg:tg!=null&&!m.cnt?tg:null})}</div>`;
+}
+function trendBk(s,names,tw){
+  const per=[];for(let k=tw.from;k<=tw.to;k++)per.push(monthStats(names,k).b[s.bk]);
+  const keys=Object.keys(per.reduce((a,o)=>Object.assign(a,o),{}));
+  if(!keys.length)return `<div class="chna">No admissions in this range.</div>`;
+  keys.sort((a,b)=>a==='Not recorded'?1:b==='Not recorded'?-1:per.reduce((t,o)=>t+(o[b]||0),0)-per.reduce((t,o)=>t+(o[a]||0),0));
+  const top=keys.slice(0,8),mons=[];for(let k=tw.from;k<=tw.to;k++)mons.push(mmmyy(k));
+  const ser=top.map(k=>per.map(o=>o[k]||0)),last=ser.reduce((t,sr)=>t+sr[sr.length-1],0);
+  const lg=`<div class="lg">${top.map((k,j)=>`<span><i style="background:${C5[j]}"></i>${esc(k)}</span>`).join('')}</div>`;
+  return `<div class="wr"><div class="wh"><div><div class="t">Admissions by ${s.lab.toLowerCase()}</div><div class="v">${num(last)}<small>${mons[mons.length-1]||''}, all</small></div></div>${lg}</div>${chart(ser,names,num,{names:top,mons,multi:true})}${keys.length>8?`<div class="sh">The ${top.length} largest are drawn; ${keys.length-8} smaller ones are left out.</div>`:''}</div>`;
+}
+function rangeBar(names){
+  const tw=trendWindow(names),sel=k=>RANGE===k?' on':'';
+  return `<div class="rng"><span class="lbl">Range</span>${['3','6','9','12'].map(k=>`<button type="button" class="rc${sel(k)}" data-r="${k}">${k}M</button>`).join('')}<button type="button" class="rc${sel('life')}" data-r="life">Lifetime</button><span class="sep"></span>
+    <span class="tt2">Ending in</span><input type="month" id="rend" max="${TGKEY}" value="${RANGE==='ending'?CTO:''}" aria-label="Month and year">
+    <span class="tt2">From</span><input type="month" id="rfrom" max="${TGKEY}" value="${RANGE==='custom'?CFROM:''}" aria-label="From"><span class="tt2">to</span><input type="month" id="rto" max="${TGKEY}" value="${RANGE==='custom'?CTO:''}" aria-label="To"></div>
+    <div class="cap" style="margin-top:-12px"><b>${mmmyy(tw.from)} to ${mmmyy(tw.to)},</b> month by month. Hover over a month to see its numbers.</div>`;
+}
+
+/* ── Page ── */
+function controls(names){
+  const opts=ACC.centres.length>1?['All'].concat(ACC.centres):ACC.centres;
+  const cur=ACC.centres.length>1?SC:ACC.centres[0];
+  const house='<svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M10 21v-6h4v6"/></svg>';
+  return `<div class="ctrl"><div class="l"><div class="cp"><span class="av">${house}</span><div><select id="csel" aria-label="Centre"${opts.length<2?' disabled':''}>${opts.map(o=>`<option value="${esc(o)}"${o===cur?' selected':''}>${o==='All'?'All centres':esc(o)}</option>`).join('')}</select><small>${cur==='All'?'Showing every centre':esc((CENTRES.find(c=>c.name===cur)||{}).city||'')}</small></div>${opts.length>1?CHV:''}</div></div>
+    <div class="r"><div class="per"><span class="lbl">View</span><div class="t" id="vtog"><button type="button" data-v="s" aria-pressed="${VIEW==='s'}">Scorecard</button><button type="button" data-v="t" aria-pressed="${VIEW==='t'}">Trends</button></div></div>
+    ${VIEW==='s'?`<div class="per"><span class="lbl">Period</span><div class="t" id="ptog"><button type="button" data-p="life" aria-pressed="${PER==='life'}">Lifetime</button><button type="button" data-p="month" aria-pressed="${PER==='month'}">Current month</button></div></div>`:''}</div></div>`;
+}
+function pulsePage(){
+  const out=document.getElementById('out');
+  if(ERR){out.innerHTML=`<section class="sec"><div class="empty">${esc(ERR)}</div></section>`;return;}
+  if(!loaded){out.innerHTML='<section class="sec"><div class="empty">Loading…</div></section>';return;}
+  const names=sel();
+  if(!names.length){out.innerHTML='<section class="sec"><div class="empty">There is no centre data to show yet.</div></section>';return;}
+  CH={};CHN=0;
+  const secs=SECS.filter(s=>!ACC.hide.includes(s.n));
+  let h=controls(names);
+  if(VIEW==='s'){
+    const first=Math.min(...names.map(n=>START[n].F)),last=CUR-1;
+    h+=`<div class="cap">${PER==='life'?`<b>Lifetime:</b> the average per month over completed months${isFinite(first)?', '+mmmyy(first)+' to '+mmmyy(last):''}. ${MONTH_FULL[CUR%12]} is shown as month to date. On a target bar, the dark mark is where we should be by today.`:`<b>${MONTH_FULL[CUR%12]} so far,</b> day ${DAYS_DONE} of ${DAYS_TOTAL}. On a target bar, the dark mark is where we should be by today.`}</div>`;
+    const pairs=[];
+    secs.forEach(s=>{
+      if(s.m)h+=sec(s,`<div class="tg c${s.c}">${s.m.map(id=>tile(id,names)).join('')}</div>`,s.tog?tog():'');
+      else if(s.life)h+=sec(s,lifetimeTiles(names),'<span class="note">Lifetime figures. The period toggle does not change these.</span>');
+      else pairs.push(s);
+    });
+    for(let i=0;i<pairs.length;i+=2)h+=`<div class="two">${pairs.slice(i,i+2).map(s=>sec(s,bkTable(s,names))).join('')}</div>`;
+  }else{
+    const tw=trendWindow(names);h+=rangeBar(names);
+    secs.forEach(s=>{
+      if(s.m)h+=sec(s,s.m.map(id=>trendRow(id,names,tw)).join(''),s.tog?tog():'');
+      else if(s.life)h+=sec(s,'<div class="empty" style="padding:22px 10px">These are lifetime figures, so they have no monthly trend. See them on the Scorecard.</div>');
+      else h+=sec(s,trendBk(s,names,tw));
+    });
+  }
+  out.innerHTML=h;
+  out.querySelectorAll('.cw.sc').forEach(e=>{e.scrollLeft=e.scrollWidth;});
+  umDialog(names);
+}
+function umDialog(names){
+  let d=document.getElementById('umd');if(d){d.remove();}
+  if(!UM||!loaded)return;
+  const L=unmatched(names),shown=L.slice(0,100);
+  d=document.createElement('div');d.id='umd';d.className='mask';
+  d.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="Learners not matched"><h3>${L.length} learner${L.length===1?'':'s'} we could not match</h3>
+    <p>These learners could not be followed from admission to now, so they are left out of Realised LTV and Average Customer Lifespan. Fix them in the Google Sheet, then press Update list.</p>
+    ${UMSG?`<div class="upd2"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><span>${UMSG}</span></div>`:''}
+    ${L.length?`<table class="btb" style="margin-top:16px"><thead><tr><th>Learner</th><th>Centre</th><th>Last entry</th><th class="n">Amount</th><th>Likely reason</th></tr></thead><tbody>${shown.map(u=>`<tr><td>${esc(u.name||u.id||'—')}<div style="font:500 12px var(--f);color:var(--ink4)">${esc(u.id||'')}</div></td><td>${esc(u.centre)}</td><td>${u.last?u.last.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—'}</td><td class="n">${u.amt?inr(u.amt):'—'}</td><td style="color:var(--ink3)">${esc(u.why)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Every learner is matched now.</div>'}
+    <div class="ft"><span style="font:500 13px var(--f);color:var(--ink4)">${L.length>shown.length?`Showing ${shown.length} of ${L.length}.`:`${L.length} listed.`}</span><div style="display:flex;gap:8px"><button type="button" class="btn s" data-umcopy="1">Copy list</button><button type="button" class="btn s" data-umup="1"${UBUSY?' disabled':''}>${UBUSY?'Checking…':'↻ Update list'}</button><button type="button" class="btn p" data-umclose="1">Close</button></div></div></div>`;
+  document.body.appendChild(d);
+}
+function landing(){
+  const has=k=>{try{return(window.ArtiumAuth.pages||[]).includes(k);}catch(e){return false;}};
+  const rows=[];
+  if(has('bpulse'))rows.push(`<button type="button" class="pr" data-q="pulse"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="prt"><b>Business Pulse</b><small>The key numbers of the business, as a scorecard or as trends.</small></span><i class="pa">${ICON}</i></button>`);
+  if(!rows.length)return '<div class="sec"><div class="empty">You don’t have access to any Control Centre pages yet.</div></div>';
+  return `<section class="grp"><div class="gh"><h2>Business</h2><span>${rows.length} page${rows.length===1?'':'s'}</span></div><div class="rows">${rows.join('')}</div></section>`;
+}
+const HEAD={'':['Control Centre','The key business areas, in one place.'],pulse:['Business Pulse','The key numbers of the business, in one place.']};
+function render(){
+  if(Q&&!canSub(Q))Q='';
+  const inS=!!Q;
+  document.getElementById('land').hidden=inS;document.getElementById('sum').hidden=!inS;document.getElementById('back').hidden=!inS;
+  document.getElementById('eyebrow').hidden=!inS;document.getElementById('h1').textContent=HEAD[Q][0];document.getElementById('sub').textContent=HEAD[Q][1];
+  if(!inS){document.getElementById('land').innerHTML=landing();return;}
+  pulsePage();
+}
+
+/* ── Events ── */
+document.addEventListener('click',e=>{
+  const t=e.target;let b;
+  if((b=t.closest('[data-q]'))){Q=b.dataset.q;store('artium_cc_q',Q);render();window.scrollTo(0,0);return;}
+  if((b=t.closest('[data-v]'))){VIEW=b.dataset.v;store('artium_cc_v',VIEW);render();return;}
+  if((b=t.closest('[data-p]'))){PER=b.dataset.p;store('artium_cc_p',PER);render();return;}
+  if((b=t.closest('[data-rn]'))){RN=b.dataset.rn;store('artium_cc_rn',RN);render();return;}
+  if((b=t.closest('[data-r]'))){RANGE=b.dataset.r;store('artium_cc_r',RANGE);render();return;}
+  if(t.closest('[data-um]')){UM=true;UMSG='';render();return;}
+  if(t.closest('[data-umclose]')||t.classList.contains('mask')){UM=false;UMSG='';render();return;}
+  if(t.closest('[data-umcopy]')){
+    const L=unmatched(sel()),txt='Learner\tLearner ID\tCentre\tLast entry\tReason\n'+L.map(u=>[u.name,u.id,u.centre,u.last?u.last.toISOString().slice(0,10):'',u.why].join('\t')).join('\n');
+    const done=()=>{const c=document.querySelector('[data-umcopy]');if(c){c.textContent='Copied';setTimeout(()=>{if(c)c.textContent='Copy list';},1500);}};
+    try{navigator.clipboard.writeText(txt).then(done,()=>{fallbackCopy(txt);done();});}catch(err){fallbackCopy(txt);done();}return;}
+  if(t.closest('[data-umup]')){updateList();return;}
+});
+function fallbackCopy(txt){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e){}a.remove();}
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='csel'){SC=t.value;store('artium_cc_c',SC);render();return;}
+  if(t.id==='rend'&&t.value){RANGE='ending';CTO=t.value;render();return;}
+  if(t.id==='rfrom'||t.id==='rto'){const a=document.getElementById('rfrom').value,b=document.getElementById('rto').value;if(a&&b&&a<=b){RANGE='custom';CFROM=a;CTO=b;render();}}
+});
+/* Hover over a month: its numbers, for every line */
+document.addEventListener('mousemove',e=>{
+  const cw=e.target.closest&&e.target.closest('.cw');
+  document.querySelectorAll('.cw .tip,.cw .hl').forEach(x=>{if(!cw||!cw.contains(x))x.style.display='none';});
+  if(!cw)return;const c=CH[cw.dataset.ch];if(!c)return;
+  const inn=cw.querySelector('.in'),r=inn.getBoundingClientRect(),i=Math.floor((e.clientX-r.left)/c.step);
+  if(i<0||i>=c.mons.length){cw.querySelector('.tip').style.display='none';cw.querySelector('.hl').style.display='none';return;}
+  const hl=cw.querySelector('.hl'),tip=cw.querySelector('.tip');
+  hl.style.cssText=`display:block;top:${c.top-14}px;left:${i*c.step}px;width:${c.step}px;height:${c.H-c.top-c.bot+14}px`;
+  const rows=c.series.map((sr,j)=>`<div><span><i style="background:${C5[j%8]}"></i>${esc(c.names[j]||'')}</span><em>${sr[i]==null?'—':c.f(sr[i])}</em></div>`).join('');
+  const tot=c.multi?`<div class="tt"><span>Total</span><em>${c.f(c.series.reduce((t,sr)=>t+(sr[i]||0),0))}</em></div>`:(c.tg!=null?`<div class="tt"><span>Target now</span><em>${c.f(c.tg)}</em></div>`:'');
+  tip.innerHTML=`<b>${c.mons[i]}</b>${rows}${tot}`;
+  const W=inn.offsetWidth,left=Math.min(i*c.step+c.step+6,W-220);
+  tip.style.cssText=`display:block;left:${Math.max(0,left)}px;top:${c.top}px`;
+});
+document.getElementById('back').onclick=()=>{Q='';store('artium_cc_q','');render();window.scrollTo(0,0);};
+
+/* ── Load ── */
+const stamp=()=>{const t=new Date();document.getElementById('updated').textContent='Updated '+t.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+' · '+t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});document.getElementById('dot').className='dot';};
+async function fetchAll(fresh){
+  const a=await ArtiumAuth.call('pulse',{});
+  if(a&&a.error)throw new Error(a.error);
+  ACC={centres:(a.centres||[]).filter(c=>CENTRES.some(x=>x.name===c)),hide:a.hide||[],other:a.other||{}};
+  const D={};
+  await Promise.all(ACC.centres.map(async c=>{D[c]={fs:await rowsOf(c,'Fresh Sales',fresh),rn:await rowsOf(c,'Renewals',fresh)};}));
+  DATA=D;
+  try{const j=await ArtiumAuth.call('funnel',{});FUN=j.funnel||{};}catch(e){FUN={};}
+  try{const j=await ArtiumAuth.call('targets',{});TG=j.targets||{};}catch(e){TG={};}
+  buildAll();
+}
+async function load(fresh){
+  render();
+  if(!canSub('pulse')&&!Q){loaded=true;document.getElementById('dot').className='dot';document.getElementById('updated').textContent='Updated just now.';return;}
+  document.getElementById('dot').className='dot loading';document.getElementById('updated').textContent='Loading…';
+  try{await fetchAll(!!fresh);loaded=true;ERR='';stamp();}
+  catch(e){ERR='Error: '+e.message+'.';loaded=true;document.getElementById('updated').textContent='Error.';document.getElementById('dot').className='dot error';}
+  render();
+}
+/* Update list: read the sheets again and check the learners who did not match before */
+async function updateList(){
+  const before=new Set(unmatched(sel()).map(u=>u.key));UBUSY=true;render();
+  try{
+    await fetchAll(true);
+    const now=new Set(unmatched(sel()).map(u=>u.key));let fixed=0;before.forEach(k=>{if(!now.has(k))fixed++;});
+    UMSG=`<b>Checked again just now.</b> ${fixed} learner${fixed===1?' is':'s are'} now matched and counted in both figures. ${now.size} ${now.size===1?'is':'are'} still unmatched.`;
+    stamp();
+  }catch(e){UMSG='The sheets could not be read again ('+esc(e.message)+').';}
+  UBUSY=false;render();
+}
+window.artiumRefresh=()=>load(true);
+window.artiumOpenSub=q=>{if(canSub(q)){Q=q;store('artium_cc_q',q);render();window.scrollTo(0,0);}};
+load();
+
+</script>
+</body>
+</html>
