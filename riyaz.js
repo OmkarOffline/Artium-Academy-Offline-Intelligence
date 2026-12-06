@@ -104,7 +104,7 @@
   };
   const ico = a => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[a] || ICO.basics}</svg>`;
   const EXP = {};   // areas whose finished items are shown
-  let ST = null, OWN = null, TAB = 'D', BUSY = false, ADD = false, DAY = '', CC = false, CSSIN = false, MEL = null, WOFF = 0;
+  let ST = null, OWN = null, TAB = 'D', BUSY = false, ADD = false, DAY = '', CC = false, BLOPEN = false, CSSIN = false, MEL = null, WOFF = 0;
   const MINFO = {};
   try { TAB = localStorage.getItem('artium_rz_tab') || 'D'; if (!/^[DWM]$/.test(TAB)) TAB = 'D'; } catch (e) {}
 
@@ -277,6 +277,23 @@
   .mtl{width:180px;flex:none}.mtl b{display:block;font:700 15px var(--body,'Onest');color:#01073C}.mtl span{font:500 13px var(--body,'Onest');color:#6A6488}
   .mtc{display:flex;flex-wrap:wrap;gap:8px}.mtc span{font:600 13px var(--body,'Onest');border-radius:999px;padding:6px 13px;color:#4A4466;box-shadow:inset 0 0 0 1.5px #D9CFF5}.mtc span.y{background:linear-gradient(135deg,#4101F7,#6601FD);color:#fff;box-shadow:none}.mtc em{font:500 13px var(--body,'Onest');color:#8A84A3}
   @media (max-width:760px){.mtd{flex-direction:column;gap:8px}.mtl{width:auto}}
+
+  .rzbl header{cursor:pointer;user-select:none}.rzbl header:focus-visible{outline:2px solid #4101F7;outline-offset:4px;border-radius:12px}
+  .rzbl:not(.o){padding:12px 22px}.rzbl:not(.o) header{padding:0 2px}
+  .rzbls{flex:1;min-width:0;font:500 13px var(--body,'Onest');color:#6A6488;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rzbl.o header em{margin-left:auto}.rzbl:not(.o) header em{margin-left:0}
+  .rzblc{flex:none;width:20px;height:20px;fill:none;stroke:#8A84A3;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.rzbl.o .rzblc{transform:rotate(180deg)}
+  .rzlx{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:#fff;border-radius:24px;padding:10px 14px 10px 10px;box-shadow:0 2px 4px rgba(1,7,60,.04),0 30px 60px -44px rgba(65,1,247,.45)}
+  .rzxl{display:flex;align-items:center;gap:11px;padding:8px 18px 8px 8px;border-radius:18px;background:linear-gradient(140deg,#4101F7 0%,#6601FD 55%,#DD30B1 125%);color:#fff}
+  .rzxl .rzbg{width:40px;height:40px;font-size:20px}.rzxl small{display:block;font:700 9.5px var(--body,'Onest');letter-spacing:.16em;text-transform:uppercase;color:#DCD2FF}.rzxl b{font:800 18px var(--display,'Onest');letter-spacing:-.02em}
+  .rzxp b{display:block;font:800 24px/1 var(--display,'Onest');letter-spacing:-.03em;color:#01073C}.rzxp span{font:500 12px var(--body,'Onest');color:#6A6488}
+  .rzxb{flex:1;min-width:200px}.rzxt{display:flex;align-items:center;gap:6px;font:600 13.5px var(--body,'Onest');color:#01073C;margin-bottom:7px}.rzxt em{font-style:normal;color:#4101F7;font-weight:800}
+  .rzxb .rzlbar{height:9px}
+  .rzlx .rzcp{gap:8px}.rzlx .rzch{padding:6px 12px;border-radius:16px;box-shadow:none;background:#F7F4FE}.rzlx .rzch.fl{background:#FFF1EA}.rzlx .rzch b{font-size:16px}.rzlx .rzch span.s{font-size:11.5px;margin-top:0}
+  .rzlx .rzrg,.rzlx .rzrg svg{width:30px;height:30px}.rzlx .rzfl{width:28px;height:28px;border-radius:10px}.rzlx .rzfl svg{width:15px;height:15px}.rzlx .rzwd i{width:19px;height:19px;font-size:9px}
+  .rzcc .rzh2{margin-top:-58px;padding:0 0 16px;min-height:44px;pointer-events:none}.rzcc .rzct{pointer-events:auto}.rzcc .rzgd{margin-top:18px}
+  @media (max-width:760px){.rzbls{display:none}.rzbl header b{font-size:14.5px;line-height:1.25}.rzbl header em{white-space:nowrap}.rzlx .rzwk .rzwd{display:none}}
+  @media (max-width:900px){.rzcc .rzh2{margin-top:0;justify-content:flex-start}.rzcc .rzct{justify-content:flex-start}.rzxb{flex-basis:100%}}
   @media (max-width:760px){.rzb{padding:18px}.rzp{min-width:0;max-width:none;flex-basis:100%}.rzc{flex-basis:78vw}}`;
 
   /* Recorded conversations (Check-ins and Focus Groups) tick the items marked auto. ST.auto: { owner: { 'YYYY-MM-DD': learners spoken to } } */
@@ -400,10 +417,11 @@
   function backlogHtml(o, ed) {
     const B = backlog(o); if (!B.length) return '';
     const n = B.reduce((a, g) => a + g.L.reduce((b, y) => b + y.left, 0), 0);
-    return `<section class="rzbl"><header><span class="rzic" style="--c:#C9502A"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg></span><b>Pending from earlier this week</b>
-      ${card2('Pending from earlier this week', 'Anything short on an earlier day this week can still be done until the week ends on Monday.', '<div class="qr"><span class="qc">1</span><span>Tick it here and it counts for the day it belonged to.</span></div><div class="qr"><span class="qc">2</span><span>That day’s score goes up, and it can still count as met at 80%.</span></div><div class="qr"><span class="qc">3</span><span>The list clears when a new week starts on Tuesday.</span></div>')}<em>${n} to clear</em></header>
+    const sum = B.map(g => `${dshort(g.d).replace(/,.*/, '')} ${g.L.reduce((b, y) => b + y.left, 0)} left`).join(' · ');
+    return `<section class="rzbl${BLOPEN ? ' o' : ''}"><header data-rzblt="1" role="button" tabindex="0" aria-expanded="${BLOPEN}"><span class="rzic" style="--c:#C9502A"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg></span><b>Pending from earlier this week</b>
+      ${card2('Pending from earlier this week', 'Anything short on an earlier day this week can still be done until the week ends on Monday.', '<div class="qr"><span class="qc">1</span><span>Tick it here and it counts for the day it belonged to.</span></div><div class="qr"><span class="qc">2</span><span>That day’s score goes up, and it can still count as met at 80%.</span></div><div class="qr"><span class="qc">3</span><span>The list clears when a new week starts on Tuesday.</span></div>')}${BLOPEN ? '' : `<span class="rzbls">${esc(sum)}</span>`}<em>${n} to clear</em><svg class="rzblc" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></header>${BLOPEN ? `
       ${B.map(g => { const met = g.pct >= MET; return `<div class="rzbd2"><div class="rzbdh"><b>${dshort(g.d)}</b><span class="${met ? 'ok' : 'no'}">${Math.round(g.pct * 100)}% · ${met ? 'met' : 'not met yet'}</span></div>
-        ${g.L.map(y => `<div class="rzbr"><span class="tl">${esc(y.x[2])}</span>${y.x[3].n ? `<span class="rzn">${Array.from({ length: y.x[3].n }, (_, i) => `<button class="rzu" role="checkbox" aria-checked="${i < y.have}" ${i < y.have || !ed ? 'disabled' : ''} data-rzbd="${g.d}" data-rzbk="${y.x[1]}_n"></button>`).join('')}<span>${y.left} left</span></span>` : `<button class="rzx" role="checkbox" aria-checked="false" data-rzbd="${g.d}" data-rzbk="${y.x[1]}"${ed ? '' : ' disabled'} aria-label="${esc(y.x[2])}"></button>`}</div>`).join('')}</div>`; }).join('')}</section>`;
+        ${g.L.map(y => `<div class="rzbr"><span class="tl">${esc(y.x[2])}</span>${y.x[3].n ? `<span class="rzn">${Array.from({ length: y.x[3].n }, (_, i) => `<button class="rzu" role="checkbox" aria-checked="${i < y.have}" ${i < y.have || !ed ? 'disabled' : ''} data-rzbd="${g.d}" data-rzbk="${y.x[1]}_n"></button>`).join('')}<span>${y.left} left</span></span>` : `<button class="rzx" role="checkbox" aria-checked="false" data-rzbd="${g.d}" data-rzbk="${y.x[1]}"${ed ? '' : ' disabled'} aria-label="${esc(y.x[2])}"></button>`}</div>`).join('')}</div>`; }).join('')}` : ''}</section>`;
   }
   function weekChip(o) {
     const W = weekDays(o), up = W.filter(w => w.past || w.today), met = W.filter(w => (w.past || w.today) && dayPct(o, w.d) >= MET).length;
@@ -424,14 +442,16 @@
     const offNote = offToday ? `<div class="rzempty" style="margin-top:14px;padding:18px 24px"><b>${me ? 'It’s the weekend.' : 'Monday is the weekly off.'}</b>${me ? 'The Daily Riyaz is off today. Rest well.' : 'The Daily Riyaz is off today. It starts again tomorrow.'}</div>` : '';
     const body = offNote + (TAB === 'D' && !me ? backlogHtml(OWN, ed) : '') + (TAB === 'M' && !me ? board('M', ed) + societies(ed) : board(TAB, ed && !offToday));
     const frac = lg.next ? Math.max(0, Math.min(1, (lg.pts - lg.cur[0] * lg.max) / (((LEAGUES[lg.i + 1][0]) - lg.cur[0]) * lg.max || 1))) : 1, per2 = TAB === 'D' ? 'today' : TAB === 'W' ? 'this week' : 'this month';
-    box.innerHTML = `<div class="rzh2"><div class="rzt"><b>${{ D: 'Daily', W: 'Weekly', M: 'Monthly' }[TAB]} <em>Riyaz</em></b><span>${esc(sub)}</span></div>
-      <div class="rzct"><div class="rzs" role="group" aria-label="Riyaz">${['D', 'W', 'M'].map(s => `<button type="button" data-rztab="${s}" aria-pressed="${s === TAB}">${{ D: 'Daily', W: 'Weekly', M: 'Monthly' }[s]}<i>${cnt[s][0]} of ${cnt[s][1]}</i></button>`).join('')}</div>${pick}${picker()}</div>
-      <div class="rzst" aria-hidden="true"><i class="a"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></i><i class="b"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></i><i class="c"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 6v7M10 6v7M14 6v7M18 6v7"/></svg></i></div></div>
-      <div class="rzlg"><div class="rzlp"><div class="rzlb"><span class="rzbg">${lg.cur[2]}</span><div><small>Your league</small><b>${lg.cur[1]}</b></div></div><div class="rzpt"><b>${lg.pts.toLocaleString('en-IN')}</b><span>of ${lg.max.toLocaleString('en-IN')} points this month</span></div></div>
+    const lgBlock = CC ? `<div class="rzlx"><div class="rzxl"><span class="rzbg">${lg.cur[2]}</span><div><small>Your league</small><b>${lg.cur[1]}</b></div></div><div class="rzxp"><b>${lg.pts.toLocaleString('en-IN')}</b><span>of ${lg.max.toLocaleString('en-IN')} points</span></div><div class="rzxb"><div class="rzxt">${lg.next ? `<span><em>${lg.next.need.toLocaleString('en-IN')} points</em> to ${lg.next.name}</span>` : '<span>The top league. Take a bow.</span>'}${LGPOP()}</div><div class="rzlbar"><i style="width:${Math.round(frac * 100)}%"></i></div></div><div class="rzcp"><div class="rzch"><div class="rzrg"><svg viewBox="0 0 38 38"><defs><linearGradient id="rzgr"><stop offset="0" stop-color="#4101F7"/><stop offset="1" stop-color="#DD30B1"/></linearGradient></defs><circle class="t" cx="19" cy="19" r="15"/><circle class="p" cx="19" cy="19" r="15" stroke-dasharray="94.25" stroke-dashoffset="${(94.25 * (1 - (t ? Math.min(1, d / t) : 0))).toFixed(2)}"/></svg></div><div><b>${d} of ${t}</b><span class="s">done ${per2}</span></div></div>
+      ${sk ? `<div class="rzch fl"><span class="rzfl"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-7 0-3-2-5-3.5-7-.4 1.5-1.3 2.4-2.5 3 .3-3-1-6-4-8 .2 3-3 5-3 9 0 5.5 2.5 10 6 10z"/></svg></span><div><b>${sk} ${sk === 1 ? 'day' : 'days'}</b><span class="s">streak</span></div></div>` : ''}${me ? '' : weekChip(OWN)}</div></div>` : `<div class="rzlg"><div class="rzlp"><div class="rzlb"><span class="rzbg">${lg.cur[2]}</span><div><small>Your league</small><b>${lg.cur[1]}</b></div></div><div class="rzpt"><b>${lg.pts.toLocaleString('en-IN')}</b><span>of ${lg.max.toLocaleString('en-IN')} points this month</span></div></div>
       <div class="rzlr"><div class="rzlt">${lg.next ? `<span><em>${lg.next.need.toLocaleString('en-IN')} points</em> to ${lg.next.name}</span>` : '<span>The top league. Take a bow.</span>'}${LGPOP()}</div>
       <div class="rzlbar"><i style="width:${Math.round(frac * 100)}%"></i></div><div class="rzlbl"><span>${lg.cur[1]}</span><span>${lg.next ? lg.next.name : ''}</span></div>
       <div class="rzcp"><div class="rzch"><div class="rzrg"><svg viewBox="0 0 38 38"><defs><linearGradient id="rzgr"><stop offset="0" stop-color="#4101F7"/><stop offset="1" stop-color="#DD30B1"/></linearGradient></defs><circle class="t" cx="19" cy="19" r="15"/><circle class="p" cx="19" cy="19" r="15" stroke-dasharray="94.25" stroke-dashoffset="${(94.25 * (1 - (t ? Math.min(1, d / t) : 0))).toFixed(2)}"/></svg></div><div><b>${d} of ${t}</b><span class="s">done ${per2}</span></div></div>
-      ${sk ? `<div class="rzch fl"><span class="rzfl"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-7 0-3-2-5-3.5-7-.4 1.5-1.3 2.4-2.5 3 .3-3-1-6-4-8 .2 3-3 5-3 9 0 5.5 2.5 10 6 10z"/></svg></span><div><b>${sk} ${sk === 1 ? 'day' : 'days'}</b><span class="s">streak</span></div></div>` : ''}${me ? '' : weekChip(OWN)}</div></div></div>
+      ${sk ? `<div class="rzch fl"><span class="rzfl"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-7 0-3-2-5-3.5-7-.4 1.5-1.3 2.4-2.5 3 .3-3-1-6-4-8 .2 3-3 5-3 9 0 5.5 2.5 10 6 10z"/></svg></span><div><b>${sk} ${sk === 1 ? 'day' : 'days'}</b><span class="s">streak</span></div></div>` : ''}${me ? '' : weekChip(OWN)}</div></div></div>`;
+    box.innerHTML = `<div class="rzh2"><div class="rzt"><b>${{ D: 'Daily', W: 'Weekly', M: 'Monthly' }[TAB]} <em>Riyaz</em></b><span>${esc(sub)}</span></div>
+      <div class="rzct"><div class="rzs" role="group" aria-label="Riyaz">${['D', 'W', 'M'].map(s => `<button type="button" data-rztab="${s}" aria-pressed="${s === TAB}">${{ D: 'Daily', W: 'Weekly', M: 'Monthly' }[s]}<i>${cnt[s][0]} of ${cnt[s][1]}</i></button>`).join('')}</div>${pick}${picker()}</div>
+      <div class="rzst" aria-hidden="true"><i class="a"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></i><i class="b"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></i><i class="c"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 6v7M10 6v7M14 6v7M18 6v7"/></svg></i></div></div>
+      ${lgBlock}
       ${!ed && !me ? `<div class="rzro">Viewing ${esc(O.label)}’s Riyaz. Only its Centre Manager can tick it.${lu ? ` Last update ${esc(lu[5].slice(11))} by ${esc(lu[4])}.` : ' Nothing ticked yet today.'}</div>` : ''}
       ${body}${err ? `<div class="rzerr">${esc(err)}</div>` : ''}`;
     if (window.rzStory) window.rzStory();
@@ -482,7 +502,8 @@
   function stepPairs(x, p, steps) { const all = x[3].subs.every(y => (steps[y[0]] != null ? steps[y[0]] : val(OWN, p, x[1] + '__' + y[0])) > 0);
     return Object.keys(steps).map(k => [x[1] + '__' + k, steps[k]]).concat((val(OWN, p, x[1]) > 0) !== all ? [[x[1], all ? 1 : 0]] : []); }
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-rzx],[data-rztab],[data-rzt],[data-rzu],[data-rztoday],[data-rzgo],[data-rzs],[data-rzadd],[data-rzsub],[data-rzall],[data-rzbd],[data-rzmi],[data-rzmw]'); if (!b || !ST) return;
+    const b = e.target.closest('[data-rzblt],[data-rzx],[data-rztab],[data-rzt],[data-rzu],[data-rztoday],[data-rzgo],[data-rzs],[data-rzadd],[data-rzsub],[data-rzall],[data-rzbd],[data-rzmi],[data-rzmw]'); if (!b || !ST) return;
+    if (b.dataset.rzblt) { if (e.target.closest('.rzi')) return; BLOPEN = !BLOPEN; draw(); return; }
     if (b.dataset.rzmi) { MINFO[b.dataset.rzmi] = !MINFO[b.dataset.rzmi]; monitor(); return; }
     if (b.dataset.rzmw) { WOFF = Math.max(0, Math.min(8, WOFF + +b.dataset.rzmw)); monitor(); return; }
     const O = own();
