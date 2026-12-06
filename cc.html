@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="auth.js"></script>
+<script src="riyaz.js?v=20261207"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--v:#4101f7;--ink:#01073C;--ink2:#4A4466;--ink3:#6A6488;--ink4:#8A84A3;--line:#F1EDF9;--f:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif}
@@ -128,6 +129,15 @@ h1{font:800 50px/1.06 var(--f);letter-spacing:-1.6px;padding-bottom:4px;backgrou
 .empty{padding:40px 10px;text-align:center;font:500 15px var(--f);color:var(--ink3)}
 @media(max-width:1100px){.tg,.tg.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
 @media(max-width:760px){.hero,.page{padding-left:16px;padding-right:16px}h1{font-size:36px}.rows{grid-template-columns:1fr}.tg,.tg.c3,.tg.c4{grid-template-columns:1fr}.sec{padding:18px 16px}}
+.ib{flex:none;width:26px;height:26px;border:0;border-radius:50%;background:#F1EAFE;color:var(--v);font:700 13px/1 var(--f);display:grid;place-items:center;box-shadow:inset 0 0 0 1px #E2D6FD;cursor:pointer}
+.ib:hover{background:#E6DAFE}.ib[aria-expanded="true"]{background:var(--v);color:#fff;box-shadow:none}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin:0 0 18px}
+.dc{border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px #EEE8FB}.dh{padding:13px 16px 13px;background:linear-gradient(135deg,#F4EEFF,#FCEFFA)}
+.dh .dn{display:flex;align-items:center;gap:8px;font:700 14.5px/1.3 var(--f);color:var(--ink)}.dh .dn::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--v);flex:none}
+.dm{margin-top:4px;font:400 13px/1.5 var(--f);color:var(--ink2)}
+#sum .rz,#sum{--body:var(--f);--display:var(--f)}
+.btb.mt td{vertical-align:middle}.btb.mt b{font-weight:700;color:var(--ink)}
+.per .m:disabled{opacity:.4;cursor:default}
 
 </style>
 </head>
@@ -142,7 +152,7 @@ h1{font:800 50px/1.06 var(--f);letter-spacing:-1.6px;padding-bottom:4px;backgrou
 </div>
 <script>
 /* ══ Control Centre ══
-   A landing page with one row per sub-page, like Teachers. Business Pulse is the first.
+   A landing page with one row per sub-page, like Teachers: Business Pulse, the Daily Riyaz and the Riyaz Monitor (both drawn by riyaz.js).
    Business Pulse works out its numbers here, from what the site already reads: each centre's Fresh Sales and Renewals tabs, the
    appointments, centre visits and marketing spend (the funnel), the Monthly Targets, and, from the data service, the instrument,
    exam and other-income totals and who may see which centres and sections.
@@ -177,7 +187,7 @@ const ICON='<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const CHV='<svg class="sd" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
 
 /* ── State ── */
-const SUBS=[['pulse','bpulse']];
+const SUBS=[['pulse','bpulse'],['riyaz','rz'],['rzmon','rzmon']];
 const canSub=q=>{const s=SUBS.find(x=>x[0]===q);try{return!!s&&(window.ArtiumAuth.pages||[]).includes(s[1]);}catch(e){return false;}};
 let Q=(()=>{let v=null;try{v=sessionStorage.getItem('artium_cc_open');sessionStorage.removeItem('artium_cc_open');}catch(e){}v=v||store('artium_cc_q');return canSub(v)?v:'';})();
 let ACC={centres:[],hide:[],other:{}},DATA={},FUN=null,TG={},MS={},START={},JR={},loaded=false,ERR='';
@@ -494,18 +504,24 @@ function umDialog(names){
 }
 function landing(){
   const has=k=>{try{return(window.ArtiumAuth.pages||[]).includes(k);}catch(e){return false;}};
-  const rows=[];
-  if(has('bpulse'))rows.push(`<button type="button" class="pr" data-q="pulse"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="prt"><b>Business Pulse</b><small>The key numbers of the business, as a scorecard or as trends.</small></span><i class="pa">${ICON}</i></button>`);
-  if(!rows.length)return '<div class="sec"><div class="empty">You don’t have access to any Control Centre pages yet.</div></div>';
-  return `<section class="grp"><div class="gh"><h2>Business</h2><span>${rows.length} page${rows.length===1?'':'s'}</span></div><div class="rows">${rows.join('')}</div></section>`;
+  const grp=(t,rows)=>rows.length?`<section class="grp"><div class="gh"><h2>${t}</h2><span>${rows.length} page${rows.length===1?'':'s'}</span></div><div class="rows">${rows.join('')}</div></section>`:'';
+  const row=(q,ic,t,m)=>`<button type="button" class="pr" data-q="${q}"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></span><span class="prt"><b>${t}</b><small>${m}</small></span><i class="pa">${ICON}</i></button>`;
+  const B=[],P=[];
+  if(has('bpulse'))B.push(row('pulse','<path d="M3 12h4l3-8 4 16 3-8h4"/>','Business Pulse','The key numbers of the business, as a scorecard or as trends.'));
+  if(has('rz'))P.push(row('riyaz','<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>','Daily Riyaz','The daily, weekly and monthly checklist for each centre.'));
+  if(has('rzmon'))P.push(row('rzmon','<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>','Riyaz Monitor','How consistently each centre keeps up its Riyaz.'));
+  if(!B.length&&!P.length)return '<div class="sec"><div class="empty">You don’t have access to any Control Centre pages yet.</div></div>';
+  return grp('Business',B)+grp('Performance',P);
 }
-const HEAD={'':['Control Centre','The key business areas, in one place.'],pulse:['Business Pulse','The key numbers of the business, in one place.']};
+const HEAD={'':['Control Centre','The key business areas, in one place.'],pulse:['Business Pulse','The key numbers of the business, in one place.'],riyaz:['Daily Riyaz','Small habits that keep the centre in tune.'],rzmon:['Riyaz Monitor','How consistently each centre keeps up its Riyaz.']};
 function render(){
   if(Q&&!canSub(Q))Q='';
   const inS=!!Q;
   document.getElementById('land').hidden=inS;document.getElementById('sum').hidden=!inS;document.getElementById('back').hidden=!inS;
   document.getElementById('eyebrow').hidden=!inS;document.getElementById('h1').textContent=HEAD[Q][0];document.getElementById('sub').textContent=HEAD[Q][1];
   if(!inS){document.getElementById('land').innerHTML=landing();return;}
+  if(Q==='riyaz'){document.getElementById('out').innerHTML='<section class="rz" id="riyaz" aria-label="Riyaz"></section>';if(window.Riyaz)Riyaz.start({cc:true});return;}
+  if(Q==='rzmon'){if(window.Riyaz)Riyaz.monitor(document.getElementById('out'));return;}
   pulsePage();
 }
 
@@ -563,12 +579,13 @@ async function fetchAll(fresh){
   buildAll();
 }
 async function load(fresh){
-  render();
-  if(!canSub('pulse')&&!Q){loaded=true;document.getElementById('dot').className='dot';document.getElementById('updated').textContent='Updated just now.';return;}
+  render();   // the Daily Riyaz and the Riyaz Monitor load their own data when drawn
+  const rz=()=>Q==='riyaz'||Q==='rzmon';
+  if(!canSub('pulse')){loaded=true;document.getElementById('dot').className='dot';document.getElementById('updated').textContent='Updated just now.';return;}
   document.getElementById('dot').className='dot loading';document.getElementById('updated').textContent='Loading…';
   try{await fetchAll(!!fresh);loaded=true;ERR='';stamp();}
   catch(e){ERR='Error: '+e.message+'.';loaded=true;document.getElementById('updated').textContent='Error.';document.getElementById('dot').className='dot error';}
-  render();
+  if(!rz())render();
 }
 /* Update list: read the sheets again and check the learners who did not match before */
 async function updateList(){
@@ -584,6 +601,7 @@ async function updateList(){
 window.artiumRefresh=()=>load(true);
 window.artiumOpenSub=q=>{if(canSub(q)){Q=q;store('artium_cc_q',q);render();window.scrollTo(0,0);}};
 load();
+
 
 </script>
 </body>

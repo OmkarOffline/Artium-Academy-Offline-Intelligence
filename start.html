@@ -11,7 +11,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="auth.js"></script>
-<script src="riyaz.js?v=20261125d"></script>
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   :root{
@@ -453,7 +452,7 @@
   @media (max-width:1100px){.stk.s2,.stk.s5{display:none}.stk.s1{right:40px;top:120px;width:96px;height:96px}.stk.s3{right:150px;top:210px;width:80px;height:80px}.stk.s4{right:30px;top:260px}}
   @media (max-width:760px){.stk{display:none}.stage h1{font-size:46px;letter-spacing:-1.8px;margin-top:26px}.pulse{margin-top:36px}}
 
-  /* Two views of Home: Delight (the greeting, one sentence about the day and the Ask bar) and Productivity (Riyaz and the working cards) */
+  /* Views of Home: Delight (the greeting, one sentence about the day and the Ask bar) and Meter (the working cards). Productivity (Riyaz) moved to the Control Centre. */
   .stage .vtg{position:absolute;top:0;right:0;z-index:5;display:inline-flex;gap:3px;background:rgba(255,255,255,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:18px;padding:5px;box-shadow:0 0 0 1px rgba(255,255,255,.8),0 18px 40px -24px rgba(1,7,60,.35)}
   .vtg button{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:13px;font:600 13.5px var(--body);color:#4A4466}
   .vtg button[aria-pressed="true"]{background:#fff;color:#01073C;box-shadow:0 10px 22px -14px rgba(1,7,60,.4)}
@@ -495,10 +494,9 @@
     </form>
     <div class="try" id="suggest"></div>
     <div class="data-state"><span class="dot loading" id="dot"></span><span id="state">Loading the numbers…</span></div>
-    <div class="vtg" id="vtg" role="group" aria-label="View"><button type="button" data-view="del"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 6.3L21 12l-6.8 2.7L12 21l-2.2-6.3L3 12l6.8-2.7z"/></svg>Delight</button><button type="button" data-view="pro"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Productivity</button><button type="button" data-view="met"><svg viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><circle cx="12" cy="18" r="1.2"/></svg>Meter</button></div>
+    <div class="vtg" id="vtg" role="group" aria-label="View"><button type="button" data-view="del"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 6.3L21 12l-6.8 2.7L12 21l-2.2-6.3L3 12l6.8-2.7z"/></svg>Delight</button><button type="button" data-view="met"><svg viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><circle cx="12" cy="18" r="1.2"/></svg>Meter</button></div>
   </header>
 
-  <section class="rz" id="riyaz" hidden aria-label="Riyaz"></section>
 
   <section class="pulse" id="pulse" hidden aria-label="Today at a glance"><div class="pt money" id="pt-pay" hidden><div class="pl"><i style="background:rgba(255,255,255,.18)"><svg viewBox="0 0 24 24"><path d="M6 3h12M6 8h12M14.5 21L6 13h3a5 5 0 0 0 0-10"/></svg></i>Collected today</div><div class="pb" id="pb-pay"></div></div><div class="pt" id="pt-todo" hidden><div class="pl"><i style="background:linear-gradient(135deg,#4101F7,#6601FD)"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></i>My to-do</div><div class="pb" id="pb-todo"></div></div><div class="pt" id="pt-ck" hidden><div class="pl"><i style="background:linear-gradient(135deg,#C8245F,#F58AA6)"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></i>Calls waiting</div><div class="pb" id="pb-ck"></div></div><div class="pt" id="pt-done" hidden><div class="pl"><i style="background:linear-gradient(135deg,#1F9E6A,#3DDC97)"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Check-ins done today</div><div class="pb" id="pb-done"></div></div></section>
 
@@ -1129,20 +1127,18 @@ function paintPays(){
     <div class="pm">${[x.age,x.level,x.dur].filter(Boolean).map(esc).join(' · ')}</div>
     <div class="pw"><span class="tg${x.kind==='Renewal'?' r':''}">${x.kind}</span><span>${esc(x.centre)}</span></div></div>`).join(''):'<div class="tempty">No payments recorded yet today.</div>';
 }
-/* Three views, remembered per person on this device: Delight (the first view), Productivity (Riyaz) and Meter (today's cards, to-do list, collections and check-ins) */
+/* Two views, remembered per person on this device: Delight (the first view) and Meter (today's cards, to-do list, collections and check-ins) */
 (function views(){let v='del';try{v=localStorage.getItem('artium_home_view')||'del';}catch(e){}
   const set=x=>{v=x;document.body.classList.toggle('v-del',v==='del');document.body.classList.toggle('v-pro',v==='pro');document.body.classList.toggle('v-met',v==='met');
     document.querySelectorAll('#vtg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));try{localStorage.setItem('artium_home_view',v);}catch(e){}};
-  set(['pro','met'].includes(v)?v:'del');document.getElementById('vtg').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)set(b.dataset.view);});})();
-/* The Delight view's one sentence: today's collections, and how the Daily Riyaz is going */
+  set(v==='met'?v:'del');document.getElementById('vtg').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)set(b.dataset.view);});})();
+/* The Delight view's one sentence: today's collections (the Daily Riyaz is now on the Control Centre) */
 window.rzStory=function(){const el=document.getElementById('story');if(!el)return;
-  const S=window.Riyaz&&Riyaz.summary(),cm=S&&S.mine?S.centre:null;let s='';
+  const cm=null;let s='';
   if(PAYS){const same=d=>d.getFullYear()===TODAY.getFullYear()&&d.getMonth()===TODAY.getMonth()&&d.getDate()===TODAY.getDate();
     const T=PAYS.filter(x=>same(x.d)&&(!cm||x.centre===cm)),amt=T.reduce((a,x)=>a+x.amt,0);
     s+=T.length?`So far today, ${cm?esc(cm)+' has':'the centres have'} collected <b class="gr">${inrK(amt)}</b> from <b>${T.length} payment${T.length===1?'':'s'}</b>. `:`No payments are recorded yet today${cm?' at '+esc(cm):''}. `;}
-  if(S)s+=S.mine?`Your Daily Riyaz is <b>${S.done} of ${S.total}</b> done.`:`Across the centres, the Daily Riyaz is <b>${S.pct}%</b> done.`;
   el.innerHTML=s;el.hidden=!s;const sb=document.querySelector('.stage .sub');if(sb)sb.classList.toggle('hasstory',!!s);};
-if(window.Riyaz)Riyaz.start();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!b)return;PCEN=b.dataset.pc;try{localStorage.setItem('artium_home_pay_centre',PCEN);}catch(x){}paintPays();});
 // next 60 days from the Calendar page: public holidays (by city), festivals, special days and our own entries
 function upcoming(j){
