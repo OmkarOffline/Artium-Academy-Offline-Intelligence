@@ -71,6 +71,8 @@ textarea.inp{resize:vertical;line-height:1.5}
 .next{margin-left:auto;text-align:right}.next b{display:block;font:800 22px var(--f);color:var(--v)}.next small{color:var(--ink3);font-size:13px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin-top:20px}
 .full{grid-column:1/-1}
+.foot .dis{margin-right:auto;color:var(--ink2);background:#F3F0FA}
+.btn.dbtn{background:#B0204F;box-shadow:0 10px 22px -12px rgba(176,32,79,.7)}
 .rtw{display:flex;flex-direction:column}
 .rtb{display:flex;align-items:center;gap:4px;flex-wrap:wrap;border:1.5px solid #E6DEFB;border-bottom:0;border-radius:14px 14px 0 0;background:#fff;padding:6px 8px}
 .rtb button{height:32px;min-width:34px;padding:0 10px;border:0;border-radius:9px;background:none;font:600 14px var(--f);color:var(--ink2);cursor:pointer}
@@ -271,7 +273,7 @@ function drawDiag(){
     <div class="lbl" style="margin-top:20px">Prescription</div>${RTE('rx','What the learner and teacher should work on before the next session.')}
     <div class="lbl" style="margin-top:20px">Prescription given by</div>${seg('rxBy',[['anant','Anant Vaidyanathan'],['teacher','Teacher'],['joint','Jointly']])}
     ${FERR?`<div class="err">${esc(FERR)}</div>`:''}
-    <div class="foot"><span class="note">${done} of ${RATED.length} parameters rated.</span><button class="btn" data-save ${SAVING?'disabled':''}>${SAVING?'Saving…':'Save '+esc(sesName(n))}</button></div></div>`;
+    <div class="foot"><button class="ghost dis" data-discard>Discard this session</button><span class="note">${done} of ${RATED.length} parameters rated.</span><button class="btn" data-save ${SAVING?'disabled':''}>${SAVING?'Saving…':'Save '+esc(sesName(n))}</button></div></div>`;
   return h;
 }
 function cmt(k,c){
@@ -316,6 +318,10 @@ function drawDlg(){
      <div class="cmp"><div><small>${esc(sesName(DLG.n))}</small><b>${DLG.was}</b></div><span style="font:700 20px var(--f);color:var(--ink4)">→</span><div class="now"><small>This session</small><b>${DLG.v}</b></div></div>
      <div class="lbl">Why is it lower? (required)</div><textarea class="inp" rows="4" id="why" placeholder="What you heard this time.">${esc(DLG.why||'')}</textarea>
      <div class="row" style="justify-content:flex-end;margin-top:22px;gap:12px"><button class="ghost" data-lowno>${DLG.k==='range'?'Cancel':'Keep '+DLG.was}</button><button class="btn" data-lowyes>${DLG.k==='range'?'Record '+DLG.v+' octaves':'Lower to '+DLG.v}</button></div></div>`;}
+  if(DLG.kind==='discard'){const l=learner(SEL)||{name:''},fn=esc(l.name.split(' ')[0]),any=hasInput(),n=sessionsOf(SEL).length+1;
+    h=`<div class="dlg sm"><div class="lbl">${esc(l.name)} · ${esc(sesName(n))}</div><div class="h2" style="font-size:24px">${DLG.back?'Leave this session without saving?':'Discard this session?'}</div>
+     <div class="note" style="font-size:15px;margin-top:8px;line-height:1.6">${any?`Nothing is saved yet. Everything entered for ${fn} will be lost.`:`Nothing has been entered for ${fn} yet.`}</div>
+     <div class="row" style="justify-content:flex-end;margin-top:24px;gap:12px"><button class="ghost" data-disno>Keep working</button><button class="btn${any?" dbtn":""}" data-disyes>${any?'Discard session':'Go back'}</button></div></div>`;}
   if(DLG.kind==='view'){const s=D.sessions.find(x=>x.id===DLG.id);
     h=`<div class="dlg"><div class="top"><div><div class="lbl">${esc(sesName(s.n))} · ${esc(fmtL(s.date))}</div><div class="h2" style="font-size:26px">${esc(s.name)}</div></div><button class="x" data-close>✕</button></div>${detail(s,true)}`;
     AREAS.forEach(a=>{h+=`<div class="ah" style="padding:22px 0 10px;border-bottom:1.5px solid var(--line)"><i style="background:${a.c}"></i><b>${a.n}</b></div>`;
@@ -484,7 +490,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-ov]
   if(d.tab){TAB=d.tab;OK='';draw();return;}
   if(d.info){INFO[d.info]=!INFO[d.info];DLG&&DLG.kind==='prog'?drawDlg():draw();return;}
   if(d.pick){SEL=d.pick;F=newForm(SEL);FERR='';OK='';Q='';draw();scrollTo(0,0);return;}
-  if(d.back!==undefined){if(hasInput()&&!confirm('Leave this session without saving it?'))return;SEL=null;F=null;FERR='';draw();return;}
+  if(d.back!==undefined||d.discard!==undefined){DLG={kind:'discard',back:d.back!==undefined};drawDlg();return;}
+  if(d.disyes!==undefined){DLG=null;drawDlg();SEL=null;F=null;FERR='';draw();scrollTo(0,0);return;}
+  if(d.disno!==undefined){DLG=null;drawDlg();return;}
   if(d.f){F[d.f]=F[d.f]===d.v?'':d.v;draw();return;}
   if(d.sadd!==undefined){if(F.songs.length<MAXSONGS)F.songs.push(newSong());draw();return;}
   if(d.srm!==undefined){F.songs.splice(+d.srm,1);draw();return;}
