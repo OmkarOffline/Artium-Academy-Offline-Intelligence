@@ -71,6 +71,20 @@ textarea.inp{resize:vertical;line-height:1.5}
 .next{margin-left:auto;text-align:right}.next b{display:block;font:800 22px var(--f);color:var(--v)}.next small{color:var(--ink3);font-size:13px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin-top:20px}
 .full{grid-column:1/-1}
+.rtw{display:flex;flex-direction:column}
+.rtb{display:flex;align-items:center;gap:4px;flex-wrap:wrap;border:1.5px solid #E6DEFB;border-bottom:0;border-radius:14px 14px 0 0;background:#fff;padding:6px 8px}
+.rtb button{height:32px;min-width:34px;padding:0 10px;border:0;border-radius:9px;background:none;font:600 14px var(--f);color:var(--ink2);cursor:pointer}
+.rtb button:hover{background:#F1ECFC}.rtb button.on{background:#E8E0FF;color:var(--v)}
+.rtb .bb,.rtb .bh{font-weight:800}.rtb .sep{width:1px;height:20px;background:#E6DEFB;margin:0 4px}.rtb .bl{display:grid;place-items:center}
+.rtb .bl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.rtb .bl svg circle{fill:currentColor;stroke:none}
+.rtb .bi{font-style:italic;font-family:Georgia,serif}.rtb .bu{text-decoration:underline}
+.rte{min-height:120px;max-height:420px;overflow:auto;border:1.5px solid #E6DEFB;border-radius:0 0 14px 14px;background:#fff;padding:12px 14px;font:500 15px/1.55 var(--f);color:var(--ink);outline:none;white-space:pre-wrap;word-break:break-word}
+.rte:focus{border-color:var(--v);box-shadow:0 0 0 3px rgba(65,1,247,.12)}
+.rte:empty:before{content:attr(data-ph);color:var(--ink4)}
+.rte h1{font:700 17px/1.5 var(--f);margin:0;color:var(--ink);background:none;-webkit-text-fill-color:currentColor;letter-spacing:0}.rte h1:after{content:none}
+.rte div,.rte p{margin:0}.rte ul,.rich ul{margin:0;padding-left:20px}.rte li,.rich li{margin:0}
+.rich .rh{font-weight:700;color:var(--ink)}.rich .gap{height:.6em}
+.dgrid .rich .rh{font-size:1.06em}
 .song{background:#FAF9FF;border:1px solid #E4DFFA;border-radius:20px;padding:18px 20px 20px;margin:4px 0 14px}
 .songh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .dh{display:flex;align-items:center;gap:14px;margin:16px 0 8px;flex-wrap:wrap}
@@ -253,8 +267,8 @@ function drawDiag(){
         h+='</div>';});
       h+='</div>';});});
   const done=RATED.filter(k=>(F.r[k]||{}).v!=null).length;
-  h+=`<div class="sec"><div class="lbl">Overall comment</div><textarea class="inp" rows="4" data-in="overall" placeholder="What you heard, in a few lines.">${esc(F.overall)}</textarea>
-    <div class="lbl" style="margin-top:20px">Prescription</div><textarea class="inp" rows="4" data-in="rx" placeholder="What the learner and teacher should work on before the next session.">${esc(F.rx)}</textarea>
+  h+=`<div class="sec"><div class="lbl">Overall comment</div>${RTE('overall','What you heard, in a few lines.')}
+    <div class="lbl" style="margin-top:20px">Prescription</div>${RTE('rx','What the learner and teacher should work on before the next session.')}
     <div class="lbl" style="margin-top:20px">Prescription given by</div>${seg('rxBy',[['anant','Anant Vaidyanathan'],['teacher','Teacher'],['joint','Jointly']])}
     ${FERR?`<div class="err">${esc(FERR)}</div>`:''}
     <div class="foot"><span class="note">${done} of ${RATED.length} parameters rated.</span><button class="btn" data-save ${SAVING?'disabled':''}>${SAVING?'Saving…':'Save '+esc(sesName(n))}</button></div></div>`;
@@ -279,7 +293,7 @@ function drawSheet(){
     b+=`<tr><td class="stk lrn"><div class="nm">${esc(l.name)}</div><div class="sm">${esc([first(l.teacher)||l.teacher,l.course,l.age].filter(Boolean).join(' · '))}</div>
       <div class="ses"><span class="pill${L.n===1?' g':''}">${esc(sesName(L.n))} · ${esc(fmtD(L.date))}</span></div>
       <div class="ses"><button class="lk" data-view="${esc(I.id)}">Open input profile</button>${L.n>1?`<button class="lk" data-view="${esc(L.id)}">Open ${esc(sesName(L.n))}</button>`:''}<button class="lk" data-prog="${esc(l.sid)}">See progress</button></div></td>
-      <td class="oc"><div class="ct">${esc(L.overall||'–')}</div></td>`;
+      <td class="oc"><div class="ct rich">${L.overall?richHtml(L.overall):'–'}</div></td>`;
     AREAS.forEach(x=>x.p.forEach(([k,nm,t])=>{
       if(t==='text'){b+=`<td class="cw"><div class="ct">${esc((L.text||{})[k]||'–')}</div></td>`;return;}
       if(t==='range'){const g=L.range,g0=I.range;b+=`<td class="cell"><div class="sc">${g?`<b>${Math.round(g.oct*100)/100} oct</b>${L.n>1&&g0&&g.oct!==g0.oct?`<small>${g.oct>g0.oct?'+':'−'}${Math.round(Math.abs(g.oct-g0.oct)*100)/100}</small>`:''}`:'<b class="na">–</b>'}</div></td>`;return;}
@@ -333,6 +347,80 @@ function drawDlg(){
   el.innerHTML=`<div class="ov" data-ov>${h}</div>`;
   const w=document.getElementById('why');if(w)w.focus();
 }
+/* ── Formatted text: overall comment and prescription ──
+   Kept as lines in one string: "# " starts a heading, "- " a bullet point; <b>, <i>, <u> mark bold, italics and underline. Older comments are plain lines. */
+const FMT=/<\/?(b|i|u)>/;
+const inl=t=>esc(t).replace(/&lt;(\/?)(b|i|u)&gt;/g,'<$1$2>');
+const linesOf=v=>String(v||'').split('\n');
+function richHtml(v){let h='',ul=false;
+  linesOf(v).forEach(l=>{const b=l.startsWith('- '),hd=l.startsWith('# '),t=b||hd?l.slice(2):l;
+    if(b&&!ul){h+='<ul>';ul=true;}if(!b&&ul){h+='</ul>';ul=false;}
+    h+=!l.trim()?'<div class="gap"></div>':b?`<li>${inl(t)}</li>`:hd?`<div class="rh">${inl(t)}</div>`:`<div>${inl(t)}</div>`;});
+  return h+(ul?'</ul>':'');}
+try{document.execCommand('defaultParagraphSeparator',false,'div');}catch(e){}
+function toEd(v){let h='',ul=false;
+  if(!String(v||'').trim())return'';
+  linesOf(v).forEach(l=>{const b=l.startsWith('- '),hd=l.startsWith('# ');
+    if(b&&!ul){h+='<ul>';ul=true;}if(!b&&ul){h+='</ul>';ul=false;}
+    const x=inl(b||hd?l.slice(2):l);
+    h+=!l.trim()?'<div><br></div>':b?`<li>${x||'<br>'}</li>`:hd?`<h1>${x||'<br>'}</h1>`:`<div>${x}</div>`;});
+  return h+(ul?'</ul>':'');}
+function fromEd(root){
+  const out=[];
+  const inline=n=>{
+    if(n.nodeType===3)return n.nodeValue.replace(/\u00a0/g,' ');
+    if(n.nodeType!==1)return'';const t=n.tagName;if(t==='BR')return'';
+    let x=[...n.childNodes].map(inline).join('');if(!x)return'';
+    const st=n.style||{},b=t==='B'||t==='STRONG'||+st.fontWeight>=600||st.fontWeight==='bold',it=t==='I'||t==='EM'||st.fontStyle==='italic',u=t==='U'||/underline/.test(st.textDecoration||st.textDecorationLine||'');
+    if(u)x='<u>'+x+'</u>';if(it)x='<i>'+x+'</i>';if(b)x='<b>'+x+'</b>';return x;};
+  const walk=(n,pre)=>{let cur='';
+    const push=()=>{out.push(cur.trim()?pre+cur:'');cur='';};
+    [...n.childNodes].forEach(c=>{
+      if(c.nodeType===1&&c.tagName==='BR'){push();return;}
+      if(c.nodeType===1&&/^(UL|OL)$/.test(c.tagName)){if(cur.trim())push();[...c.childNodes].forEach(x=>{if(x.nodeType===1)walk(x,'- ');else if(x.nodeValue&&x.nodeValue.trim())out.push('- '+x.nodeValue.trim());});return;}
+      if(c.nodeType===1&&/^(DIV|P|H[1-6]|LI)$/.test(c.tagName)){if(cur.trim())push();walk(c,/^H[1-6]$/.test(c.tagName)?'# ':c.tagName==='LI'?'- ':pre);return;}
+      cur+=inline(c);});
+    if(cur.trim())push();};
+  walk(root,'');
+  let v=out.map(l=>l.replace(/<(b|i|u)><\/\1>/g,'').replace(/<\/(b|i|u)><\1>/g,'').replace(/\s+$/,''));
+  while(v.length&&!v[0].trim())v.shift();while(v.length&&!v[v.length-1].trim())v.pop();
+  return v.filter((l,i)=>l.trim()||(v[i-1]||'').trim()).join('\n');
+}
+const RTE=(k,ph)=>`<div class="rtw"><div class="rtb" role="toolbar" aria-label="Text formatting"><button type="button" class="bh" data-rt="h1" title="Heading">H1</button><button type="button" class="bl" data-rt="insertUnorderedList" title="Bullet points (or type - and a space)"><svg viewBox="0 0 24 24"><circle cx="5" cy="7" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="5" cy="17" r="1.4"/><path d="M10 7h10M10 12h10M10 17h10"/></svg></button><span class="sep"></span><button type="button" class="bb" data-rt="bold" title="Bold (Ctrl+B)">B</button><button type="button" class="bi" data-rt="italic" title="Italics (Ctrl+I)">I</button><button type="button" class="bu" data-rt="underline" title="Underline (Ctrl+U)">U</button></div><div class="rte" contenteditable="true" data-rte="${k}" data-ph="${esc(ph)}">${toEd(F[k])}</div></div>`;
+/* Typing "- " at the start of a line turns it into a bullet point */
+function autoList(ed){
+  const sel=getSelection();if(!sel.rangeCount)return;const n=sel.anchorNode;
+  if(!n||n.nodeType!==3||!ed.contains(n)||sel.anchorOffset!==2||!/^-[ \u00a0]/.test(n.nodeValue))return;
+  let blk=n.parentNode;while(blk&&blk!==ed&&!/^(DIV|P|H[1-6]|LI)$/.test(blk.tagName))blk=blk.parentNode;
+  if(!blk||blk.tagName==='LI'||/^H[1-6]$/.test(blk.tagName))return;
+  if(blk!==ed){const w=document.createTreeWalker(blk,NodeFilter.SHOW_TEXT);if(w.nextNode()!==n)return;}
+  else{const p=n.previousSibling;if(p&&!(p.nodeType===1&&/^(BR|DIV|P|H[1-6]|UL|OL)$/.test(p.tagName)))return;}
+  const rest=n.nodeValue.slice(2),r=document.createRange();
+  if(rest){n.nodeValue=rest;r.setStart(n,0);}else{const br=document.createElement('br');n.parentNode.replaceChild(br,n);r.setStartBefore(br);}
+  r.collapse(true);sel.removeAllRanges();sel.addRange(r);
+  document.execCommand('insertUnorderedList');
+}
+function inH1(ed){let n=getSelection().anchorNode;while(n&&n!==ed){if(n.nodeType===1&&n.tagName==='H1')return true;n=n.parentNode;}return false;}
+function rtState(){
+  document.querySelectorAll('.rtw').forEach(w=>{const ed=w.querySelector('.rte'),sel=getSelection(),inside=sel.rangeCount&&ed.contains(sel.anchorNode),h=inside&&inH1(ed);
+    w.querySelectorAll('[data-rt]').forEach(b=>{const k=b.dataset.rt;let on=false;
+      if(inside){if(k==='h1')on=h;else{try{on=document.queryCommandState(k);}catch(e){}}}
+      b.classList.toggle('on',on);});});
+}
+document.addEventListener('selectionchange',rtState);
+document.addEventListener('mousedown',e=>{if(e.target.closest('[data-rt]'))e.preventDefault();});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-rt]');if(!b)return;e.stopPropagation();
+  const ed=b.closest('.rtw').querySelector('.rte'),sel=getSelection();
+  if(!(sel.rangeCount&&ed.contains(sel.anchorNode))){ed.focus();const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);sel.removeAllRanges();sel.addRange(r);}
+  const k=b.dataset.rt;
+  if(k==='h1'){const h=inH1(ed);if(!h){try{if(document.queryCommandState('insertUnorderedList'))document.execCommand('insertUnorderedList');}catch(x){}}document.execCommand('formatBlock',false,h?'div':'h1');}
+  else if(k==='insertUnorderedList'){if(inH1(ed))document.execCommand('formatBlock',false,'div');document.execCommand(k);}
+  else document.execCommand(k);
+  rtState();ed.dispatchEvent(new Event('input',{bubbles:true}));
+},true);
+/* pasting brings in the words only, not the formatting of wherever they came from */
+document.addEventListener('paste',e=>{if(!e.target.closest||!e.target.closest('.rte'))return;e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t);});
 const HOW=[['knew','Already knew it'],['taught','Taught in this session'],['heard','Heard and sang back']];
 function songCard(g,i){
   const b=(attr,v,on,t)=>`<button ${attr}="${i}" data-v="${v}" class="${on?'on':''}">${esc(t)}</button>`;
@@ -356,8 +444,8 @@ function songText(g){
 function detail(s,box){
   const sg=songsOf(s).map(songText).filter(Boolean),song=sg.map(esc).join('<br>');
   const h=`<div class="dgrid"><div><b>${esc(sesName(s.n))}</b><br>${esc(fmtL(s.date))}</div><div><b>Analysis by</b><br>${esc(s.by==='anant'?'Anant Vaidyanathan':s.by==='teacher'?(s.entered||'Teacher')+', independently':'Not recorded')}</div><div><b>Entered by</b><br>${esc(s.entered||'')}</div><div><b>${sg.length>1?'Songs':'Song'}</b><br>${song||'Not recorded'}</div>
-    ${s.overall&&box?`<div style="grid-column:1/-1;margin-top:6px"><b>Overall comment</b><br>${esc(s.overall)}</div>`:''}
-    <div style="grid-column:1/-1;margin-top:6px"><b>Prescription${s.rxBy?', given '+(s.rxBy==='joint'?'jointly':'by '+RXBY[s.rxBy]):''}</b><br>${esc(s.rx||'None recorded.')}</div></div>`;
+    ${s.overall&&box?`<div style="grid-column:1/-1;margin-top:6px"><b>Overall comment</b><div class="rich">${richHtml(s.overall)}</div></div>`:''}
+    <div style="grid-column:1/-1;margin-top:6px"><b>Prescription${s.rxBy?', given '+(s.rxBy==='joint'?'jointly':'by '+RXBY[s.rxBy]):''}</b><div class="rich">${s.rx?richHtml(s.rx):'None recorded.'}</div></div></div>`;
   return box?`<div class="ibx" style="margin:16px 0 6px">${h}</div>`:h;
 }
 
@@ -377,6 +465,7 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='sq'){SQ=t.value;keepFocus('sq',draw);return;}
   if(t.id==='why'&&DLG){DLG.why=t.value;return;}
   if(!F)return;
+  if(t.dataset.rte){if(e.inputType==='insertText'&&e.data===' ')autoList(t);F[t.dataset.rte]=fromEd(t);return;}
   if(t.dataset.sname!==undefined){F.songs[+t.dataset.sname].name=t.value;return;}
   if(t.dataset.in){F[t.dataset.in]=t.value;return;}
   if(t.dataset.tx){F.text[t.dataset.tx]=t.value;return;}
@@ -427,7 +516,7 @@ async function save(){
   if(g.lo!==''&&+g.hi<=+g.lo){FERR='The highest note must be above the lowest note.';draw();return;}
   const any=RATED.some(k=>(F.r[k]||{}).v!=null)||g.lo!=='';
   if(!any){FERR='Rate at least one parameter before saving.';draw();return;}
-  const s={sid:F.sid,date:F.date,songs:F.songs.map(g=>({name:g.name.trim(),how:g.how,mode:g.mode,diff:g.mode==='level'&&g.diff!==''?+g.diff:g.diff})).filter(g=>g.name||g.how||g.diff!==''),by:F.by,r:{},range:g.lo!==''?{lo:+g.lo,hi:+g.hi,c:g.c,why:g.why||''}:{},text:F.text,overall:F.overall.trim(),rx:F.rx.trim(),rxBy:F.rxBy};
+  const s={sid:F.sid,date:F.date,songs:F.songs.map(g=>({name:g.name.trim(),how:g.how,mode:g.mode,diff:g.mode==='level'&&g.diff!==''?+g.diff:g.diff})).filter(g=>g.name||g.how||g.diff!==''),by:F.by,r:{},range:g.lo!==''?{lo:+g.lo,hi:+g.hi,c:g.c,why:g.why||''}:{},text:F.text,overall:String(F.overall||'').trim(),rx:String(F.rx||'').trim(),rxBy:F.rxBy};
   Object.keys(F.r).forEach(k=>{const x=F.r[k];if(x.v!=null||x.c)s.r[k]={v:x.v,c:x.c||'',why:x.why||''};});
   SAVING=true;draw();
   try{const j=await ArtiumAuth.call('ottSave',{s});if(j&&j.error)throw new Error(j.error);
