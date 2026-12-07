@@ -12,121 +12,240 @@
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="auth.js"></script>
 <style>
+/* Artium brand tokens only: "Artium - Colours & Typography" and "Colour Foundations" */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--v:#4101f7;--ink:#01073C;--ink2:#4A4466;--ink3:#6A6488;--ink4:#8A84A3;--line:#F1EDF9;--f:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --org:#E8833A;--gold1:#F2C14E;--gold2:#D99A1C;--wbg:#FDECEC;--wfg:#B4443A}
-body{font-family:var(--f);background:#FBFAFF;color:var(--ink2);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
-button{font:inherit;color:inherit}
-[hidden]{display:none!important}
-.hero{max-width:1600px;margin:0 auto;padding:40px 48px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
-h1{font:700 50px/1.06 var(--f);letter-spacing:-1.6px;padding-bottom:4px;background:linear-gradient(90deg,#4101F7 0%,#6601FD 35%,#DD30B1 75%,#F1B6FA 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.upd{font-size:13px;color:var(--ink3);display:flex;align-items:center;gap:8px;margin-top:6px;white-space:nowrap}
-.dot{width:8px;height:8px;border-radius:50%;background:#3DDC97}.dot.loading{background:#F5906F;animation:pulse 1s infinite}.dot.error{background:#B0204F}
-@keyframes pulse{50%{opacity:.35}}
-.page{max-width:1600px;margin:0 auto;padding:0 48px 96px}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
-.seg{display:inline-flex;gap:4px;background:#EFEAF9;border-radius:22px;padding:6px;max-width:100%;overflow-x:auto;scrollbar-width:none}
-.ct{position:relative;border:0;background:none;cursor:pointer;text-align:left;border-radius:17px;padding:10px 22px 12px;white-space:nowrap}
-.ct small{display:block;font:700 9.5px var(--f);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin-bottom:3px}.ct span{font:700 15px var(--f);color:var(--ink)}
-.ct:hover{background:rgba(255,255,255,.55)}
-.ct[aria-pressed="true"]{background:#fff;box-shadow:0 1px 2px rgba(1,7,60,.06),0 14px 30px -18px rgba(201,80,42,.55)}.ct[aria-pressed="true"] small{color:#A8431E}
-.ct[aria-pressed="true"]::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#C9502A,#F5906F)}
+:root{
+  --mastery:#4101F7;--violet:#6601FD;--violet-mid:#7B2CF0;--pink:#DD30B1;--bloom:#F1B6FA;--sky:#9BB6FF;--navy:#01064C;
+  --ink:#120E2B;--ink2:#4A4466;--ink3:#6A6488;--ink4:#7A7196;--on-dark:#CEC8EA;
+  --white:#FFFFFF;--lilac:#ECE7F8;--hair:#DCD5EE;--track:#EAE7F6;--lilac-edge:#ECE4FF;
+  --stage900:#01052E;--stage-glow:#1825BC;--dark-from:#2B0256;--dark-to:#07074C;
+  --ember-from:#B83A12;--ember-to:#F5906F;--rose-from:#C8245F;--live:#3DDC97;
+  --tag-violet-bg:#F1EAFE;--tag-violet-fg:#6B3FC7;--tag-pink-bg:#FDE8F1;--tag-pink-fg:#B1286A;--tag-green-bg:#E6F5EC;--tag-green-fg:#1F7A4D;--tag-amber-bg:#FFF1E0;--tag-amber-fg:#B45309;--tag-blue-bg:#EAF0FF;--tag-blue-fg:#2F4DB8;
+  --f:'Onest',system-ui,sans-serif;--ease:cubic-bezier(0.2,0,0,1);--r:24px}
+html,body{background:#FBFAFF}
+body{font:400 16px/24px var(--f);color:var(--ink2);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--mastery);outline-offset:2px}
+/* stage band: background gradient dark, glow, header text gradient on dark */
+.stage{position:relative;background:transparent;color:var(--ink2);padding:40px 0 60px}
+.stage .wrap{position:relative;z-index:1}
+.body{position:relative;z-index:1}
+.clouds{position:absolute;inset:0 0 auto 0;height:560px;pointer-events:none;overflow:hidden;z-index:0}
+.clouds i{position:absolute;border-radius:50%;filter:blur(70px)}
+.clouds .k1{width:640px;height:640px;left:-160px;top:-340px;background:#F1B6FA;opacity:.6}
+.clouds .k2{width:600px;height:600px;right:-140px;top:-300px;background:#9BB6FF;opacity:.55}
+.clouds .k3{width:480px;height:480px;right:30%;top:-120px;background:#FFC9B0;opacity:.4}
+.wrap{max-width:1440px;margin:0 auto;padding:0 52px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.eb{font:700 12px/18px var(--f);letter-spacing:1.68px;text-transform:uppercase;color:var(--ink3)}
+.top h1{font:800 64px/60px var(--f);letter-spacing:-2.05px;margin-top:12px;background:linear-gradient(90deg,#4101F7 0%,#7B2CF0 35%,#DD30B1 75%,#F1B6FA 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:6px}
+.top p{font:400 21px/30px var(--f);color:var(--ink2);margin-top:12px}
+.upd{display:flex;align-items:center;gap:12px;font:700 13px/20px var(--f);color:var(--ink3)}
+.upd i{width:8px;height:8px;border-radius:50%;background:var(--live)}
+.upd button{font:500 15px/18px var(--f);padding:10px 16px;border-radius:999px;color:var(--mastery);background:#fff;box-shadow:0 0 0 1px var(--lilac-edge)}
+/* kpis on stage: glass */
+.kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:32px}
+.kpi>div{background:#fff;box-shadow:0 1px 2px rgba(1,7,60,.05),0 30px 60px -44px rgba(65,1,247,.4);border-radius:22px;padding:18px 20px}
+.kpi .l{font:400 13px/18px var(--f);color:var(--ink3)}
+.kpi .v{font:800 26px/27px var(--f);color:var(--ink);margin-top:10px;letter-spacing:-.5px}.kpi .v small{font:400 15px/20px var(--f);color:var(--ink3);margin-left:6px;letter-spacing:0}
+.kpi .s{font:400 13px/18px var(--f);color:var(--ink4);margin-top:8px}
+.kpi .v.bad{color:var(--rose-from)}
+/* toolbar overlapping the band */
+.body{max-width:1440px;margin:-28px auto 0;padding:0 52px 64px}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px;background:#fff;border-radius:999px;box-shadow:0 0 0 1px var(--lilac-edge),0 18px 40px -26px rgba(65,1,247,.45);margin-bottom:24px}
+.sg{display:inline-flex;background:var(--white);box-shadow:inset 0 0 0 1px var(--track);border-radius:999px;padding:6px}
+.sg button{padding:6px 16px;border-radius:999px;font:600 15px/23px var(--f);color:var(--ink3);transition:background .12s,color .12s}
+.sg button.on{background:var(--tag-violet-bg);color:var(--mastery)}
+.sg.mode button.on{background:var(--mastery);color:#fff}
+.sep{display:none}
+.yr{display:inline-flex;align-items:center;gap:4px;box-shadow:inset 0 0 0 1px var(--track);border-radius:999px;padding:6px}
+.yr button{width:32px;height:32px;border-radius:50%;background:var(--lilac);color:var(--ink2)}.yr b{min-width:64px;text-align:center;font:600 15px/23px var(--f);color:var(--ink)}
+.sp{flex:1}
+.pp{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--track);font:600 15px/23px var(--f);color:var(--ink)}.pp i{width:4px;height:4px;border-radius:50%;background:var(--ink4)}.pp svg{color:var(--ink3)}
+.grps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;padding:0 24px 16px}.grps .grp{padding:0!important}.grps .gh{border-top:0!important}
+.cmpb{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;background:var(--mastery);color:#fff;font:500 15px/18px var(--f);box-shadow:0 12px 22px -12px rgba(65,1,247,.8)}
+.cmpb em{font-style:normal;font:700 13px/20px var(--f);background:rgba(255,255,255,.22);border-radius:999px;padding:0 8px}
+.cmpb .dots{display:inline-flex;gap:3px}.cmpb .dots i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
+/* layout and cards */
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
+.card{background:#fff;border-radius:var(--r);box-shadow:0 0 0 1px var(--lilac-edge),0 30px 60px -44px rgba(65,1,247,.4)}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 24px 6px}
+.ch h2{font:700 21px/32px var(--f);letter-spacing:-.31px;color:var(--ink)}.ch p{font:400 15px/20px var(--f);color:var(--ink3);margin-top:2px}
+.ib{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--tag-violet-bg);font:700 12px var(--f);color:var(--mastery);margin-left:8px;vertical-align:2px}
+.ctx{margin:10px 24px 4px;min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:10px 16px;border-radius:16px;background:var(--lilac);font:400 15px/20px var(--f);color:var(--ink2);transition:background .12s}
+.ctx b{color:var(--ink);font-weight:700}.ctx .ev{display:inline-flex;align-items:center;font:700 13px/20px var(--f);border-radius:999px;padding:2px 12px;background:var(--tag-pink-bg);color:var(--tag-pink-fg)}
+.ctx .ev.lw{background:var(--tag-amber-bg);color:var(--tag-amber-fg)}
+.ctx.on{background:#F1EAFE}
+/* grid */
+.gw{padding:8px 16px 12px;overflow-x:auto}
+table.g{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed;min-width:900px}
+table.g th{font:600 13px/18px var(--f);color:var(--ink3);text-align:center;padding:4px 0;white-space:nowrap}
+table.g th.c0{width:170px;text-align:left;padding-left:6px}
+table.g th.c1{width:46px}
+table.g td{height:56px;border-radius:12px;text-align:center;position:relative;cursor:pointer;transition:box-shadow .12s var(--ease),transform .12s var(--ease),opacity .12s}
+table.g td.e{cursor:default}
+table.g td b{display:block;font:700 15px/20px var(--f);color:var(--ink)}
+table.g td span{display:block;font:400 13px/18px var(--f);color:var(--ink2)}
+table.g td span.bad{color:var(--rose-from);font-weight:700}table.g td span.good{color:var(--tag-green-fg);font-weight:700}
+table.g td .cr{position:absolute;top:4px;left:5px;width:12px;height:12px}
+table.g td .dt{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--pink)}
+table.g td.now{box-shadow:inset 0 0 0 2px var(--ember-to)}
+.rl{display:flex;align-items:center;gap:10px;padding-left:4px;text-align:left}
+.rl .ck{flex:none;width:18px;height:18px;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--hair);display:grid;place-items:center;color:#fff;font:800 11px var(--f)}
+.rl .ck.on{box-shadow:none;background:var(--c)}
+.rl b{font:600 15px/20px var(--f);color:var(--ink);white-space:nowrap}.rl small{font:400 13px/18px var(--f);color:var(--ink3)}
+tr.pick .rl b{color:var(--c);font-weight:700}
+td.adm{font:400 13px/18px var(--f);color:var(--ink3);cursor:default!important}
+tr.bm td{background:var(--lilac)!important;box-shadow:none!important;cursor:default!important}
+tr.bm td b{color:var(--mastery)}
+table.g.hov td:not(.e):not(.adm){opacity:.4}
+table.g.hov td.col,table.g.hov td.dia,table.g.hov td.me,table.g.hov tr.bm td.col{opacity:1}
+table.g td.col{box-shadow:inset 0 0 0 1.5px var(--ink3)}
+table.g td.dia{box-shadow:inset 0 0 0 2.5px var(--pink)}
+table.g td.me{box-shadow:inset 0 0 0 3px var(--mastery),0 12px 22px -12px rgba(65,1,247,.7);transform:translateY(-1px);z-index:2}
+.tip{position:absolute;z-index:9;width:300px;background:var(--stage900);color:var(--on-dark);border-radius:18px;padding:16px 18px;font:400 13px/18px var(--f);box-shadow:0 22px 40px -22px rgba(1,5,46,.8);pointer-events:none}
+.tip .h{font:700 15px/20px var(--f);color:#fff;margin-bottom:8px}.tip b{color:#fff;font-weight:700}
+.tip .row{display:flex;justify-content:space-between;padding:2px 0}.tip hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:10px 0}
+.tip .hint{color:var(--bloom);margin-top:8px;font-weight:700}
+.lg{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:8px 24px 18px;font:400 13px/18px var(--f);color:var(--ink3)}
+.lg .scale{display:inline-flex;align-items:center;gap:10px}
+.lg .scale u{display:inline-block;width:180px;height:10px;border-radius:10px;background:linear-gradient(90deg,rgba(245,144,111,.9),rgba(245,144,111,.15) 45%,var(--lilac) 50%,rgba(65,1,247,.15) 55%,rgba(65,1,247,.6));text-decoration:none}
+.lg i{display:inline-block;vertical-align:-1px}
+.tray{display:flex;align-items:center;gap:12px;margin:0 24px 24px;padding:10px 10px 10px 20px;border-radius:999px;background:linear-gradient(135deg,var(--dark-from),var(--dark-to));color:#fff;font:700 13px/20px var(--f)}
+.tray .chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);border-radius:999px;padding:6px 12px;font:600 15px/18px var(--f)}
+.tray .chip i{width:9px;height:9px;border-radius:50%}.tray .chip u{text-decoration:none;color:var(--on-dark);margin-left:2px}
+.tray .go{margin-left:auto;background:#fff;color:var(--mastery);border-radius:999px;padding:12px 20px;font:500 15px/18px var(--f)}
+/* rail */
+.rail .grp{padding:4px 24px 14px}
+.rail .gh{display:flex;align-items:center;gap:10px;padding:14px 0 8px;border-top:1px solid var(--track)}
+.rail .grp:first-of-type .gh{border-top:0}
+.tg{font:700 13px/20px var(--f);border-radius:999px;padding:2px 12px}
+.tg.r{background:var(--tag-pink-bg);color:var(--tag-pink-fg)}.tg.a{background:var(--tag-amber-bg);color:var(--tag-amber-fg)}.tg.g{background:var(--tag-green-bg);color:var(--tag-green-fg)}
+.rail .gh em{font-style:normal;margin-left:auto;font:700 13px/20px var(--f);color:var(--ink3)}
+.it{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 12px;margin:0 -12px;border-radius:16px;transition:background .12s}
+.it:hover{background:var(--lilac)}
+.it b{font:700 15px/20px var(--f);color:var(--ink)}.it p{grid-column:1/-1;font:400 13px/18px var(--f);color:var(--ink2)}
+.it .n{font:700 13px/20px var(--f)}.it .n.bad{color:var(--rose-from)}.it .n.good{color:var(--tag-green-fg)}.it .n.warn{color:var(--tag-amber-fg)}
+.spk{grid-column:1/-1;margin-top:6px}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(1,5,46,.38);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:960px;max-width:100%;background:#fff;z-index:21;box-shadow:-30px 0 60px -30px rgba(1,5,46,.5);overflow:auto;animation:in .24s var(--ease);border-radius:24px 0 0 24px}
+@keyframes in{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.dh{position:sticky;top:0;background:radial-gradient(70% 160% at 0% 0%,rgba(241,182,250,.55),transparent 60%),radial-gradient(60% 160% at 100% 0%,rgba(155,182,255,.5),transparent 60%),radial-gradient(50% 140% at 55% -20%,rgba(255,201,176,.4),transparent 60%),#FBFAFF;border-bottom:1px solid var(--lilac-edge);padding:24px 32px 20px;display:flex;justify-content:space-between;gap:16px;z-index:2}
+.dh h3{font:800 26px/27px var(--f);letter-spacing:-.78px;background:linear-gradient(90deg,#4101F7 0%,#7B2CF0 35%,#DD30B1 75%,#F1B6FA 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:4px}.dh p{font:400 15px/20px var(--f);color:var(--ink2);margin-top:6px}
+.dh .x{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px var(--lilac-edge);font:700 15px var(--f);color:var(--ink2)}
+.db{padding:24px 32px 40px}
+.st{display:grid;grid-template-columns:repeat(4,1fr) 1.4fr;gap:12px}
+.st>div{background:var(--lilac);border-radius:16px;padding:12px 16px}.st b{display:block;font:800 26px/27px var(--f);color:var(--ink);letter-spacing:-.5px}.st span{font:400 13px/18px var(--f);color:var(--ink3);display:block;margin-top:6px}
+.st b.bad{color:var(--rose-from)}
+.sec{margin-top:24px}.sec h4{font:700 21px/32px var(--f);letter-spacing:-.31px;color:var(--ink);margin-bottom:8px;display:flex;align-items:center}
+.evr{display:flex;gap:12px;flex-wrap:wrap}
+.evc{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--lilac-edge);font:400 15px/20px var(--f);color:var(--ink2);flex:1;min-width:260px}
+.evc .t{font:700 13px/20px var(--f);border-radius:999px;padding:0 10px;white-space:nowrap;background:var(--tag-violet-bg);color:var(--tag-violet-fg)}
+.evc .t.c{background:var(--tag-blue-bg);color:var(--tag-blue-fg)}
+.evc b{color:var(--ink);font-weight:700}.evc small{display:block;font:400 13px/18px var(--f);color:var(--ink3)}
+.lnk{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font:500 15px/18px var(--f);color:var(--mastery)}
+.tabs{display:inline-flex;gap:0;box-shadow:inset 0 0 0 1px var(--track);border-radius:999px;padding:6px;margin-bottom:12px}
+.tabs button{padding:6px 16px;font:600 15px/23px var(--f);color:var(--ink3);border-radius:999px}
+.tabs button em{font-style:normal;font:700 13px/20px var(--f);background:var(--lilac);border-radius:999px;padding:0 8px;margin-left:8px}
+.tabs button.on{background:var(--tag-violet-bg);color:var(--mastery)}.tabs button.on em{background:#fff}
+.fl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.fl button{padding:4px 12px;border-radius:999px;font:700 13px/20px var(--f);background:var(--lilac);color:var(--ink2)}
+.fl button.on{background:var(--ink);color:#fff}
+.fl button i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+table.lt{width:100%;border-collapse:collapse}
+table.lt th{font:600 13px/18px var(--f);color:var(--ink3);text-align:left;padding:10px 8px;border-bottom:1px solid var(--hair)}
+table.lt td{padding:12px 6px;border-bottom:1px solid var(--track);font:400 15px/20px var(--f);color:var(--ink2);vertical-align:top}
+table.lt tr:hover td{background:#FBF9FF}
+table.lt td b{display:block;font-weight:700;color:var(--ink)}table.lt td small{font:400 13px/18px var(--f);color:var(--ink3)}
+.pl{display:inline-block;font:700 13px/20px var(--f);border-radius:999px;padding:0 10px;background:var(--lilac);color:var(--ink2);white-space:nowrap}
+.gp{display:inline-flex;align-items:center;gap:8px;font:400 15px/20px var(--f);white-space:nowrap}.gp i{width:8px;height:8px;border-radius:50%}
+.act{font:500 15px/18px var(--f);color:var(--mastery);white-space:nowrap}
+/* compare */
+.cmph{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.back{padding:10px 16px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--track);font:500 15px/18px var(--f);color:var(--mastery)}
+.cc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-bottom:24px}
+.cco{border-radius:var(--r);padding:20px 22px;position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2))}
+.cco h3{font:800 26px/27px var(--f);letter-spacing:-.78px;color:#fff;display:flex;align-items:baseline;gap:8px}.cco h3 small{font:400 13px/18px var(--f);color:rgba(255,255,255,.85);margin-left:auto;letter-spacing:0}
+.cco .kv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:16px;background:rgba(255,255,255,.12);border-radius:16px;padding:12px}.cco .kv span{display:block;font:400 13px/18px var(--f);color:rgba(255,255,255,.86)}.cco .kv b{font:800 21px/27px var(--f);color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;margin-bottom:24px}
+.pad{padding:4px 24px 24px}
+.notes{display:flex;flex-direction:column}
+.note{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--track);font:400 15px/20px var(--f);color:var(--ink2)}.note:first-child{border-top:0}
+.note .k{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--f);color:var(--tag-violet-fg);background:var(--tag-violet-bg)}
+.note b{color:var(--ink);font-weight:700}
+table.cm{width:100%;border-collapse:collapse}
+table.cm th{font:600 15px/23px var(--f);text-align:right;padding:10px 12px;border-bottom:1px solid var(--hair)}table.cm th:first-child,table.cm td:first-child{text-align:left}
+table.cm td{white-space:nowrap;padding:10px 12px;border-bottom:1px solid var(--track);text-align:right;font:400 15px/20px var(--f);color:var(--ink2)}
+table.cm td.lead{font-weight:700;color:var(--ink)}table.cm td.lead::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:1px}
+table.cm tr.h td{font:700 12px/18px var(--f);letter-spacing:1.68px;text-transform:uppercase;color:var(--ink3);padding-top:18px;border-bottom:0}
+table.cm td .cbr{display:inline-block;height:8px;border-radius:8px;background:var(--c);vertical-align:1px;margin-right:10px}
+table.et{width:100%;border-collapse:collapse}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-/* ── The question ── */
-.sec{background:#fff;border-radius:28px;box-shadow:0 1px 2px rgba(1,7,60,.05),0 40px 80px -50px rgba(1,7,60,.3);padding-bottom:30px}
-.qh{padding:26px 30px 8px;display:flex;align-items:flex-start;gap:14px}
-.qh h2{font:700 32px/1.15 var(--f);letter-spacing:-.8px;color:var(--v)}.qh h2::after{content:"";display:block;width:44px;height:4px;border-radius:4px;background:linear-gradient(90deg,#4101F7,#DD30B1);margin-top:12px}
-.ib{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--v);background:#fff;color:var(--v);font:italic 700 14px/1 Georgia,serif;display:grid;place-items:center;margin-top:9px;cursor:pointer;padding:0}
-.ib:hover,.ib[aria-expanded="true"]{background:var(--v);color:#fff}
-.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;padding:12px 30px 6px;align-items:start}
-.dg .dc{background:#fff;border-radius:18px;box-shadow:0 0 0 1px #E6E0F3,0 18px 36px -28px rgba(1,7,60,.4);overflow:hidden}
-.dg .dh{padding:13px 16px 11px;background:linear-gradient(135deg,#F4EEFF,#FCEFFA)}.dg .dn{display:flex;align-items:center;gap:8px;font:700 14.5px/1.3 var(--f);color:var(--ink)}.dg .dn::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--v);flex:none}
-.dg .dm{font:400 12.5px/1.45 var(--f);color:var(--ink2);margin-top:3px}.dg .db{padding:12px 16px 14px;display:flex;flex-direction:column;gap:8px;font:400 13px/1.5 var(--f);color:var(--ink2)}.dg .db b{color:var(--ink)}
-.dg .dfm{font:600 13.5px/1.5 var(--f);color:var(--ink);padding:1px 0 1px 11px;border-left:3px solid #C9B8FF}
+/* page-specific additions on top of the approved design */
+.wrap,.body{max-width:1440px}
+.pp{position:relative}
+.menu{position:absolute;top:calc(100% + 10px);left:0;z-index:30;width:330px;background:#fff;border-radius:20px;box-shadow:0 0 0 1px var(--lilac-edge),0 24px 48px -24px rgba(65,1,247,.45);padding:16px;text-align:left;cursor:default}
+.menu .ml{font:700 12px/18px var(--f);letter-spacing:1.68px;text-transform:uppercase;color:var(--ink3);margin:4px 0 8px}
+.menu .ml:not(:first-child){margin-top:14px}
+.menu .opts{display:flex;flex-wrap:wrap;gap:6px}
+.menu .opts button{padding:6px 14px;border-radius:999px;font:600 15px/23px var(--f);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--track)}
+.menu .opts button.on{background:var(--tag-violet-bg);color:var(--mastery);box-shadow:none}
+.menu .ft{font:400 13px/18px var(--f);color:var(--ink3);margin-top:12px}
+.cmpb:disabled{opacity:.45;cursor:default;box-shadow:none}
+.pop{position:absolute;z-index:25;width:380px;max-width:calc(100vw - 48px);background:#fff;border-radius:20px;box-shadow:0 0 0 1px var(--lilac-edge),0 24px 48px -24px rgba(65,1,247,.45);padding:18px 20px;text-align:left}
+.pop h4{font:700 15px/20px var(--f);color:var(--ink);margin-bottom:4px}
+.pop p{font:400 13px/18px var(--f);color:var(--ink2);margin-top:8px}.pop p b{color:var(--ink);font-weight:700}
+.ib{cursor:pointer;border:0;position:relative}
+.ch{position:relative}
+.empty{padding:40px 24px;text-align:center;font:400 15px/20px var(--f);color:var(--ink3)}
+.loading{padding:80px 24px;text-align:center;font:400 15px/20px var(--f);color:var(--ink3)}
+.err{margin:24px 0;padding:24px;border-radius:24px;background:#fff;box-shadow:0 0 0 1px var(--lilac-edge);font:400 15px/20px var(--f);color:var(--ink)}
+.rl .ck{cursor:pointer;border:0}
+.rl .ck:disabled{opacity:.35;cursor:default}
+table.g td.na{background:#fff!important;box-shadow:inset 0 0 0 1px var(--track)!important}
+table.g td.na b{color:var(--ink4)}
+.it{cursor:pointer;text-align:left;width:calc(100% + 24px)}
+.it.none{cursor:default}.it.none:hover{background:none}
+.none-msg{font:400 13px/18px var(--f);color:var(--ink3);padding:8px 0}
+.note.small{font:400 13px/18px var(--f)}
+.lt .nm{cursor:pointer}.lt .nm:hover b{color:var(--mastery)}
+.lt .id{font:400 13px/18px var(--f);color:var(--ink4)}
+.dempty{padding:24px 8px;font:400 15px/20px var(--f);color:var(--ink3)}
+.cmph .sb2{font:400 13px/18px var(--f);color:var(--ink3)}
+table.et td small{font:400 13px/18px var(--f);color:var(--ink4)}
+@media (max-width:1100px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.grps{grid-template-columns:1fr!important}.cc{grid-template-columns:1fr}.two{grid-template-columns:1fr}.st{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:760px){.wrap,.body{padding-left:16px;padding-right:16px}.top{flex-direction:column;align-items:flex-start}.top h1{font-size:40px;line-height:44px}.drawer{width:100%}}
 
-/* ── Pills and their menus ── */
-.tb{display:flex;align-items:center;margin:22px 30px 6px}
-.pills{display:flex;gap:10px;flex-wrap:wrap}.pw{position:relative}
-.pill{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;background:#fff;border-radius:999px;padding:9px 14px 9px 13px;font:600 13px var(--f);color:var(--ink);box-shadow:0 0 0 1.5px #D9CFFA,0 6px 14px -10px rgba(65,1,247,.5);white-space:nowrap}
-.pill:hover{box-shadow:0 0 0 1.5px #B9A6F7,0 6px 14px -10px rgba(65,1,247,.5)}
-.pill svg{width:15px;height:15px;fill:none;stroke:var(--v);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pill .chv{width:13px;height:13px;stroke:var(--ink3);stroke-width:2.6}
-.pill[aria-expanded="true"]{background:#F4EEFF;box-shadow:0 0 0 1.5px var(--v)}
-.pill .ii{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--v);color:var(--v);font:italic 700 11px/1 Georgia,serif}
-.mn{position:absolute;left:0;top:100%;margin-top:10px;z-index:30;background:#fff;border-radius:18px;box-shadow:0 0 0 1px #E6E0F3,0 28px 50px -22px rgba(1,7,60,.45);overflow:hidden;cursor:default}
-.mn .mh{padding:12px 16px 10px;background:linear-gradient(135deg,#F4EEFF,#FCEFFA);font:700 14px var(--f);color:var(--ink)}
-.mn .mb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:14px}
-.mn .lb{font:700 11px var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:7px}
-.sg2{display:inline-flex;gap:3px;background:#EFEAF9;border-radius:12px;padding:3px;flex-wrap:wrap}
-.sg2 button{border:0;background:none;cursor:pointer;padding:7px 14px;border-radius:9px;font:600 13px var(--f);color:var(--ink2);white-space:nowrap}
-.sg2 button:hover{background:rgba(255,255,255,.6)}
-.sg2 button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(1,7,60,.08)}
-.mn .ft{font:400 12.5px/1.5 var(--f);color:var(--ink3);background:#F7F5FC;border-radius:10px;padding:8px 11px}
-.opt{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;text-align:left;padding:9px 11px;border-radius:12px;font:600 13.5px var(--f);color:var(--ink);cursor:pointer}
-.opt[aria-pressed="true"]{background:#F4EEFF}.opt small{display:block;font:400 12px var(--f);color:var(--ink3);margin-top:1px}
-.opt .ic{flex:none;width:30px;height:30px;border-radius:9px;background:#EFEAF9;display:grid;place-items:center}
-.opt .ic svg{width:15px;height:15px;fill:none;stroke:var(--v);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.opt:disabled{color:#A9A4BC;cursor:default}.opt:disabled .ic svg{stroke:#B9B2D3}
-.opt .sn{margin-left:auto;font:700 10px var(--f);letter-spacing:.08em;text-transform:uppercase;color:#8C84AD;background:#EFEAF9;border-radius:6px;padding:3px 7px}
-.lr{display:flex;align-items:center;gap:12px;font:500 13px/1.4 var(--f);color:var(--ink2)}.lr b{color:var(--ink)}.lr .sw{flex:0 0 46px;display:grid;place-items:center}
-.lr .sw u{display:block;width:34px;height:20px;border-radius:7px;background:#fff;box-shadow:0 0 0 2.5px var(--org) inset}
-.lr .sw .cb{width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #E3B64A;display:grid;place-items:center}
-.lr .sw .wb{background:var(--wbg);color:var(--wfg);border-radius:7px;padding:3px 8px;font:700 11px var(--f)}
-.lr .sw .a1,.lr .sw .a2{display:block;width:34px;height:20px;border-radius:7px}
-.lr .sw .a1{box-shadow:0 0 0 2.5px rgba(65,1,247,.2) inset}.lr .sw .a2{box-shadow:0 0 0 2.5px #4101F7 inset}
-
-/* ── The grid ── */
-.tw{overflow:auto;max-height:calc(100vh - 150px);min-height:420px;padding:0 0 6px;scrollbar-width:thin;scrollbar-color:#D9CFFA transparent}
-table{border-collapse:separate;border-spacing:14px 34px;margin:0 24px}
-th.ch{font:800 13px var(--f);letter-spacing:.04em;color:var(--ink4);padding:8px 4px 0;text-align:center}
-th.hd{font:700 11px var(--f);letter-spacing:.1em;text-transform:uppercase;color:var(--ink4);padding:8px 4px 0;text-align:left;white-space:nowrap}
-thead th{vertical-align:bottom;position:sticky;top:0;z-index:5;background:#fff;box-shadow:0 12px 0 #fff}
-thead th.hd.c1,thead th.hd.c2{z-index:9}
-thead th.hd.c1{left:0}
-thead th.hd.c2{left:205px}
-th.rl{text-align:left;padding:6px 14px 6px 6px;white-space:nowrap;vertical-align:middle}th.rl b{font:700 15px var(--f);color:var(--ink);display:block}
-th.rl em.wt{display:inline-block;font:700 10.5px var(--f);font-style:normal;background:var(--wbg);color:var(--wfg);border-radius:7px;padding:3px 8px;margin-top:5px;white-space:nowrap}
-td.ad{text-align:center;font:800 18px var(--f);color:var(--ink);background:#F7F5FC;border-radius:12px;width:84px;min-width:84px}
-/* The cohort and admissions columns stay put while the months scroll sideways */
-th.rl,th.tl,th.hd.c1{position:sticky;left:0;z-index:4;background:#fff;width:190px;min-width:190px;max-width:190px;box-shadow:0 0 0 14px #fff,-30px 0 0 14px #fff}
-td.ad,th.hd.c2,tr.al td.c2{position:sticky;left:205px;z-index:4;box-shadow:0 0 0 13px #fff}
-th.hd.c2,tr.al td.c2{background:#fff}
-th.tl{z-index:6}
-td.ad.tc{position:static;box-shadow:none;width:104px;min-width:104px}td.ad.tc b{display:block;font:800 17px var(--f);color:var(--ink)}
-table.col td.c,table.col td.tt{width:104px;min-width:104px}table.col td.c b,table.col td.tt b{font-size:17px}table.col td.c span,table.col td.tt span{font-size:10.5px}
-td.c{position:relative;border-radius:12px;text-align:center;height:76px;width:88px;min-width:88px;background:#fff;color:var(--ink)}
-td.c b{display:block;font:800 19px/1.1 var(--f)}td.c span{display:block;font:500 11px var(--f);color:var(--ink2);margin-top:2px;white-space:nowrap}
-td.c em.cr{position:absolute;top:-8px;right:-6px;width:20px;height:20px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 1.5px #E3B64A,0 2px 5px -2px rgba(160,110,10,.3)}
-td.c em.cr svg{width:11px;height:11px}
-td.c.now{box-shadow:0 0 0 2.5px var(--org) inset}
-td.c.now i{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font:700 8.5px var(--f);font-style:normal;letter-spacing:.1em;text-transform:uppercase;background:var(--org);color:#fff;border-radius:6px;padding:2px 7px;white-space:nowrap}
-td.c u.dl{position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);text-decoration:none;font:700 10.5px var(--f);white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
-td.c u.dn{color:var(--wfg)}td.c u.up{color:#8A5B0A}td.c u.na{color:var(--ink3)}
-td.na{background:transparent}
-tr.sp td{height:0;padding:0}
-td.tt{height:76px;width:84px;text-align:center;background:#fff;border-radius:12px;box-shadow:0 0 0 1.5px #D9CFFA}td.tt b{display:block;font:800 19px/1.1 var(--f);color:var(--v)}td.tt span{display:block;font:500 11px var(--f);color:var(--ink3);margin-top:2px}
-th.tl{text-align:left;padding:6px 10px 6px 6px;position:relative;white-space:nowrap}
-th.tl .big{display:inline-flex;align-items:center;gap:8px;font:800 21px var(--f);color:var(--v)}
-.ib2{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--v);background:#fff;color:var(--v);font:italic 700 12px/1 Georgia,serif;cursor:pointer;padding:0}
-.ib2:hover,.ib2[aria-expanded="true"]{background:var(--v);color:#fff}
-th.tl .mn{top:auto;bottom:100%;margin:0 0 10px;width:500px;white-space:normal;text-align:left}
-th.tl .mn .mb{gap:9px;font:400 13px/1.5 var(--f);color:var(--ink2)}th.tl .mn .mb b{color:var(--ink);font-weight:700}
-.eg{background:#F7F5FC;border-radius:12px;padding:10px 13px;font:600 13px/1.5 var(--f);color:var(--ink)}
-.empty{padding:40px;text-align:center;color:var(--ink4);font:500 14px var(--f)}
-@media(max-width:900px){.hero{padding:24px 16px 12px;flex-wrap:wrap}.upd{white-space:normal}h1{font-size:34px;letter-spacing:-1px}.page{padding:0 16px 96px}.qh h2{font-size:24px}.qh{padding:22px 18px 6px}.dg{padding-left:18px;padding-right:18px}.tb{margin-left:18px;margin-right:18px}table{margin:0 12px}th.tl .mn{width:300px}.mn{max-width:calc(100vw - 40px)}}
+table.et{width:100%;border-collapse:collapse}
+table.et th{font:600 13px/18px var(--f);color:var(--ink3);text-align:right;padding:10px 12px;border-bottom:1px solid var(--hair);white-space:nowrap}
+table.et th:first-child,table.et td:first-child{text-align:left}
+table.et td{padding:10px 12px;border-bottom:1px solid var(--track);text-align:right;font:400 15px/20px var(--f);color:var(--ink2);white-space:nowrap}
+table.et td:first-child{font-weight:600;color:var(--ink)}
+table.et .rb{display:inline-flex;align-items:center;gap:10px;justify-content:flex-end;width:100%}
+table.et .rb u{display:inline-block;height:8px;border-radius:8px;background:linear-gradient(90deg,#4101F7,#7B2CF0,#DD30B1);text-decoration:none}
+table.et .rb b{min-width:40px;font:700 15px/20px var(--f);color:var(--ink)}
+table.et .na{color:var(--ink4)}
 </style>
 </head>
 <body>
-<div class="hero"><div><h1>Cohort Analysis</h1></div>
-  <div class="upd"><span class="dot loading" id="dot"></span><span id="updated">Loading…</span></div></div>
-<div class="page">
-  <div class="bar"><nav class="seg" id="centre" aria-label="Centre"></nav></div>
-  <div id="out"></div>
-</div>
+<div id="app"></div>
 <script>
+/* ── Cohort Analysis ──
+   Every admission (each course a learner buys is its own admission, Cross-Sales included) joins the cohort of the month of its first
+   Fresh Sales entry. A learner is active in a month when (admissions + renewals) up to that month outnumber the packages that have ended
+   by then, the same counting as the Monthly Active Learners page.
+   Benchmark: for each month since joining, learners still active ÷ learners admitted, pooled over every cohort (all years) that has
+   finished that month. Gaps of 10 points or more (cohorts of 10 learners or more) are called out.
+   Economics: LTV = everything a cohort has paid up to that month ÷ its admissions; ATV = admission payments ÷ admissions;
+   CAC = marketing spend in the admission month (the marketing sheets, as on the Marketing page) ÷ admissions.
+   Calendar context: public holidays, the centres' state holidays and the team's Calendar entries, matched to each box's calendar month. */
 const CENTRES=[{city:'Chennai',name:'Alwarpet'},{city:'Chennai',name:'Thoraipakkam'},{city:'Bangalore',name:'Borewell Road'}];
-const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const WATCH=8;   // points below the All cohorts row, at the same age, that mark a cohort Watch
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const SIG=10,MINN=10;   // points from the benchmark that count as significant; smallest cohort that is flagged
+const PCOL=['#4101F7','#DD30B1','#F5906F'],PGR=[['#1B1F7A','#6601FD'],['#DD30B1','#F1B6FA'],['#B83A12','#F5906F']],PINK_TXT=['#4101F7','#DD30B1','#B83A12'];
 function parseDate(str){
   if(!str)return null;const s=String(str).trim();
   const a=s.match(/^(\d{1,2})-([A-Za-z]+)-(\d{2,4})$/);
@@ -141,198 +260,380 @@ const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const now=new Date(),TODAY=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 const mi=d=>d.getFullYear()*12+d.getMonth(),LAST=mi(TODAY);
 const amt=x=>{const n=parseFloat(String(x==null?'':x).replace(/[^0-9.\-]/g,''));return isNaN(n)?0:n;};
-const money=x=>x>=1e5?'₹'+(x/1e5).toFixed(2).replace(/\.?0+$/,'')+'L':x>=1e3?'₹'+(x/1e3).toFixed(1).replace(/\.0$/,'')+'K':'₹'+Math.round(x);
-const inr=x=>'₹'+Math.round(x).toLocaleString('en-IN');
-const yy=k=>String(Math.floor(k/12)).slice(2),mLab=k=>MON[k%12]+' '+yy(k);
-async function fetchTab(centre,tab){const rows=await ArtiumAuth.fetchRows(centre,tab);return rows.slice(2).filter(r=>r[0]&&r[0].toLowerCase()!=='date');}
+const inr=x=>x==null||!isFinite(x)?'NA':'₹'+Math.round(x).toLocaleString('en-IN');
+const kfmt=x=>'₹'+(x/1000).toFixed(1)+'k';
+const mName=k=>FULL[k%12]+' '+Math.floor(k/12),mShort=k=>MON[k%12]+' '+Math.floor(k/12);
+const ymdK=n=>Math.floor(n/10000)*12+Math.floor(n/100)%100-1;
+async function fetchTab(centre,tab){const rows=await ArtiumAuth.fetchRows(centre,tab);return rows.slice(2).filter(r=>r[0]&&String(r[0]).toLowerCase()!=='date');}
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
 
 /* ── State ── */
-let DATA={},loaded=false,OPEN=null,INFO=false;
-let selCentre=(()=>{const v=store('artium_co_centre');return v==='All'||CENTRES.some(c=>c.name===v)?v:'Alwarpet';})();
+let DATA={},FUN=null,CAL=null,loaded=false,ERR='';
+let CEN=(()=>{const v=store('artium_co_centre');return v==='All'||CENTRES.some(c=>c.name===v)?v:'All';})();
 let MODE=store('artium_co_mode')==='q'?'q':'m';
-let VIEW=store('artium_co_view')==='col'?'col':'ret';
+let VIEW=store('artium_co_view')==='eco'?'eco':'ret';
 let YT=store('artium_co_yt')==='fy'?'fy':'cy';
 const curStart=yt=>yt==='fy'?(TODAY.getMonth()>=3?TODAY.getFullYear():TODAY.getFullYear()-1):TODAY.getFullYear();
 let YEAR=(()=>{const v=+store('artium_co_year');return v>=2020&&v<=curStart(YT)?v:curStart(YT);})();
+let PICK=[],CMP=false,MENU=false,POP='',DRAW=null,DTAB='left',DGRP='all';
 const yLab=(y,yt)=>yt==='fy'?'F.Y. '+y+'–'+String(y+1).slice(2):'C.Y. '+y;
-const yLong=(y,yt)=>yt==='fy'?'F.Y. '+y+'–'+String(y+1).slice(2)+' (Apr '+y+' to Mar '+(y+1)+')':'Calendar year '+y+' (Jan to Dec)';
 
-/* ── Learners: every admission, renewal and package end, per learner ──
-   A learner is active in a month when (admissions + renewals) up to that month outnumber the packages that have ended by then,
-   the same counting as the Monthly Active Learners page, taken one learner at a time. */
-const keyOf=r=>String(r[3]||'').trim().toUpperCase()||('~'+String(r[4]||'').trim().toLowerCase()+'|'+String(r[7]||'').replace(/\D/g,'').slice(-10));
-function learners(){
-  const by=new Map(),get=k=>by.get(k)||by.set(k,{adm:[],ren:[],end:[],pay:[],first:null}).get(k);
-  const endOf=r=>{const t=valid(parseDate(r[23]));return t&&t<=TODAY?mi(t):null;};
-  (selCentre==='All'?CENTRES.map(c=>c.name):[selCentre]).forEach(n=>{const d=DATA[n];if(!d)return;
-    d.fs.forEach(r=>{const L=get(keyOf(r)),t=valid(parseDate(r[0])),e=endOf(r);if(e!=null)L.end.push(e);if(!t)return;L.adm.push(mi(t));L.pay.push([mi(t),amt(r[17])||amt(r[16])]);   // Fresh Sales: Total Receipts (registration fee included)
-      if(!L.first||t<L.first.t)L.first={t,r};});
-    d.rn.forEach(r=>{const L=get(keyOf(r)),t=valid(parseDate(r[0])),e=endOf(r);if(t){L.ren.push(mi(t));L.pay.push([mi(t),amt(r[16])||amt(r[17])]);}if(e!=null)L.end.push(e);});});   // Renewals: Net Coaching Fees
-  return by;
+/* ── Learners: one record per admission (Student ID; each course has its own) ── */
+const keyOf=r=>String(r[3]||'').trim().toUpperCase()||('~'+String(r[4]||'').trim().toLowerCase()+'|'+String(r[7]||'').replace(/\D/g,'').slice(-10)+'|'+String(r[8]||'').trim().toLowerCase());
+let LEARN=[],MEMO={};
+function build(){
+  const by=new Map(),get=(k,c)=>by.get(k)||by.set(k,{key:k,centre:c,adm:[],ren:[],end:[],pay:[],fsPay:[],first:null,last:null,endLast:null}).get(k);
+  (CEN==='All'?CENTRES.map(c=>c.name):[CEN]).forEach(n=>{const d=DATA[n];if(!d)return;
+    const take=(r,tab)=>{const L=get(keyOf(r),n),t=valid(parseDate(r[0])),e=valid(parseDate(r[23]));
+      if(e&&e<=TODAY)L.end.push(mi(e));if(e&&(!L.endLast||e>L.endLast))L.endLast=e;if(!t)return;
+      const a=tab==='fs'?(amt(r[17])||amt(r[16])):(amt(r[16])||amt(r[17]));
+      if(tab==='fs'){L.adm.push(mi(t));L.fsPay.push([mi(t),a]);if(!L.first||t<L.first.t)L.first={t,r};}else L.ren.push(mi(t));
+      L.pay.push([mi(t),a]);if(!L.last||t>=L.last.t)L.last={t,r};};
+    d.fs.forEach(r=>take(r,'fs'));d.rn.forEach(r=>take(r,'rn'));});
+  LEARN=[...by.values()].filter(L=>L.first).map(L=>{const f=L.first.r,l=L.last.r;
+    const st=String(l[25]||'').trim(),rs=String(l[28]||'').trim(),txt=st+' '+rs;
+    return Object.assign(L,{c:mi(L.first.t),name:String(f[4]||'').trim()||'Unnamed',id:String(f[3]||'').trim(),course:String(f[8]||'').trim(),level:String(f[9]||'').trim(),
+      age:String(f[6]||'').trim(),pkg:amt(f[12]),teacher:String(l[29]||f[29]||'').trim(),status:st,reason:rs,
+      grp:/will not renew|won'?t renew|discontinu|refund/i.test(txt)?'w':/pause|resume|extend|break|later|hold/i.test(txt)?'p':'n'});});
+  MEMO={};
 }
-const active=(L,k)=>{let n=0;L.adm.forEach(x=>{if(x<=k)n++;});L.ren.forEach(x=>{if(x<=k)n++;});L.end.forEach(x=>{if(x<=k)n--;});return n>0;};
-// Cohort month of a learner: their first Fresh Sales entry. A first entry that is a Cross-Sale (an extra course for an existing learner) is left out.
-const cohortOf=L=>!L.first||/cross/i.test(String(L.first.r[10]||''))?null:mi(L.first.t);
+const active=(L,k)=>{const key=k;let v=(L._a||(L._a={}))[key];if(v!==undefined)return v;let n=0;L.adm.forEach(x=>{if(x<=k)n++;});L.ren.forEach(x=>{if(x<=k)n++;});L.end.forEach(x=>{if(x<=k)n--;});return L._a[key]=n>0;};
+const paidBy=(L,k)=>L.pay.reduce((s,p)=>s+(p[0]<=k?p[1]:0),0);
 
-/* ── The grid for the chosen period ── */
-function compute(){
-  const by=learners(),start=YEAR*12+(YT==='fy'?3:0),Q=MODE==='q',span=Q?3:1;
-  const groups=[];
-  for(let g=0;g<(Q?4:12);g++){const a=start+g*span;if(a>LAST)break;groups.push({g,a,b:a+span-1,ls:[]});}
-  by.forEach(L=>{const c=cohortOf(L);if(c==null||c<start||c>start+11)return;const G=groups.find(x=>c>=x.a&&c<=x.b);if(G)G.ls.push(L);});
-  const rows=groups.filter(G=>G.ls.length).map(G=>{
-    const cells=[];
-    for(let m=0;;m++){const a=G.a+m*span;if(a>LAST)break;const k=Math.min(a+span-1,LAST);
-      cells.push({n:VIEW==='col'?G.ls.reduce((t,L)=>t+L.pay.reduce((u,x)=>u+(x[0]>=a&&x[0]<=k?x[1]:0),0),0):G.ls.reduce((t,L)=>t+(active(L,k)?1:0),0),now:LAST>=a&&LAST<=a+span-1});}
-    const lab=Q?MON[G.a%12]+' – '+MON[G.b%12]+' '+yy(G.b):mLab(G.a);
-    return{lab,a:G.ls.length,cells,tot:cells.reduce((t,c)=>t+c.n,0)};});
-  const N=Math.max(0,...rows.map(r=>r.cells.length));
-  // Best and the All cohorts row: finished months only (the current month is still moving)
-  const best=[],pool=[];
-  for(let m=0;m<N;m++){const S=rows.filter(r=>r.cells[m]&&!r.cells[m].now);
-    if(!S.length){best.push(null);pool.push(null);continue;}
-    const top=Math.max(...S.map(r=>r.cells[m].n/r.a)),w=S.filter(r=>Math.abs(r.cells[m].n/r.a-top)<1e-9);
-    best.push({p:top,row:w.length===1?w[0]:null});
-    const num=S.reduce((t,r)=>t+r.cells[m].n,0),den=S.reduce((t,r)=>t+r.a,0);pool.push({num,den,p:num/den,from:S[0].lab,to:S[S.length-1].lab,k:S.length});}
-  rows.forEach(r=>{r.watch=null;if(VIEW==='col')return;r.cells.forEach((c,m)=>{if(c.now&&pool[m]){const gap=(c.n/r.a-pool[m].p)*100;if(gap<=-WATCH)r.watch=gap;}});});
-  return{rows,N,best,pool,Q,unit:Q?'Q':'M',col:VIEW==='col'};
+/* ── Periods: months, or quarters aligned to the year type ── */
+const SPAN=()=>MODE==='q'?3:1,ORIGIN=()=>YT==='fy'?3:0;
+const gStart=c=>{const s=SPAN();return c-((((c-ORIGIN())%s)+s)%s);};
+const unit=()=>MODE==='q'?'Q':'M';
+const pLab=(a)=>MODE==='q'?MON[a%12]+' to '+MON[(a+2)%12]+' '+Math.floor((a+2)/12):mName(a);
+const pShort=(a)=>MODE==='q'?MON[a%12]+'–'+MON[(a+2)%12]+' '+String(Math.floor((a+2)/12)).slice(2):mShort(a);
+const calLab=(m)=>MODE==='q'?MON[m%12]+' to '+MON[(m+2)%12]+' '+Math.floor((m+2)/12):mName(m);
+/* Groups (cohorts) with their cells; everything else is worked out from these */
+function model(){
+  const key=CEN+MODE+YT;if(MEMO[key])return MEMO[key];
+  const s=SPAN(),G=new Map();
+  LEARN.forEach(L=>{const a=gStart(L.c);(G.get(a)||G.set(a,{a,b:a+s-1,ls:[]}).get(a)).ls.push(L);});
+  const groups=[...G.values()].sort((x,y)=>x.a-y.a);
+  groups.forEach(g=>{g.n=g.ls.length;g.cells=[];
+    for(let k=0;;k++){const p0=g.a+k*s;if(p0>LAST)break;const p1=p0+s-1,e=Math.min(p1,LAST);
+      const act=g.ls.filter(L=>active(L,e)).length,paid=g.ls.reduce((t,L)=>t+paidBy(L,e),0);
+      g.cells.push({k,p0,p1,e,now:LAST>=p0&&LAST<=p1,act,p:act/g.n*100,ltv:paid/g.n});}
+    g.fs=g.ls.reduce((t,L)=>t+L.fsPay.filter(x=>x[0]>=g.a&&x[0]<=g.b).reduce((u,x)=>u+x[1],0),0);g.atv=g.fs/g.n;
+    g.spend=spendIn(g.a,g.b);g.cac=g.spend!=null?g.spend/g.n:null;
+    const lc=g.cells[g.cells.length-1];g.ltvNow=lc?lc.ltv:0;g.ratio=g.cac?g.ltvNow/g.cac:null;
+    g.took3=g.ls.filter(L=>L.pkg>=3).length/g.n;g.age612=g.ls.filter(L=>/6\s*(-|to|–)\s*12/i.test(L.age)).length/g.n;
+    const cc={};g.ls.forEach(L=>{const c=L.course||'Not recorded';cc[c]=(cc[c]||0)+1;});const top=Object.entries(cc).sort((x,y)=>y[1]-x[1])[0];g.topCourse=top?[top[0],top[1]/g.n]:null;});
+  // benchmark: finished cells only, all years pooled
+  const N=Math.max(0,...groups.map(g=>g.cells.length)),bm=[];
+  for(let k=0;k<N;k++){const S=groups.filter(g=>g.cells[k]&&!g.cells[k].now);
+    if(!S.length){bm.push(null);continue;}
+    const n=S.reduce((t,g)=>t+g.n,0);bm.push({p:S.reduce((t,g)=>t+g.cells[k].act,0)/n*100,ltv:S.reduce((t,g)=>t+g.cells[k].ltv*g.n,0)/n,k:S.length});}
+  groups.forEach(g=>g.cells.forEach(c=>{const B=bm[c.k];c.gap=B?c.p-B.p:null;c.lgap=B?c.ltv-B.ltv:null;}));
+  // churn speeds up: the biggest one-step drop in the benchmark (resting on 3 cohorts or more)
+  let drop=null;for(let k=1;k<bm.length;k++){if(!bm[k]||!bm[k-1]||bm[k].k<Math.max(3,Math.ceil(groups.length/2)))continue;/* only months enough cohorts have reached */const d=bm[k-1].p-bm[k].p;if(!drop||d>drop.d)drop={k,d};}
+  const ys=YEAR*12+ORIGIN(),shown=groups.filter(g=>g.a>=ys&&g.a<=ys+11);
+  const M={groups,shown,bm,N,drop};MEMO[key]=M;return M;
+}
+function spendIn(a,b){
+  if(!FUN)return null;let s=0,has=false;const ks=(CEN==='All'?CENTRES.map(c=>c.name):[CEN]);
+  ks.forEach(n=>{const F=FUN[n];if(!F||!F.mkt)return;F.mkt.forEach(r=>{const k=ymdK(r[0]);if(k>=a&&k<=b&&k<=LAST){has=true;s+=(r[1]||0)+(r[3]||0)+(r[5]||0);}});});
+  return has?s:null;
 }
 
-/* ── Icons ── */
-const I={grid:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>',
-  cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
-  chv:'<svg class="chv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
-  ret:'<svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M7 9l4 3 3-2 5 4"/></svg>',
-  coin:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 9h6M9 12h6M11 9c2.5 0 2.5 6 0 6l3 3"/></svg>',
-  age:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.3"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M14.5 19c.3-2 1.3-3.4 2.5-3.4s2.6 1.2 3 3.4"/></svg>',
-  course:'<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>'};
-const CROWN=c=>`<svg viewBox="0 0 24 24" width="13" height="13"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5L3 8z" fill="${c}"/></svg>`;
-const VIEWS=[['ret','Retention','Share of each cohort still active',I.ret,true],['col','Collections','Money collected from each cohort',I.coin,true],
-  ['age','Age groups','Cohorts split by age group',I.age,false],['crs','Courses','Cohorts split by course',I.course,false]];
+/* ── Calendar: events per calendar month ── */
+let EVM=null;
+function events(){
+  if(EVM)return EVM;EVM={};if(!CAL)return EVM;
+  const cens=CEN==='All'?CENTRES:CENTRES.filter(c=>c.name===CEN),cities=[...new Set(cens.map(c=>c.city))];
+  const add=(from,to,e)=>{for(let m=mi(from);m<=mi(to);m++)(EVM[m]=EVM[m]||[]).push(e);};
+  const kd=n=>new Date(Math.floor(n/10000),Math.floor(n/100)%100-1,n%100);
+  const lw=d=>[1,5].includes(d.getDay())?'Long weekend':[2,4].includes(d.getDay())?'Long weekend, with a bridge day':'';
+  const seen=new Set();
+  const ph=(n,name,city)=>{const d=kd(+n);if(isNaN(d))return;const id=name+'|'+n;if(seen.has(id))return;seen.add(id);
+    add(d,d,{name,type:'Public holiday',when:d.getDate()+' '+MON[d.getMonth()]+', '+WD[d.getDay()],lw:lw(d),city});};
+  (CAL.events||[]).forEach(e=>{if(e.type==='Public holiday')ph(e.date,e.name);});
+  (CAL.state||[]).forEach(h=>{if(cities.includes(h.city))ph(h.date,h.name,h.city);});
+  (CAL.entries||[]).forEach(o=>{if(o.centre&&o.centre!=='All centres'&&!cens.some(c=>c.name===o.centre))return;
+    const f=kd(+o.from),t=kd(+(o.to||o.from));if(isNaN(f))return;
+    const when=f.getDate()+' '+MON[f.getMonth()]+(+o.to&&+o.to!==+o.from?' to '+t.getDate()+' '+MON[t.getMonth()]:'');
+    add(f,isNaN(t)?f:t,{name:o.title,type:o.type||'Event',when,desc:o.notes||'',centre:o.centre&&o.centre!=='All centres'?o.centre:''});});
+  return EVM;
+}
+const evIn=(p0,p1)=>{const E=events(),out=[],seen=new Set();for(let m=p0;m<=p1;m++)(E[m]||[]).forEach(e=>{const id=e.name+e.when;if(!seen.has(id)){seen.add(id);out.push(e);}});return out;};
 
-/* ── Render ── */
-function years(){
-  let lo=curStart(YT);
-  CENTRES.forEach(c=>{const d=DATA[c.name];if(!d)return;d.fs.forEach(r=>{const t=valid(parseDate(r[0]));if(!t)return;const y=YT==='fy'?(t.getMonth()>=3?t.getFullYear():t.getFullYear()-1):t.getFullYear();if(y<lo)lo=y;});});
-  const out=[];for(let y=lo;y<=curStart(YT);y++)out.push(y);return out;
+/* ── Shared pieces ── */
+const CR=(w=12)=>`<svg class="cr" width="${w}" height="${w}" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5L3 8z" fill="#B45309"/></svg>`;
+const tint=g=>g==null?'#ECE7F8':g>0?`rgba(65,1,247,${Math.min(.42,.05+g/15*.37).toFixed(3)})`:g<0?`rgba(245,144,111,${Math.min(.85,.08+(-g)/15*.77).toFixed(3)})`:'#ECE7F8';
+const pts=g=>{const r=Math.round(g);return(r>0?'+':r<0?'−':'±')+Math.abs(r)+(Math.abs(r)===1?' pt':' pts');};
+const ptw=n=>{n=Math.abs(Math.round(n));return n+(n===1?' point':' points');};
+const rs=g=>{const r=Math.round(g);return(r>0?'+':r<0?'−':'±')+'₹'+Math.abs(r).toLocaleString('en-IN');};
+const pct=p=>Math.round(p)+'%';
+const POPS={
+  att:['Needs attention today','<p>Worked out by the page against the benchmark for the same month since joining.</p><p><b>Below benchmark now:</b> the current month is 10 points or more below. <b>Danger zone ahead:</b> next month is the month where churn usually speeds up. <b>Outperforming:</b> 10 points or more above.</p><p>Cohorts under 10 learners are not flagged.</p>'],
+  grid:['Reading the grid','<p>Each box is the share of the cohort still active at that month since joining, with its gap to the benchmark. The shading follows the gap: blue above, ember below.</p><p><b>Benchmark:</b> pooled over every cohort, all years, that has finished that month. <b>Crown:</b> the best cohort at that month. <b>Pink dot:</b> the Calendar has events in that month. <b>Ember outline:</b> the current month, still moving.</p><p>Point at a box: its column is the same month since joining, and the pink diagonal is the same calendar month across cohorts.</p><p>Each course a learner buys is its own admission, so Cross-Sales count too.</p>'],
+  ltvgrid:['Reading the LTV grid','<p>Each box is everything the cohort has paid up to that month, admission and renewals, divided by its admissions.</p><p>The shading follows the gap to the benchmark LTV at the same month since joining, pooled over all years.</p>'],
+  eco:['What is each cohort worth?','<p><b>ATV:</b> admission payments ÷ admissions. <b>CAC:</b> marketing spend in the admission month ÷ admissions. <b>LTV to date:</b> everything paid so far ÷ admissions. <b>LTV ÷ CAC:</b> how many times the cohort has paid back what it cost to acquire.</p><p>Spend comes from the marketing sheets, as on the Marketing page. NA means no spend is recorded for that month.</p>'],
+  drawer:['Learners in this box','<p><b>Left this month:</b> active at the end of the month before, not active at the end of this one.</p><p>The group comes from the latest Renewal Status and reason in the sheet. <b>Will not renew:</b> said they will not renew, discontinued or refunded. <b>Paused or plans to resume:</b> paused, extended or resuming. <b>No confirmed reason:</b> everyone else, and the follow-up list.</p>'],
+  curves:['Retention curves','<p>Share still active at each month since joining. The dashed line is the benchmark, and the shaded band is the month where churn usually speeds up.</p>'],
+  diverge:['Where they diverge','<p>Worked out from the curves, the churn groups, the admissions and the Calendar.</p>'],
+  side:['Side by side','<p>Every figure is taken at the same month since joining: the latest month all the cohorts have finished. The leader on each line is marked.</p>']};
+const ib=k=>`<button type="button" class="ib" data-pop="${k}" aria-label="What this shows" aria-expanded="${POP===k}">i</button>${POP===k?`<div class="pop" role="dialog"><h4>${POPS[k][0]}</h4>${POPS[k][1]}</div>`:''}`;
+
+/* ── Top: header band, key numbers, toolbar ── */
+function head(sub,kp){
+  return`<div class="stage"><div class="clouds"><i class="k1"></i><i class="k2"></i><i class="k3"></i></div><div class="wrap"><div class="top"><div><div class="eb">Analysis</div><h1>Cohort Analysis</h1><p>${sub}</p></div>
+   <div class="upd"><i id="dot"></i><span id="updated">${loaded?'Updated just now.':'Loading.'}</span><button type="button" id="refresh">Refresh</button></div></div>${kp||''}</div></div>`;
 }
 function toolbar(){
-  const view=`<div class="mn" style="width:310px"><div class="mh">Show</div><div class="mb" style="gap:4px;padding:10px">${VIEWS.map(v=>
-    `<button type="button" class="opt" data-view="${v[0]}" aria-pressed="${v[0]===VIEW}"${v[4]?'':' disabled'}><span class="ic">${v[3]}</span><span>${v[1]}<small>${v[2]}</small></span>${v[4]?'':'<span class="sn">Soon</span>'}</button>`).join('')}</div></div>`;
-  const per=`<div class="mn" style="width:340px"><div class="mh">Period</div><div class="mb">
-    <div><div class="lb">View</div><div class="sg2"><button type="button" data-mode="m" aria-pressed="${MODE==='m'}">Monthly</button><button type="button" data-mode="q" aria-pressed="${MODE==='q'}">Quarterly</button></div></div>
-    <div><div class="lb">Year</div><div class="sg2">${years().map(y=>`<button type="button" data-year="${y}" aria-pressed="${y===YEAR}">${YT==='fy'?y+'–'+String(y+1).slice(2):y}</button>`).join('')}</div></div>
-    <div><div class="lb">Year type</div><div class="sg2"><button type="button" data-yt="cy" aria-pressed="${YT==='cy'}">C.Y.</button><button type="button" data-yt="fy" aria-pressed="${YT==='fy'}">F.Y.</button></div></div>
-    <div class="ft">C.Y. is the calendar year, Jan to Dec. F.Y. is the financial year, Apr to Mar, so F.Y. ${YEAR}–${String(YEAR+1).slice(2)} runs Apr ${YEAR} to Mar ${YEAR+1}.</div></div></div>`;
-  const leg=`<div class="mn" style="width:430px"><div class="mh">How to read the boxes</div><div class="mb" style="gap:13px">
-    <div class="lr"><span class="sw"><u></u></span><span><b>Current ${MODE==='q'?'quarter':'month'}.</b> Orange outline. It is still moving, so ${VIEW==='col'?'it is not compared with other cohorts':'a note below it shows how far it is from the best cohort'}.</span></div>
-    <div class="lr"><span class="sw"><i class="cb">${CROWN('#C9961A')}</i></span><span><b>Best at that age.</b> ${VIEW==='col'?'The cohort that collected the most per learner admitted':'The cohort that kept the highest share'} at that ${MODE==='q'?'quarter':'month'} since joining.</span></div>
-    ${VIEW==='col'?'':`<div class="lr"><span class="sw"><b class="wb">Watch</b></span><span><b>Needs attention.</b> The current ${MODE==='q'?'quarter':'month'} is ${WATCH} or more points below the All cohorts row.</span></div>`}
-    <div class="lr"><span class="sw"><i class="a1"></i></span><span><b>Pale outline.</b> ${VIEW==='col'?'Little collected per learner, compared with the best cohort at that age.':'A low share of the cohort is still active.'}</span></div>
-    <div class="lr"><span class="sw"><i class="a2"></i></span><span><b>Dark outline.</b> ${VIEW==='col'?'Close to the best cohort at that age.':'A high share of the cohort is still active.'}</span></div></div></div>`;
-  const pill=(k,inner,menu)=>`<div class="pw"><button type="button" class="pill" data-open="${k}" aria-expanded="${OPEN===k}">${inner}</button>${OPEN===k?menu:''}</div>`;
-  return`<div class="tb"><div class="pills">${pill('view',(VIEW==='col'?I.coin:I.grid)+`<span>${VIEW==='col'?'Collections':'Retention'}</span>`+I.chv,view)}${pill('per',I.cal+`<span>${MODE==='q'?'Quarterly':'Monthly'} · ${yLab(YEAR,YT)}</span>`+I.chv,per)}${pill('leg','<i class="ii">i</i><span>Legend</span>',leg)}</div></div>`;
+  const cen=[['All','All centres']].concat(CENTRES.map(c=>[c.name,c.name]));
+  const lo=LEARN.length?Math.min(...LEARN.map(L=>Math.floor((L.c-ORIGIN())/12))):curStart(YT),yrs=[];for(let y=Math.max(2020,Math.min(lo,curStart(YT)));y<=curStart(YT);y++)yrs.push(y);
+  const menu=MENU?`<div class="menu" role="dialog"><div class="ml">View</div><div class="opts"><button type="button" data-mode="m" class="${MODE==='m'?'on':''}">Monthly</button><button type="button" data-mode="q" class="${MODE==='q'?'on':''}">Quarterly</button></div>
+    <div class="ml">Year type</div><div class="opts"><button type="button" data-yt="cy" class="${YT==='cy'?'on':''}">C.Y.</button><button type="button" data-yt="fy" class="${YT==='fy'?'on':''}">F.Y.</button></div>
+    <div class="ml">Year</div><div class="opts">${yrs.map(y=>`<button type="button" data-year="${y}" class="${y===YEAR?'on':''}">${YT==='fy'?y+'–'+String(y+1).slice(2):y}</button>`).join('')}</div>
+    <div class="ft">C.Y. is January to December. F.Y. is April to March.</div></div>`:'';
+  return`<div class="bar"><div class="sg mode"><button type="button" data-view="ret" class="${VIEW==='ret'&&!CMP?'on':''}">Retention</button><button type="button" data-view="eco" class="${VIEW==='eco'&&!CMP?'on':''}">Economics</button></div>
+   <div class="sg">${cen.map(c=>`<button type="button" data-cen="${esc(c[0])}" class="${c[0]===CEN?'on':''}">${esc(c[1])}</button>`).join('')}</div>
+   <div style="position:relative"><button type="button" class="pp" data-menu="1" aria-expanded="${MENU}"><span>${MODE==='q'?'Quarterly':'Monthly'}</span><i></i><span>${yLab(YEAR,YT)}</span><svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>${menu}</div>
+   <span class="sp"></span><button type="button" class="cmpb" data-compare="1" ${PICK.length<2?'disabled':''}><span class="dots">${PICK.map((a,i)=>`<i style="background:${PCOL[i]}"></i>`).join('')}</span>Compare<em>${PICK.length}</em></button></div>`;
 }
-function defsCol(V){
-  const u=V.Q?'quarter':'month',U=V.unit,f=V.rows[0];
-  const eg=f?`The ${esc(f.lab)} cohort is the ${f.a} learners whose first admission was in ${V.Q?'that quarter':f.lab.replace(/ (\d\d)$/,' 20$1')}. Everything those learners pay, in any later ${u}, is counted under this cohort.`:'';
-  return`<div class="dg">
-  <div class="dc"><div class="dh"><div class="dn">Cohort</div><div class="dm">Everyone who took their first admission in the same ${u}.</div></div><div class="db"><span>${eg}</span><span>A Cross-Sale, an extra course for an existing learner, does not start a new cohort, but what the learner pays for it is counted in their own cohort.</span></div></div>
-  <div class="dc"><div class="dh"><div class="dn">${U}1, ${U}2, ${U}3</div><div class="dm">${V.Q?'Quarters':'Months'} since joining.</div></div><div class="db"><span><b>${U}1</b> is the ${u} the learner was admitted, <b>${U}2</b> is the next ${u}, and so on. Reading down a column compares cohorts at the same age.</span></div></div>
-  <div class="dc"><div class="dh"><div class="dn">Collections</div><div class="dm">Money received in that ${u}.</div></div><div class="db"><span>Each payment is counted in the ${u} of its date: the admission payment in ${U}1, and each renewal in the ${u} the learner renewed.</span><span>Admissions count the Total Receipts of the Fresh Sales entry, registration fee included. Renewals count the Net Coaching Fees. Refunds are not deducted.</span></div></div>
-  <div class="dc"><div class="dh"><div class="dn">Total collections and LTV</div><div class="dm">Everything the cohort has paid so far.</div></div><div class="db"><span><b>Total collections</b> is every payment from the cohort, from admission to today.</span><div class="dfm">LTV per learner = Total collections ÷ Admissions</div></div></div>
-  <div class="dc"><div class="dh"><div class="dn">Per learner, crown and outline</div><div class="dm">Comparing cohorts of different sizes.</div></div><div class="db"><span>The small figure in each box is the money per learner admitted. Cohorts are compared on this figure, so a bigger cohort does not win just by being bigger.</span><span>The crown marks the cohort that collected the most per learner at that ${u}, among finished ${u}s. A darker outline is closer to that best.</span></div></div>
-  <div class="dc"><div class="dh"><div class="dn">Current ${u}</div><div class="dm">Still being collected.</div></div><div class="db"><span>The orange box shows what has come in till date. It is not compared with finished ${u}s, because the ${u} is not over.</span></div></div></div>`;
+function kpis(M){
+  const u=unit();
+  if(VIEW==='eco'){
+    const S=M.shown,n=S.reduce((t,g)=>t+g.n,0),fs=S.reduce((t,g)=>t+g.fs,0),sp=S.filter(g=>g.spend!=null),spN=sp.reduce((t,g)=>t+g.n,0),spS=sp.reduce((t,g)=>t+g.spend,0);
+    const avgCac=spN?spS/spN:null,k6=Math.min(MODE==='q'?1:5,M.bm.length-1),B6=M.bm[k6];
+    const best=S.filter(g=>g.ratio!=null&&g.n>=MINN).sort((x,y)=>y.ratio-x.ratio)[0];
+    let pay=null;if(avgCac!=null)pay=M.bm.findIndex(b=>b&&b.ltv>=avgCac);
+    return kpiHtml([[`Benchmark LTV at ${u}${k6+1}`,B6?inr(B6.ltv):'NA','Per admission, all years.'],['Best LTV ÷ CAC',best?best.ratio.toFixed(1)+'x':'NA',best?pLab(best.a)+' cohort.':'Needs marketing spend.'],
+      ['Average ATV',n?inr(fs/n):'NA','At admission.'],['Average CAC',avgCac!=null?inr(avgCac):'NA','Spend ÷ admissions.'],['Payback',pay!=null&&pay>=0?u+(pay+1):'NA',pay!=null&&pay>=0?'When benchmark LTV passes the average CAC.':'Needs marketing spend.']]);
+  }
+  const b3=M.bm[Math.min(MODE==='q'?0:2,M.bm.length-1)];
+  const life=lifetime(),att=attention(M),fu=followUps();
+  return kpiHtml([[`Benchmark at ${u}${MODE==='q'?1:3}`,b3?pct(b3.p):'NA','Active, all years pooled.'],['Average lifetime',life?life.avg.toFixed(1)+'<small>months</small>':'NA',life?'Median '+life.med+' months.':''],
+    ['Churn speeds up',M.drop?`${u}${M.drop.k} → ${u}${M.drop.k+1}`:'NA',M.drop?Math.round(M.drop.d)+'-point drop in the benchmark.':'Needs more cohorts.'],
+    ['Below benchmark now',`${att.below.length}<small>of ${M.shown.length} cohorts</small>`,att.below.length?att.below.slice(0,2).map(x=>pShort(x.g.a)).join(' and ')+'.':'None right now.',att.below.length>0],
+    ['Follow-ups needed',`${fu.length}<small>learners</small>`,`Left in ${FULL[(LAST-1)%12]}, no confirmed reason.`]]);
 }
-function defs(V){
-  if(V.col)return defsCol(V);
-  const u=V.Q?'quarter':'month',U=V.unit,f=V.rows[0];
-  const eg=f?`The ${esc(f.lab)} cohort is the ${f.a} learners whose first admission was in ${V.Q?'that quarter':f.lab.replace(/ (\d\d)$/,' 20$1')}. It stays those same ${f.a} learners in every later ${u}, and no one is added.`:'';
-  return`<div class="dg">
-  <div class="dc"><div class="dh"><div class="dn">Cohort</div><div class="dm">Everyone who took their first admission in the same ${u}.</div></div><div class="db"><span>${eg}</span><span>The first admission is the learner's first Fresh Sales entry. Pre-launch admissions are included. A Cross-Sale, an extra course for an existing learner, does not start a new cohort.</span></div></div>
-  <div class="dc"><div class="dh"><div class="dn">${U}1, ${U}2, ${U}3</div><div class="dm">${V.Q?'Quarters':'Months'} since joining.</div></div><div class="db"><span><b>${U}1</b> is the ${u} the learner was admitted, <b>${U}2</b> is the next ${u}, and so on. Reading down a column compares cohorts at the same age.</span></div></div>
-  <div class="dc"><div class="dh"><div class="dn">Active learner</div><div class="dm">Counted the same way as Monthly Active Learners.</div></div><div class="db"><div class="dfm">Package remains unexpired at ${u} end, or renewed in the ${u}</div><span>A learner whose package expired and who did not renew is not active. If they return later, they count as active again.</span></div></div>
-  <div class="dc"><div class="dh"><div class="dn">Percent and number</div><div class="dm">What each box shows.</div></div><div class="db"><span>The big figure is the share of the cohort still active. The small one is how many learners that is.</span><span>A darker violet outline means higher retention. An orange outline is the current ${u}, so it is still moving.</span></div></div>
-  <div class="dc"><div class="dh"><div class="dn">Crown and best so far</div><div class="dm">Comparing cohorts at the same age.</div></div><div class="db"><span>The crown marks the cohort that kept the highest share at that ${u} since joining, among finished ${u}s. When two cohorts tie, neither gets the crown.</span><span>Below a current-${u} box, a note shows how far it is from that best, or that it is the best so far.</span></div></div>
-  <div class="dc"><div class="dh"><div class="dn">Watch</div><div class="dm">A cohort that needs attention.</div></div><div class="db"><span>A cohort is marked Watch when its current ${u} is ${WATCH} or more points below the All cohorts row at the same age.</span></div></div></div>`;
+const kpiHtml=K=>`<div class="kpi">${K.map(k=>`<div><div class="l">${k[0]}</div><div class="v${k[3]?' bad':''}">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('')}</div>`;
+function lifetime(){
+  if(MEMO.life!==undefined)return MEMO.life;const xs=[];
+  LEARN.forEach(L=>{let last=null;for(let m=L.c;m<=LAST;m++)if(active(L,m))last=m;if(last!=null)xs.push(last-L.c+1);});
+  if(!xs.length)return MEMO.life=null;xs.sort((a,b)=>a-b);return MEMO.life={avg:xs.reduce((a,b)=>a+b,0)/xs.length,med:xs[Math.floor(xs.length/2)]};
 }
-function allPop(V){
-  const u=V.Q?'quarter':'month',U=V.unit;
-  if(V.col)return`<div class="mn"><div class="mh">How to read All cohorts</div><div class="mb"><span>This row pools every cohort above. For each ${u} since joining, it adds up what the cohorts collected and divides it by the learners they admitted, across all cohorts that have completed that ${u}.</span>
-    <span><b>Use it as a yardstick.</b> The big figure is the total collected, and the small one is the money per learner admitted.</span>
-    <span>The first two columns are the total across all cohorts: the collections so far, and the LTV per learner.</span>
-    <span>The orange current-${u} boxes are left out, because they are still being collected. That is why the last columns rest on fewer cohorts.</span></div></div>`;
-  let m=-1;for(let i=V.N-1;i>=0;i--){if(V.pool[i]&&V.pool[i].k>=2&&i<=3){m=i;break;}}
-  if(m<0)m=V.pool.findIndex(p=>p);
-  const p=m>=0?V.pool[m]:null;
-  const eg=p?`<div class="eg">Example, ${U}${m+1}: <b>${p.num} of ${p.den} = ${Math.round(p.p*100)}%</b>. ${p.k===1?'One cohort ('+esc(p.from)+') has':p.k+' cohorts ('+esc(p.from)+' to '+esc(p.to)+') have'} completed their ${U}${m+1}, together admitting ${p.den} learners, and ${p.num} of them were active in their ${U}${m+1}.</div>`:'';
-  return`<div class="mn"><div class="mh">How to read All cohorts</div><div class="mb"><span>This row pools every cohort above into one benchmark. For each ${u} since joining, it divides the learners still active by the learners admitted, across all cohorts that have completed that ${u}.</span>
-    ${eg}<span><b>Use it as a yardstick.</b> If a cohort is above this figure in a column, it kept more of its learners than a typical cohort did at that age. If it is below, it kept fewer.</span>
-    <span>The orange current-${u} boxes are left out of the pool, because they are still moving. That is why the last columns rest on fewer cohorts.</span></div></div>`;
+function followUps(){const m=LAST-1;return LEARN.filter(L=>L.c<m&&active(L,m-1)&&!active(L,m)&&L.grp==='n');}
+function attention(M){
+  const below=[],ahead=[],out=[];
+  M.shown.forEach(g=>{if(g.n<MINN)return;const c=g.cells[g.cells.length-1];if(!c||c.gap==null||c.k===0)return;
+    if(c.gap<=-SIG)below.push({g,c});if(c.gap>=SIG)out.push({g,c});
+    if(M.drop&&c.k+1===M.drop.k)ahead.push({g,c});
+    const fin=g.cells.filter(x=>!x.now&&x.k>=1&&x.gap!=null);if(fin.length>=3&&fin.every(x=>x.gap>0)&&!(c.gap>=SIG))out.push({g,c,steady:fin.length});});
+  below.sort((x,y)=>x.c.gap-y.c.gap);out.sort((x,y)=>(y.steady?0:y.c.gap)-(x.steady?0:x.c.gap));
+  return{below,ahead,out};
 }
-function question(){
-  const qt=VIEW==='col'?`How much have we collected from each ${MODE==='q'?"quarter's":"month's"} cohort?`:`How many learners from each ${MODE==='q'?"quarter's":"month's"} cohort are still with us?`;
-  const head=`<div class="qh"><h2>${qt}</h2><button type="button" class="ib" id="ib" aria-expanded="${INFO}" aria-label="How this is worked out">i</button></div>`;
-  if(!loaded)return`<div class="sec">${head}<div class="empty">Loading…</div></div>`;
-  const V=compute();
-  if(!V.rows.length)return`<div class="sec">${head}${INFO?defs(V):''}${toolbar()}<div class="empty">No admissions in ${esc(yLong(YEAR,YT))} for this centre.</div></div>`;
-  const pct=(n,a)=>Math.round(n/a*100);
-  const COL=V.col,fm=n=>COL?money(n):Math.round(n*100)+'%';
-  const body=V.rows.map(r=>{
-    const tds=[];for(let m=0;m<V.N;m++){const c=r.cells[m];if(!c){tds.push('<td class="na"></td>');continue;}
-      const p=c.n/r.a,P=Math.round(p*100),B=V.best[m],tip=COL?`${r.lab} cohort, ${V.unit}${m+1}: ${inr(c.n)} collected from ${r.a} learners.`:`${r.lab} cohort, ${V.unit}${m+1}: ${c.n} of ${r.a} learners active.`;
-      const rel=COL&&B&&B.p>0?Math.max(0,Math.min(1,p/B.p)):p;
-      if(!c.now){const cr=B&&B.row===r?`<em class="cr">${CROWN('#C9961A')}</em>`:'';
-        tds.push(`<td class="c" title="${esc(tip)}" style="box-shadow:0 0 0 2.5px rgba(65,1,247,${(0.12+0.88*rel).toFixed(2)}) inset">${cr}<b>${COL?money(c.n):P+'%'}</b><span>${COL?inr(p)+' / learner':c.n+' learners'}</span></td>`);}
-      else if(COL){tds.push(`<td class="c now" title="${esc(tip)} Till date."><i>till date</i><b>${money(c.n)}</b><span>${inr(p)} / learner</span></td>`);}
-      else{const ch=!B?'<u class="dl na">no best yet</u>':p>=B.p-1e-9?`<u class="dl up">${CROWN('#B07A12')} best so far</u>`:`<u class="dl dn">&#9660; ${Math.round(B.p*100)-P} pts vs best</u>`;
-        tds.push(`<td class="c now" title="${esc(tip)} Till date."><i>till date</i><b>${P}%</b><span>${c.n} learners</span>${ch}</td>`);}}
-    const w=r.watch!=null?`<em class="wt">Watch · ${Math.round(-r.watch)} pts below yardstick</em>`:'';
-    return`<tr><th class="rl" scope="row"><b>${esc(r.lab)}</b>${w}</th><td class="ad">${r.a}</td>${COL?`<td class="ad tc"><b>${money(r.tot)}</b></td><td class="ad tc"><b>${inr(r.tot/r.a)}</b></td>`:''}${tds.join('')}</tr>`;}).join('');
-  const avg=V.pool.map(p=>p?(COL?`<td class="tt"><b>${money(p.num)}</b><span>${inr(p.p)} / learner</span></td>`:`<td class="tt"><b>${Math.round(p.p*100)}%</b><span>${p.num} of ${p.den}</span></td>`):'<td class="tt"><b>–</b><span>no finished cohort yet</span></td>').join('');
-  const allLab='All '+(YT==='fy'?yLab(YEAR,YT):YEAR)+' cohorts';
-  const hd=Array.from({length:V.N},(_,m)=>`<th class="ch" scope="col">${V.unit}${m+1}</th>`).join('');
-  return`<div class="sec">${head}${INFO?defs(V):''}${toolbar()}
-    <div class="tw"><table class="${COL?'col':''}"><thead><tr><th class="hd c1">${V.Q?'Quarter cohort':'Cohort'}</th><th class="hd c2" style="text-align:center">Admissions</th>${COL?'<th class="hd" style="text-align:center">Total collections</th><th class="hd" style="text-align:center">LTV per learner</th>':''}${hd}</tr></thead>
-    <tbody>${body}<tr class="al"><th class="tl" scope="row"><span class="big">${esc(allLab)}<button type="button" class="ib2" data-open="all" aria-expanded="${OPEN==='all'}" aria-label="How to read this row">i</button></span>${OPEN==='all'?allPop(V):''}</th><td class="c2"></td>${COL?(()=>{const T=V.rows.reduce((t,r)=>t+r.tot,0),A=V.rows.reduce((t,r)=>t+r.a,0);return`<td class="tt"><b>${money(T)}</b><span>${A} admissions</span></td><td class="tt"><b>${inr(T/A)}</b><span>per learner</span></td>`;})():''}${avg}</tr></tbody></table></div></div>`;
-}
-function render(){
-  document.querySelectorAll('.ct').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===selCentre)));
-  const w=document.querySelector('.tw'),x=w?w.scrollLeft:0;   // keep the sideways scroll when the page redraws
-  document.getElementById('out').innerHTML=question();
-  const w2=document.querySelector('.tw');if(w2&&x)w2.scrollLeft=x;
+function spark(g,col){const W=120,H=26,n=g.cells.length,x=i=>i*(W/Math.max(1,model().N-1)),y=v=>H-Math.max(0,v-20)/80*H,bm=model().bm;
+  const b=bm.slice(0,n).map((v,i)=>v?`${x(i)},${y(v.p)}`:'').filter(Boolean).join(' '),me=g.cells.map((c,i)=>`${x(i)},${y(c.p)}`).join(' ');
+  return`<svg class="spk" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polyline points="${b}" fill="none" stroke="#DCD5EE" stroke-width="1.5" stroke-dasharray="3 3"/><polyline points="${me}" fill="none" stroke="${col}" stroke-width="2"/></svg>`;}
+function rail(M){
+  const A=attention(M),u=unit();
+  const item=(x,cls,val,txt,sp)=>`<button type="button" class="it" data-cell="${x.g.a}:${x.c.k}"><b>${pLab(x.g.a)}, ${u}${x.c.k+1}</b><span class="n ${cls}">${val}</span><p>${txt}</p>${sp||''}</button>`;
+  const grp=(cls,t,list,f)=>`<div class="grp"><div class="gh"><span class="tg ${cls}">${t}</span><em>${list.length}</em></div>${list.length?list.slice(0,3).map(f).join(''):'<div class="none-msg">None right now.</div>'}</div>`;
+  const left=x=>{const p0=x.c.p0,ls=x.g.ls.filter(L=>active(L,p0-1)&&!active(L,x.c.e));const nn=ls.filter(L=>L.grp==='n').length;return ls.length?` ${ls.length} left this ${MODE==='q'?'quarter':'month'}${nn?`, ${nn} with no confirmed reason`:''}.`:'';};
+  return`<div class="card rail"><div class="ch"><div><h2>Needs attention today${ib('att')}</h2><p>Picked out by the page.</p></div></div><div class="grps">
+   ${grp('r','Below benchmark now',A.below,x=>item(x,'bad',pts(x.c.gap),`${pct(x.c.p)} active in ${calLab(x.c.p0)}.${left(x)}`,spark(x.g,'#C8245F')))}
+   ${grp('a','Danger zone ahead',A.ahead,x=>`<button type="button" class="it" data-cell="${x.g.a}:${x.c.k}"><b>${pLab(x.g.a)} → ${u}${x.c.k+2}</b><span class="n warn">Next</span><p>Enters the ${MODE==='q'?'quarter':'month'} where churn speeds up. ${x.c.gap!=null?(Math.round(x.c.gap)===0?'On the benchmark':ptw(x.c.gap)+(x.c.gap<0?' below':' above')+' the benchmark')+' at '+u+(x.c.k+1)+' so far.':''}</p></button>`)}
+   ${grp('g','Outperforming',A.out,x=>item(x,'good',x.steady?pts(x.c.gap):pts(x.c.gap),x.steady?`Above the benchmark every ${MODE==='q'?'quarter':'month'} since ${u}2.`:`${pct(x.c.p)} active.${M.groups.every(g=>!g.cells[x.c.k]||g.cells[x.c.k].p<=x.c.p+1e-9||g===x.g)?' The best '+u+(x.c.k+1)+' so far.':''}`,spark(x.g,'#4101F7')))}
+  </div></div>`;
 }
 
-/* ── Events ── */
-document.getElementById('centre').innerHTML=[{name:'All',label:'All centres',city:'All '+CENTRES.length+' centres'}].concat(CENTRES.map(c=>({name:c.name,label:c.name,city:c.city})))
-  .map(o=>`<button type="button" class="ct" data-c="${o.name}" aria-pressed="false"><small>${o.city}</small><span>${o.label}</span></button>`).join('');
+/* ── The grid (retention or LTV) ── */
+function grid(M,eco){
+  const u=unit(),S=M.shown,N=Math.max(0,...S.map(g=>g.cells.length));
+  if(!S.length)return`<div class="empty">No admissions in ${esc(yLab(YEAR,YT))} for this centre.</div>`;
+  const best={};for(let k=1;k<N;k++){const cand=S.filter(g=>g.cells[k]&&!g.cells[k].now&&g.n>=MINN);if(cand.length<2)continue;const f=c=>eco?c.ltv:c.p,top=Math.max(...cand.map(g=>f(g.cells[k])));const w=cand.filter(g=>Math.abs(f(g.cells[k])-top)<1e-9);if(w.length===1)best[k]=w[0].a;}
+  const E=events();
+  let h=`<table class="g" id="g"><thead><tr><th class="c0">${MODE==='q'?'Quarter cohort':'Cohort'}</th><th class="c1">Adm.</th>${Array.from({length:N},(_,k)=>`<th>${u}${k+1}</th>`).join('')}</tr></thead><tbody>`;
+  S.forEach(g=>{const pi=PICK.indexOf(g.a),pk=pi>=0;
+    h+=`<tr class="${pk?'pick':''}" style="--c:${pk?PCOL[pi]:'#4101F7'}"><th><div class="rl"><button type="button" class="ck${pk?' on':''}" data-pick="${g.a}" aria-label="Pick ${esc(pLab(g.a))} to compare" ${!pk&&PICK.length>=3?'disabled':''}>${pk?'✓':''}</button><span><b>${esc(pLab(g.a))}</b></span></div></th><td class="adm e">${g.n}</td>`;
+    for(let k=0;k<N;k++){const c=g.cells[k];if(!c){h+='<td class="e"></td>';continue;}
+      let inner,bg;
+      if(eco){bg=c.lgap==null?'#ECE7F8':tint(c.lgap/300);inner=`<b>${kfmt(c.ltv)}</b><span class="${c.lgap!=null&&c.lgap<=-2000?'bad':c.lgap!=null&&c.lgap>=2000?'good':''}">${c.lgap==null?'per learner':rs(c.lgap)}</span>`;}
+      else{bg=k&&c.gap!=null?tint(c.gap):'#ECE7F8';inner=`<b>${pct(c.p)}</b><span class="${c.gap!=null&&k&&c.gap<=-SIG?'bad':c.gap!=null&&k&&c.gap>=SIG?'good':''}">${k&&c.gap!=null?pts(c.gap):(k?c.act+' active':c.act===g.n?g.n+' joined':c.act+' of '+g.n+' active')}</span>`;}
+      let ev=false;if(!eco)for(let m=c.p0;m<=Math.min(c.p1,LAST);m++)if(E[m]&&E[m].length)ev=true;
+      h+=`<td data-g="${g.a}" data-k="${k}" class="${c.now?'now':''}" style="background-color:${bg}" tabindex="0">${best[k]===g.a?CR():''}${ev?'<i class="dt"></i>':''}${inner}</td>`;}
+    h+='</tr>';});
+  h+=`<tr class="bm"><th><div class="rl"><span class="ck" style="visibility:hidden"></span><span><b>Benchmark</b><br><small>All years pooled</small></span></div></th><td class="adm e"></td>${Array.from({length:N},(_,k)=>{const B=M.bm[k];return`<td data-k="${k}" class="e">${B?`<b>${eco?kfmt(B.ltv):pct(B.p)}</b><span>${B.k} cohort${B.k===1?'':'s'}</span>`:'<b>–</b><span>none finished</span>'}</td>`;}).join('')}</tr>`;
+  return h+'</tbody></table>';
+}
+function legend(eco){
+  return`<div class="lg"><span class="scale">${eco?'Below benchmark LTV':'Below benchmark'}<u></u>Above</span><span><i>${CR(12)}</i> Best at that ${MODE==='q'?'quarter':'month'} since joining</span>${eco?'':'<span><i style="width:6px;height:6px;border-radius:50%;background:#DD30B1"></i> Calendar events. Pink outline: the same calendar '+(MODE==='q'?'quarter':'month')+'</span>'}<span><i style="width:12px;height:12px;border-radius:4px;box-shadow:inset 0 0 0 2px #F5906F"></i> Current ${MODE==='q'?'quarter':'month'}, still moving</span></div>`;
+}
+function tray(){
+  if(!PICK.length)return'';
+  return`<div class="tray"><b>${PICK.length} selected</b>${PICK.map((a,i)=>`<span class="chip"><i style="background:${PCOL[i]}"></i>${esc(pLab(a))}<u data-unpick="${a}" role="button" tabindex="0" aria-label="Remove">×</u></span>`).join('')}${PICK.length<2?'<span style="font:400 13px/18px var(--f);color:var(--on-dark)">Pick one more cohort to compare.</span>':''}<button type="button" class="go" data-compare="1" ${PICK.length<2?'disabled':''}>Compare side by side ›</button></div>`;
+}
+function ctxText(a,k){
+  if(a==null)return`<span>Point at any box. Its column lights up the same ${MODE==='q'?'quarter':'month'} since joining, and the pink diagonal lights up the same calendar ${MODE==='q'?'quarter':'month'} across cohorts.</span>`;
+  const M=model(),s=SPAN(),p0=a+k*s,diag=[];M.shown.forEach(g=>{const kk=(p0-g.a)/s;if(Number.isInteger(kk)&&kk>=0&&g.cells[kk])diag.push(pShort(g.a).replace(/ \d{4}$/,'')+' '+unit()+(kk+1));});
+  const evs=evIn(p0,p0+s-1);
+  return`<b>${esc(calLab(p0))}</b><span>across cohorts: ${diag.join(', ')}.</span>${evs.slice(0,4).map(e=>`<span class="ev${e.lw?' lw':''}">${esc(e.name)}${e.lw?', '+e.lw.toLowerCase():''}</span>`).join('')}${evs.length>4?`<span class="ev">+${evs.length-4} more</span>`:''}`;
+}
+
+/* ── Views ── */
+function retention(M){
+  return head('Which cohorts are doing well, which need attention, and why.',kpis(M))+`<div class="body">${toolbar()}<div class="main">${rail(M)}
+   <div class="card" style="position:relative"><div class="ch"><div><h2>How many learners from each ${MODE==='q'?"quarter's":"month's"} cohort are still with us?${ib('grid')}</h2><p>Shaded by the gap to the benchmark at the same ${MODE==='q'?'quarter':'month'} since joining. Click a box for its learners.</p></div></div>
+   <div class="ctx" id="ctx">${ctxText(null)}</div><div class="gw">${grid(M,false)}</div>${legend(false)}${tray()}<div id="tipw"></div></div></div></div>`;
+}
+function economics(M){
+  const S=M.shown,mx=Math.max(0,...S.map(g=>g.ratio||0)),u=unit();
+  const rows=S.map(g=>{const c=g.cells[g.cells.length-1];return`<tr><td style="white-space:nowrap">${esc(pLab(g.a))}</td><td>${g.n}</td><td>${inr(g.atv)}</td><td>${g.cac!=null?inr(g.cac):'NA'}</td><td>${inr(g.ltvNow)} <small>at ${u}${c?c.k+1:1}</small></td><td>${g.ratio!=null?`<span class="rb"><u style="width:${(mx?g.ratio/mx:0)*180}px"></u><b>${g.ratio.toFixed(1)}x</b>${g.ratio===mx&&g.n>=MINN?CR(12):''}</span>`:'<span class="na">NA</span>'}</td></tr>`;}).join('');
+  return head('Are newer cohorts becoming more valuable than older ones?',kpis(M))+`<div class="body">${toolbar()}
+   <div class="card" style="margin-bottom:24px"><div class="ch"><div><h2>What is each cohort worth?${ib('eco')}</h2><p>Admission quality beside lifetime value.</p></div></div><div class="pad">${S.length?`<table class="et"><tr><th>Cohort</th><th>Admissions</th><th>ATV</th><th>CAC</th><th>LTV to date</th><th style="width:260px">LTV ÷ CAC</th></tr>${rows}</table>`:'<div class="empty">No admissions in this year.</div>'}</div></div>
+   <div class="card" style="position:relative"><div class="ch"><div><h2>LTV per admission, ${MODE==='q'?'quarter':'month'} by ${MODE==='q'?'quarter':'month'}${ib('ltvgrid')}</h2><p>Shaded by the gap to the benchmark LTV at the same ${MODE==='q'?'quarter':'month'} since joining.</p></div></div><div class="gw">${grid(M,true)}</div>${legend(true)}${tray()}</div></div>`;
+}
+function drawer(M){
+  const g=M.groups.find(x=>x.a===DRAW.a);if(!g)return'';const c=g.cells[DRAW.k];if(!c)return'';
+  const u=unit(),B=M.bm[c.k],prevE=c.k?g.cells[c.k-1].e:null;
+  const lists={active:g.ls.filter(L=>active(L,c.e)),left:c.k?g.ls.filter(L=>active(L,prevE)&&!active(L,c.e)):[],earlier:c.k?g.ls.filter(L=>!active(L,c.e)&&!active(L,prevE)):[]};
+  const cur=lists[DTAB]||[],showG=DTAB!=='active',cnt=k=>cur.filter(L=>L.grp===k).length;
+  const rows=(showG&&DGRP!=='all'?cur.filter(L=>L.grp===DGRP):cur).slice().sort((a,b)=>(a.grp==='n'?0:1)-(b.grp==='n'?0:1)||a.name.localeCompare(b.name));
+  const G={n:['No confirmed reason','#7A7196'],w:['Will not renew','#C8245F'],p:['Paused or plans to resume','#6601FD']};
+  const evs=evIn(c.p0,c.p1);
+  const end=L=>L.endLast?`Ended ${L.endLast.getDate()} ${MON[L.endLast.getMonth()]} ${String(L.endLast.getFullYear()).slice(2)}`:'';
+  return`<div class="scrim" data-close="1"></div><div class="drawer" role="dialog" aria-label="${esc(pLab(g.a))} cohort, ${u}${c.k+1}"><div class="dh"><div><h3>${esc(pLab(g.a))} cohort, ${u}${c.k+1}</h3><p>Calendar ${MODE==='q'?'quarter':'month'}: ${esc(calLab(c.p0))}${c.now?', still moving':''}. ${g.n} admitted.</p></div><button type="button" class="x" data-close="1" aria-label="Close">✕</button></div><div class="db">
+   <div class="st"><div><b>${pct(c.p)}</b><span>Active, ${c.act} of ${g.n}</span></div><div><b>${B?pct(B.p):'NA'}</b><span>Benchmark at ${u}${c.k+1}</span></div><div><b class="${c.gap!=null&&c.gap<=-SIG?'bad':''}">${c.gap!=null&&c.k?(c.gap>0?'+':c.gap<0?'−':'±')+Math.abs(Math.round(c.gap)):'–'}</b><span>Points ${c.gap!=null&&c.gap<0?'below':'above'}</span></div><div><b>${lists.left.length}</b><span>Left this ${MODE==='q'?'quarter':'month'}</span></div><div style="display:flex;flex-direction:column;justify-content:center"><span>This cohort against the benchmark</span>${spark(g,'#DD30B1').replace('width="120"','width="170"').replace('height="26"','height="30"')}</div></div>
+   <div class="sec"><h4>What happened in ${esc(calLab(c.p0))}</h4>${evs.length?`<div class="evr">${evs.map(e=>`<div class="evc"><span class="t${e.type==='Public holiday'?'':' c'}">${esc(e.type)}</span><span><b>${esc(e.name)}</b>, ${esc(e.when)}.<small>${[e.lw?e.lw+'.':'',e.centre?e.centre+' only.':'',e.city?e.city+' holiday.':'',e.desc?esc(e.desc):''].filter(Boolean).join(' ')}</small></span></div>`).join('')}</div>`:'<div class="dempty" style="padding:4px 0">Nothing on the Calendar for this '+(MODE==='q'?'quarter':'month')+'.</div>'}
+   <button type="button" class="lnk" data-cal="${Math.floor(c.p0/12)}-${String(c.p0%12+1).padStart(2,'0')}">View or edit Calendar for ${esc(mName(c.p0))} ›</button></div>
+   <div class="sec"><h4>Learners in this box${ib('drawer')}</h4>
+   <div class="tabs">${[['active','Still active'],['left','Left this '+(MODE==='q'?'quarter':'month')],['earlier','Left earlier']].map(t=>`<button type="button" data-dtab="${t[0]}" class="${DTAB===t[0]?'on':''}">${t[1]}<em>${lists[t[0]].length}</em></button>`).join('')}</div>
+   ${showG&&cur.length?`<div class="fl"><button type="button" data-dgrp="all" class="${DGRP==='all'?'on':''}">All ${cur.length}</button>${['w','p','n'].map(k=>`<button type="button" data-dgrp="${k}" class="${DGRP===k?'on':''}"><i style="background:${G[k][1]}"></i>${G[k][0]} · ${cnt(k)}</button>`).join('')}</div>`:''}
+   ${rows.length?`<table class="lt"><tr><th>Learner</th><th>Course</th><th>Teacher</th><th>Package</th><th>Sheet status</th>${showG?'<th>Group</th>':''}</tr>${rows.map(L=>`<tr><td class="nm" data-sid="${esc(L.id)}" style="white-space:nowrap"><b>${esc(L.name)}</b><span class="id">${esc(L.id)}${CEN==='All'?' · '+esc(L.centre):''}</span></td><td>${esc(L.course||'Not recorded')}<br><small>${esc(L.level)}</small></td><td>${esc(L.teacher||'Not recorded')}</td><td style="white-space:nowrap">${L.pkg?L.pkg+(L.pkg===1?' month':' months'):'–'}<br><small>${end(L)}</small></td><td>${L.status?`<span class="pl">${esc(L.status)}</span>`:'<span class="pl">Not recorded</span>'}${L.reason?`<br><small>${esc(L.reason)}</small>`:''}</td>${showG?`<td><span class="gp"><i style="background:${G[L.grp][1]}"></i>${G[L.grp][0]}</span></td>`:''}</tr>`).join('')}</table>`:`<div class="dempty">${DTAB==='active'?'No one is active in this box.':'No one in this list.'}</div>`}
+   </div></div></div>`;
+}
+/* ── Compare ── */
+function compare(M){
+  const P=PICK.map(a=>M.groups.find(g=>g.a===a)).filter(Boolean),u=unit(),s=SPAN();
+  if(P.length<2){CMP=false;return retention(M);}
+  const fin=g=>g.cells.filter(c=>!c.now).length-1,K=Math.max(0,Math.min(...P.map(fin)));
+  const name=g=>pLab(g.a),col=i=>PCOL[i];
+  const cards=P.map((g,i)=>{const c=g.cells[g.cells.length-1];return`<div class="cco" style="--g1:${PGR[i][0]};--g2:${PGR[i][1]}"><h3>${esc(name(g))}<small>${g.n} admissions · now ${u}${c.k+1}</small></h3><div class="kv"><div><span>Active now</span><b>${pct(c.p)}</b></div><div><span>Vs benchmark</span><b>${c.gap!=null&&c.k?pts(c.gap):'–'}</b></div><div><span>LTV to date</span><b>${inr(g.ltvNow)}</b></div><div><span>LTV ÷ CAC</span><b>${g.ratio!=null?g.ratio.toFixed(1)+'x':'NA'}</b></div></div></div>`;}).join('');
+  // curves
+  const W=640,H=220,x0=54,NN=Math.max(...P.map(g=>g.cells.length)),xs=i=>x0+i*((W-x0-24)/Math.max(1,NN-1)),ys=v=>H-(Math.max(30,v)-30)/70*H;
+  let svg=`<svg viewBox="0 -8 ${W} ${H+34}" width="100%" role="img" aria-label="Retention curves">`;
+  [40,60,80,100].forEach(v=>{svg+=`<line x1="${x0}" x2="${W-10}" y1="${ys(v)}" y2="${ys(v)}" stroke="#EAE7F6"/><text x="${x0-8}" y="${ys(v)+4}" text-anchor="end" font-size="13" fill="#7A7196">${v}%</text>`;});
+  for(let i=0;i<NN;i++)svg+=`<text x="${xs(i)}" y="${H+20}" text-anchor="middle" font-size="13" fill="#6A6488">${u}${i+1}</text>`;
+  if(M.drop&&M.drop.k<NN)svg+=`<rect x="${xs(M.drop.k-.5)}" y="0" width="${xs(1)-xs(0)}" height="${H}" fill="#F5906F" opacity=".14"/><text x="${xs(M.drop.k)}" y="12" text-anchor="middle" font-size="12" fill="#B83A12">churn speeds up</text>`;
+  svg+=`<polyline points="${M.bm.slice(0,NN).map((b,i)=>b?xs(i)+','+ys(b.p):'').filter(Boolean).join(' ')}" fill="none" stroke="#DCD5EE" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+  P.forEach((g,i)=>{const pt=g.cells.map((c,j)=>xs(j)+','+ys(c.p)).join(' '),lc=g.cells[g.cells.length-1];svg+=`<polyline points="${pt}" fill="none" stroke="${col(i)}" stroke-width="3" stroke-linejoin="round"/><circle cx="${xs(lc.k)}" cy="${ys(lc.p)}" r="4.5" fill="#fff" stroke="${col(i)}" stroke-width="2.5"/>`;});
+  const atK=P.map(g=>g.cells[K].p),hi=atK.indexOf(Math.max(...atK)),lo=atK.indexOf(Math.min(...atK));
+  if(K>0&&hi!==lo){const d=atK[hi]-atK[lo];svg+=`<line x1="${xs(K)}" x2="${xs(K)}" y1="${ys(atK[hi])}" y2="${ys(atK[lo])}" stroke="#120E2B" stroke-width="1.5" stroke-dasharray="2 3"/><text x="${xs(K)+8}" y="${(ys(atK[hi])+ys(atK[lo]))/2+4}" font-size="13" font-weight="700" fill="#120E2B">${Math.round(d)} pts apart</text>`;}
+  svg+='</svg>';
+  // gap bars
+  const GW=420,rowH=34,gx0=86,gk=Math.max(1,NN-1),cw=(GW-gx0)/gk;let gb=`<svg viewBox="0 0 ${GW} ${rowH*P.length+26}" width="100%" aria-hidden="true">`;
+  P.forEach((g,j)=>{const yc=j*rowH+rowH/2;gb+=`<text x="0" y="${yc+4}" font-size="13" font-weight="700" fill="${PINK_TXT[j]}">${esc(pShort(g.a))}</text><line x1="${gx0}" x2="${GW}" y1="${yc}" y2="${yc}" stroke="#EAE7F6"/>`;
+    g.cells.forEach(c=>{if(!c.k||c.gap==null)return;const hgt=Math.min(14,Math.abs(c.gap));gb+=`<rect x="${gx0+(c.k-1)*cw+cw*.22}" y="${c.gap>0?yc-hgt:yc}" width="${cw*.56}" height="${Math.max(1.5,hgt)}" rx="2" fill="${c.gap>=0?'#4101F7':'#F5906F'}" opacity=".85"/>`;});});
+  for(let k=1;k<NN;k++)gb+=`<text x="${gx0+(k-1)*cw+cw/2}" y="${rowH*P.length+18}" text-anchor="middle" font-size="12" fill="#6A6488">${u}${k+1}</text>`;gb+='</svg>';
+  // notes
+  const notes=[];
+  if(K>0&&hi!==lo){const H=P[hi],L=P[lo];let bk=1,bd=-1e9;for(let k=1;k<=K;k++){const d=(L.cells[k-1].p-L.cells[k].p)-(H.cells[k-1].p-H.cells[k].p);if(d>bd){bd=d;bk=k;}}
+    const lc=L.cells[bk],evs=evIn(lc.p0,lc.p1),left=L.ls.filter(x=>active(x,L.cells[bk-1].e)&&!active(x,lc.e)),nn=left.filter(x=>x.grp==='n').length;
+    notes.push(`<b>${esc(name(L))} fell behind between ${u}${bk} and ${u}${bk+1}.</b> It lost ${Math.round(L.cells[bk-1].p-lc.p)} points that ${MODE==='q'?'quarter':'month'}, against ${Math.round(H.cells[bk-1].p-H.cells[bk].p)} for ${esc(name(H))}. Its ${u}${bk+1} was ${esc(calLab(lc.p0))}, ${evs.length?'with '+evs.slice(0,2).map(e=>esc(e.name)+(e.lw?' (long weekend)':'')).join(' and ')+' on the Calendar':'with no Calendar event'}.${left.length?` ${nn} of the ${left.length} who left gave no confirmed reason.`:''}`);
+    const lowCac=P.filter(g=>g.cac!=null).sort((a,b)=>a.cac-b.cac)[0];
+    notes.push(`<b>${esc(name(H))} is ahead at ${u}${K+1}.</b> ${pct(atK[hi])} active, against ${P.filter((_,i)=>i!==hi).map((g,i)=>pct(g.cells[K].p)).join(' and ')}.${lowCac===H?` It also has the lowest CAC of the ${P.length}, ${inr(H.cac)}.`:''}`);}
+  const lv=P.map(g=>g.cells[K].ltv),lh=lv.indexOf(Math.max(...lv)),ll=lv.indexOf(Math.min(...lv));
+  if(lh!==ll)notes.push(`<b>${esc(name(P[lh]))} earns the most per admission.</b> LTV at ${u}${K+1} is ${inr(lv[lh])}, against ${inr(lv[ll])} for ${esc(name(P[ll]))}. ${P[lh].took3>P[ll].took3+0.05?Math.round(P[lh].took3*100)+'% of its admissions took 3 months or more, against '+Math.round(P[ll].took3*100)+'%.':''}`);
+  // side by side
+  const ks=[];for(let k=1;k<=K;k++)ks.push(k);const kRows=ks.length>3?[ks[0],ks[Math.floor(ks.length/2)],ks[ks.length-1]]:ks;
+  const lead=(vals,low)=>{if(low===null)return -1;const v=vals.map(x=>x==null?null:x);const ok=v.filter(x=>x!=null);if(ok.length<2)return -1;const t=low?Math.min(...ok):Math.max(...ok);const w=v.filter(x=>x===t);return w.length===1?v.indexOf(t):-1;};
+  const row=(lbl,vals,fmt,low,bm,bars)=>{const li=lead(vals,low);return`<tr><td>${lbl}</td>${vals.map((v,i)=>`<td class="${i===li?'lead':''}" style="--c:${PCOL[i]}">${bars&&v!=null?`<span class="cbr" style="width:${Math.round(v*0.7)}px"></span>`:''}${v==null?'NA':fmt(v)}</td>`).join('')}<td style="color:var(--ink4)">${bm}</td></tr>`;};
+  const leftBy=(g,k,grp)=>g.ls.filter(L=>!active(L,g.cells[k].e)&&L.grp===grp).length;
+  const allN=M.groups.reduce((t,g)=>t+g.n,0),all3=M.groups.reduce((t,g)=>t+g.took3*g.n,0)/allN,allAge=M.groups.reduce((t,g)=>t+g.age612*g.n,0)/allN;
+  const allAtv=M.groups.reduce((t,g)=>t+g.fs,0)/allN,spG=M.groups.filter(g=>g.spend!=null),allCac=spG.length?spG.reduce((t,g)=>t+g.spend,0)/spG.reduce((t,g)=>t+g.n,0):null;
+  const B=M.bm[K]||{};
+  const side=`<table class="cm"><tr><th></th>${P.map((g,i)=>`<th style="color:${PINK_TXT[i]}">${esc(name(g))}</th>`).join('')}<th>Benchmark</th></tr>
+   <tr class="h"><td colspan="${P.length+2}">Retention</td></tr>${kRows.map(k=>row(`Active at ${u}${k+1}`,P.map(g=>g.cells[k].p),pct,false,M.bm[k]?pct(M.bm[k].p):'–',true)).join('')}
+   <tr class="h"><td colspan="${P.length+2}">Why learners left, up to ${u}${K+1}</td></tr>${row('Will not renew',P.map(g=>leftBy(g,K,'w')),String,true,'–')}${row('Paused or plans to resume',P.map(g=>leftBy(g,K,'p')),String,null,'–')}${row('No confirmed reason',P.map(g=>leftBy(g,K,'n')),String,null,'–')}
+   <tr class="h"><td colspan="${P.length+2}">Economics</td></tr>${row('ATV',P.map(g=>g.atv),inr,false,inr(allAtv))}${row('CAC',P.map(g=>g.cac),inr,true,allCac!=null?inr(allCac):'NA')}${row(`LTV at ${u}${K+1}`,P.map(g=>g.cells[K].ltv),inr,false,B.ltv!=null?inr(B.ltv):'–')}${row(`LTV ÷ CAC at ${u}${K+1}`,P.map(g=>g.cac?g.cells[K].ltv/g.cac:null),v=>v.toFixed(1)+'x',false,B.ltv!=null&&allCac?(B.ltv/allCac).toFixed(1)+'x':'–')}
+   <tr class="h"><td colspan="${P.length+2}">Who joined</td></tr>${row('Admissions',P.map(g=>g.n),String,null,'–')}${row('Took 3 months or more',P.map(g=>g.took3*100),v=>Math.round(v)+'%',false,Math.round(all3*100)+'%')}${row('Largest course',P.map(g=>g.topCourse?g.topCourse[0]+', '+Math.round(g.topCourse[1]*100)+'%':null),v=>esc(v),null,'–')}${row('Age 6 to 12',P.map(g=>g.age612*100),v=>Math.round(v)+'%',null,Math.round(allAge*100)+'%')}</table>`;
+  return head(`${P.length===2?'Two':'Three'} cohorts, side by side.`,'')+`<div class="body">${toolbar()}
+   <div class="cmph"><button type="button" class="back" data-back="1">‹ All cohorts</button><span class="sb2">Compared at the same ${MODE==='q'?'quarter':'month'} since joining. ${u}${K+1} is the latest all ${P.length===2?'both':'three'} have finished.</span></div>
+   <div class="cc" style="grid-template-columns:repeat(${P.length},minmax(0,1fr))">${cards}</div>
+   <div class="two"><div class="card"><div class="ch"><div><h2>Retention curves${ib('curves')}</h2><p>Share still active, against the benchmark (dashed).</p></div></div><div class="pad">${svg}</div></div>
+   <div class="card"><div class="ch"><div><h2>Where they diverge${ib('diverge')}</h2><p>From the curves, the churn groups and the Calendar.</p></div></div><div class="pad"><div class="notes">${notes.length?notes.map((n,i)=>`<div class="note"><span class="k">${i+1}</span><span>${n}</span></div>`).join(''):'<div class="note small"><span></span><span>The cohorts move together so far.</span></div>'}</div>
+   <div style="margin-top:8px;font:600 13px/18px var(--f);color:var(--ink3)">Gap to the benchmark, ${MODE==='q'?'quarter by quarter':'month by month'}</div>${gb}</div></div></div>
+   <div class="card"><div class="ch"><div><h2>Side by side at ${u}${K+1}${ib('side')}</h2><p>The leader on each line is marked.</p></div></div><div class="pad">${side}</div></div></div>`;
+}
+
+/* ── Render and events ── */
+function render(){
+  const app=document.getElementById('app');
+  if(!loaded){app.innerHTML=head('Which cohorts are doing well, which need attention, and why.','')+`<div class="body"><div class="card"><div class="loading">${ERR?'Could not load: '+esc(ERR)+'.':'Loading the Fresh Sales and Renewals tabs.'}</div></div></div>`;return;}
+  const M=model();
+  app.innerHTML=(CMP?compare(M):VIEW==='eco'?economics(M):retention(M))+(DRAW?drawer(M):'');
+  wireGrid(M);
+}
+function wireGrid(M){
+  const g=document.getElementById('g');if(!g||VIEW==='eco'||CMP)return;
+  const s=SPAN();
+  const set=(a,k)=>{g.classList.toggle('hov',a!=null);const p0=a!=null?a+k*s:null;
+    g.querySelectorAll('td[data-k]').forEach(td=>{const ga=td.dataset.g==null?null:+td.dataset.g,kk=+td.dataset.k;
+      td.classList.toggle('col',a!=null&&kk===k);td.classList.toggle('dia',a!=null&&ga!=null&&ga+kk*s===p0&&!(ga===a&&kk===k));td.classList.toggle('me',a!=null&&ga===a&&kk===k);});
+    const cx=document.getElementById('ctx');if(cx){cx.innerHTML=ctxText(a,k);cx.classList.toggle('on',a!=null);}
+    const w=document.getElementById('tipw');if(!w)return;w.innerHTML='';if(a==null)return;
+    const G=M.groups.find(x=>x.a===a),c=G&&G.cells[k];if(!c)return;
+    const td=g.querySelector(`td[data-g="${a}"][data-k="${k}"]`),box=td.getBoundingClientRect(),host=w.parentElement.getBoundingClientRect(),B=M.bm[k],evs=evIn(c.p0,c.p1);
+    const left=box.right-host.left+10+300>host.width?box.left-host.left-310:box.right-host.left+10;
+    w.innerHTML=`<div class="tip" style="left:${left}px;top:${box.top-host.top-6}px"><div class="h">${esc(pLab(a))} cohort, ${unit()}${k+1}</div><div class="row"><span>Calendar ${MODE==='q'?'quarter':'month'}</span><b>${esc(calLab(c.p0))}</b></div><div class="row"><span>Active</span><b>${pct(c.p)}, ${c.act} of ${G.n}</b></div><div class="row"><span>Benchmark</span><b>${B?pct(B.p)+(k&&c.gap!=null?' ('+pts(c.gap)+')':''):'NA'}</b></div>${evs.length?'<hr>'+evs.slice(0,4).map(e=>`<div>• <b>${esc(e.name)}</b>, ${esc(e.when)}${e.lw?'. '+e.lw:''}.</div>`).join(''):''}<div class="hint">Click to see the learners.</div></div>`;};
+  g.addEventListener('mouseover',e=>{const td=e.target.closest('td[data-g]');if(td)set(+td.dataset.g,+td.dataset.k);});
+  g.addEventListener('mouseleave',()=>set(null));
+  g.addEventListener('focusin',e=>{const td=e.target.closest('td[data-g]');if(td)set(+td.dataset.g,+td.dataset.k);});
+}
+function openCell(a,k){DRAW={a,k};DTAB=k?'left':'active';DGRP='all';POP='';render();}
 document.addEventListener('click',e=>{
   const t=e.target;
-  const c=t.closest('.ct');if(c){selCentre=c.dataset.c;store('artium_co_centre',selCentre);render();return;}
-  if(t.closest('#ib')){INFO=!INFO;render();return;}
-  const vw=t.closest('[data-view]');if(vw&&!vw.disabled){VIEW=vw.dataset.view;store('artium_co_view',VIEW);OPEN=null;render();return;}
-  const md=t.closest('[data-mode]');if(md){MODE=md.dataset.mode;store('artium_co_mode',MODE);render();return;}
-  const yr=t.closest('[data-year]');if(yr){YEAR=+yr.dataset.year;store('artium_co_year',YEAR);render();return;}
-  const yt=t.closest('[data-yt]');if(yt){if(yt.dataset.yt!==YT){YT=yt.dataset.yt;store('artium_co_yt',YT);
-    // keep roughly the same year: F.Y. 2026–27 for C.Y. 2026, and back
-    YEAR=Math.min(YEAR,curStart(YT));store('artium_co_year',YEAR);}render();return;}
-  const o=t.closest('[data-open]');if(o){OPEN=OPEN===o.dataset.open?null:o.dataset.open;render();return;}
-  if(t.closest('.mn'))return;
-  if(OPEN){OPEN=null;render();}
+  const pop=t.closest('[data-pop]');if(pop){POP=POP===pop.dataset.pop?'':pop.dataset.pop;render();return;}
+  if(POP&&!t.closest('.pop')){POP='';render();if(!t.closest('button,td[data-g]'))return;}
+  if(t.closest('.menu')){const md=t.closest('[data-mode]'),yt=t.closest('[data-yt]'),yr=t.closest('[data-year]');
+    if(md){MODE=md.dataset.mode;store('artium_co_mode',MODE);PICK=[];CMP=false;}
+    if(yt&&yt.dataset.yt!==YT){YT=yt.dataset.yt;store('artium_co_yt',YT);YEAR=Math.min(YEAR,curStart(YT));store('artium_co_year',YEAR);PICK=[];}
+    if(yr){YEAR=+yr.dataset.year;store('artium_co_year',YEAR);MENU=false;}
+    EVM=null;render();return;}
+  if(t.closest('[data-menu]')){MENU=!MENU;render();return;}
+  if(MENU){MENU=false;render();}
+  const v=t.closest('[data-view]');if(v){VIEW=v.dataset.view;CMP=false;store('artium_co_view',VIEW);render();return;}
+  const c=t.closest('[data-cen]');if(c){CEN=c.dataset.cen;store('artium_co_centre',CEN);PICK=[];CMP=false;DRAW=null;EVM=null;build();render();return;}
+  const pk=t.closest('[data-pick]');if(pk){const a=+pk.dataset.pick,i=PICK.indexOf(a);if(i>=0)PICK.splice(i,1);else if(PICK.length<3)PICK.push(a);render();return;}
+  const up=t.closest('[data-unpick]');if(up){PICK=PICK.filter(a=>a!==+up.dataset.unpick);render();return;}
+  if(t.closest('[data-compare]')){if(PICK.length>=2){CMP=true;window.scrollTo(0,0);render();}return;}
+  if(t.closest('[data-back]')){CMP=false;render();return;}
+  const cell=t.closest('td[data-g]');if(cell&&VIEW!=='eco'){openCell(+cell.dataset.g,+cell.dataset.k);return;}
+  const it=t.closest('[data-cell]');if(it){const [a,k]=it.dataset.cell.split(':').map(Number);openCell(a,k);return;}
+  if(t.closest('[data-close]')){DRAW=null;render();return;}
+  const dt=t.closest('[data-dtab]');if(dt){DTAB=dt.dataset.dtab;DGRP='all';render();return;}
+  const dg=t.closest('[data-dgrp]');if(dg){DGRP=dg.dataset.dgrp;render();return;}
+  const cal=t.closest('[data-cal]');if(cal){try{localStorage.setItem('artium_cal_goto',cal.dataset.cal);}catch(x){}try{window.top.location.hash='calendar';}catch(x){location.href='calendar.html';}return;}
+  const nm=t.closest('[data-sid]');if(nm&&nm.dataset.sid){try{const S=window.ArtiumStudent||(window.top&&window.top.ArtiumStudent);if(S&&S.open)S.open(nm.dataset.sid);}catch(x){}return;}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&OPEN){OPEN=null;render();}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(POP){POP='';render();}else if(MENU){MENU=false;render();}else if(DRAW){DRAW=null;render();}}
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('td[data-g]')&&VIEW!=='eco'){e.preventDefault();openCell(+e.target.dataset.g,+e.target.dataset.k);}
+});
+// coming back from the Calendar: read its events again
+let calAt=0;async function loadCal(){try{const j=await ArtiumAuth.call('holidays',{});if(j&&!j.error){CAL=j;EVM=null;calAt=Date.now();}}catch(e){}}
+window.addEventListener('focus',async()=>{if(loaded&&Date.now()-calAt>15000){await loadCal();render();}});
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&loaded&&Date.now()-calAt>15000){await loadCal();render();}});
 async function load(){
   render();
   try{
+    const calP=loadCal(),funP=ArtiumAuth.call('funnel',{}).then(j=>{FUN=j&&!j.error?j.funnel||null:null;}).catch(()=>{});
     const res=await Promise.all(CENTRES.map(c=>Promise.all([fetchTab(c.name,'Fresh Sales'),fetchTab(c.name,'Renewals')])));
     CENTRES.forEach((c,i)=>{const mine=rows=>rows.filter(x=>!(x[2]||'').trim()||(x[2]||'').trim()===c.name);DATA[c.name]={fs:mine(res[i][0]),rn:mine(res[i][1])};});
-    loaded=true;
-    const t=new Date();document.getElementById('updated').textContent='Updated '+t.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+' · '+t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
-    document.getElementById('dot').className='dot';render();
-  }catch(e){document.getElementById('updated').textContent='Error: '+e.message;document.getElementById('dot').className='dot error';}
+    await Promise.all([calP,funP]);
+    build();loaded=true;render();
+    const d=document.getElementById('dot');if(d)d.style.background='#3DDC97';
+  }catch(e){ERR=e.message||'unknown error';render();}
 }
+document.addEventListener('click',e=>{if(e.target.closest('#refresh')){try{ArtiumAuth.freshUntil=Date.now()+60000;}catch(x){}loaded=false;MEMO={};load();}});
 load();
+
 </script>
 </body>
 </html>

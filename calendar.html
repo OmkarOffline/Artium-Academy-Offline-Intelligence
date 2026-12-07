@@ -296,7 +296,7 @@
       <div class="fld"><label for="f-to">To <span style="font-weight:400;color:var(--faint)">(optional)</span></label><input id="f-to" type="date"></div>
     </div>
     <div class="fld"><label for="f-centre">Centre</label><select id="f-centre"><option>All centres</option><option>Alwarpet</option><option>Thoraipakkam</option><option>Borewell Road</option></select></div>
-    <div class="fld"><label for="f-notes">Notes <span style="font-weight:400;color:var(--faint)">(optional)</span></label><textarea id="f-notes" maxlength="300" placeholder="Anything the team should know"></textarea></div>
+    <div class="fld"><label for="f-notes">Description <span style="font-weight:400;color:var(--faint)">(optional)</span></label><textarea id="f-notes" maxlength="300" placeholder="Anything the team should know"></textarea></div>
     <div class="fmsg" id="f-msg"></div>
     <div class="acts"><button type="button" class="btn del" id="f-del" hidden>Delete</button><button type="button" class="btn" id="f-cancel">Cancel</button><button type="submit" class="btn pri" id="f-save">Save</button></div>
   </form>
@@ -312,6 +312,10 @@ const fromKey=k=>new Date(Math.floor(k/10000),Math.floor(k/100)%100-1,k%100);
 const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const now=new Date(),TODAY=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 let view={y:TODAY.getFullYear(),m:TODAY.getMonth()};
+// Opened from Cohort Analysis ("View or edit Calendar"): jump to the month it asked for, e.g. "2026-11"
+function calGoto(){try{const g=localStorage.getItem('artium_cal_goto');if(!g)return false;localStorage.removeItem('artium_cal_goto');const m=g.match(/^(\d{4})-(\d{2})$/);if(!m)return false;view={y:+m[1],m:+m[2]-1};return true;}catch(e){return false;}}
+calGoto();
+window.addEventListener('storage',e=>{if(e.key==='artium_cal_goto'&&e.newValue&&calGoto()&&typeof render==='function')render();});
 const show={ph:true,lw:true,ob:true,our:true,re:true};
 let PLAN=[];   // recurring events from the planner: {id,title,date,time,from,to,done,tasks:[{title,due,done}]}
 let OURS=[],CAN_EDIT=false,ME='';
@@ -466,7 +470,7 @@ async function load(refresh){
 }
 
 /* ── Our entries: added by the offline staff (not teachers); stored in the Calendar Entries sheet via the data service ── */
-const TYPES=['Birthday','School holiday','School exams','Event','Other'];
+const TYPES=['Festival','Vacation','School holiday','School exams','Centre closure','Operational change','Event','Birthday','Other'];
 let editing=null,ftype='Birthday';
 const ourWhen=o=>{const a=fromKey(o.from),b=o.to&&o.to!==o.from?fromKey(o.to):null;const f=d=>d.getDate()+' '+MON[d.getMonth()];
   return(b?f(a)+' – '+f(b):['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][a.getDay()])+(o.centre&&o.centre!=='All centres'?' · '+o.centre:'')+' · added by '+(o.byName||o.by);};
