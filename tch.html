@@ -795,11 +795,11 @@ function renderChurn(){
   h+=`<tr class="tot"><th class="c1">Total</th><td class="c2">${tot.all}</td><td class="c3">100%</td>${M.map(k=>`<td class="mn">${tot[k]||0}</td><td>${tot[k]?'100%':'–'}</td>`).join('')}<td class="fl"></td></tr></tbody></table></div>`;
   const list=CHR?L.filter(x=>x.rs.includes(CHR)):L,fd=d=>d?fmtD(d):'–';
   const rows=list.map(x=>`<tr><td>${fd(x.adm)}</td><td class="who"><b>${esc(x.name)}</b>${many?`<small>${esc(x.centre)}</small>`:''}</td><td>${esc(x.course)||'–'}</td><td>${esc(x.age)||'–'}</td><td>${esc(x.level)||'–'}</td><td>${fd(x.end)}</td>
-    <td>${x.mo==null?'–':x.mo<1?'Under a month':x.mo+' month'+(x.mo===1?'':'s')}</td><td>${x.rs.map(esc).join('<br>')}</td><td class="ds">${esc(x.desc)||'<span class="mut">–</span>'}</td></tr>`).join('');
+    <td>${x.mo==null?'–':x.mo<1?'Under a month':x.mo+' month'+(x.mo===1?'':'s')}</td><td>${x.rs.map(esc).join('<br>')}</td>${PICK?`<td class="ds">${esc(x.desc)||'<span class="mut">–</span>'}</td>`:''}</tr>`).join('');
   out.innerHTML=`<section class="sec"><div class="qh"><span class="no">01</span><h2>Reasons for discontinuing</h2><span class="chc">${L.length} learner${L.length===1?'':'s'} · latest month first</span></div>
     <p class="chn">Tap a reason to see those learners below. The months are when the membership marked Will not renew ended.${tot.all>L.length?' Some learners gave more than one reason, so the percentages are of all the reasons given.':''}</p>${h}</section>
     <section class="sec" id="chlist"><div class="qh"><span class="no">02</span><h2>${CHR?esc(CHR):'Every learner who left'}</h2><span class="chc">${list.length} learner${list.length===1?'':'s'}</span>${CHR?'<button type="button" class="chx" data-chr="">Show every reason</button>':''}</div>
-    <div class="chw"><table class="chl"><thead><tr><th>Date of admission</th><th class="who">Learner</th><th>Course</th><th>Age group</th><th>Course level</th><th>Membership end date</th><th>Time with us</th><th>Reason</th><th>Centre Manager’s notes</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+    <div class="chw"><table class="chl"><thead><tr><th>Date of admission</th><th class="who">Learner</th><th>Course</th><th>Age group</th><th>Course level</th><th>Membership end date</th><th>Time with us</th><th>Reason</th>${PICK?'<th>Centre Manager’s notes</th>':''}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 document.addEventListener('click',e=>{
   const s=e.target.closest('[data-lsc]');if(s&&Q==='lb'){LSC=s.dataset.lsc;store('artium_tc_lsc',LSC);render();return;}
@@ -1074,7 +1074,7 @@ function renderCohort(){
   const colName={m3:'Last 3M',m6:'Last 6M',m12:'Last 12M',life:'Lifetime',ydue:'Due · '+yr.t,yren:'Renewed · '+yr.t,yleft:'Yet to renew · '+yr.t,ylost:'Will not renew · '+yr.t,yopp:'Opportunity · '+yr.t};
   if(rr){const all=K.items(rr,CL.c),rn=all.filter(x=>x.st==='paid'),nr=all.filter(x=>x.st!=='paid');
     const L=CLT==='ren'?rn:CLT==='not'?nr:all;
-    const T=ltable(L.slice().sort((a,b)=>(a.end||0)-(b.end||0)||String(a.name).localeCompare(String(b.name))),COLS,'tcoh');
+    const T=ltable(L.slice().sort((a,b)=>(a.end||0)-(b.end||0)||String(a.name).localeCompare(String(b.name))),PICK?COLS:COLS.filter(c=>c[0]!=='Latest discussion'),'tcoh');
     const who=CL.v==='*'?'Total':CL.v,what=CL.c[0]==='k'?mlab(+CL.c.slice(1))+' cohort':colName[CL.c];
     lst=`<section class="sec lst ovf" id="lst"><div class="lh"><div class="lhs"><h3>Learners <span>· ${esc(who)} · ${esc(what)} · ${n(T.n)}</span></h3><p>Click any percentage or number above to change this list.</p></div>
       <div class="lhr"><div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input id="lq" value="${esc(LQ)}" placeholder="Search by name or Student ID" autocomplete="off" spellcheck="false"></div></div></div>
@@ -1181,18 +1181,18 @@ function renderPerf(){
     all=DUE.filter(x=>tn(x.teacher)===me&&inP(x.end,P)).sort((a,b)=>a.end-b.end||String(a.name).localeCompare(String(b.name)));
     tabs=[['all','All'],['paid','Renewed'],['due','Yet to renew'],['lost','Will not renew']];if(!tabs.some(t=>t[0]===RT))RT='all';cur=RT;
     rows=cur==='all'?all:all.filter(x=>rState(x)===cur);
-    head=['Learner','Age group','Course','Package ends','Extension','Compensation classes','New package expiry','Status','Centre Manager’s discussion','Probability of renewal'];
+    head=['Learner','Age group','Course','Package ends','Extension','Compensation classes','New package expiry','Status',...(PICK?['Centre Manager’s discussion']:[]),'Probability of renewal'];
     row=x=>{const k=rKey(x),ne=valid(parseDate(x.r[36]));RI['r|'+k]={n:x.name,c:x.centre,course:x.course,line:(x.course||'')+' · Package ends '+fmtD(x.end),notes:notesOf(x.desc)};
       return`<tr><td class="who"><b style="font:700 14.5px var(--f);color:var(--ink)">${esc(x.name)||'–'}</b><small>${esc(x.id)}${many?' · '+esc(x.centre):''}</small></td><td>${esc(x.age)||'–'}</td><td>${esc(x.course)||'–'}</td>
-        <td>${fmtD(x.end)}</td><td>${x.ext?n(x.ext)+(x.ext===1?' day':' days'):'None'}</td><td>${n(x.comp)}</td><td>${ne?fmtD(ne):'–'}</td><td>${rPill(x)}</td>${discCell(RI['r|'+k].notes,'r',k)}${markCell('r',k,rState(x)==='paid')}</tr>`;};
+        <td>${fmtD(x.end)}</td><td>${x.ext?n(x.ext)+(x.ext===1?' day':' days'):'None'}</td><td>${n(x.comp)}</td><td>${ne?fmtD(ne):'–'}</td><td>${rPill(x)}</td>${PICK?discCell(RI['r|'+k].notes,'r',k):''}${markCell('r',k,rState(x)==='paid')}</tr>`;};
   }else{
     all=VIS.filter(v=>tn(v.teacher)===me&&inP(v.d,P)).sort((a,b)=>b.d-a.d||String(a.n).localeCompare(String(b.n)));
     tabs=[['all','All'],['conv','Converted'],['open','Yet to confirm'],['lost','Not interested']];if(!tabs.some(t=>t[0]===DT))DT='all';cur=DT;
     rows=cur==='all'?all:all.filter(v=>dState(v)===cur);
-    head=['Visitor','Age group','Course','Trial class','Visit type','Status','Centre Manager’s discussion','Probability of conversion'];
+    head=['Visitor','Age group','Course','Trial class','Visit type','Status',...(PICK?['Centre Manager’s discussion']:[]),'Probability of conversion'];
     row=v=>{const k=dKey(v);RI['d|'+k]={n:v.n,c:v.c,course:v.course,line:(v.course||'')+' · Trial class '+fmtD(v.d),notes:notesOf(v.note)};
       return`<tr><td class="who"><b style="font:700 14.5px var(--f);color:var(--ink)">${esc(v.n)||'–'}</b>${many?`<small>${esc(v.c)}</small>`:''}</td><td>${esc(v.age)||'–'}</td><td>${esc(v.course)||'–'}</td>
-        <td>${fmtD(v.d)}</td><td>${esc(v.vt)||'–'}</td><td>${dPill(v)}${v.st&&dState(v)!=='conv'?`<small class="vst">${esc(v.st)}</small>`:''}</td>${discCell(RI['d|'+k].notes,'d',k)}${markCell('d',k,dState(v)==='conv')}</tr>`;};
+        <td>${fmtD(v.d)}</td><td>${esc(v.vt)||'–'}</td><td>${dPill(v)}${v.st&&dState(v)!=='conv'?`<small class="vst">${esc(v.st)}</small>`:''}</td>${PICK?discCell(RI['d|'+k].notes,'d',k):''}${markCell('d',k,dState(v)==='conv')}</tr>`;};
   }
   const cnt=k=>k==='all'?all.length:all.filter(x=>(R?rState(x):dState(x))===k).length;
   const mkNote=MK.err?`<div class="mkw">${esc(MK.err)}</div>`:'';
