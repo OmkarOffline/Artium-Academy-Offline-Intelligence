@@ -141,6 +141,26 @@ h1{font:800 50px/1.06 var(--f);letter-spacing:-1.6px;padding-bottom:4px;backgrou
 body[data-q=riyaz] .hero{padding-top:28px;padding-bottom:14px}body[data-q=riyaz] .sub{margin-top:4px}
 .back{position:relative;z-index:5}
 
+.fa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.fc{background:#fff;border-radius:24px;padding:22px 24px 20px;box-shadow:0 1px 2px rgba(1,7,60,.05),0 30px 60px -44px rgba(65,1,247,.4);display:flex;flex-direction:column}
+.fh{display:flex;align-items:center;gap:14px}
+.fh .pi{width:44px;height:44px;border-radius:14px}
+.fh .no{font:800 12px var(--f);letter-spacing:.14em;color:#A8431E;display:block;margin-bottom:2px}
+.fh h3{font:800 19px/1.2 var(--f);letter-spacing:-.3px;color:var(--ink)}
+.fs{margin-top:16px;border-top:1px solid var(--line)}
+.fs div{display:flex;align-items:center;gap:11px;padding:11px 2px;border-bottom:1px solid var(--line);font:600 14.5px var(--f);color:var(--ink2)}
+.fs div:last-child{border-bottom:0;padding-bottom:0}
+.fs div::before{content:"";width:8px;height:8px;border-radius:3px;background:#C9B8FF;flex:none}
+.fw{margin-top:16px;border-top:1px solid var(--line);padding-top:11px;font:500 13.5px var(--f);color:var(--ink4)}
+.fh .cnt{margin-left:auto;align-self:flex-start;font:600 12.5px var(--f);color:var(--ink4);white-space:nowrap}
+@media(max-width:1100px){.fa{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.fa{grid-template-columns:1fr}}
+/* Goals, Problem Statements, Daily Insights and Check-ins: shown inside the Control Centre, with their own heading */
+body[data-emb] .hero{display:none}
+body[data-emb] .page{padding-top:18px}
+#embw{margin:0 -48px}#embf{display:block;width:100%;height:calc(100vh - 80px);border:0;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 1px 2px rgba(1,7,60,.05),0 30px 60px -40px rgba(65,1,247,.4)}
+@media(max-width:760px){#embw{margin:0 -16px}#embf{height:calc(100vh - 70px);border-radius:20px 20px 0 0}}
+
 </style>
 </head>
 <body>
@@ -148,9 +168,10 @@ body[data-q=riyaz] .hero{padding-top:28px;padding-bottom:14px}body[data-q=riyaz]
 <div class="hero"><div><div class="eyebrow" id="eyebrow" hidden>Control Centre</div><h1 id="h1">Control Centre</h1><div class="sub" id="sub">The key business areas, in one place.</div></div>
   <div class="upd"><span class="dot loading" id="dot"></span><span id="updated">Loading…</span></div></div>
 <div class="page">
-  <button type="button" class="back" id="back" hidden><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Control Centre</button>
+  <button type="button" class="back" id="back" hidden><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All Control Centre pages</button>
   <div id="land"></div>
   <div id="sum" hidden><div id="out"></div></div>
+  <div id="embw" hidden><iframe id="embf" title=""></iframe></div>
 </div>
 <script>
 /* ══ Control Centre ══
@@ -189,7 +210,8 @@ const ICON='<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const CHV='<svg class="sd" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
 
 /* ── State ── */
-const SUBS=[['pulse','bpulse'],['riyaz','rz'],['rzmon','rzmon']];
+const SUBS=[['focus','fareas'],['pulse','bpulse'],['riyaz','rz'],['rzmon','rzmon'],['goals','goals'],['problems','problems'],['insights','insights'],['checkins','checkins']];
+const EMB={goals:'goals.html',problems:'problems.html',insights:'insights.html',checkins:'checkins.html'};   // existing pages, shown inside the Control Centre as they are
 const canSub=q=>{const s=SUBS.find(x=>x[0]===q);try{return!!s&&(window.ArtiumAuth.pages||[]).includes(s[1]);}catch(e){return false;}};
 let Q=(()=>{let v=null;try{v=sessionStorage.getItem('artium_cc_open');sessionStorage.removeItem('artium_cc_open');}catch(e){}v=v||store('artium_cc_q');return canSub(v)?v:'';})();
 let ACC={centres:[],hide:[],other:{}},DATA={},FUN=null,TG={},MS={},START={},JR={},loaded=false,ERR='';
@@ -508,21 +530,49 @@ function landing(){
   const has=k=>{try{return(window.ArtiumAuth.pages||[]).includes(k);}catch(e){return false;}};
   const grp=(t,rows)=>rows.length?`<section class="grp"><div class="gh"><h2>${t}</h2><span>${rows.length} page${rows.length===1?'':'s'}</span></div><div class="rows">${rows.join('')}</div></section>`:'';
   const row=(q,ic,t,m)=>`<button type="button" class="pr" data-q="${q}"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></span><span class="prt"><b>${t}</b><small>${m}</small></span><i class="pa">${ICON}</i></button>`;
-  const B=[],P=[];
+  const S=[],B=[],P=[],G=[],D=[];
+  if(has('fareas'))S.push(row('focus','<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>','Focus Areas','Every function of the business, and where your attention should go.'));
   if(has('bpulse'))B.push(row('pulse','<path d="M3 12h4l3-8 4 16 3-8h4"/>','Business Pulse','The key numbers of the business, as a scorecard or as trends.'));
   if(has('rz'))P.push(row('riyaz','<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>','Daily Riyaz','The daily, weekly and monthly checklist for each centre.'));
   if(has('rzmon'))P.push(row('rzmon','<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>','Riyaz Monitor','How consistently each centre keeps up its Riyaz.'));
-  if(!B.length&&!P.length)return '<div class="sec"><div class="empty">You don’t have access to any Control Centre pages yet.</div></div>';
-  return grp('Business',B)+grp('Performance',P);
+  if(has('goals'))G.push(row('goals','<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>','Goals','The goals we have set, and the tasks under each.'));
+  if(has('problems'))G.push(row('problems','<path d="M12 3l9.5 16.5H2.5z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.3" r=".6"/>','Problem Statements','What we must solve, and how far we have come.'));
+  if(has('insights'))D.push(row('insights','<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>','Daily Insights','What we saw each day, written down for the review.'));
+  if(has('checkins'))D.push(row('checkins','<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/>','Check-ins','Day 20, 45 and 80 calls to new learners.'));
+  if(!S.length&&!B.length&&!P.length&&!G.length&&!D.length)return '<div class="sec"><div class="empty">You don’t have access to any Control Centre pages yet.</div></div>';
+  return grp('Strategy',S)+grp('Business',B)+grp('Performance',P)+grp('Goals and problems',G)+grp('Daily tracking',D);
 }
-const HEAD={'':['Control Centre','The key business areas, in one place.'],pulse:['Business Pulse','The key numbers of the business, in one place.'],riyaz:['Daily Riyaz','Small habits that keep the centre in tune.'],rzmon:['Riyaz Monitor','How consistently each centre keeps up its Riyaz.']};
+
+/* ── Focus Areas: a fixed list. To add or change one, ask Claude. ── */
+const FOCUS=[
+['Hiring',['Teacher Hiring','Non-Teacher Hiring'],'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 8v6M16 11h6"/>'],
+['Finance',[],'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M16 14.5h2"/>'],
+['Marketing',['Digital Marketing','BTL Marketing'],'<path d="M3 11v3a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/><path d="M7 15v4"/>'],
+['Academics',[],'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>'],
+['Social Media',[],'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>'],
+['Design & Content',['Videos','Graphics & statics'],'<path d="M12 20l7-7-4-4-7 7z"/><path d="M15 9l2.5-2.5a1.4 1.4 0 0 0 0-2l-.9-.9a1.4 1.4 0 0 0-2 0L12 6"/><path d="M8 16l-4 4"/>'],
+['Product',[],'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>'],
+['Operations',['Class Operations','Centre Operations','Sales Operations','Exam Operations'],'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>'],
+['Learner Experience',['In-Class Experience','At-Home Practice','Performance Opportunities'],'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'],
+['Teacher Experience & Management',['Teacher Performance Management','Teacher Satisfaction'],'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M8 9h8M8 12h5"/>'],
+['Parent Experience',['Performance Class','PTM & Progress Tracking'],'<circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6"/><path d="M14.5 20c0-2.6 1.1-4.6 2.5-4.6S21.5 17 21.5 20"/>'],
+['People Management & Welfare',['Centre Managers','Teachers'],'<path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/>']];
+function focusPage(){
+  document.getElementById('sub').textContent='Every function of the business, at a glance. '+FOCUS.length+' areas and '+FOCUS.reduce((n,a)=>n+a[1].length,0)+' sub-areas.';
+  const card=([a,s,ic],i)=>`<article class="fc"><div class="fh"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></span><div><span class="no">${String(i+1).padStart(2,'0')}</span><h3>${esc(a)}</h3></div>${s.length?`<span class="cnt">${s.length} sub-areas</span>`:''}</div>${s.length?`<div class="fs">${s.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:'<div class="fw">The whole function.</div>'}</article>`;
+  document.getElementById('out').innerHTML=`<div class="fa">${FOCUS.map(card).join('')}</div>`;
+}
+const HEAD={'':['Control Centre','The key business areas, in one place.'],pulse:['Business Pulse','The key numbers of the business, in one place.'],riyaz:['Daily Riyaz','Small habits that keep the centre in tune.'],rzmon:['Riyaz Monitor','How consistently each centre keeps up its Riyaz.'],focus:['Focus Areas','Every function of the business, at a glance.'],goals:['Goals',''],problems:['Problem Statements',''],insights:['Daily Insights',''],checkins:['Check-ins','']};
 function render(){
   if(Q&&!canSub(Q))Q='';
-  const inS=!!Q;
-  document.body.dataset.q=Q||'land';
-  document.getElementById('land').hidden=inS;document.getElementById('sum').hidden=!inS;document.getElementById('back').hidden=!inS;
+  const inS=!!Q,emb=!!EMB[Q];
+  document.body.dataset.q=Q||'land';if(emb)document.body.dataset.emb='1';else delete document.body.dataset.emb;
+  document.getElementById('embw').hidden=!emb;
+  document.getElementById('land').hidden=inS;document.getElementById('sum').hidden=!inS||emb;document.getElementById('back').hidden=!inS;
   document.getElementById('eyebrow').hidden=!inS;document.getElementById('h1').textContent=HEAD[Q][0];document.getElementById('sub').textContent=HEAD[Q][1];
   if(!inS){document.getElementById('land').innerHTML=landing();return;}
+  if(emb){const f=document.getElementById('embf');if(f.getAttribute('src')!==EMB[Q]){f.src=EMB[Q];f.title=HEAD[Q][0];}return;}
+  if(Q==='focus'){focusPage();return;}
   if(Q==='riyaz'){document.getElementById('out').innerHTML='<section class="rz" id="riyaz" aria-label="Riyaz"></section>';if(window.Riyaz)Riyaz.start({cc:true});return;}
   if(Q==='rzmon'){if(window.Riyaz)Riyaz.monitor(document.getElementById('out'));return;}
   pulsePage();
@@ -601,8 +651,17 @@ async function updateList(){
   }catch(e){UMSG='The sheets could not be read again ('+esc(e.message)+').';}
   UBUSY=false;render();
 }
-window.artiumRefresh=()=>load(true);
+window.artiumRefresh=()=>{if(EMB[Q]){const f=document.getElementById('embf');try{if(f.contentWindow&&typeof f.contentWindow.artiumRefresh==='function')return f.contentWindow.artiumRefresh();}catch(e){}if(f.getAttribute('src'))f.contentWindow.location.reload();return;}return load(true);};
 window.artiumOpenSub=q=>{if(canSub(q)){Q=q;store('artium_cc_q',q);render();window.scrollTo(0,0);}};
+/* A link to one goal, task, problem or insight: open the page, then the item once the page has loaded */
+window.artiumDeep=(q,d)=>{
+  window.artiumOpenSub(q);
+  const fn={goals:d.t?['openTask',d.t]:d.g?['openGoal',d.g]:null,problems:d.p?['openProblem',d.p]:null,insights:d.i?['openInsight',d.i]:null,checkins:d.i?['openInsight',d.i]:null}[q];
+  if(!fn)return;let n=0;
+  (function go(){const w=document.getElementById('embf').contentWindow;let ok=false;try{if(w&&w.document.readyState==='complete'&&typeof w[fn[0]]==='function'){w[fn[0]](fn[1]);ok=true;}}catch(e){}if(!ok&&++n<100)setTimeout(go,100);})();
+};
+/* The embedded pages link to each other by changing "the parent's" address (#problems&p=…, #goals&t=…): pass it up to the site */
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(!h)return;try{history.replaceState(null,'',location.pathname+location.search);window.parent.location.hash=h;}catch(e){}});
 load();
 
 

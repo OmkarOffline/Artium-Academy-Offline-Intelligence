@@ -269,10 +269,6 @@
     <iframe id="frame-analysis" data-src="analysis.html" title="Learner Analysis" hidden></iframe>
     <iframe id="frame-focus" data-src="focus.html" title="Focus Groups" hidden></iframe>
     <iframe id="frame-planner" data-src="planner.html" title="Recurring Events" hidden></iframe>
-    <iframe id="frame-goals" data-src="goals.html" title="Goals" hidden></iframe>
-    <iframe id="frame-problems" data-src="problems.html" title="Problem Statements" hidden></iframe>
-    <iframe id="frame-insights" data-src="insights.html" title="Daily Insights" hidden></iframe>
-    <iframe id="frame-checkins" data-src="checkins.html" title="Check-ins" hidden></iframe>
     <iframe id="frame-loose" data-src="loose.html" title="Loose Ends" hidden></iframe>
     <iframe id="frame-calendar" data-src="calendar.html" title="Calendar" hidden></iframe>
     <iframe id="frame-instruments" data-src="instruments.html" title="Instrument Catalog" hidden></iframe>
@@ -355,10 +351,6 @@
      <div class="nav-g">
       <button type="button" class="nav-t">Planner<span class="cnt"></span><svg class="ch" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
       <button class="tab" role="tab" data-tab="planner" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/><path d="M9 12l2 2 4-4"/></svg>Recurring Events</button>
-      <button class="tab" role="tab" data-tab="goals" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/></svg>Goals</button>
-      <button class="tab" role="tab" data-tab="problems" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.5 16.5H2.5z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.3" r=".6"/></svg>Problem Statements</button>
-      <button class="tab" role="tab" data-tab="insights" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>Daily Insights</button>
-      <button class="tab" role="tab" data-tab="checkins" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Check-ins</button>
       <button class="tab" role="tab" data-tab="calendar" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h2M14 14h2M8 17h2"/></svg>Calendar</button>
      </div>
      <div class="nores" id="nores">No page matches that.</div>
@@ -373,6 +365,8 @@
     let extra = String(name || "").includes("&") ? String(name).slice(String(name).indexOf("&")) : "";
     name = String(name || "").split("&")[0];
     if(name === "pipeline" && !/old/.test(extra)){ name = "renewals"; extra = "&q=pipeline"; }   // the Renewal Pipeline is now a sub-page of Renewals ("&old" opens the retired page, for Package completion)
+    const orig = name;   // Goals, Problem Statements, Daily Insights and Check-ins are now sub-pages of the Control Centre
+    if(["goals", "problems", "insights", "checkins"].includes(name)){ extra = "&q=" + name + extra; name = "cc"; }
     if(name === "rce"){ name = "renewals"; extra = "&q=rce"; }   // Renewal Collection Efficiency is now a sub-page of Renewals
     if(name === "texp"){ name = "tch"; extra = "&q=disc"; }   // Teacher Experience is now Teacher Discussions, a sub-page of Teachers
     if(name !== "instruments") document.documentElement.classList.remove("cat-mode");   // catalog view hides the menu; leaving the page brings it back
@@ -394,14 +388,17 @@
     if(name === "admhub" && qm){ try{ sessionStorage.setItem("artium_ad_open", qm[1]); const f = document.getElementById("frame-admhub"); if(f.contentWindow && f.contentWindow.artiumOpenSub) f.contentWindow.artiumOpenSub(qm[1]); }catch(e){} }
     if(name === "cc" && qm){ try{ sessionStorage.setItem("artium_cc_open", qm[1]); const f = document.getElementById("frame-cc"); if(f.contentWindow && f.contentWindow.artiumOpenSub) f.contentWindow.artiumOpenSub(qm[1]); }catch(e){} }
     if(name === "tch" && qm){ try{ sessionStorage.setItem("artium_tc_open", qm[1]); const f = document.getElementById("frame-tch"); if(f.contentWindow && f.contentWindow.artiumOpenSub) f.contentWindow.artiumOpenSub(qm[1]); }catch(e){} }
-    const gm = extra.match(/g=(\w+)/);
-    if(name === "goals" && gm){ try{ sessionStorage.setItem("artium_open_goal", gm[1]); const f = document.getElementById("frame-goals"); if(f.contentWindow && f.contentWindow.openGoal) f.contentWindow.openGoal(gm[1]); }catch(e){} }
-    const im = extra.match(/i=(\w+)/);
-    if((name === "checkins" || name === "focus") && im){ try{ sessionStorage.setItem("artium_open_insight", im[1]); const f = document.getElementById("frame-" + name); if(f.contentWindow && f.contentWindow.openInsight){ sessionStorage.removeItem("artium_open_insight"); f.contentWindow.openInsight(im[1]); } }catch(e){} }
-    const pm = extra.match(/&p=(\w+)/);
-    if(name === "problems" && pm){ try{ sessionStorage.setItem("artium_open_ps", pm[1]); const f = document.getElementById("frame-problems"); if(f.contentWindow && f.contentWindow.openProblem){ sessionStorage.removeItem("artium_open_ps"); f.contentWindow.openProblem(pm[1]); } }catch(e){} }
-    const tm = extra.match(/t=(\w+)/);
-    if(name === "goals" && tm){ try{ const f = document.getElementById("frame-goals"); if(f.contentWindow && f.contentWindow.openTask) f.contentWindow.openTask(tm[1]); }catch(e){} }
+    // a link to one goal, task, problem or insight: the Control Centre opens that page, then the item
+    if(name === "cc" && orig !== "cc"){ try{
+      const gm = extra.match(/&g=(\w+)/), tm = extra.match(/&t=(\w+)/), pm = extra.match(/&p=(\w+)/), im = extra.match(/&i=(\w+)/);
+      if(gm) sessionStorage.setItem("artium_open_goal", gm[1]);
+      if(pm) sessionStorage.setItem("artium_open_ps", pm[1]);
+      if(im) sessionStorage.setItem("artium_open_insight", im[1]);
+      const f = document.getElementById("frame-cc");
+      if(f.contentWindow && f.contentWindow.artiumDeep) f.contentWindow.artiumDeep(orig, { g: gm && gm[1], t: tm && tm[1], p: pm && pm[1], i: im && im[1] });
+    }catch(e){} }
+    const im2 = extra.match(/i=(\w+)/);
+    if(name === "focus" && im2){ try{ sessionStorage.setItem("artium_open_insight", im2[1]); const f = document.getElementById("frame-focus"); if(f.contentWindow && f.contentWindow.openInsight){ sessionStorage.removeItem("artium_open_insight"); f.contentWindow.openInsight(im2[1]); } }catch(e){} }
   }
 
   /* Execs Call presenting: Collections Overview, Key Updates and Spotlight run as one full-screen deck. The site holds the full screen,
