@@ -272,14 +272,14 @@ function classifyRenewals(fs,rn){
 
 /* Month-by-month totals for the centre(s) shown */
 function monthly(names){
-  const M={},g=k=>M[k]||(M[k]={conv:0,fsAmt:0,ren:0,rnAmt:0,ft:0,ftAmt:0,rp:0,rpAmt:0,dueFT:0,dueRP:0,appts:0,visits:0,tcDays:0,tcN:0,mSp:0,mLd:0,gSp:0,gLd:0});
+  const M={},g=k=>M[k]||(M[k]={conv:0,fsAmt:0,ren:0,rnAmt:0,ft:0,ftAmt:0,rp:0,rpAmt:0,dueFT:0,dueRP:0,appts:0,visits:0,tcDays:0,tcN:0,mSp:0,mLd:0,gSp:0,gLd:0,ySp:0,yLd:0});
   names.forEach(n=>{const d=DATA[n];if(!d)return;
     d.fs.forEach(r=>{const t=parseDate(r[0]);if(t){const x=g(mi(t));x.conv++;x.fsAmt+=parseNum(r[17]);}
       const e=parseDate(r[23]);if(e&&e.getFullYear()>=2020)g(mi(e)).dueFT++;});   // end dates before 2020 appear when the start date is blank
     d.rn.forEach(r=>{const t=parseDate(r[0]);if(t){const x=g(mi(t)),a=parseNum(r[16]),c=d.cls.get(r);x.ren++;x.rnAmt+=a;x[c]++;x[c+'Amt']+=a;}
       const e=parseDate(r[23]);if(e&&e.getFullYear()>=2020)g(mi(e)).dueRP++;});
     const F=FUN&&FUN[n];if(!F)return;
-    (F.mkt||[]).forEach(([k,ms,ml,gs,gl])=>{if(k>TODAYK)return;const x=g(ymi(k));x.mSp+=ms;x.mLd+=ml;x.gSp+=gs;x.gLd+=gl;});
+    (F.mkt||[]).forEach(([k,ms,ml,gs,gl,ys,yl])=>{if(k>TODAYK)return;const x=g(ymi(k));x.mSp+=ms;x.mLd+=ml;x.gSp+=gs;x.gLd+=gl;x.ySp+=ys||0;x.yLd+=yl||0;});
     (F.appts||[]).forEach(k=>{if(k<=TODAYK)g(ymi(k)).appts++;});              // by expected visit date; later this month isn't counted yet
     (F.visits||[]).forEach(([v,a])=>{if(v>TODAYK)return;g(ymi(v)).visits++;
       if(a&&a>=v&&a<=TODAYK){const x=g(ymi(a));x.tcDays+=(ymdDate(a)-ymdDate(v))/864e5;x.tcN++;}});   // time to conversion, in the month of admission
@@ -318,17 +318,17 @@ const MKT=[
   {src:'K',label:'CPL – Meta',fmt:'inr',lower:true,avg:P=>ratio(P.mSp,P.mLd),so:C=>ratio(C.mSp,C.mLd)},
   {src:'K',label:'CPL – Google',fmt:'inr',lower:true,avg:P=>ratio(P.gSp,P.gLd),so:C=>ratio(C.gSp,C.gLd)},
   WAIT('CPL – JustDial','JustDial spend ÷ JustDial leads'),
-  {src:'K',label:'Blended CPL',fmt:'inr',lower:true,avg:P=>ratio(P.mSp+P.gSp,P.mLd+P.gLd),so:C=>ratio(C.mSp+C.gSp,C.mLd+C.gLd)},
+  {src:'K',label:'Blended CPL',fmt:'inr',lower:true,avg:P=>ratio(P.mSp+P.gSp+P.ySp,P.mLd+P.gLd+P.yLd),so:C=>ratio(C.mSp+C.gSp+C.ySp,C.mLd+C.gLd+C.yLd)},
   {src:'K',label:'Leads per month – Meta',fmt:'n',unit:'/ month',avg:P=>P.avg.mLd,so:C=>C.mLd,pace:true},
   {src:'K',label:'Leads per month – Google',fmt:'n',unit:'/ month',avg:P=>P.avg.gLd,so:C=>C.gLd,pace:true},
   WAIT('Leads per month – JustDial','Average leads from JustDial each month'),
-  {src:'K',label:'CAC',fmt:'inr',lower:true,avg:P=>ratio(P.mSp+P.gSp,P.conv),so:C=>ratio(C.mSp+C.gSp,C.conv)}
+  {src:'K',label:'CAC',fmt:'inr',lower:true,avg:P=>ratio(P.mSp+P.gSp+P.ySp,P.conv),so:C=>ratio(C.mSp+C.gSp+C.ySp,C.conv)}
 ];
 const APV=[
   {src:'A',label:'Appointments per month',fmt:'n',unit:'/ month',avg:P=>P.avg.appts,so:C=>C.appts,pace:true},
-  {src:'KA',label:'Cost per appointment',fmt:'inr',lower:true,avg:P=>ratio(P.mSp+P.gSp,P.appts),so:C=>ratio(C.mSp+C.gSp,C.appts)},
+  {src:'KA',label:'Cost per appointment',fmt:'inr',lower:true,avg:P=>ratio(P.mSp+P.gSp+P.ySp,P.appts),so:C=>ratio(C.mSp+C.gSp+C.ySp,C.appts)},
   {src:'V',label:'Centre visits per month',fmt:'n',unit:'/ month',avg:P=>P.avg.visits,so:C=>C.visits,pace:true},
-  {src:'KV',label:'Cost per centre visit',fmt:'inr',lower:true,avg:P=>ratio(P.mSp+P.gSp,P.visits),so:C=>ratio(C.mSp+C.gSp,C.visits)},
+  {src:'KV',label:'Cost per centre visit',fmt:'inr',lower:true,avg:P=>ratio(P.mSp+P.gSp+P.ySp,P.visits),so:C=>ratio(C.mSp+C.gSp+C.ySp,C.visits)},
   {src:'A',label:'Appointments to visits',fmt:'pct',avg:P=>P.appts?P.visits/P.appts:null,so:C=>C.appts?C.visits/C.appts:null}
 ];
 const CONV=[
@@ -396,7 +396,7 @@ function render(){
     // then the mean of those centres. A new centre adds its own (short) history without being stretched over months
     // it didn't exist. CM and RR are per centre too (same centres), so the comparison is like for like.
     // Renewal figures count a centre from the month its first memberships came up for renewal.
-    const zero={conv:0,fsAmt:0,ren:0,rnAmt:0,ft:0,ftAmt:0,rp:0,rpAmt:0,dueFT:0,dueRP:0,appts:0,visits:0,tcDays:0,tcN:0,mSp:0,mLd:0,gSp:0,gLd:0};
+    const zero={conv:0,fsAmt:0,ren:0,rnAmt:0,ft:0,ftAmt:0,rp:0,rpAmt:0,dueFT:0,dueRP:0,appts:0,visits:0,tcDays:0,tcN:0,mSp:0,mLd:0,gSp:0,gLd:0,ySp:0,yLd:0};
     const agg=(startOf)=>{const T=Object.assign({},zero,{n:0,k:0,avg:Object.assign({},zero)}),Cm=Object.assign({},zero);let lo=Infinity;
       names.forEach(nm=>{const st=startOf(nm);if(!isFinite(st))return;const M=monthly([nm]);
         const from=Math.max(st,period?CUR-period:st);if(from>to)return;lo=Math.min(lo,from);

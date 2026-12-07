@@ -786,7 +786,7 @@ const ENGINE=(()=>{
     names.forEach(n=>{const F=FUN[n];
       if(F.appts){hasA=true;ap+=F.appts.filter(k=>k>=lo&&k<=hi&&k<=TODAYK).length;}
       (F.visits||[]).forEach(([v,a])=>{if(v>=lo&&v<=hi&&v<=TODAYK)vi++;if(a&&a>=lo&&a<=hi&&a>=v){tcD+=(ymdToDate(a)-ymdToDate(v))/864e5;tcN++;}});
-      (F.mkt||[]).forEach(r=>{if(r[0]>=lo&&r[0]<=hi&&r[0]<=TODAYK){hasM=true;sp+=f.channel==='google'?r[3]:f.channel==='meta'?r[1]:r[1]+r[3];ld+=f.channel==='google'?r[4]:f.channel==='meta'?r[2]:r[2]+r[4];}});
+      (F.mkt||[]).forEach(r=>{if(r[0]>=lo&&r[0]<=hi&&r[0]<=TODAYK){hasM=true;sp+=f.channel==='google'?r[3]:f.channel==='meta'?r[1]:r[1]+r[3]+(r[5]||0);ld+=f.channel==='google'?r[4]:f.channel==='meta'?r[2]:r[2]+r[4]+(r[6]||0);}});
       adm+=DATA[n].ms.filter(m=>m.kind==='ft'&&inP(m.d,p)).length;});
     const r=(a,b)=>b?a/b:null;
     const v={appts:hasA?ap:null,visits:vi,leads:hasM?ld:null,spend:hasM?sp:null,cpl:hasM?r(sp,ld):null,cac:hasM?r(sp,adm):null,cpv:hasM?r(sp,vi):null,

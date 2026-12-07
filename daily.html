@@ -450,8 +450,10 @@ function prep(name){
 function series(name,days){
   const P=PREP[name];if(!P)return null;
   const idx=new Map(days.map((k,i)=>[k,i])),z=()=>days.map(()=>0),S={};
-  ['leads','apBkU','appts','exp','vis','vToday','vEarlier','vLater','vWalk','vBooked','vUnknown','conv','cAppt','cWalk','cUnknown','cNolog','cSame','cEarlier','fs','fc','rn','rc','showE','showC','apptVis','vPaid','due','L','LA','LV','LC','aToday','aEarlier','aNone','kA','kV','kC','kAV','apR','sp','spM','spG','ldA','ldAin','ldAout','expIn','expPrev','expNd','apBk','apUntil','apAll'].forEach(k=>S[k]=z());
+  ['leads','apBkU','appts','exp','vis','vToday','vEarlier','vLater','vWalk','vBooked','vUnknown','conv','cAppt','cWalk','cUnknown','cNolog','cSame','cEarlier','fs','fc','rn','rc','showE','showC','apptVis','vPaid','due','L','LA','LV','LC','aToday','aEarlier','aNone','kA','kV','kC','kAV','apR','sp','spM','spG','spY','ldA','ldAin','ldAout','expIn','expPrev','expNd','apBk','apUntil','apAll'].forEach(k=>S[k]=z());
   const put=(k,d,n=1)=>{const i=idx.get(d);if(i!=null)S[k][i]+=n;};
+  // a whole month's figure (marketing history, up to November 2026): counts in the month and period totals, not on any one day
+  S.X={};const putX=(k,d,n)=>{if(d>=days[0]&&d<=days[days.length-1])S.X[k]=(S.X[k]||0)+n;};
   const end=days[days.length-1];
   const PP=period(),pEnd=PP.month?ymd(PP.full):end,pStart=days[0];   // the month (or period) the expected visit dates are judged against
   if(P.leads){P.leads.forEach(l=>{put('L',l.d);if(l.appt)put('LA',l.d);if(l.visit)put('LV',l.d);if(l.paid)put('LC',l.d);
@@ -460,7 +462,7 @@ function series(name,days){
     if(kA)put('kA',l.d);if(kV)put('kV',l.d);if(kC)put('kC',l.d);if(kA&&kV)put('kAV',l.d);
     // appointments through the period's leads: on the day they booked; for this month (or period) or later, by the expected visit date
     if(kA&&idx.has(l.d)){const on=l.apptD&&idx.has(l.apptD)?l.apptD:l.d;put('ldA',on);put(!l.apptE||l.apptE<=pEnd?'ldAin':'ldAout',on);}});}
-  P.t.leads.forEach(([d,n])=>{if(!(P.leads&&d>=LEAD_FROM))put('leads',d,n);});   // ads tracker before the lead list starts
+  P.t.leads.forEach(([d,n,mo])=>{if(!(P.leads&&d>=LEAD_FROM))(mo?putX:put)('leads',d,n);});   // ads leads before the lead list starts (whole months up to November 2026)
   if(P.leads)P.leads.forEach(l=>{if(l.d>=LEAD_FROM)put('leads',l.d);});
   if(P.hasAppts){P.appts.forEach(a=>{if(a[1]){put('exp',a[1]);put(!a[0]?'expNd':a[0]>=pStart?'expIn':'expPrev',a[1]);}put('apR',a[0]||a[1]);if(!a[0])return;put('appts',a[0]);if(P.leads)put(a.src==='today'?'aToday':a.src==='earlier'?'aEarlier':'aNone',a[0]);});P.show.forEach(s=>{put('showE',s.e);if(s.came)put('showC',s.e);});}
   /* Futwork appointments: entry date (when it was booked) and demo date (the visit day).
@@ -471,7 +473,7 @@ function series(name,days){
   const VK={today:'vToday',earlier:'vEarlier',later:'vLater',walk:'vWalk',booked:'vBooked',unknown:'vUnknown'};
   P.visits.forEach(v=>{put('vis',v.d);put(VK[v.kind],v.d);if(v.paid)put('vPaid',v.d);if(['today','earlier','later'].includes(v.kind))put('apptVis',v.d);});
   P.fresh.forEach(f=>{put('conv',f.d);put('fs',f.d);put('fc',f.d,f.amt);put({appt:'cAppt',walk:'cWalk',unknown:'cUnknown',nolog:'cNolog'}[f.journey],f.d);if(f.when==='same')put('cSame',f.d);else if(f.when==='earlier')put('cEarlier',f.d);});
-  (P.t.spend||[]).forEach(([d,m,g])=>{put('sp',d,m+g);put('spM',d,m);put('spG',d,g);});   // marketing spend: Meta + Google
+  (P.t.spend||[]).forEach(([d,m,g,mo,y])=>{y=y||0;const f=mo?putX:put;f('sp',d,m+g+y);f('spM',d,m);f('spG',d,g);f('spY',d,y);});   // marketing spend: Meta + Google + YouTube (whole months up to November 2026)
   P.t.renew.forEach(([d,a,end])=>{put('rn',d);put('rc',d,a);if(end)put('due',end);});
   P.t.fresh.forEach(f=>{if(f[3])put('due',f[3]);});   // memberships ending that day: renewals due
   S.tc=S.fc.map((v,i)=>v+S.rc[i]);S.cr=S.conv.map((v,i)=>v+S.rn[i]);
@@ -499,7 +501,7 @@ const ROWS=[
     {id:'ldAin',label:'Booked for {p}'},{id:'ldAout',label:'Booked for {later}'},{total:['ldAin','ldAout']}]},
   {id:'vis',label:'Centre visits',kind:'count',tkey:'visits',head:1},
   {id:'conv',label:'Conversions',kind:'count',tkey:'conv',head:1},
-  {id:'sp',label:'Marketing spend',kind:'money',tkey:'spend',head:1,open:'m',subs:[{id:'spM',label:'Meta'},{id:'spG',label:'Google'},{total:['spM','spG']}]},
+  {id:'sp',label:'Marketing spend',kind:'money',tkey:'spend',head:1,open:'m',tip:'Up to November 2026 the marketing sheets are monthly, so those months show in the month total, not by day',subs:[{id:'spM',label:'Meta'},{id:'spG',label:'Google'},{id:'spY',label:'YouTube',opt:1},{total:['spM','spG','spY']}]},
   {id:'cpl',label:'Blended CPL',kind:'atv',num:'sp',den:'leads',need:'leads',tn:'spend',td:'leads',inv:1,tip:'Marketing spend ÷ leads registered'},   // cost per lead: lower is better, so a figure above target shows red
   {g:'Fresh sales'},
   {id:'fs',label:'No. of admissions',kind:'count',tkey:'conv'},
@@ -670,8 +672,8 @@ function render(){
   const list=selCentre==='All'?CENTRES:CENTRES.filter(c=>c.name===selCentre);
   const per=list.map(c=>({c,S:series(c.name,days),T:P.month?((TARGETS[monthKey(viewY,viewM)]||{})[c.name]||{}):{}})).filter(p=>p.S);
   const ok=need=>per.filter(p=>!need||(need==='fw'?p.S.hasFw:need==='fwe'?p.S.hasFwE:need==='fwel'?p.S.hasFwE&&p.S.hasLeads:need==='appts'?p.S.hasAppts:need==='booked'?p.S.hasBooked:need==='leads'?p.S.hasLeads:need==='list'?p.S.hasList:p.S.hasAppts&&p.S.hasLeads));
-  const add=(id,ps)=>days.map((_,i)=>ps.reduce((s,p)=>s+p.S[id][i],0));
-  const tot=a=>a.reduce((s,v)=>s+v,0),cum=a=>{let c=0;return a.map(v=>c+=v);};
+  const add=(id,ps)=>{const a=days.map((_,i)=>ps.reduce((s,p)=>s+p.S[id][i],0));a.x=ps.reduce((s,p)=>s+((p.S.X||{})[id]||0),0);return a;};   // a.x: whole-month figures in the period
+  const tot=a=>a.reduce((s,v)=>s+v,0)+(a.x||0),cum=a=>{let c=0;return a.map(v=>c+=v);};
   // month view: run-rate over working days (Mondays off) and targets
   const work=k=>fromYmd(k).getDay()!==OFF_DAY;
   const cur=P.month&&viewY===now.getFullYear()&&viewM===now.getMonth();
@@ -734,7 +736,7 @@ function render(){
       }
       if(opn){
         // each section's total: the sum of its lines; a line's share is of that total
-        const secTot=k=>{const t=r.subs.slice(k).find(x=>x.total);return t?t.total.reduce((acc,id)=>acc.map((v,i)=>v+add(id,ps)[i]),days.map(()=>0)):a;};
+        const secTot=k=>{const t=r.subs.slice(k).find(x=>x.total);if(!t)return a;const o=days.map(()=>0);o.x=0;t.total.forEach(id=>{const b=add(id,ps);b.forEach((v,i)=>o[i]+=v);o.x+=b.x||0;});return o;};
         const fv=(v,day)=>r.kind==='money'?(day?fmtC(v):fmtR(v)):fmtN(v);
         const sh=(n,d)=>`<em class="sh">${n&&d?(n/d*100).toFixed(1)+'%':''}</em>`;
         r.subs.forEach((s,k)=>{
