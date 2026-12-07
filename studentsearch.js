@@ -121,6 +121,25 @@ body.ssopen .qam{display:none}
 .sslock{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:14px;background:#F8F6FD;font:500 14.5px var(--f);color:var(--ink3)}
 .sslock svg{width:16px;height:16px;flex:none;color:var(--ink4)}
 .ssload{padding:30px 40px;font:500 15px var(--f);color:var(--ink3)}
+.ssjv h4{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ssjv .sbt{font:500 13.5px var(--f);color:var(--ink3);margin:-4px 0 4px}
+.jcp{border:0;border-radius:11px;padding:7px 12px;font:700 12.5px var(--f);color:var(--ink2);background:#fff;box-shadow:0 0 0 1px #E6E0F3;display:inline-flex;gap:7px;align-items:center;cursor:pointer;letter-spacing:0;text-transform:none}
+.jcp:hover{color:var(--v);box-shadow:0 0 0 1.5px #C9B8FF}.jcp svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.jcp:disabled{opacity:.6;cursor:default}
+.jtl{position:relative;margin-top:16px;padding-left:34px}.jtl::before{content:"";position:absolute;left:11px;top:6px;bottom:10px;width:2px;background:#E8E1F7}
+.jev{position:relative;padding:0 0 16px}
+.jev .jd{position:absolute;left:-34px;top:1px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--v);box-shadow:0 0 0 4px #fff}
+.jev .jd svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.jev.up .jd{background:#fff;box-shadow:0 0 0 4px #fff,inset 0 0 0 2px #C9B8FF}.jev.late .jd{box-shadow:0 0 0 4px #fff,inset 0 0 0 2px #E0335F;background:#fff}
+.jev.base .jd{background:#C9C2E2}.jev.ah .jd{background:#F5906F}
+.jev .jh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.jev .jh b{font:700 15px var(--f);color:var(--ink)}.jev .jh em{font-style:normal;font:500 13px var(--f);color:var(--ink3)}
+.jev.up .jh b{color:var(--ink2)}
+.jev .jb{margin-top:6px;border-radius:14px;background:#FAF8FE;padding:10px 14px;font:500 13.5px/1.5 var(--f);color:var(--ink2)}
+.jev.up .jb{background:none;box-shadow:inset 0 0 0 1.5px #EEE8FB;color:var(--ink3)}
+.jev .jb .by{font:500 12.5px var(--f);color:var(--ink4);margin-top:6px}
+.jev .jb .jt{display:inline-block;font:700 11px var(--f);border-radius:6px;padding:2px 6px;margin-right:6px}
+.jt.Positive{background:#E3F7EE;color:#1E7A4E}.jt.Concern{background:#FDECEF;color:#B0204F}.jt.Request{background:#EEE8FB;color:#4A2FA8}
+.jev .jb .jx{margin-top:6px;font:600 13px var(--f);color:#6A4BB5}
+.jtoast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:140;background:#01073C;color:#fff;border-radius:14px;padding:12px 18px;font:600 14px Onest,system-ui,sans-serif}
 @media (max-width:640px){
   .ssfab{right:16px;bottom:16px;width:44px;height:44px}
   .qam{right:16px;bottom:72px;width:min(340px,calc(100vw - 32px))}
@@ -339,6 +358,90 @@ body.ssopen .qam{display:none}
     return '<div class="sssec"><h4>Fees and tenure</h4><div class="ssfees"><div class="sstot"><small>Total paid</small><b>'+money(total)+'</b><p>'+note+'</p>'+
       (ten?'<div class="ten"><small>Tenure</small><b>'+ten+'</b><p>'+tenureNote(x)+'</p></div>':'')+'</div><div class="sspay">'+(rows.join('')||'<div><span>No payments are recorded.</span></div>')+'</div></div></div>';
   }
+  /* ── Learner Journey: every conversation with the family, in order, from Learner Check-ins and Examinations ── */
+  const isoN=s=>Number(String(s||'').replace(/-/g,''))||0;
+  const FAMW={yes:'Yes',maybe:'Maybe',no:'No'},VERDW={ok:'On track',att:'Needs attention',crit:'Critical'};
+  function jevents(j){
+    const E=[];
+    if(j.adm)E.push({k:'base',t:'Joined Artium',d:j.adm,b:''});
+    if(j.first)E.push({k:'base',t:'First class',d:j.first,b:''});
+    (j.ev||[]).forEach(o=>{
+      let t=o.k==='ck'?'Day '+o.day+' check-in':o.k==='pc'?'Day '+o.day+' progress check':o.k==='ah'?'Ad-hoc conversation':(o.src||'Conversation');
+      if(o.k==='ck'&&o.day===90&&o.ex)t=o.exOnly?'Day 90 exam interest':'Day 90 check-in and exam interest';
+      const ex=o.ex?[o.day===90&&o.ex.go?'Teacher go-ahead '+(o.ex.go==='yes'?'Yes':'No'):'',o.ex.fam?'Family wants the exam '+(FAMW[o.ex.fam]||''):'',o.ex.verdict?'Verdict '+VERDW[o.ex.verdict]:''].filter(Boolean):[];
+      E.push({k:o.k==='ah'?'ah':'done',t,d:o.date,day:o.k==='ck'||o.k==='pc'?o.day:0,types:o.types||[],items:o.items||[],by:[o.by,o.with,o.how].filter(Boolean).join(' · '),ex});
+    });
+    E.sort((a,b)=>isoN(a.d)-isoN(b.d)||(a.k==='base'?-1:1));
+    const up=(j.up||[]).slice().sort((a,b)=>isoN(a.due)-isoN(b.due)).map(o=>{
+      const g=Math.round((toDate(isoN(o.due))-toDate(isoN(j.today)))/864e5);
+      return {k:g<0?'late':'up',t:'Day '+o.day+(o.k==='pc'?' progress check':o.day===90?' check-in and exam interest':' check-in'),d:o.due,
+        when:g<0?'Overdue by '+(-g)+(g===-1?' day':' days'):g===0?'Due today':'Due '+fd(isoN(o.due))+', in '+g+(g===1?' day':' days'),
+        b:o.k==='pc'?'Not yet recorded. Includes the teacher’s verdict and the exam conversation.':o.day===90?'Not yet recorded. Includes the exam interest questions.':'Not yet recorded.'};
+    });
+    return E.concat(up);
+  }
+  const TICKI='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function jhtml(j,name){
+    const E=jevents(j),nd=E.filter(e=>e.k==='done').length,na=E.filter(e=>e.k==='ah').length,nu=E.filter(e=>e.k==='up'||e.k==='late').length;
+    const first=esc(String(name||'').split(' ')[0]||'the learner');
+    const body=E.map(e=>{
+      const up=e.k==='up'||e.k==='late',when=up?e.when:(e.d?(e.k==='base'?fd(isoN(e.d)):'Done '+fd(isoN(e.d))):'');
+      let b='';
+      if(up||e.k==='base')b=e.b?'<div class="jb">'+esc(e.b)+'</div>':'';
+      else{
+        const its=(e.items||[]).map(i=>'<div><span class="jt '+esc(i.type)+'">'+esc(i.type)+'</span><b>'+esc(i.theme)+'.</b> '+esc(String(i.note||'').replace(/\s*\n\s*/g,' '))+'</div>').join('');
+        const tys=!its&&(e.types||[]).length?(e.types||[]).map(t=>'<span class="jt '+esc(t)+'">'+esc(t)+'</span>').join(''):'';
+        b='<div class="jb">'+(its||tys)+(e.ex.length?'<div class="jx">Exam: '+esc(e.ex.join(' · '))+'</div>':'')+(e.by?'<div class="by">'+esc(e.by)+'</div>':'')+'</div>';
+      }
+      const dot=up?'':(e.k==='base'?'':TICKI);
+      return '<div class="jev '+e.k+'"><span class="jd">'+dot+'</span><div class="jh"><b>'+esc(e.t)+'</b><em>'+esc(when)+'</em></div>'+b+'</div>';
+    }).join('');
+    return '<h4>Learner Journey<button class="jcp" type="button" data-jcopy><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>Copy image</button></h4>'+
+      '<div class="sbt">Every conversation with '+first+'’s family, in order. '+nd+' done'+(na?', '+na+' ad-hoc':'')+(nu?', '+nu+' coming up':'')+'.</div><div class="jtl">'+body+'</div>';
+  }
+  let JM=null;
+  function jtoast(t){let el=document.getElementById('jtoast');if(!el){el=document.createElement('div');el.id='jtoast';el.className='jtoast';document.body.appendChild(el);}el.textContent=t;el.hidden=false;clearTimeout(jtoast.h);jtoast.h=setTimeout(()=>el.hidden=true,3500);}
+  function jimage(m){   // the same way the other pages make an image: drawn on a canvas, then copied (or saved when the browser will not copy)
+    const W=720,PAD=36,CW=W-PAD*2,S=2,F=(w,s)=>w+' '+s+'px Onest,system-ui,sans-serif',E=jevents(m.j);
+    const c0=document.createElement('canvas').getContext('2d');
+    const wrap=(t,w,f)=>{c0.font=f;const out=[];String(t||'').split(/\n/).forEach(p=>{let l='';p.split(/\s+/).forEach(x=>{const n=l?l+' '+x:x;if(c0.measureText(n).width>w&&l){out.push(l);l=x;}else l=n;});out.push(l);});return out;};
+    const ops=[];let y=0;const T=(x,yy,t,f,col,al)=>ops.push(c=>{c.font=f;c.fillStyle=col;c.textAlign=al||'left';c.fillText(t,x,yy);});
+    const R=(x,yy,w,h,r,col)=>ops.push(c=>{c.fillStyle=col;c.beginPath();c.roundRect(x,yy,w,h,r);c.fill();});
+    const hh=118;ops.push(c=>{const g=c.createLinearGradient(0,0,W,hh);g.addColorStop(0,'#F1E8FF');g.addColorStop(1,'#FDEBF8');c.fillStyle=g;c.fillRect(0,0,W,hh);const b=c.createLinearGradient(0,0,W,0);b.addColorStop(0,'#4101F7');b.addColorStop(.5,'#6601FD');b.addColorStop(1,'#DD30B1');c.fillStyle=b;c.fillRect(0,0,W,5);});
+    T(PAD,40,'LEARNER JOURNEY',F(800,11),'#4101F7');T(PAD,76,m.name,F(700,27),'#01073C');T(PAD,102,m.meta,F(500,12.5),'#6A6488');
+    y=hh+30;const lineTop=y;
+    E.forEach(e=>{
+      const up=e.k==='up'||e.k==='late',when=up?e.when:(e.d?(e.k==='base'?fd(isoN(e.d)):'Done '+fd(isoN(e.d))):'');
+      const col=up?'#FFFFFF':e.k==='base'?'#C9C2E2':e.k==='ah'?'#F5906F':'#4101F7',cy=y;
+      ops.push(c=>{c.beginPath();c.arc(PAD+10,cy-4,10,0,7);c.fillStyle=col;c.fill();if(up){c.lineWidth=2;c.strokeStyle=e.k==='late'?'#E0335F':'#C9B8FF';c.stroke();}else if(e.k!=='base'){c.strokeStyle='#fff';c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(PAD+5.5,cy-3.5);c.lineTo(PAD+9,cy);c.lineTo(PAD+15,cy-7.5);c.stroke();}});
+      T(PAD+34,y,e.t,F(700,15),up?'#4A4466':'#01073C');T(W-PAD,y,when,F(500,12.5),e.k==='late'?'#B0204F':'#6A6488','right');y+=8;
+      let lines=[];
+      if(up||e.k==='base'){if(e.b)lines=wrap(e.b,CW-34-24,F(500,13)).map(t=>[t,'#6A6488']);}
+      else{(e.items||[]).forEach(i=>wrap(i.type+' · '+i.theme+'. '+String(i.note||'').replace(/\s*\n\s*/g,' '),CW-34-24,F(500,13)).forEach(t=>lines.push([t,'#3B3550'])));
+        if(!(e.items||[]).length&&(e.types||[]).length)lines.push([e.types.join(' · '),'#3B3550']);
+        if(e.ex.length)wrap('Exam: '+e.ex.join(' · '),CW-34-24,F(600,12.5)).forEach(t=>lines.push([t,'#6A4BB5']));
+        if(e.by)lines.push([e.by,'#8A83A6']);}
+      if(lines.length){const bh=lines.length*19+16;R(PAD+34,y,CW-34,bh,12,up?'#FFFFFF':'#FAF8FE');if(up)ops.push(c=>{c.strokeStyle='#EEE8FB';c.lineWidth=1.5;c.beginPath();c.roundRect(PAD+34,y,CW-34,bh,12);c.stroke();});
+        lines.forEach((l,i)=>T(PAD+34+12,y+22+i*19-3,l[0],F(500,13),l[1]));y+=bh;}
+      y+=22;
+    });
+    const lt=lineTop,lb=y-30;ops.unshift(c=>{});ops.splice(2,0,c=>{c.fillStyle='#E8E1F7';c.fillRect(PAD+9,lt,2,Math.max(0,lb-lt));});
+    T(W-PAD,y+4,'Artium Offline',F(600,11.5),'#8A83A6','right');y+=30;
+    const cv=document.createElement('canvas');cv.width=W*S;cv.height=Math.ceil(y*S);const c=cv.getContext('2d');c.scale(S,S);c.fillStyle='#fff';c.fillRect(0,0,W,y);
+    ops.forEach(op=>op(c));
+    return new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('Could not make the image')),'image/png'));
+  }
+  async function jcopy(btn){
+    if(!JM)return;const old=btn.innerHTML;btn.disabled=true;const p=jimage(JM);
+    try{
+      if(!(navigator.clipboard&&window.ClipboardItem))throw new Error('no clipboard');
+      await navigator.clipboard.write([new ClipboardItem({'image/png':p})]);jtoast('Journey copied as an image.');
+    }catch(x){
+      try{const b=await p,a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=JM.name+' - Learner Journey.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);jtoast('Your browser could not copy it, so the image was saved instead.');}
+      catch(y){jtoast('Could not make the image. Please try again.');}
+    }
+    btn.disabled=false;btn.innerHTML=old;
+  }
   let ask=0, TODAY=0;
   function openStudent(r){
     ov.hidden=true; dv.hidden=false;
@@ -349,12 +452,16 @@ body.ssopen .qam{display:none}
       if(me!==ask||dv.hidden) return;
       if(!j||j.error||!j.student||!j.student.main){ dlg.querySelector('.ssload').textContent='Could not load this student. Please try again.'; return; }
       const x=j.student, t=!!j.teacher; TODAY=x.today;
-      dlg.innerHTML='<button class="x" aria-label="Close">✕</button>'+hero(r,x)+journey(x.main,x.courses.length>1)+courses(x)+
+      dlg.innerHTML='<button class="x" aria-label="Close">✕</button>'+hero(r,x)+journey(x.main,x.courses.length>1)+courses(x)+'<div class="sssec ssjv" id="ssjv"><h4>Learner Journey</h4><div class="sbt">Getting the conversations.</div></div>'+
         '<div class="sssec"><h4>Details</h4><div class="sstiles">'+tile('Date of admission',fd(x.admitted))+tile('Mobile',t?'':phone(x.ph),t)+tile('Age group',x.age)+tile('Gender',x.g)+'</div></div>'+
         fees(x,t);
+      const nm0=x.nm||r.nm||'',mt0=[x.id,x.c,x.main&&x.main.course,x.main&&x.main.level,x.main&&x.main.t?'Teacher '+x.main.t:'',x.age].filter(Boolean).join(' · ');
+      ArtiumAuth.call('lcJourney',{id:r.id}).then(jj=>{ if(me!==ask||dv.hidden) return; const box=dlg.querySelector('#ssjv'); if(!box) return;
+        if(!jj||jj.error||!jj.ev){ box.innerHTML='<h4>Learner Journey</h4><div class="sbt">Could not load the journey.</div>'; return; }
+        JM={j:jj,name:nm0,meta:mt0}; box.innerHTML=jhtml(jj,nm0); }).catch(()=>{ const box=dlg.querySelector('#ssjv'); if(box) box.innerHTML='<h4>Learner Journey</h4><div class="sbt">Could not load the journey.</div>'; });
     }).catch(()=>{ if(me===ask){ const l=dlg.querySelector('.ssload'); if(l) l.textContent='Could not load this student. Please try again.'; } });
   }
-  dlg.addEventListener('click',e=>{ if(e.target.closest('.x')) closeAll(); });
+  dlg.addEventListener('click',e=>{ if(e.target.closest('.x')) closeAll(); const cb=e.target.closest('[data-jcopy]'); if(cb) jcopy(cb); });
   // Other pages (Student List) open a student here: window.parent.ArtiumStudent.open({id, nm, c, course, s})
   window.ArtiumStudent={open:r=>{ document.body.classList.add('ssopen'); openStudent(r); }};
 })();
