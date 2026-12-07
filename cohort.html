@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="auth.js"></script>
+<script src="gsap.min.js"></script>
 <style>
 /* Artium brand tokens only: "Artium - Colours & Typography" and "Colour Foundations" */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -98,7 +99,7 @@ tr.pick .rl b{color:var(--c);font-weight:700}
 td.adm{font:400 13px/18px var(--f);color:var(--ink3);cursor:default!important}
 tr.bm td{background:var(--lilac)!important;box-shadow:none!important;cursor:default!important}
 tr.bm td b{color:var(--mastery)}
-table.g.hov td:not(.e):not(.adm){opacity:.4}
+table.g.hov td:not(.e):not(.adm){opacity:.55}
 table.g.hov td.col,table.g.hov td.dia,table.g.hov td.me,table.g.hov tr.bm td.col{opacity:1}
 table.g td.col{box-shadow:inset 0 0 0 1.5px var(--ink3)}
 table.g td.dia{box-shadow:inset 0 0 0 2.5px var(--pink)}
@@ -227,6 +228,86 @@ table.et .rb{display:inline-flex;align-items:center;gap:10px;justify-content:fle
 table.et .rb u{display:inline-block;height:8px;border-radius:8px;background:linear-gradient(90deg,#4101F7,#7B2CF0,#DD30B1);text-decoration:none}
 table.et .rb b{min-width:40px;font:700 15px/20px var(--f);color:var(--ink)}
 table.et .na{color:var(--ink4)}
+
+table.g td.sk{background:#fff!important;box-shadow:inset 0 0 0 var(--sw) var(--sc)}
+table.g td.sk b{font:700 16px/20px var(--f);color:var(--ink)}
+table.g td.sk span{font:400 13px/18px var(--f);color:var(--ink3)}
+table.g td.sk .cr{top:5px;left:6px}
+table.g td.sk.now{box-shadow:none;outline:max(2px,var(--sw)) dashed var(--sc);outline-offset:calc(-1 * max(2px,var(--sw)))}
+table.g td.sk.nowg{outline-color:#9A93B5}
+table.g td.sk .crn,.gx .crn{display:inline-block;vertical-align:-1px;margin-right:4px}
+table.g.hov td.sk.col{box-shadow:inset 0 0 0 var(--sw) var(--sc),0 0 0 2px #CFC6EA}
+table.g.hov td.sk.dia{box-shadow:inset 0 0 0 var(--sw) var(--sc),0 0 0 2.5px #DD30B1}
+table.g.hov td.sk.me{background:#F6F2FF!important;box-shadow:inset 0 0 0 var(--sw) var(--sc),0 0 0 3px #4101F7}
+.lg .sw2{display:inline-flex;align-items:center;gap:8px}
+.lg .sw2 i{display:inline-grid;place-items:center;width:20px;height:16px;border-radius:5px;background:#fff;border:0 dashed #9A93B5}
+.lg .sw2 i[style*="dashed"]{border-width:0;outline:2px dashed #9A93B5;outline-offset:-2px;box-shadow:none!important}
+.lg .sw2 i .cr{position:static}
+.pop.wide{width:520px}
+.gi{display:flex;flex-direction:column;gap:10px;margin:10px 0 4px}
+.gr{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;font:400 13px/18px var(--f);color:var(--ink2)}
+.gr b{color:var(--ink)}
+.gx{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:56px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px #E3DDF2}
+.gx b{font:700 16px/20px var(--f)}.gx small{font:400 13px/18px var(--f);color:var(--ink3)}
+
+/* refined grid: one quiet table, hairline rows, a stroke under each figure carries the comparison */
+table.g{border-spacing:0!important;border-collapse:separate}
+table.g th{border-bottom:1px solid var(--hair)}
+table.g tbody tr>th,table.g tbody tr>td{border-bottom:1px solid var(--track)}
+table.g td{height:60px!important;border-radius:0!important}
+table.g td.sk{background:transparent!important;box-shadow:none!important;outline:none!important;position:relative}
+table.g td.sk::after{content:"";position:absolute;left:22%;right:22%;bottom:9px;height:var(--sw);border-radius:4px;background:var(--sc)}
+table.g td.sk.now::after{background:none;border-bottom:max(2px,var(--sw)) dotted var(--sc);height:0}
+table.g td.sk.nowg::after{border-bottom-color:#9A93B5}
+table.g td.sk b{font:700 16px/20px var(--f)!important;color:var(--ink);margin-top:-6px}
+table.g td.sk span{font:400 13px/18px var(--f)!important;color:var(--ink3)!important}
+
+table.g tbody tr:hover>th,table.g tbody tr:hover>td{background:#FBF9FF}
+table.g.hov td.sk{opacity:.5}
+table.g.hov td.sk.col,table.g.hov td.sk.dia,table.g.hov td.sk.me{opacity:1}
+table.g.hov td.sk.col{background:#F6F2FF!important;box-shadow:none!important}
+table.g.hov td.sk.dia{background:#FDF0FA!important;box-shadow:none!important}
+table.g.hov td.sk.me{background:#EFE7FF!important;box-shadow:inset 0 0 0 2px #4101F7!important;border-radius:10px!important}
+tr.bm>th,tr.bm>td{border-top:1.5px solid var(--ink)!important;border-bottom:0!important}
+tr.bm td{background:transparent!important}
+tr.bm td b{color:var(--mastery)!important;font:700 16px/20px var(--f)!important}
+table.g th.c1,table.g td.adm{color:var(--ink3)}
+.lg .sw2 i{width:22px;height:12px;border-radius:0;background:transparent!important;box-shadow:none!important;position:relative}
+.lg .sw2 i::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:3px;border-radius:3px;background:var(--bar,#E3DDF2)}
+.lg .sw2 i.dot::after{background:none;border-bottom:2.5px dotted #9A93B5;height:0}
+.lg .sw2 i.cw::after{display:none}
+.gx{background:#fff!important;box-shadow:none!important;border-bottom:1px solid var(--track);border-radius:0!important;position:relative}
+.gx::after{content:"";position:absolute;left:24%;right:24%;bottom:6px;height:var(--w,1.5px);border-radius:3px;background:var(--b,#E3DDF2)}
+.gx b{margin-top:-6px}
+
+@property --draw{syntax:'<number>';inherits:false;initial-value:1}
+table.g td.sk::after{transform-origin:left center;transform:scaleX(var(--draw,1))}
+.rt{display:block;margin-top:4px}
+.rl b{line-height:18px}
+/* hover: instant, no delay between cells */
+table.g td,table.g td.sk{transition:background-color .12s ease-out,opacity .12s ease-out,box-shadow .12s ease-out}
+.tip{animation:tipIn .14s cubic-bezier(.2,0,0,1) both;transform-origin:left top}
+@keyframes tipIn{from{opacity:0;transform:scale(.97) translateY(2px)}to{opacity:1;transform:none}}
+.pop{animation:popIn .15s cubic-bezier(.2,0,0,1) both;transform-origin:top left}
+@keyframes popIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.drawer{animation:drIn .26s cubic-bezier(.32,.72,0,1) both}
+@keyframes drIn{from{transform:translateX(40px);opacity:.0}to{transform:none;opacity:1}}
+.scrim{animation:fadeIn .2s ease-out both}@keyframes fadeIn{from{opacity:0}}
+.tray{animation:trayIn .2s cubic-bezier(.2,0,0,1) both}@keyframes trayIn{from{opacity:0;transform:translateY(8px)}}
+.ck{transition:transform .1s ease-out,background .12s}.ck:active{transform:scale(.9)}
+.sg button,.cmpb,.pp,.it{transition:background-color .12s ease-out,color .12s ease-out,transform .1s ease-out}
+.sg button:active,.cmpb:active,.pp:active{transform:scale(.97)}
+/* sticky header row and cohort column, so labels stay while the grid scrolls (dense analytics table pattern) */
+.gw{max-height:none}
+
+table.g tbody th{position:sticky;left:0;background:#fff;z-index:2}
+@media(prefers-reduced-motion:reduce){.tip,.pop,.drawer,.scrim,.tray{animation:none}}
+
+.fold{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--ink3);box-shadow:inset 0 0 0 1px var(--track);background:#fff;transition:transform .2s cubic-bezier(.2,0,0,1),background-color .12s,color .12s}
+.fold:hover{color:var(--mastery);background:var(--tag-violet-bg)}
+.fold[aria-expanded="false"]{transform:rotate(-90deg)}
+.rail.shut .ch{padding-bottom:20px}
+.rail .grps{animation:fadeIn .2s ease-out both}
 </style>
 </head>
 <body>
@@ -275,7 +356,7 @@ let VIEW=store('artium_co_view')==='eco'?'eco':'ret';
 let YT=store('artium_co_yt')==='fy'?'fy':'cy';
 const curStart=yt=>yt==='fy'?(TODAY.getMonth()>=3?TODAY.getFullYear():TODAY.getFullYear()-1):TODAY.getFullYear();
 let YEAR=(()=>{const v=+store('artium_co_year');return v>=2020&&v<=curStart(YT)?v:curStart(YT);})();
-let PICK=[],CMP=false,MENU=false,POP='',DRAW=null,DTAB='left',DGRP='all';
+let ATT=store('artium_co_att')!=='0',PICK=[],CMP=false,MENU=false,POP='',DRAW=null,DTAB='left',DGRP='all';
 const yLab=(y,yt)=>yt==='fy'?'F.Y. '+y+'–'+String(y+1).slice(2):'C.Y. '+y;
 
 /* ── Learners: one record per admission (Student ID; each course has its own) ── */
@@ -367,16 +448,18 @@ const pts=g=>{const r=Math.round(g);return(r>0?'+':r<0?'−':'±')+Math.abs(r)+(
 const ptw=n=>{n=Math.abs(Math.round(n));return n+(n===1?' point':' points');};
 const rs=g=>{const r=Math.round(g);return(r>0?'+':r<0?'−':'±')+'₹'+Math.abs(r).toLocaleString('en-IN');};
 const pct=p=>Math.round(p)+'%';
+/* stroke for a retention box: blue above the benchmark, ember below, thicker the further away; a hairline when close */
+const stroke=g=>{if(g==null||Math.abs(g)<3)return{c:'#E3DDF2',w:1.5};const a=Math.min(1,Math.abs(g)/15);return{c:g>0?`rgba(65,1,247,${(.35+.65*a).toFixed(2)})`:`rgba(232,110,72,${(.4+.6*a).toFixed(2)})`,w:(1.5+2*a).toFixed(1)};};
 const POPS={
   att:['Needs attention today','<p>Worked out by the page against the benchmark for the same month since joining.</p><p><b>Below benchmark now:</b> the current month is 10 points or more below. <b>Danger zone ahead:</b> next month is the month where churn usually speeds up. <b>Outperforming:</b> 10 points or more above.</p><p>Cohorts under 10 learners are not flagged.</p>'],
-  grid:['Reading the grid','<p>Each box is the share of the cohort still active at that month since joining, with its gap to the benchmark. The shading follows the gap: blue above, ember below.</p><p><b>Benchmark:</b> pooled over every cohort, all years, that has finished that month. <b>Crown:</b> the best cohort at that month. <b>Pink dot:</b> the Calendar has events in that month. <b>Ember outline:</b> the current month, still moving.</p><p>Point at a box: its column is the same month since joining, and the pink diagonal is the same calendar month across cohorts.</p><p>Each course a learner buys is its own admission, so Cross-Sales count too.</p>'],
-  ltvgrid:['Reading the LTV grid','<p>Each box is everything the cohort has paid up to that month, admission and renewals, divided by its admissions.</p><p>The shading follows the gap to the benchmark LTV at the same month since joining, pooled over all years.</p>'],
+  grid:['How to read this grid','<div class="gi"><div class="gr"><span class="gx"><b>72%</b><small>18 learners</small></span><span><b>Each figure</b> is one cohort at one month since joining: the share still active, and how many learners that is.</span></div><div class="gr"><span class="gx" style="--b:#4101F7;--w:3.5px"><b>83%</b><small>25 learners</small></span><span><b>A blue line</b> under the figure means above the benchmark for that month. The thicker the line, the further above.</span></div><div class="gr"><span class="gx" style="--b:#E86E48;--w:3.5px"><b>54%</b><small>16 learners</small></span><span><b>An ember line</b> means below it. A thin grey line means within 3 points.</span></div><div class="gr"><span class="gx">'+'<b><svg class=\"crn\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" aria-label=\"Best\"><path d=\"M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5L3 8z\" fill=\"#B45309\"/></svg>90%</b><small>27 learners</small></span><span><b>The crown</b> marks the best cohort at that month, among cohorts of 10 or more.</span></div></div><p><b>Benchmark:</b> all cohorts, all years, that have finished that month. <b>Dotted line:</b> the current month, still moving, in the same blue, ember or grey.</p><p><b>Point at a box</b> to see its calendar month, the gap to the benchmark and that month\'s holidays and events. <b>Click it</b> for the learners.</p><p>Each course a learner buys is its own admission, so Cross-Sales count too.</p>'],
+  ltvgrid:['Reading the LTV grid','<p>Each figure is everything the cohort has paid up to that month, admission and renewals, divided by its admissions.</p><p><b>A blue line</b> under the figure means above the benchmark LTV for that month, <b>an ember line</b> below it, and a thin grey line within ₹750. The thicker the line, the further away. <b>The crown</b> marks the highest LTV at that month. <b>Dotted line:</b> the current month, still being collected.</p><p>The benchmark pools every cohort, all years, that has finished that month.</p>'],
   eco:['What is each cohort worth?','<p><b>ATV:</b> admission payments ÷ admissions. <b>CAC:</b> marketing spend in the admission month ÷ admissions. <b>LTV to date:</b> everything paid so far ÷ admissions. <b>LTV ÷ CAC:</b> how many times the cohort has paid back what it cost to acquire.</p><p>Spend comes from the marketing sheets, as on the Marketing page. NA means no spend is recorded for that month.</p>'],
   drawer:['Learners in this box','<p><b>Left this month:</b> active at the end of the month before, not active at the end of this one.</p><p>The group comes from the latest Renewal Status and reason in the sheet. <b>Will not renew:</b> said they will not renew, discontinued or refunded. <b>Paused or plans to resume:</b> paused, extended or resuming. <b>No confirmed reason:</b> everyone else, and the follow-up list.</p>'],
   curves:['Retention curves','<p>Share still active at each month since joining. The dashed line is the benchmark, and the shaded band is the month where churn usually speeds up.</p>'],
   diverge:['Where they diverge','<p>Worked out from the curves, the churn groups, the admissions and the Calendar.</p>'],
   side:['Side by side','<p>Every figure is taken at the same month since joining: the latest month all the cohorts have finished. The leader on each line is marked.</p>']};
-const ib=k=>`<button type="button" class="ib" data-pop="${k}" aria-label="What this shows" aria-expanded="${POP===k}">i</button>${POP===k?`<div class="pop" role="dialog"><h4>${POPS[k][0]}</h4>${POPS[k][1]}</div>`:''}`;
+const ib=k=>`<button type="button" class="ib" data-pop="${k}" aria-label="What this shows" aria-expanded="${POP===k}">i</button>${POP===k?`<div class="pop${k==='grid'?' wide':''}" role="dialog"><h4>${POPS[k][0]}</h4>${POPS[k][1]}</div>`:''}`;
 
 /* ── Top: header band, key numbers, toolbar ── */
 function head(sub,kp){
@@ -436,14 +519,20 @@ function rail(M){
   const item=(x,cls,val,txt,sp)=>`<button type="button" class="it" data-cell="${x.g.a}:${x.c.k}"><b>${pLab(x.g.a)}, ${u}${x.c.k+1}</b><span class="n ${cls}">${val}</span><p>${txt}</p>${sp||''}</button>`;
   const grp=(cls,t,list,f)=>`<div class="grp"><div class="gh"><span class="tg ${cls}">${t}</span><em>${list.length}</em></div>${list.length?list.slice(0,3).map(f).join(''):'<div class="none-msg">None right now.</div>'}</div>`;
   const left=x=>{const p0=x.c.p0,ls=x.g.ls.filter(L=>active(L,p0-1)&&!active(L,x.c.e));const nn=ls.filter(L=>L.grp==='n').length;return ls.length?` ${ls.length} left this ${MODE==='q'?'quarter':'month'}${nn?`, ${nn} with no confirmed reason`:''}.`:'';};
-  return`<div class="card rail"><div class="ch"><div><h2>Needs attention today${ib('att')}</h2><p>Picked out by the page.</p></div></div><div class="grps">
+  const sum=`${A.below.length} below benchmark, ${A.ahead.length} in the danger zone, ${A.out.length} outperforming.`;
+  return`<div class="card rail${ATT?'':' shut'}"><div class="ch"><div><h2>Needs attention today${ib('att')}</h2><p>${ATT?'Picked out by the page.':sum}</p></div><button type="button" class="fold" data-att="1" aria-expanded="${ATT}" aria-label="${ATT?'Collapse':'Expand'} Needs attention today"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>${ATT?`<div class="grps">
    ${grp('r','Below benchmark now',A.below,x=>item(x,'bad',pts(x.c.gap),`${pct(x.c.p)} active in ${calLab(x.c.p0)}.${left(x)}`,spark(x.g,'#C8245F')))}
    ${grp('a','Danger zone ahead',A.ahead,x=>`<button type="button" class="it" data-cell="${x.g.a}:${x.c.k}"><b>${pLab(x.g.a)} → ${u}${x.c.k+2}</b><span class="n warn">Next</span><p>Enters the ${MODE==='q'?'quarter':'month'} where churn speeds up. ${x.c.gap!=null?(Math.round(x.c.gap)===0?'On the benchmark':ptw(x.c.gap)+(x.c.gap<0?' below':' above')+' the benchmark')+' at '+u+(x.c.k+1)+' so far.':''}</p></button>`)}
    ${grp('g','Outperforming',A.out,x=>item(x,'good',x.steady?pts(x.c.gap):pts(x.c.gap),x.steady?`Above the benchmark every ${MODE==='q'?'quarter':'month'} since ${u}2.`:`${pct(x.c.p)} active.${M.groups.every(g=>!g.cells[x.c.k]||g.cells[x.c.k].p<=x.c.p+1e-9||g===x.g)?' The best '+u+(x.c.k+1)+' so far.':''}`,spark(x.g,'#4101F7')))}
-  </div></div>`;
+  </div>`:''}</div>`;
 }
 
 /* ── The grid (retention or LTV) ── */
+// a tiny trend under each cohort name: its curve against the benchmark, so a slide is visible before reading a single figure
+function rowTrend(g,M){const W=96,H=18,n=Math.max(4,g.cells.length),x=i=>i*(W/(n-1)),y=v=>H-1-Math.max(0,Math.min(100,v)-50)/50*(H-2);
+  const b=M.bm.slice(0,g.cells.length).map((v,i)=>v?x(i)+','+y(v.p):'').filter(Boolean).join(' '),me=g.cells.map((c,i)=>x(i)+','+y(c.p)).join(' ');
+  const last=g.cells[g.cells.length-1],col=last&&last.gap!=null&&last.k?(last.gap<=-3?'#E86E48':last.gap>=3?'#4101F7':'#9A93B5'):'#9A93B5';
+  return `<svg class="rt" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${b}" fill="none" stroke="#DCD5EE" stroke-width="1.2" stroke-dasharray="2 2"/><polyline points="${me}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>`;}
 function grid(M,eco){
   const u=unit(),S=M.shown,N=Math.max(0,...S.map(g=>g.cells.length));
   if(!S.length)return`<div class="empty">No admissions in ${esc(yLab(YEAR,YT))} for this centre.</div>`;
@@ -451,18 +540,19 @@ function grid(M,eco){
   const E=events();
   let h=`<table class="g" id="g"><thead><tr><th class="c0">${MODE==='q'?'Quarter cohort':'Cohort'}</th><th class="c1">Adm.</th>${Array.from({length:N},(_,k)=>`<th>${u}${k+1}</th>`).join('')}</tr></thead><tbody>`;
   S.forEach(g=>{const pi=PICK.indexOf(g.a),pk=pi>=0;
-    h+=`<tr class="${pk?'pick':''}" style="--c:${pk?PCOL[pi]:'#4101F7'}"><th><div class="rl"><button type="button" class="ck${pk?' on':''}" data-pick="${g.a}" aria-label="Pick ${esc(pLab(g.a))} to compare" ${!pk&&PICK.length>=3?'disabled':''}>${pk?'✓':''}</button><span><b>${esc(pLab(g.a))}</b></span></div></th><td class="adm e">${g.n}</td>`;
+    h+=`<tr class="${pk?'pick':''}" style="--c:${pk?PCOL[pi]:'#4101F7'}"><th><div class="rl"><button type="button" class="ck${pk?' on':''}" data-pick="${g.a}" aria-label="Pick ${esc(pLab(g.a))} to compare" ${!pk&&PICK.length>=3?'disabled':''}>${pk?'✓':''}</button><span><b>${esc(pLab(g.a))}</b>${eco?'':rowTrend(g,M)}</span></div></th><td class="adm e">${g.n}</td>`;
     for(let k=0;k<N;k++){const c=g.cells[k];if(!c){h+='<td class="e"></td>';continue;}
       let inner,bg;
-      if(eco){bg=c.lgap==null?'#ECE7F8':tint(c.lgap/300);inner=`<b>${kfmt(c.ltv)}</b><span class="${c.lgap!=null&&c.lgap<=-2000?'bad':c.lgap!=null&&c.lgap>=2000?'good':''}">${c.lgap==null?'per learner':rs(c.lgap)}</span>`;}
-      else{bg=k&&c.gap!=null?tint(c.gap):'#ECE7F8';inner=`<b>${pct(c.p)}</b><span class="${c.gap!=null&&k&&c.gap<=-SIG?'bad':c.gap!=null&&k&&c.gap>=SIG?'good':''}">${k&&c.gap!=null?pts(c.gap):(k?c.act+' active':c.act===g.n?g.n+' joined':c.act+' of '+g.n+' active')}</span>`;}
-      let ev=false;if(!eco)for(let m=c.p0;m<=Math.min(c.p1,LAST);m++)if(E[m]&&E[m].length)ev=true;
-      h+=`<td data-g="${g.a}" data-k="${k}" class="${c.now?'now':''}" style="background-color:${bg}" tabindex="0">${best[k]===g.a?CR():''}${ev?'<i class="dt"></i>':''}${inner}</td>`;}
+      if(eco){inner=`<b>${best[k]===g.a?'<svg class="crn" width="15" height="15" viewBox="0 0 24 24" aria-label="Best"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5L3 8z" fill="#B45309"/></svg>':''}${kfmt(c.ltv)}</b><span>per learner</span>`;}
+      else{inner=`<b>${best[k]===g.a?'<svg class="crn" width="15" height="15" viewBox="0 0 24 24" aria-label="Best"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5L3 8z" fill="#B45309"/></svg>':''}${pct(c.p)}</b><span>${c.act} learner${c.act===1?'':'s'}</span>`;}
+      const st=eco?stroke(c.lgap==null?null:c.lgap/(c.lgap>0?250:250)):stroke(k?c.gap:null);   // LTV: ₹750 counts as close, the line is full at about ₹3,750
+      h+=`<td data-g="${g.a}" data-k="${k}" class="${c.now?'now ':''}sk${c.now&&(eco?(c.lgap==null||Math.abs(c.lgap)<750):(k===0||c.gap==null||Math.abs(c.gap)<3))?' nowg':''}" style="--sc:${st.c};--sw:${st.w}px" tabindex="0">${inner}</td>`;}
     h+='</tr>';});
   h+=`<tr class="bm"><th><div class="rl"><span class="ck" style="visibility:hidden"></span><span><b>Benchmark</b><br><small>All years pooled</small></span></div></th><td class="adm e"></td>${Array.from({length:N},(_,k)=>{const B=M.bm[k];return`<td data-k="${k}" class="e">${B?`<b>${eco?kfmt(B.ltv):pct(B.p)}</b><span>${B.k} cohort${B.k===1?'':'s'}</span>`:'<b>–</b><span>none finished</span>'}</td>`;}).join('')}</tr>`;
   return h+'</tbody></table>';
 }
 function legend(eco){
+  if(true)return`<div class="lg"><span class="sw2"><i style="--bar:#4101F7"></i>Above benchmark${eco?' LTV':''}</span><span class="sw2"><i style="--bar:#E86E48"></i>Below benchmark</span><span class="sw2"><i></i>${eco?'Within ₹750':'Within 3 points'}</span><span class="sw2"><i class="cw" style="box-shadow:none"><svg class="crn" width="15" height="15" viewBox="0 0 24 24" aria-label="Best"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5L3 8z" fill="#B45309"/></svg></i>Best at that ${MODE==='q'?'quarter':'month'} since joining</span><span class="sw2"><i class="dot"></i>Current ${MODE==='q'?'quarter':'month'}, still moving</span></div>`;
   return`<div class="lg"><span class="scale">${eco?'Below benchmark LTV':'Below benchmark'}<u></u>Above</span><span><i>${CR(12)}</i> Best at that ${MODE==='q'?'quarter':'month'} since joining</span>${eco?'':'<span><i style="width:6px;height:6px;border-radius:50%;background:#DD30B1"></i> Calendar events. Pink outline: the same calendar '+(MODE==='q'?'quarter':'month')+'</span>'}<span><i style="width:12px;height:12px;border-radius:4px;box-shadow:inset 0 0 0 2px #F5906F"></i> Current ${MODE==='q'?'quarter':'month'}, still moving</span></div>`;
 }
 function tray(){
@@ -479,15 +569,14 @@ function ctxText(a,k){
 /* ── Views ── */
 function retention(M){
   return head('Which cohorts are doing well, which need attention, and why.',kpis(M))+`<div class="body">${toolbar()}<div class="main">${rail(M)}
-   <div class="card" style="position:relative"><div class="ch"><div><h2>How many learners from each ${MODE==='q'?"quarter's":"month's"} cohort are still with us?${ib('grid')}</h2><p>Shaded by the gap to the benchmark at the same ${MODE==='q'?'quarter':'month'} since joining. Click a box for its learners.</p></div></div>
-   <div class="ctx" id="ctx">${ctxText(null)}</div><div class="gw">${grid(M,false)}</div>${legend(false)}${tray()}<div id="tipw"></div></div></div></div>`;
+   <div class="card" style="position:relative"><div class="ch"><div><h2>How many learners from each ${MODE==='q'?"quarter's":"month's"} cohort are still with us?${ib('grid')}</h2></div></div><div class="gw">${grid(M,false)}</div>${legend(false)}${tray()}<div id="tipw"></div></div></div></div>`;
 }
 function economics(M){
   const S=M.shown,mx=Math.max(0,...S.map(g=>g.ratio||0)),u=unit();
   const rows=S.map(g=>{const c=g.cells[g.cells.length-1];return`<tr><td style="white-space:nowrap">${esc(pLab(g.a))}</td><td>${g.n}</td><td>${inr(g.atv)}</td><td>${g.cac!=null?inr(g.cac):'NA'}</td><td>${inr(g.ltvNow)} <small>at ${u}${c?c.k+1:1}</small></td><td>${g.ratio!=null?`<span class="rb"><u style="width:${(mx?g.ratio/mx:0)*180}px"></u><b>${g.ratio.toFixed(1)}x</b>${g.ratio===mx&&g.n>=MINN?CR(12):''}</span>`:'<span class="na">NA</span>'}</td></tr>`;}).join('');
   return head('Are newer cohorts becoming more valuable than older ones?',kpis(M))+`<div class="body">${toolbar()}
    <div class="card" style="margin-bottom:24px"><div class="ch"><div><h2>What is each cohort worth?${ib('eco')}</h2><p>Admission quality beside lifetime value.</p></div></div><div class="pad">${S.length?`<table class="et"><tr><th>Cohort</th><th>Admissions</th><th>ATV</th><th>CAC</th><th>LTV to date</th><th style="width:260px">LTV ÷ CAC</th></tr>${rows}</table>`:'<div class="empty">No admissions in this year.</div>'}</div></div>
-   <div class="card" style="position:relative"><div class="ch"><div><h2>LTV per admission, ${MODE==='q'?'quarter':'month'} by ${MODE==='q'?'quarter':'month'}${ib('ltvgrid')}</h2><p>Shaded by the gap to the benchmark LTV at the same ${MODE==='q'?'quarter':'month'} since joining.</p></div></div><div class="gw">${grid(M,true)}</div>${legend(true)}${tray()}</div></div>`;
+   <div class="card" style="position:relative"><div class="ch"><div><h2>LTV per admission, ${MODE==='q'?'quarter':'month'} by ${MODE==='q'?'quarter':'month'}${ib('ltvgrid')}</h2></div></div><div class="gw">${grid(M,true)}</div>${legend(true)}${tray()}</div></div>`;
 }
 function drawer(M){
   const g=M.groups.find(x=>x.a===DRAW.a);if(!g)return'';const c=g.cells[DRAW.k];if(!c)return'';
@@ -567,8 +656,28 @@ function render(){
   const app=document.getElementById('app');
   if(!loaded){app.innerHTML=head('Which cohorts are doing well, which need attention, and why.','')+`<div class="body"><div class="card"><div class="loading">${ERR?'Could not load: '+esc(ERR)+'.':'Loading the Fresh Sales and Renewals tabs.'}</div></div></div>`;return;}
   const M=model();
+  const was=app.dataset.v,now=(CMP?'cmp':VIEW)+CEN+MODE+YT+YEAR;
   app.innerHTML=(CMP?compare(M):VIEW==='eco'?economics(M):retention(M))+(DRAW?drawer(M):'');
-  wireGrid(M);
+  wireGrid(M);motion(was,now);app.dataset.v=now;
+}
+/* ── Motion (Emil Kowalski's rules, GSAP for the one entrance) ──
+   One entrance per load: key numbers and grid rows arrive once, with a short, shrinking stagger on the first rows only;
+   the lines under the figures draw in as one wave across the months. Switching a filter crossfades the grid, no stagger.
+   Hover, popovers and the drawer use CSS (fast, interruptible). Reduced motion: no movement, content just appears. */
+let FIRST=true;
+function motion(was,now){
+  if(!window.gsap)return;const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rows=[...document.querySelectorAll('#g tbody tr')],lines=document.querySelectorAll('#g td.sk');
+  if(rm)return;
+  if(FIRST&&rows.length){FIRST=false;
+    const tl=gsap.timeline({defaults:{ease:'power3.out'}});
+    tl.from('.kpi>div',{opacity:0,y:10,duration:.42,stagger:{each:.04}},0);
+    const lead=rows.slice(0,6),rest=rows.slice(6);
+    tl.from(lead,{opacity:0,y:8,duration:.36,stagger:{amount:.22,ease:'power2.in'}},.08);   // shrinking gaps, under 300ms in total
+    if(rest.length)tl.from(rest,{opacity:0,y:6,duration:.36},.3);
+    tl.fromTo([...lines].map(td=>td),{'--draw':0},{'--draw':1,duration:.5,ease:'power2.out',stagger:{each:.012,grid:'auto',from:'start'}},.22);
+    return;}
+  if(was&&was!==now){const t=document.querySelector('.gw, .cc');if(t)gsap.fromTo(t,{opacity:.35},{opacity:1,duration:.18,ease:'power1.out'});}
 }
 function wireGrid(M){
   const g=document.getElementById('g');if(!g||VIEW==='eco'||CMP)return;
@@ -600,6 +709,7 @@ document.addEventListener('click',e=>{
   if(MENU){MENU=false;render();}
   const v=t.closest('[data-view]');if(v){VIEW=v.dataset.view;CMP=false;store('artium_co_view',VIEW);render();return;}
   const c=t.closest('[data-cen]');if(c){CEN=c.dataset.cen;store('artium_co_centre',CEN);PICK=[];CMP=false;DRAW=null;EVM=null;build();render();return;}
+  if(t.closest('[data-att]')){ATT=!ATT;store('artium_co_att',ATT?'1':'0');render();return;}
   const pk=t.closest('[data-pick]');if(pk){const a=+pk.dataset.pick,i=PICK.indexOf(a);if(i>=0)PICK.splice(i,1);else if(PICK.length<3)PICK.push(a);render();return;}
   const up=t.closest('[data-unpick]');if(up){PICK=PICK.filter(a=>a!==+up.dataset.unpick);render();return;}
   if(t.closest('[data-compare]')){if(PICK.length>=2){CMP=true;window.scrollTo(0,0);render();}return;}
