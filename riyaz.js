@@ -10,13 +10,17 @@
   const AREAS = {
     hyg: ['🌅', '#F5906F', 'Basic hygiene'], num: ['📊', '#6601FD', 'Review numbers'], ins: ['💡', '#2F4DB8', 'Insights log'],
     parent: ['🤝', '#4101F7', 'Parent and learner relationships'], admin: ['🗂️', '#8C7BD9', 'Class operations'], teach: ['🎼', '#E58BD8', 'Teacher management'],
-    sales: ['📞', '#DD30B1', 'Sales operations'], social: ['📸', '#C9502A', 'Social media'],
+    sales: ['📞', '#DD30B1', 'Sales operations'], social: ['📸', '#C9502A', 'Social media'], exam: ['🎓', '#4101F7', 'Exam journey'],
     data: ['🧹', '#6A6488', 'Data hygiene'], teacher: ['🎙️', '#E58BD8', 'Teacher relationships and experience']
   };
   /* sub: the steps of an item, ticked one by one or all at once. opt: optional, earns points but is left out of the completion %.
-     tdisc: ticked by itself when a Teacher Discussion is recorded for the day. */
+     tdisc: ticked by itself when a Teacher Discussion is recorded for the day.
+     ex: an Exam journey check-in. The data service picks at most 3 learners a day for it, and it ticks itself as they are recorded on the Examinations page. */
   const ITEMS = {
     D: [
+      ['exam', 'ex_d90', 'ASM interest check-in at D-90', { ex: 'd90', link: 'exams', sub: 'Ask each learner and family whether they want to take the exam.', i: 'At most 3 learners a day who have reached day 90 of their exam window, overdue first. It ticks itself as each check-in is recorded on the Examinations page.' }],
+      ['exam', 'ex_d150', 'Exam plan check-in at D-150', { ex: 'd150', link: 'exams', sub: 'Day 240 for vocals. Confirm the exam and the family’s go-ahead.', i: 'At most 3 learners a day, overdue first. It ticks itself as each check-in is recorded on the Examinations page.' }],
+      ['exam', 'ex_chk', 'Exam readiness check', { ex: 'chk', link: 'exams', sub: 'From day 210 (day 300 for vocals), then every 30 days. With the teacher, check whether each learner is ready to give the exam.', i: 'At most 3 learners a day, overdue first. It ticks itself as each readiness check is recorded on the Examinations page.' }],
       ['hyg', 'setup', 'Set up the centre as per the SOP', { i: 'Waiting in the reception should feel musical and calm.', subs: [
         ['clean', 'Classrooms and non-teaching areas are clean and presentable.'], ['fresh', 'Air fresheners are on in all classrooms and common areas.'],
         ['tv', 'The reception TV is on and plays Artium’s brand content.'], ['music', 'Child-friendly music plays in the reception on the Bluetooth speaker.'], ['light', 'The centre is well lit.']] }],
@@ -46,6 +50,9 @@
   };
   /* The Centre Managers' daily list before 8 Dec 2026, so earlier days are still measured against what was asked then */
   const SINCE = '2026-12-08';
+  /* The Exam journey items count from 9 Dec 2026 */
+  const EXSINCE = '2026-12-09';
+  const exOff = (x, d) => x[3].ex && d < EXSINCE;
   const OLD_D = ['tasks_done', 'setup', 'rp_review', 'ap_review', 'dt_review', 'insights', 'ren_calls', 'vis_calls', 'attendance', 'batches', 'observe', 'aha_watch', 'teacher_talk', 'parents', 'catchup'];
   /* My Riyaz (the site's editor): worked Monday to Friday, with the week starting on Monday. */
   const MEAREAS = {
@@ -100,7 +107,8 @@
     cm: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>', ppl: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
     prod: '<path d="M14.7 6.3a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3z"/><path d="M14.7 6.3a4 4 0 0 1 5 5"/>', eng: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
     ins: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>', social: '<rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>',
-    mkt: '<path d="M3 11v2a1 1 0 0 0 1 1h3l8 4V6L7 10H4a1 1 0 0 0-1 1zM18 9a4 4 0 0 1 0 6"/>'
+    mkt: '<path d="M3 11v2a1 1 0 0 0 1 1h3l8 4V6L7 10H4a1 1 0 0 0-1 1zM18 9a4 4 0 0 1 0 6"/>',
+    exam: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v5"/>'
   };
   const ico = a => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[a] || ICO.basics}</svg>`;
   const EXP = {};   // areas whose finished items are shown
@@ -294,7 +302,37 @@
   .rzcc .rzh2{margin-top:-58px;padding:0 0 16px;min-height:44px;pointer-events:none}.rzcc .rzct{pointer-events:auto}.rzcc .rzgd{margin-top:18px}
   @media (max-width:760px){.rzbls{display:none}.rzbl header b{font-size:14.5px;line-height:1.25}.rzbl header em{white-space:nowrap}.rzlx .rzwk .rzwd{display:none}}
   @media (max-width:900px){.rzcc .rzh2{margin-top:0;justify-content:flex-start}.rzcc .rzct{justify-content:flex-start}.rzxb{flex-basis:100%}}
-  @media (max-width:760px){.rzb{padding:18px}.rzp{min-width:0;max-width:none;flex-basis:100%}.rzc{flex-basis:78vw}}`;
+  @media (max-width:760px){.rzb{padding:18px}.rzp{min-width:0;max-width:none;flex-basis:100%}.rzc{flex-basis:78vw}}
+  .rzel{margin-top:10px;border-radius:14px;background:#FBFAFF;box-shadow:inset 0 0 0 1px #EAE7F6}
+  .rzel .r{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border-top:1px solid #EAE7F6}.rzel .r:first-child{border-top:0}
+  .rzel .r>i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #DCD5EE;margin-top:1px;display:grid;place-items:center}
+  .rzel .r.on>i{background:#4101F7;box-shadow:none}.rzel .r.on>i::after{content:"";width:7px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+  .rzel b{display:block;font:600 13px/18px var(--body,'Onest');color:#01073C}.rzel small{display:block;margin-top:0!important;font:400 13px/18px var(--body,'Onest')!important;color:#6A6488}
+  /* Control Centre: the calmer look (Artium brand tokens, Onest scale, quiet chrome, one accent) */
+  .rzcc .rzcd{border-radius:24px;box-shadow:0 0 0 1px #ECE4FF,0 30px 60px -44px rgba(65,1,247,.4)}
+  .rzcc .rzcd header b{font:700 17px/22px var(--body,'Onest');letter-spacing:-.2px}.rzcc .rzcd header em{font:600 13px var(--body,'Onest');color:#6A6488;white-space:nowrap}
+  .rzcc .rzic,.rzcc .rzcd:nth-child(even) .rzic{width:32px;height:32px;border-radius:10px;background:#F1EAFE;color:#4101F7;transform:none;box-shadow:none}.rzcc .rzic svg{width:18px;height:18px}
+  .rzcc .rzbl .rzic{width:36px;height:36px;border-radius:12px;background:#FFF1EA;color:#B83A12}
+  .rzcc .rzcd .rzk .tl{font:500 15px/20px var(--body,'Onest')}.rzcc .rzk small{font:400 13px/18px var(--body,'Onest')}
+  .rzcc .rzcd .rzx,.rzcc .rzcd .rzn button.rzu{border:0;box-shadow:inset 0 0 0 1.6px #DCD5EE}
+  .rzcc .rzx[aria-checked="true"],.rzcc .rzn button.rzu[aria-checked="true"],.rzcc .rzn button.rzu.au[aria-checked="true"],.rzcc .rzsr.on i{background:#4101F7;box-shadow:none}
+  .rzcc .rzn span,.rzcc .rzauto{color:#4101F7!important}
+  .rzcc .rzopt{font:600 13px/18px var(--body,'Onest');letter-spacing:0;text-transform:none;color:#6A6488;background:#ECE7F8;border-radius:999px;padding:0 8px;vertical-align:1px}
+  .rzcc .rzi{border:0;background:#F1EAFE;color:#4101F7;font:700 11px var(--body,'Onest');font-style:normal;width:18px;height:18px}
+  .rzcc .rzall,.rzcc .rzdt button{background:#4101F7}
+  .rzcc .rzbl{border-radius:22px;box-shadow:0 0 0 1px #ECE4FF}
+  .rzcc .rzlx{border-radius:22px;box-shadow:0 1px 2px rgba(1,7,60,.05),0 30px 60px -44px rgba(65,1,247,.4)}
+  .rzcc .rzxl{background:#F1EAFE;color:#01073C}.rzcc .rzxl small{color:#6A6488;letter-spacing:0;text-transform:none;font:400 13px var(--body,'Onest')}
+  .rzcc .rzxl b{background:linear-gradient(90deg,#4101F7,#DD30B1);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .rzcc .rzxl .rzbg{background:#fff;transform:none;box-shadow:none}
+  .rzcc .rzlbar{height:6px}.rzcc .rzlbar i{background:#4101F7}
+  .rzcc .rzlx .rzch{background:#FBFAFF;box-shadow:inset 0 0 0 1px #EAE7F6}.rzcc .rzlx .rzch.fl{background:#FFF1EA;box-shadow:none}.rzcc .rzfl{transform:none}
+  .rzcc .rzwd i.m{background:#4101F7}
+  .rzcc .rzs{background:#fff;box-shadow:0 0 0 1px #ECE4FF;border-radius:999px;padding:6px}.rzcc .rzs button{border-radius:999px;font:600 15px var(--body,'Onest');padding:6px 16px}
+  .rzcc .rzs button[aria-pressed="true"]{background:#4101F7;color:#fff;box-shadow:none}.rzcc .rzs button[aria-pressed="true"] i{color:#D9CCFF}
+  .rzcc .rzdt{background:#fff;box-shadow:0 0 0 1px #ECE4FF;border-radius:999px;padding:8px 10px 8px 16px}
+  .rzcc .rzfn{border-radius:22px;background:#fff;box-shadow:0 0 0 1px #ECE4FF}.rzcc .rzfn .t{background:#F1EAFE;color:#4101F7}
+  @media (prefers-reduced-motion:reduce){.rzcc .rzcd .rzx[aria-checked="true"]{animation:none}}`;
 
   /* Recorded conversations (Check-ins and Focus Groups) tick the items marked auto. ST.auto: { owner: { 'YYYY-MM-DD': learners spoken to } } */
   const autoN = (o, day, x) => Math.min(x[3].n || 0, (((ST && ST.auto || {})[o] || {})[day]) || 0);
@@ -302,7 +340,14 @@
   function prep(j) {
     if (j && !j.auto && ST) j.auto = ST.auto;
     if (j && !j.tdisc && ST) { j.tdisc = ST.tdisc; if (!j.teachers) j.teachers = ST.teachers; }
-    ST = j; if (ST && ST.tdisc) Object.keys(ST.tdisc).forEach(o => Object.keys(ST.tdisc[o]).forEach(d => setOf(o).D.filter(x => x[3].tdisc).forEach(x => setRow(o, 'D:' + d, x[1], 1))));
+    if (j && !j.exams && ST) j.exams = ST.exams;
+    ST = j;
+    // Exam journey: each day's check-ins asked (at most 3) and recorded. Nothing due counts as done.
+    if (ST && ST.exams) Object.keys(ST.exams).forEach(o => { const D = ST.exams[o].days || {}; setOf(o).D.filter(x => x[3].ex).forEach(x => Object.keys(D).forEach(d => {
+      if (d < EXSINCE) return; const v = (D[d] || {})[x[3].ex]; if (!v) return;
+      if (!v[0]) { setRow(o, 'D:' + d, x[1], 1); return; }
+      if (v[1]) setRow(o, 'D:' + d, x[1] + '_n', v[1]); if (v[1] >= v[0]) setRow(o, 'D:' + d, x[1], 1); })); });
+    if (ST && ST.tdisc) Object.keys(ST.tdisc).forEach(o => Object.keys(ST.tdisc[o]).forEach(d => setOf(o).D.filter(x => x[3].tdisc).forEach(x => setRow(o, 'D:' + d, x[1], 1))));
     if (!ST || !ST.auto) return;
     Object.keys(ST.auto).forEach(o => setOf(o).D.filter(x => x[3].auto).forEach(x => Object.keys(ST.auto[o]).forEach(d => { const e = autoN(o, d, x); if (!e) return; setRow(o, 'D:' + d, x[1] + '_n', e); if (e >= x[3].n) setRow(o, 'D:' + d, x[1], 1); })));
   }
@@ -311,7 +356,7 @@
   const per = (s, o) => s + ':' + (s === 'W' ? wkKey(o == null ? OWN : o) : s === 'D' ? curDay() : curDay().slice(0, 7));
   const val = (o, p, k) => { const r = ST.rows.find(x => x[0] === o && x[1] === p && x[2] === k); return r ? r[3] : 0; };
   const last = (o, p) => ST.rows.filter(x => x[0] === o && x[1] === p).sort((a, b) => a[5] < b[5] ? 1 : -1)[0];
-  const live = (s, o) => setOf(o == null ? OWN : o)[s].filter(x => !x[3].off && !x[3].opt);
+  const live = (s, o) => setOf(o == null ? OWN : o)[s].filter(x => !x[3].off && !x[3].opt && !(s === 'D' && exOff(x, curDay())));
   function done(s, o, p) { return live(s, o).filter(x => val(o, p || per(s, o), x[1]) > 0).length; }
   /* Points: every tick, every counted unit, and every society step on the day it was taken.
      pref picks the periods: 'D:2026-11-23' for a day; 'M' for the month (its days, the weeks that start in it, and society steps taken in it). */
@@ -374,13 +419,26 @@
   function card(s, x, ed) {
     const [a, k, t, o] = x, v = val(OWN, per(s), k), n = o.n ? val(OWN, per(s), k + '_n') : 0, d = v > 0;
     if (o.off) return `<div class="rzk off"><button class="rzx" disabled aria-label="Not available yet"></button><div class="tx"><span class="tl">${esc(t)}</span><span class="soon">PostHog · soon</span></div></div>`;
+    if (o.ex) return exCard(s, x, d);
     const au = o.auto ? autoN(OWN, curDay(), x) : 0;
     const ctr = o.n ? `<div class="rzn">${Array.from({ length: o.n }, (_, i) => `<button class="rzu${i < au ? ' au' : ''}" role="checkbox" aria-checked="${i < n}" data-rzu="${k}" data-i="${i}"${ed && i >= au ? '' : ' disabled'}${i < au ? ' title="Counted from a recorded conversation"' : ''} aria-label="${esc(t)}, ${i + 1} of ${o.n}"></button>`).join('')}<span>${n} of ${o.n}${au ? ` · ${au} from recorded conversations` : ''}</span></div>` : '';
     return `<div class="rzk${d ? ' dn' : ''}" data-k="${k}"><button class="rzx" role="checkbox" aria-checked="${d}" data-rzt="${k}"${ed && !(o.auto && o.n && au >= o.n) && !(o.tdisc && TD(OWN, curDay()).length) ? '' : ' disabled'} aria-label="${esc(t)}"></button>
       <div class="tx"><span class="tl">${esc(t)}</span>${info(o.i, t, o.list)}${o.opt ? '<span class="rzopt">Optional</span>' : ''}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}${ctr}${subs(s, x, ed)}${o.tdisc && TD(OWN, curDay()).length ? `<small class="rzauto">Ticked from Teacher Discussions: ${esc(TD(OWN, curDay()).join(', '))}.</small>` : ''}${(o.links || []).map(l => `<button class="rzl" data-rzgo="${l[1]}">Open ${esc(l[0])} →</button>`).join('')}</div>${o.link ? `<button class="rzar" data-rzgo="${o.link}" aria-label="Open ${esc(t)}"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></button>` : ''}</div>`;
   }
+  /* An Exam journey item: the day's learners (at most 3), ticked as each is recorded on the Examinations page */
+  const exDay = (o, d) => ((((ST && ST.exams || {})[o] || {}).days || {})[d]) || null;
+  const ymdN = y => { const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return (y % 100) + ' ' + M[Math.floor(y / 100) % 100 - 1]; };
+  function exCard(s, x, d) {
+    const [, k, t, o] = x, E = exDay(OWN, curDay()), v = E && E[o.ex], n = v ? v[0] : null, dn = v ? v[1] : 0, isToday = curDay() === ST.periods.D;
+    const L = isToday ? ((((ST.exams || {})[OWN] || {}).today || {})[o.ex] || []) : [], tN = +ST.periods.D.replace(/-/g, '');
+    const line = n == null ? 'Counted from the Examinations page.' : !n ? 'Nothing due today.' : `${dn} of ${n} recorded.`;
+    const ctr = n ? `<div class="rzn">${Array.from({ length: n }, (_, i) => `<button class="rzu au" role="checkbox" aria-checked="${i < dn}" disabled aria-label="${esc(t)}, ${i + 1} of ${n}"></button>`).join('')}<span>${line}</span></div>` : `<small class="rzauto">${line}</small>`;
+    const list = L.length ? `<div class="rzel">${L.map(l => `<div class="r${l.done ? ' on' : ''}"><i></i><div><b>${esc(l.nm || l.id)}</b><small>${esc([l.course, l.level].filter(Boolean).join(', '))}${l.course || l.level ? '. ' : ''}${l.done ? 'Recorded today.' : (l.due < tN ? 'Due since ' : 'Due ') + ymdN(l.due) + '.'}</small></div></div>`).join('')}</div>` : '';
+    return `<div class="rzk${d ? ' dn' : ''}" data-k="${k}"><button class="rzx" role="checkbox" aria-checked="${d}" disabled aria-label="${esc(t)}"></button>
+      <div class="tx"><span class="tl">${esc(t)}</span>${info(o.i, t)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}${ctr}${list}</div>${o.link ? `<button class="rzar" data-rzgo="${o.link}" aria-label="Open the Examinations page"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></button>` : ''}</div>`;
+  }
   function board(s, ed) {
-    const groups = {}; setOf(OWN)[s].forEach(x => (groups[x[0]] = groups[x[0]] || []).push(x));
+    const groups = {}; setOf(OWN)[s].filter(x => !(s === 'D' && exOff(x, curDay()))).forEach(x => (groups[x[0]] = groups[x[0]] || []).push(x));
     const info = a => { const L = groups[a], lv = L.filter(x => !x[3].off && !x[3].opt), al = L.filter(x => !x[3].off), dn = al.filter(x => val(OWN, per(s), x[1]) > 0), key = s + a, open = al.filter(x => !(val(OWN, per(s), x[1]) > 0));
       return { a, L, lv, dn, rd: lv.filter(x => val(OWN, per(s), x[1]) > 0).length, key, soon: L.filter(x => x[3].off), full: !!al.length && !open.length, open, A: areaOf(OWN, a) }; };
     const all = Object.keys(groups).map(info), cards = all.filter(g => !g.full || EXP[g.key]), strips = all.filter(g => g.full && !EXP[g.key]);
@@ -405,11 +463,11 @@
   /* Earlier this week: what is still short on the week's earlier working days. Clearing it credits the day it belonged to. */
   const MET = 0.8;
   function weekDays(o) { const out = [], a = dateOf(wkKey(o)), t = curDay(); for (let i = 0; i < 7; i++) { const d = new Date(a); d.setDate(a.getDate() + i); if (!offDay(o, d.getDay())) out.push(ymd(d)); } return out.map(d => ({ d, past: d < t, today: d === t })); }
-  const reqD = (o, d) => isMe(o) || d >= SINCE ? live('D', o).map(x => x[1]) : OLD_D;
+  const reqD = (o, d) => isMe(o) || d >= SINCE ? setOf(o).D.filter(x => !x[3].off && !x[3].opt && !exOff(x, d)).map(x => x[1]) : OLD_D;
   const dayPct = (o, d) => { const K = reqD(o, d); return K.length ? K.filter(k => val(o, 'D:' + d, k) > 0).length / K.length : 0; };
   function backlog(o) {
     return weekDays(o).filter(w => w.past).map(w => {
-      const p = 'D:' + w.d, L = live('D', o).filter(x => !(val(o, p, x[1]) > 0)).map(x => ({ x, left: x[3].n ? x[3].n - (val(o, p, x[1] + '_n') || 0) : 1, have: x[3].n ? (val(o, p, x[1] + '_n') || 0) : 0 }));
+      const p = 'D:' + w.d, L = live('D', o).filter(x => !x[3].ex && !(val(o, p, x[1]) > 0)).map(x => ({ x, left: x[3].n ? x[3].n - (val(o, p, x[1] + '_n') || 0) : 1, have: x[3].n ? (val(o, p, x[1] + '_n') || 0) : 0 }));
       return { d: w.d, pct: dayPct(o, w.d), L };
     }).filter(g => g.L.length);
   }
@@ -535,7 +593,7 @@
   let lastRef = 0;
   function refresh(force) {
     if (!ST || BUSY || PEND || (!force && (!window.innerWidth || Date.now() - lastRef < 20000))) return; lastRef = Date.now();
-    const sig = x => JSON.stringify([x.rows, x.auto, x.periods.D]);
+    const sig = x => JSON.stringify([x.rows, x.auto, x.exams, x.periods.D]);
     ArtiumAuth.call('riyaz', {}).then(j => { if (!j || j.error || BUSY || !ST) return; const old = sig(ST), a = document.activeElement; prep(j); if (sig(ST) !== old && !(a && a.closest && a.closest('.rzf'))) { if (MEL) monitor(); else draw(); } }).catch(() => {});
   }
   window.addEventListener('storage', e => { if (e.key === 'artium_ins_saved') refresh(true); });   // a conversation was just recorded in Check-ins or Focus Groups

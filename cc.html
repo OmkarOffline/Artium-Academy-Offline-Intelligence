@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="auth.js"></script>
 <script src="gsap.min.js"></script>
-<script src="riyaz.js?v=20261207b"></script>
+<script src="riyaz.js?v=20261208a"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--v:#4101f7;--ink:#01073C;--ink2:#4A4466;--ink3:#6A6488;--ink4:#8A84A3;--line:#F1EDF9;--f:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif}
@@ -377,6 +377,32 @@ td[data-h]:hover .pv-fig{background:var(--tagv)}
 @media(max-width:760px){.pv-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-bar{border-radius:24px}.pv-sum{display:none}}
 @media(prefers-reduced-motion:reduce){.pv *{transition:none!important;animation:none!important}}
 
+
+/* ── Daily Riyaz: the Riyaz on the left (about 80%), this month's figures on the right ── */
+#out.rzsplit{display:grid;grid-template-columns:minmax(0,4fr) minmax(260px,1fr);gap:24px;align-items:start}
+.rr{position:sticky;top:16px;background:#fff;border-radius:24px;box-shadow:0 0 0 1px #ECE4FF,0 30px 60px -44px rgba(65,1,247,.4);padding:18px 18px 4px;font-family:var(--f)}
+.rr-h b{display:block;font:700 17px/22px var(--f);color:var(--ink)}.rr-h span{display:block;font:400 13px/18px var(--f);color:var(--ink3);margin-top:2px}
+.rr-c{position:relative;display:flex;align-items:center;margin-top:12px;border-radius:12px;box-shadow:inset 0 0 0 1px #EAE7F6}
+.rr-c select{appearance:none;-webkit-appearance:none;width:100%;border:0;background:none;font:600 13px/18px var(--f);color:var(--ink);padding:9px 34px 9px 12px;cursor:pointer;border-radius:12px}
+.rr-c select:focus-visible{outline:2px solid #4101F7;outline-offset:2px}
+.rr-c svg{position:absolute;right:12px;width:14px;height:14px;fill:none;stroke:var(--ink3);stroke-width:2.4;stroke-linecap:round;pointer-events:none}
+.rr-c.fix{box-shadow:none;background:#ECE7F8;padding:9px 12px;font:400 13px/18px var(--f);color:var(--ink2)}.rr-c.fix b{color:var(--ink);font-weight:700}
+.rr-s{padding:14px 0;border-top:1px solid #EAE7F6}.rr-s:first-child{border-top:0;margin-top:4px}
+.rr-sh{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;font:600 13px/18px var(--f);color:var(--ink3);border-radius:8px}
+.rr-sh svg{width:14px;height:14px;fill:none;stroke:#4101F7;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.6;transition:transform .15s,opacity .15s}
+.rr-sh:hover svg{transform:translateX(3px);opacity:1}.rr-sh:focus-visible{outline:2px solid #4101F7;outline-offset:2px}
+.rr-v{display:flex;align-items:baseline;gap:6px;margin-top:6px}.rr-v b{position:relative;font:800 21px/26px var(--f);color:var(--ink);letter-spacing:-.3px;padding-bottom:5px}.rr-v span{font:400 13px/18px var(--f);color:var(--ink3)}
+.rr-kv{display:grid;grid-template-columns:1fr auto;gap:4px 8px;margin-top:6px;font:400 13px/18px var(--f);color:var(--ink3)}.rr-kv b{font-weight:700;color:var(--ink);text-align:right}
+.rr-kv b.up{color:#4101F7}.rr-kv b.dn{color:#B83A12}.rr-kv b .st{position:relative;display:inline-block;padding-bottom:4px}
+.rr-t{position:relative;height:5px;border-radius:5px;background:#EAE7F6;margin-top:10px}.rr-t i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#4101F7}.rr-t i.dn{background:#E86E48}
+.rr-t em{position:absolute;top:-4px;width:2px;height:13px;border-radius:2px;background:var(--ink);transform:translateX(-1px)}
+.rr-n{font:400 13px/18px var(--f);color:#7A7196;margin-top:8px}
+.rr-f{font:400 13px/18px var(--f);color:#7A7196;padding:12px 0 14px;border-top:1px solid #EAE7F6}
+.rr-e{font:400 13px/18px var(--f);color:#B83A12;padding:12px 0 14px}
+.rr .st::after{content:'';position:absolute;left:0;right:0;bottom:0;height:var(--th,2px);background:var(--sc)}.rr .st.pdot::after{background:repeating-linear-gradient(90deg,var(--sc) 0 2px,transparent 2px 5px)}
+@media(max-width:1100px){#out.rzsplit{grid-template-columns:minmax(0,1fr)}.rr{position:static;order:-1;padding:14px 14px 4px}
+  .rr-m{display:flex;gap:10px;overflow-x:auto;margin:10px -14px 0;padding:0 14px 10px;scroll-snap-type:x mandatory}
+  .rr-s,.rr-s:first-child{flex:none;width:210px;margin:0;border:0;border-radius:16px;background:#FBFAFF;box-shadow:inset 0 0 0 1px #EAE7F6;padding:12px 14px;scroll-snap-align:start}.rr-f{display:none}}
 </style>
 </head>
 <body>
@@ -1109,14 +1135,57 @@ function render(){
   if(!inS){document.getElementById('land').innerHTML=landing();return;}
   if(emb){const f=document.getElementById('embf');if(f.getAttribute('src')!==EMB[Q]){f.src=EMB[Q];f.title=HEAD[Q][0];}return;}
   if(Q==='focus'){focusPage();return;}
-  if(Q==='riyaz'){document.getElementById('out').innerHTML='<section class="rz" id="riyaz" aria-label="Riyaz"></section>';if(window.Riyaz)Riyaz.start({cc:true});return;}
+  if(Q==='riyaz'){const o=document.getElementById('out');o.classList.add('rzsplit');o.innerHTML='<section class="rz" id="riyaz" aria-label="Riyaz"></section><aside class="rr" id="rzrail" aria-label="This month"></aside>';if(window.Riyaz)Riyaz.start({cc:true});loadRail();return;}
+  document.getElementById('out').classList.remove('rzsplit');
   if(Q==='rzmon'){if(window.Riyaz)Riyaz.monitor(document.getElementById('out'));return;}
   pulsePage();
+}
+
+
+/* ══ Daily Riyaz → This month: the panel on the right ══
+   Renewals, admissions, collections, instrument sales and exam fees so far this month, for the centres the person keeps
+   (a Centre Manager their own; the site's editors every centre, with a centre switch). From the data service (riyazRail). */
+let RAIL=null,RAILERR='',RAILT=0,RAILIN=false,RAILC=store('artium_rz_rc')||'All';
+async function loadRail(){
+  if(RAIL&&Date.now()-RAILT<120000){drawRail();return;}
+  drawRail();
+  try{const j=await ArtiumAuth.call('riyazRail',{});if(j&&j.error)throw new Error(j.error==='not-allowed'?'not available for you':j.error);RAIL=j;RAILERR='';RAILT=Date.now();}
+  catch(e){RAILERR='The month’s figures could not be loaded ('+e.message+').';}
+  drawRail();
+}
+const lak=v=>Math.abs(v)>=1e7?inr(v):Math.abs(v)>=1e5?'₹'+(v/1e5).toFixed(1)+' L':inr(v);
+function drawRail(){
+  const el=document.getElementById('rzrail');if(!el)return;
+  const GO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const head=sub=>`<div class="rr-h"><b>This month</b><span>${sub}</span></div>`;
+  if(RAILERR){el.innerHTML=head('')+`<div class="rr-e">${esc(RAILERR)}</div>`;return;}
+  if(!RAIL){el.innerHTML=head('Loading.');return;}
+  if(!(RAIL.centres||[]).length){el.remove();document.getElementById('out').classList.remove('rzsplit');return;}
+  const cs=RAIL.centres,many=cs.length>1,pick=many&&cs.includes(RAILC)?[RAILC]:cs,day=RAIL.day,days=RAIL.days,pace=day/days;
+  const S=pick.reduce((a,c)=>{const o=RAIL.c[c]||{};['due','ren','adm','col','last','coach','ins0','ins1','ex0','ex1'].forEach(k=>{const v=k==='ins0'?(o.ins||[])[0]:k==='ins1'?(o.ins||[])[1]:k==='ex0'?(o.ex||[])[0]:k==='ex1'?(o.ex||[])[1]:o[k];a[k]=(a[k]||0)+(v||0);});
+    if(o.admT!=null)a.admT=(a.admT||0)+o.admT;if(o.coachT!=null)a.coachT=(a.coachT||0)+o.coachT;return a;},{});
+  const mon=MONTH_FULL[+RAIL.month.slice(5)-1];
+  const bar=(f,cls)=>`<div class="rr-t"><i class="${cls||''}" style="width:${Math.max(0,Math.min(100,Math.round(f*100)))}%"></i><em style="left:${Math.round(pace*100)}%"></em></div>`;
+  const sec=(go,t,body)=>`<div class="rr-s"><button type="button" class="rr-sh" data-rrgo="${go}"><span>${t}</span>${GO}</button>${body}</div>`;
+  const kv=rows=>`<div class="rr-kv">${rows.map(r=>`<span>${r[0]}</span><b class="${r[2]||''}">${r[1]}</b>`).join('')}</div>`;
+  const yet=Math.max(0,S.due-S.ren),rce=S.due?S.ren/S.due:null;
+  const gA=S.admT?(S.adm-S.admT*pace)/(S.admT*pace||1):null,chg=S.last?(S.col-S.last)/S.last:null;
+  const sw=many?`<label class="rr-c"><select id="rrc" aria-label="Centre"><option value="All"${pick.length>1?' selected':''}>All centres</option>${cs.map(c=>`<option value="${esc(c)}"${pick.length===1&&pick[0]===c?' selected':''}>${esc(c)}</option>`).join('')}</select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>`
+    :`<div class="rr-c fix"><span>Showing <b>${esc(cs[0])}</b>.</span></div>`;
+  el.innerHTML=head(`${mon}, ${day} of ${days} days gone.`)+sw+`<div class="rr-m">`
+    +sec('renewals','Renewals',`<div class="rr-v"><b>${num(S.due)}</b><span>due</span></div>${kv([['Renewed',num(S.ren)],['Yet to renew',num(yet)],['Collection efficiency',rce==null?'—':`<span class="st s-in pdot">${(rce*100).toFixed(1)}%</span>`]])}${S.due?bar(S.ren/S.due):''}`)
+    +sec('admhub','Admissions',`<div class="rr-v"><b class="${S.admT?strokeOf(gA,true):''}">${num(S.adm)}</b><span>so far${S.admT?', of '+num(S.admT):''}</span></div>${S.admT?bar(S.adm/S.admT,gA<-.03?'dn':''):'<div class="rr-n">No target set.</div>'}`)
+    +sec('mom','Total collections',`<div class="rr-v"><b>${lak(S.col)}</b><span>so far</span></div>${kv([['Last month, same days',lak(S.last)],['Against last month',chg==null?'—':Math.abs(chg)<.005?'Level':Math.round(Math.abs(chg)*100)+'% '+(chg>0?'up':'down'),chg==null||Math.abs(chg)<.005?'':chg>0?'up':'dn'],['Coaching target',S.coachT?lak(S.coachT):'Not set']])}${S.coachT?bar(S.coach/S.coachT)+`<div class="rr-n">Coaching collections ${lak(S.coach)}, ${Math.round(S.coach/S.coachT*100)}% of the target.</div>`:''}`)
+    +sec('mom','Instrument sales',`<div class="rr-v"><b>${num(S.ins0)}</b><span>sold</span></div>${kv([['Collections',lak(S.ins1)]])}`)
+    +sec('exams','Exam fees',`<div class="rr-v"><b>${num(S.ex0)}</b><span>registrations</span></div>${kv([['Collections',lak(S.ex1)]])}`)
+    +`</div><div class="rr-f">Bars show the month so far. The dark mark is where we should be by today. Collections include exam fees, instruments and other income.</div>`;
+  if(!RAILIN){RAILIN=true;if(window.gsap&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))gsap.from(el.querySelectorAll('.rr-s'),{y:8,opacity:0,duration:.4,ease:'power3.out',stagger:.05,clearProps:'transform,opacity'});}
 }
 
 /* ── Events ── */
 document.addEventListener('click',e=>{
   const t=e.target;let b;
+  if((b=t.closest('[data-rrgo]'))){try{window.parent.location.hash=b.dataset.rrgo;}catch(err){location.hash=b.dataset.rrgo;}return;}
   if((b=t.closest('button[data-q]'))){Q=b.dataset.q;store('artium_cc_q',Q);render();window.scrollTo(0,0);return;}
   const gp=t.closest('[data-guide]'),closed=(GUIDE&&!gp&&!t.closest('.pv-pop'))||(RMENU&&!t.closest('.pv-menu')&&!t.closest('[data-rmenu]'));
   if(GUIDE&&!gp&&!t.closest('.pv-pop'))GUIDE='';
@@ -1142,6 +1211,7 @@ function fallbackCopy(txt){const a=document.createElement('textarea');a.value=tx
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='csel'){SC=t.value;store('artium_cc_c',SC);render();return;}
+  if(t.id==='rrc'){RAILC=t.value;store('artium_rz_rc',RAILC);drawRail();return;}
   if(t.id==='rend'&&t.value){RANGE='ending';CTO=t.value;RMENU=false;render();return;}
   if(t.id==='rfrom'||t.id==='rto'){const a=document.getElementById('rfrom').value,b=document.getElementById('rto').value;if(a&&b&&a<=b){RANGE='custom';CFROM=a;CTO=b;RMENU=false;render();}}
 });
@@ -1192,7 +1262,7 @@ async function updateList(){
   }catch(e){UMSG='The sheets could not be read again ('+esc(e.message)+').';}
   UBUSY=false;render();
 }
-window.artiumRefresh=()=>{if(Q==='focus'){faFlush();FN.loaded=false;return faLoad(FN.wk);}if(EMB[Q]){const f=document.getElementById('embf');try{if(f.contentWindow&&typeof f.contentWindow.artiumRefresh==='function')return f.contentWindow.artiumRefresh();}catch(e){}if(f.getAttribute('src'))f.contentWindow.location.reload();return;}return load(true);};
+window.artiumRefresh=()=>{RAILT=0;if(Q==='focus'){faFlush();FN.loaded=false;return faLoad(FN.wk);}if(EMB[Q]){const f=document.getElementById('embf');try{if(f.contentWindow&&typeof f.contentWindow.artiumRefresh==='function')return f.contentWindow.artiumRefresh();}catch(e){}if(f.getAttribute('src'))f.contentWindow.location.reload();return;}return load(true);};
 window.artiumOpenSub=q=>{if(canSub(q)){Q=q;store('artium_cc_q',q);render();window.scrollTo(0,0);}};
 /* A link to one goal, task, problem or insight: open the page, then the item once the page has loaded */
 window.artiumDeep=(q,d)=>{
