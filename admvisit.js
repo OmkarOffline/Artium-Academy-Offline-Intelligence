@@ -63,6 +63,7 @@
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const fmtD = d => d ? String(d.getDate()).padStart(2, '0') + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() : '';
 
+  const RS = () => (window.RowEdit && RowEdit.reasons) || {};   // the reasons asked for with Not Interested, Unsuitable Request and Admission Restricted
   function field(k, lab, req, kind, opts, full, hint) {
     const v = R.v[k] != null ? R.v[k] : '', L = req ? ` <span class="req">*</span>` : '';
     let ctl;
@@ -116,7 +117,7 @@
         ${cols.lvl ? field('lvl', 'Course level', 0, 'select', lv) : ''}</div>
         ${cols.batch ? `<div class="fl" style="margin-top:16px"><label>Batch schedule</label>${window.ArtiumBatch.html('rv-batch', R.v.batch || '')}</div>` : ''}</div>
       <div class="rsec"><h4><span>5</span>Follow-up <em>Optional</em></h4><p class="h">You can save without this and add it later with Edit on the visit’s card. If it is still empty 6 hours after registering, the Centre Manager gets a reminder in the bell during centre hours. Leave Follow-up status blank if they paid at the demo.</p>
-        <div class="g2">${Lk.status ? field('status', Lk.fu ? 'Follow-up status' : 'Status', 0, 'select', st) : ''}${field('ncd', Lk.merged ? 'Next call date / expected date of payment' : 'Next call date', 0, 'date')}
+        <div class="g2">${Lk.status ? field('status', Lk.fu ? 'Follow-up status' : 'Status', 0, 'select', st) : ''}${Lk.status && Lk.fu && RS()[R.v.status] ? field('reason', 'Reason', 1, 'select', RS()[R.v.status]) : ''}${field('ncd', Lk.merged ? 'Next call date / expected date of payment' : 'Next call date', 0, 'date')}
         ${field('prob', 'Probability of conversion', 0, 'select', o.prob)}${field('amt', 'Expected amount (net)', 0, 'money')}
         ${field('note', 'Latest update', 0, 'area', null, 1)}</div></div>
       <div class="auto"><b>Where it goes.</b> Everything above is written to the centre’s Centre Visits sheet, except ${Lk.store ? 'Follow-up Status, ' : ''}Final Teacher, Course Level and Batch Schedule, which are kept on the dashboard only. Academy Name and Visit Month are filled in by the sheet. Conversion Status, Actual Net Collections, Date of Conversion, No. of Transactions and Turnaround Time come from Fresh Sales.</div>
@@ -143,6 +144,8 @@
     if (miss.length) { R.err = 'Please fill in ' + miss.join(', ').replace(/, ([^,]*)$/, ' and $1') + '.'; return status(); }
     if (R.batchErr) { R.err = R.batchErr; return status(); }
     const sm = sameTrial(); if (sm) { R.err = 'This trial is already registered: the same day, mobile number, first name and course. For a sibling, change the name. For another course, change the course.'; return status(); }
+    if (RS()[v.status] && !RS()[v.status].includes(v.reason)) { R.err = 'Please choose a reason for ' + v.status + '.'; return status(); }
+    if (!RS()[v.status]) v.reason = '';
     if (v.amt && !/^\d+$/.test(v.amt)) { R.err = 'Expected amount must be a whole number of rupees.'; return status(); }
     R.busy = true; R.err = ''; status();
     try {
@@ -171,7 +174,7 @@
     else if (b.dataset.rvseg) { const k = b.dataset.rvseg; R.v[k] = R.v[k] === b.dataset.v ? '' : b.dataset.v;
       b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === R.v[k]))); }
   });
-  document.addEventListener('change', e => { if (!R || !e.target.dataset) return; const k = e.target.dataset.rv; if (k === 'centre') { grab(); draw(); } else if (k === 'phone' || k === 'date' || k === 'name') { grab(); const d = document.getElementById('rv-dup'); if (d) d.innerHTML = dupNote(); } });
+  document.addEventListener('change', e => { if (!R || !e.target.dataset) return; const k = e.target.dataset.rv; if (k === 'centre') { grab(); draw(); } else if (k === 'status') { grab(); if (!(RS()[R.v.status] || []).includes(R.v.reason)) R.v.reason = ''; draw(); } else if (k === 'phone' || k === 'date' || k === 'name') { grab(); const d = document.getElementById('rv-dup'); if (d) d.innerHTML = dupNote(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && R && !R.busy) { R = null; draw(); } });
 
   window.AdmVisit = { phones, match, register, sameName, sameCourse };

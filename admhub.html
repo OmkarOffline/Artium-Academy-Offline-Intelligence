@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="auth.js"></script>
-<script src="rowedit.js?v=20261205b"></script>
-<script src="admvisit.js?v=20261208a"></script>
+<script src="rowedit.js?v=20261209a"></script>
+<script src="admvisit.js?v=20261209a"></script>
 <script src="wheel.js?v=20261203a"></script>
 <style>
 
@@ -141,6 +141,13 @@ h1{font:800 50px/1.06 var(--f);letter-spacing:-1.6px;padding-bottom:4px;backgrou
 .sc3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 /* list */
 .lst{padding:0;overflow:hidden;scroll-margin-top:12px}
+.an{display:inline-flex;align-items:center;gap:7px;border:0;background:#F1EAFF;color:var(--v);border-radius:12px;height:44px;padding:0 16px;font:700 13.5px var(--f);cursor:pointer;white-space:nowrap}.an:hover{background:#E8DEFF}
+.an svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.an.ghost{background:#fff;box-shadow:0 0 0 1.5px #E6DEFB}.an.ghost:hover{background:#F8F5FF}
+.rt{width:100%;border-collapse:collapse;font:500 14.5px var(--f)}.rt th{font:700 11px var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--ink4);text-align:left;padding:10px 14px;border-bottom:1px solid #EEE8FB}
+.rt th.r,.rt td.r{text-align:right}.rt td{padding:13px 14px;border-bottom:1px solid #F3EFFC;color:var(--ink)}.rt td.r{font-variant-numeric:tabular-nums;font-weight:700}.rt td.bc{width:32%}
+.rt .bar{height:10px;border-radius:6px;background:#EEE8FB;position:relative}.rt .bar b{position:absolute;inset:0 auto 0 0;border-radius:6px;background:linear-gradient(90deg,#4101F7,#6601FD)}
+.rt tr.nr td{color:var(--ink4)}.rt tr.nr .bar b{background:#C9C3DE}.rt tr.tt td{font-weight:800;border-bottom:0;border-top:2px solid #E6DEFB}
+.rl{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:#CDBDFB;text-underline-offset:3px}.rl:hover{color:var(--v)}
 .lh{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:24px 30px 16px}
 .lh h3{font:700 22px var(--f);color:var(--ink)}.lh h3 span{color:var(--ink4);font-weight:600}
 .srch{display:flex;align-items:center;gap:10px;height:44px;width:400px;max-width:100%;padding:0 14px;border-radius:14px;background:#fff;box-shadow:0 0 0 1.5px #E6DEFB}
@@ -658,7 +665,7 @@ const SUBS=[['summary','asummary'],['pipeline','admissions'],['wow','awow'],['co
 const has=k=>{try{return(window.ArtiumAuth.pages||[]).includes(k);}catch(e){return false;}};
 const canSub=q=>{const s=SUBS.find(x=>x[0]===q);return!!s&&q!=='pipeline'&&has(s[1]);};
 let Q=(()=>{let v=null;try{v=sessionStorage.getItem('artium_ad_open');sessionStorage.removeItem('artium_ad_open');}catch(e){}v=v||store('artium_ad_q');return canSub(v)?v:'';})();
-let LIST=null,LQ='',SHOW=50,INFO={},LS={};
+let LIST=null,LQ='',SHOW=50,INFO={},LS={},ANA=false,RF=null;   // ANA: the reason analysis is open; RF: one reason picked from it (the visitors with it)
 let BOPEN='Considering',BSHOW=30,DRAG=null,CARD=null,MV=null;
 function period(){
   if(mode==='month')return{a:new Date(viewY,viewM,1),b:new Date(viewY,viewM+1,0),label:MONTH_FULL[viewM]+' '+viewY};
@@ -753,27 +760,47 @@ async function copyOutreach(btn){
 }
 
 /* ── The visit list (below the Summary, W-o-W and Cohort) ── */
-function listTable(items){
+function listTable(items,withR){
   const L=uniq(items);
   const rows=(m)=>L.slice(0,m).map(x=>{
     const who=x.fsOnly?`<span class="nmb" style="font:700 14.5px var(--f);color:var(--ink)">${esc(x.name)||'—'}</span><small>${esc(x.centre)} · Admission, visit not logged</small>`
       :`<button type="button" class="nmb" data-card="${esc(vkey(x))}">${esc(x.name)||'—'}</button><small>${esc(x.centre)}</small>${window.RowEdit?RowEdit.actions(x):''}`;
-    return`<tr><td>${fmtD(x.date)}</td><td class="who">${who}</td><td>${pill(x.bs)}</td><td class="ds">${x.note?esc(x.note):'<span class="mut">—</span>'}</td>${tdc(tel(x.phone))}${tdc(esc(x.age))}${tdc(esc(x.course))}${tdc(esc(x.vt))}${tdc(esc(x.demo))}${tdc(esc(x.teacher))}${tdc(x.ncd?fmtD(x.ncd):'')}${tdc(esc(x.prob))}${tdc(x.ea>0?inr(x.ea):'')}</tr>`;}).join('');
-  return{n:L.length,rows,html:m=>`<div class="tw"><table><thead><tr><th>Date of visit</th><th>Visitor name</th><th>Status</th><th>Latest update</th><th>Mobile number</th><th>Age group</th><th>Course</th><th>Visit type</th><th>Demo taken</th><th>Demo teacher</th><th>Next call date</th><th>Probability</th><th>Expected amount</th></tr></thead><tbody>${rows(m)}</tbody></table></div>`};
+    return`<tr><td>${fmtD(x.date)}</td><td class="who">${who}</td><td>${pill(x.bs)}</td>${withR?`<td>${rsnOf(x)?esc(rsnOf(x)):'<span class="mut">Reason not recorded</span>'}</td>`:''}<td class="ds">${x.note?esc(x.note):'<span class="mut">—</span>'}</td>${tdc(tel(x.phone))}${tdc(esc(x.age))}${tdc(esc(x.course))}${tdc(esc(x.vt))}${tdc(esc(x.demo))}${tdc(esc(x.teacher))}${tdc(x.ncd?fmtD(x.ncd):'')}${tdc(esc(x.prob))}${tdc(x.ea>0?inr(x.ea):'')}</tr>`;}).join('');
+  return{n:L.length,rows,html:m=>`<div class="tw"><table><thead><tr><th>Date of visit</th><th>Visitor name</th><th>Status</th>${withR?'<th>Reason</th>':''}<th>Latest update</th><th>Mobile number</th><th>Age group</th><th>Course</th><th>Visit type</th><th>Demo taken</th><th>Demo teacher</th><th>Next call date</th><th>Probability</th><th>Expected amount</th></tr></thead><tbody>${rows(m)}</tbody></table></div>`};
 }
+const rsnOf=x=>x.r?String(cell(x.r,34)||''):'';
+const rsnList=id=>{const m=/^[ts]:(.+)$/.exec(id||'');return m&&window.RowEdit&&RowEdit.reasons[m[1]]?{st:m[1],ls:RowEdit.reasons[m[1]]}:null;};
 const tdc=(v,c='')=>`<td class="${c}">${v||'<span class="mut">—</span>'}</td>`;
 function listView(defId){
   const id=LS[LIST]?LIST:defId;if(!LS[id])return'';
   const {t,L}=LS[id],P=period();
   const q=LQ.trim().toLowerCase(),qd=q.replace(/\D/g,'');
-  let items=uniq(L);
+  let items=uniq(L);const RS=rsnList(id);
+  if(!RS){ANA=false;RF=null;}
+  if(RS&&RF!==null)items=items.filter(x=>rsnOf(x)===(RF==='__none__'?'':RF));
   if(q.length>=2)items=items.filter(x=>x.name.toLowerCase().includes(q)||(qd.length>=3&&(x.phones||[x.phone]).some(p=>p.includes(qd))));
   items.sort((a,b)=>b.date-a.date||String(a.name).localeCompare(String(b.name)));
-  const T=listTable(items),total=uniq(L).length;
+  const T=listTable(items,!!RS),total=uniq(L).length,dateLbl=id.startsWith('t:')?fmtD(TODAY):id.startsWith('y:')?fmtD(new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()-1)):P.label;
+  if(RS&&ANA)return analysisView(id,t,uniq(L),RS,dateLbl);
+  const anBtn=RS?`<button type="button" class="an" data-ana="1"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analyse reasons</button>`:'',
+    rfChip=RS&&RF!==null?`<button type="button" class="an ghost" data-ana-clear="1">Reason: ${esc(RF==='__none__'?'Reason not recorded':RF)} ×</button>`:'';
   return`<section class="sec lst" id="lst"><div class="lh"><h3>${esc(t)} <span>· ${esc(id.startsWith('t:')?fmtD(TODAY):id.startsWith('y:')?fmtD(new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()-1)):P.label)} · ${n(total)} visitor${total===1?'':'s'}</span></h3>
-    <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input id="lq" value="${esc(LQ)}" placeholder="Search by name or mobile number" autocomplete="off" spellcheck="false"></div></div>
+    <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input id="lq" value="${esc(LQ)}" placeholder="Search by name or mobile number" autocomplete="off" spellcheck="false"></div>${anBtn}${rfChip}</div>
     ${items.length?T.html(SHOW)+(items.length>SHOW?`<button type="button" class="more" id="more">Show ${Math.min(50,items.length-SHOW)} more</button>`:''):`<div class="empty">${q?'Nobody matches that.':'There is nobody in this list.'}</div>`}
     <div class="foot"><span>Click a visitor’s name to see everything about them.</span><span>Scroll sideways for more columns. →</span></div></section>`;
+}
+
+/* the reasons behind Not Interested, Unsuitable Request and Admission Restricted: every predefined reason, its visitors and share */
+function analysisView(id,t,L,RS,dateLbl){
+  const total=L.length,cnt={};L.forEach(x=>{const r=rsnOf(x),k=RS.ls.includes(r)?r:'';cnt[k]=(cnt[k]||0)+1;});
+  const rows=RS.ls.map((r,i)=>({r,c:cnt[r]||0,i})).sort((a,b)=>b.c-a.c||a.i-b.i);
+  if(cnt['']) rows.push({r:'',c:cnt[''],none:1});
+  const pc=c=>total?Math.round(c*100/total):0;
+  const body=rows.map(o=>`<tr${o.none?' class="nr"':''}><td>${o.c?`<button type="button" class="rl" data-rsn="${o.none?'__none__':esc(o.r)}">${esc(o.none?'Reason not recorded':o.r)}</button>`:esc(o.r)}</td><td class="r">${n(o.c)}</td><td class="r">${pc(o.c)}%</td><td class="bc"><div class="bar"><b style="width:${pc(o.c)}%"></b></div></td></tr>`).join('');
+  return`<section class="sec lst" id="lst"><div class="lh"><h3>${esc(t)} · reasons <span>· ${esc(dateLbl)} · ${n(total)} visitor${total===1?'':'s'}</span></h3>
+    <button type="button" class="an ghost" data-ana-off="1"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Show the list</button></div>
+    <div class="tw"><table class="rt"><thead><tr><th>Reason</th><th class="r">Visitors</th><th class="r">Share</th><th></th></tr></thead><tbody>${body}<tr class="tt"><td>Total</td><td class="r">${n(total)}</td><td class="r">${total?'100%':'0%'}</td><td></td></tr></tbody></table></div>
+    <div class="foot"><span>Every predefined reason is listed. The most common comes first. Click a reason to see those visitors.</span></div></section>`;
 }
 
 /* ── Summary ── */
@@ -951,12 +978,12 @@ const NEEDS={
   'Considering':[['ncd','date','Next call date',0,'']],
   'Payment Link Shared':[['ncd','date','Next call date',1,''],['amt','money','Expected amount (₹)',1,'']],
   'Batch Assignment Pending':[['ncd','date','Next call date',0,'']],
-  'Not Interested':[['why','text','Reason',1,'For example: fees above budget.']],
-  'Admission Restricted':[['why','text','Reason',1,'']],
-  'Unsuitable Request':[['why','text','What did they ask for?',1,'']],
+  'Not Interested':[['reason','reason','Reason',1,'']],
+  'Admission Restricted':[['reason','reason','Reason',1,'']],
+  'Unsuitable Request':[['reason','reason','Reason',1,''],['why','text','What did they ask for?',0,'']],
   'Suggested to Other Centre':[['why','centre','Which centre?',1,'']],
   'EFAC':[['why','text','Which course did they join?',1,'']]};
-const WHYL={'Not Interested':'Reason','Admission Restricted':'Reason','Unsuitable Request':'Asked for','Suggested to Other Centre':'Suggested centre','EFAC':'Enrolled for'};
+const WHYL={'Unsuitable Request':'Asked for','Suggested to Other Centre':'Suggested centre','EFAC':'Enrolled for'};
 const endDot=t=>{t=String(t||'').trim();return t&&!/[.!?]$/.test(t)?t+'.':t;};
 function moveProblem(x,to){
   const l=LK[x.centre];if(!l)return'';
@@ -978,7 +1005,7 @@ function drawMove(){
   const x=VMAP.get(MV.key);if(!x){MV=null;return drawMove();}
   const need=NEEDS[MV.to]||[],pr=moveProblem(x,MV.to),keep=MV.vals;
   const fld=([f,t,lab,req,hint])=>{const v=keep[f]!=null?keep[f]:'';
-    const ctl=t==='date'?`<input type="date" id="mv-${f}" value="${esc(v)}">`:t==='money'?`<input type="number" min="0" step="1" id="mv-${f}" value="${esc(v)}" placeholder="₹">`
+    const ctl=t==='reason'?`<select id="mv-${f}"><option value="">Choose a reason</option>${((window.RowEdit&&RowEdit.reasons||{})[MV.to]||[]).map(o=>`<option${v===o?' selected':''}>${esc(o)}</option>`).join('')}</select>`:t==='date'?`<input type="date" id="mv-${f}" value="${esc(v)}">`:t==='money'?`<input type="number" min="0" step="1" id="mv-${f}" value="${esc(v)}" placeholder="₹">`
       :t==='centre'?`<select id="mv-${f}"><option value="">Choose a centre</option>${CENTRES.filter(c=>c.name!==x.centre).map(c=>`<option${v===c.name?' selected':''}>${esc(c.name)}</option>`).join('')}<option${v==='Another centre in the city'?' selected':''}>Another centre in the city</option></select>`
       :`<input type="text" id="mv-${f}" value="${esc(v)}" autocomplete="off">`;
     return`<div class="fl"><label>${lab}${req?'':' (optional)'}</label>${ctl}${hint?`<small>${hint}</small>`:''}</div>`;};
@@ -992,11 +1019,13 @@ function drawMove(){
     <div class="acts"><button type="button" class="bx" data-mvx>Cancel</button><button type="button" class="bs" data-mvs${MV.busy||pr?' disabled':''}>${MV.busy?'Saving…':'Move to '+esc(MV.to)}</button></div></div>`;
   if(!MV.busy&&!MV.focused){MV.focused=1;const f=b.querySelector('input,select');if(f)f.focus();}
 }
-function readMove(){const o={};['ncd','amt','why','note'].forEach(f=>{const e=document.getElementById('mv-'+f);if(e)o[f]=String(e.value||'').trim();});Object.assign(MV.vals,o);return MV.vals;}
+function readMove(){const o={};['ncd','amt','why','reason','note'].forEach(f=>{const e=document.getElementById('mv-'+f);if(e)o[f]=String(e.value||'').trim();});Object.assign(MV.vals,o);return MV.vals;}
 async function saveMove(){
   const x=VMAP.get(MV.key),v=readMove(),need=NEEDS[MV.to]||[],r=x.r;
   for(const [f,,lab,req] of need){if(req&&!v[f]){MV.err='Please fill in: '+lab.replace(/\?$/,'')+'.';return drawMove();}}
   const changes={status:MV.to},before={status:cell(r,9)};
+  if(NEEDS[MV.to]&&NEEDS[MV.to].some(a=>a[0]==='reason')){changes.reason=v.reason;before.reason=cell(r,34);}
+  else if(cell(r,34)){changes.reason='';before.reason=cell(r,34);}   // moving away from a lost outcome clears its reason (the log keeps it)
   if(v.ncd&&v.ncd!==iso(parseDate(cell(r,10))||new Date(0))){changes.ncd=v.ncd;before.ncd=cell(r,10);}
   if(v.amt&&String(Math.round(+v.amt))!==String(Math.round(parseNum(cell(r,14))))){changes.amt=String(Math.round(+v.amt));before.amt=cell(r,14);}
   const note=[WHYL[MV.to]&&v.why?WHYL[MV.to]+': '+endDot(v.why):'',endDot(v.note)].filter(Boolean).join(' ');
@@ -1007,7 +1036,7 @@ async function saveMove(){
     if(j&&j.error==='changed'){const IDX={status:9,ncd:10,amt:14};Object.keys(j.current||{}).forEach(f=>{if(IDX[f]!=null)r[IDX[f]]=j.current[f];});
       throw new Error('Someone changed '+j.fields.map(f=>({status:'the status',ncd:'the next call date',amt:'the expected amount'}[f]||f)).join(' and ')+' in the sheet after you opened this. The newer value is shown now. Nothing was saved, so please check and try again.');}
     if(j&&j.error)throw new Error(j.error==='not-found'?'Couldn’t find exactly this row in the sheet. Nothing was saved. Please use Open row.':j.error==='many'?'More than one row matches, so nothing was saved. Please use Open row.':j.error==='not-allowed'?'You can only edit rows for your own centre.':j.error);
-    const IDX={status:9,ncd:10,amt:14,note:11};Object.keys(j.values||{}).forEach(f=>{if(IDX[f]!=null)r[IDX[f]]=j.values[f];});
+    const IDX={status:9,ncd:10,amt:14,note:11,reason:34};Object.keys(j.values||{}).forEach(f=>{if(IDX[f]!=null)r[IDX[f]]=j.values[f];});
     const to=MV.to;MV=null;drawMove();build();BOPEN=to;render();toast('Moved to '+to+' · saved to the sheet');
   }catch(e){if(MV){MV.busy=false;MV.err=e.message||String(e);drawMove();}}
 }
@@ -1095,7 +1124,7 @@ function render(){
 /* ── Events ── */
 document.getElementById('centre-toggle').innerHTML=[{name:'All',label:'All centres',city:'Everywhere'}].concat(CENTRES.map(c=>({name:c.name,label:c.name,city:c.city})))
   .map(o=>`<button type="button" class="ct" data-c="${o.name}" aria-pressed="false"><small>${o.city}</small><span>${o.label}</span></button>`).join('');
-const resetList=()=>{LIST=null;LQ='';SHOW=50;BSHOW=30;};
+const resetList=()=>{LIST=null;LQ='';SHOW=50;BSHOW=30;ANA=false;RF=null;};
 document.querySelectorAll('.ct').forEach(b=>b.onclick=()=>{selCentre=b.dataset.c;store('artium_ad_centre',selCentre);resetList();render();});
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;if(mode==='range'&&!rFrom){rFrom=new Date(viewY,viewM,1);rTo=new Date(viewY,viewM+1,0);}resetList();render();});
 document.getElementById('prev').onclick=()=>{viewM--;if(viewM<0){viewM=11;viewY--;}resetList();render();};
@@ -1121,7 +1150,11 @@ document.addEventListener('click',e=>{
   const cd=t.closest('[data-card]');if(cd&&!t.closest('.re-ac')){if(VMAP.has(cd.dataset.card)){CARD=cd.dataset.card;drawCard();}return;}
   const bx=t.closest('[data-bs]');if(bx){if(bx.dataset.box){BOPEN=BOPEN===bx.dataset.bs?null:bx.dataset.bs;BSHOW=30;render();}return;}
   const oc=t.closest('[data-oscopy]');if(oc){copyOutreach(oc);return;}
-  const l=t.closest('[data-list]');if(l){LIST=l.dataset.list;SHOW=50;LQ='';render();const s=document.getElementById('lst');if(s)s.scrollIntoView({behavior:'smooth',block:'start'});return;}
+  if(t.closest('[data-ana]')){ANA=true;RF=null;render();return;}
+  if(t.closest('[data-ana-off]')){ANA=false;RF=null;render();return;}
+  if(t.closest('[data-ana-clear]')){RF=null;render();return;}
+  const rs=t.closest('[data-rsn]');if(rs){RF=rs.dataset.rsn;ANA=false;SHOW=50;render();const s=document.getElementById('lst');if(s)s.scrollIntoView({behavior:'smooth',block:'start'});return;}
+  const l=t.closest('[data-list]');if(l){LIST=l.dataset.list;ANA=false;RF=null;SHOW=50;LQ='';render();const s=document.getElementById('lst');if(s)s.scrollIntoView({behavior:'smooth',block:'start'});return;}
   if(t.id==='more'){SHOW+=50;render();return;}
   if(t.id==='bmore'){BSHOW+=30;render();return;}
 });

@@ -84,6 +84,7 @@ window.ArtiumBatch = (function () {
         const cols = L.cols || {}, LV = ['Preparatory', 'Intermediate', 'Proficient', 'Advanced'];
         return [['note', 'note', 11, L.fu ? 'Latest update' : 'Call progress / feedback']]
           .concat(L.status ? [['status', o('status', 9, L.fu ? FU_STATUS : null).length ? 'select' : 'text', 9, L.fu ? 'Follow-up status' : 'Conversion status', o('status', 9, L.fu ? FU_STATUS : null)]] : [])
+          .concat(L.status && L.fu ? [['reason', 'reason', 34, 'Reason']] : [])
           .concat([['ncd', 'date', 10, L.merged ? 'Next call date / expected date of payment' : 'Next call date'], ['prob', o('prob', 12).length ? 'select' : 'text', 12, 'Probability of conversion', o('prob', 12)]])
           .concat(L.merged ? [] : [['ed', 'date', 13, 'Expected date of conversion']])
           .concat([['amt', 'money', 14, 'Expected amount']])
@@ -93,6 +94,12 @@ window.ArtiumBatch = (function () {
     }
   };
   // the follow-up statuses (new Centre Visits template); Converted is worked out from Fresh Sales, so it is never chosen
+  // the reason asked for when the follow-up status is one of these three (kept on the dashboard with the status; the same lists are in Code.gs)
+  const REASONS = {
+    'Not Interested': ['Unhappy with Trial Class', 'High Fees', 'Long Distance', 'Unhappy with Post-Trial Discussion'],
+    'Unsuitable Request': ['Customised Curriculum Required', 'Prefers Online Classes', 'Needs One Class per Week', 'Requested Batches Outside Operating Hours', 'Course Not Offered', 'Learner Too Young'],
+    'Admission Restricted': ['Learner’s Attitude is Questionable', 'Suspected Competitor', 'Special Child', 'Attention Span Issues', 'Deemed Uncoachable']
+  };
   const FU_STATUS = ['Considering', 'Payment Link Shared', 'Batch Assignment Pending', 'No Response Yet', 'Another Trial Requested', 'Trial Pending - Teacher Unavailable', 'Trial Pending - Learner Unavailable', 'Learner Unsure', 'Will Join Later', 'Not Interested', 'Unsuitable Request', 'Admission Restricted', 'Suggested to Other Centre', 'EFAC'];
   const kind = x => K[x.kind === 'visit' ? 'visit' : 'learner'];
   const key = x => [x.kind || 'l', x.centre, x.tab || '', kind(x).row(x.r), kind(x).title(x.r)].join('|');
@@ -111,7 +118,7 @@ window.ArtiumBatch = (function () {
   .re-bx{width:min(880px,100%);max-height:calc(100vh - 40px);overflow:auto;background:#fff;border-radius:24px;box-shadow:0 40px 80px -30px rgba(1,7,60,.6);padding:22px 24px;font-family:inherit;color:#4A4466}
   .re-h{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}.re-h b{font-size:17px;color:#01073C}.re-h span{display:block;font-size:12.5px;color:#6A6488;margin-top:3px}
   .re-k{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:#6A6488}.re-k i{font-style:normal;font-weight:600;background:#E3FAF0;color:#137A4F;border-radius:7px;padding:3px 8px}
-  .re-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px;margin-top:14px}.re-f{display:flex;flex-direction:column;gap:6px;min-width:0}.re-f.w{grid-column:span 3}
+  .re-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px;margin-top:14px}.re-f{display:flex;flex-direction:column;gap:6px;min-width:0}.re-f.w{grid-column:span 3}.re-f.w2{grid-column:span 2}.re-f[hidden]{display:none}.re-l i{font-style:normal;color:#4101F7}
   .re-l{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6A6488}
   .re-f select,.re-f input{height:40px;border:1px solid #E6E0F3;border-radius:12px;padding:0 12px;font:inherit;font-size:14px;color:#01073C;background:#fff}
   .re-f small{font-size:12px;color:#6A6488}.re-f small em{font-style:normal;color:#B7B0CC}
@@ -149,12 +156,14 @@ window.ArtiumBatch = (function () {
     const x = REG[OPEN.k], r = x.r, T = kind(x), F = T.fields(x), keep = OPEN.form || {};
     const now = i => esc(cell(r, i)) || '<em>Empty</em>';
     // Follow-up Status (when the sheet has no status of its own), Final Teacher, Course Level and Batch Schedule are kept on the dashboard, not in the sheet
-    const VL = x.kind === 'visit' ? ((VISITS && VISITS[x.centre]) || {}) : {}, onDash = f => x.kind === 'visit' && (['ft', 'lvl', 'batch'].includes(f) || (f === 'status' && VL.store));
+    const VL = x.kind === 'visit' ? ((VISITS && VISITS[x.centre]) || {}) : {}, onDash = f => x.kind === 'visit' && (['ft', 'lvl', 'batch', 'reason'].includes(f) || (f === 'status' && VL.store));
     const where = f => onDash(f) ? 'On the dashboard now' : 'In the sheet now';
     if (!bg) { bg = document.createElement('div'); bg.id = 're-bg'; bg.className = 're-bg'; document.body.appendChild(bg); bg.addEventListener('click', e => { if (e.target === bg) close(); }); }
     const inp = ([f, t, i, lab, o]) => {
       const val = keep[f] != null ? keep[f] : shown(t, cell(r, i));
       if (t === 'batch') return `<div class="re-f w"><span class="re-l">${lab}</span>${window.ArtiumBatch.html('re-batch', keep[f] != null ? keep[f] : cell(r, i))}<small>${where(f)}: ${now(i)}</small></div>`;
+      if (t === 'reason') { const st = keep.status != null ? keep.status : cell(r, 9), ls = REASONS[st], sel = keep.reason != null ? keep.reason : cell(r, i);
+        return `<div class="re-f w2" id="re-rw"${ls ? '' : ' hidden'}><span class="re-l">${lab} <i>· required</i></span><select id="re-reason"><option value="">Choose a reason</option>${(ls || []).map(v => `<option${v === sel ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select><small>${where(f)}: ${now(i)}</small></div>`; }
       if (t === 'note') return `<div class="re-f w"><span class="re-l">${lab} · add a note</span><div class="re-n"><span>${today()}:</span><textarea id="re-${f}" rows="2" placeholder="What was discussed?">${esc(keep[f] || '')}</textarea></div>
         <small>Goes on top with today's date, then a line break, then what's already there:</small><div class="re-p">${cell(r, i) ? esc(cell(r, i)) : '<em>Nothing yet</em>'}</div></div>`;
       const field = t === 'select' ? `<select id="re-${f}">${cell(r, i) ? '' : '<option value="">Not set</option>'}${o.map(v => `<option${v === val ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`
@@ -181,9 +190,11 @@ window.ArtiumBatch = (function () {
     let bad = '';
     F.forEach(([f, t, i, lab]) => { LAB[f] = lab; let v;
       if (t === 'batch') { const b = window.ArtiumBatch.read('re-batch'); if (b.err) { bad = b.err; return; } v = b.v; }
+      else if (t === 'reason') { const el = document.getElementById('re-reason'), w = document.getElementById('re-rw'); v = el && w && !w.hidden ? String(el.value || '').trim() : ''; }
       else { const el = document.getElementById('re-' + f); v = el ? String(el.value || '').trim() : ''; }
       form[f] = v;
       if (t === 'note' ? v : v !== shown(t, cell(r, i))) { changes[f] = t === 'money' ? num(v) : v; before[f] = cell(r, i); } });
+    if (!bad && form.status != null && 'reason' in form) { const ls = REASONS[form.status]; if (ls && !ls.includes(form.reason)) bad = 'Please choose a reason for ' + form.status + '.'; }
     OPEN.form = form;
     if (bad) { OPEN.err = bad; draw(); return; }
     if (!Object.keys(changes).length) { OPEN.err = 'Nothing has changed yet.'; draw(); return; }
@@ -218,6 +229,11 @@ window.ArtiumBatch = (function () {
     if (e.target.closest('[data-rex]')) { close(); return; }
     if (e.target.closest('[data-res]')) { save(); }
   }, true);
+  document.addEventListener('change', e => {   // the Reason field follows the follow-up status
+    if (!OPEN || e.target.id !== 're-status') return;
+    const w = document.getElementById('re-rw'), s = document.getElementById('re-reason'); if (!w || !s) return;
+    const ls = REASONS[e.target.value]; w.hidden = !ls; s.innerHTML = '<option value="">Choose a reason</option>' + (ls || []).map(v => `<option>${esc(v)}</option>`).join('');
+  });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && OPEN && !OPEN.busy) { if (OPEN.confirm) { OPEN.confirm = false; draw(); } else close(); } });
   window.RowEdit = {
     start(cb) { onSaved = cb; const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -235,6 +251,7 @@ window.ArtiumBatch = (function () {
     // for pages with their own row cells (Teacher Performance): the Create package button, and the row behind a button
     pkgButton(x) { if (!x || !x.r || !CAN.includes(x.centre)) return ''; const k = key(x); REG[k] = x; return `<button type="button" class="re-pk" data-pkg="${esc(k)}">Create package</button><button type="button" class="re-fu" data-fu="${esc(k)}">Follow-up message</button>`; },
     _reg: k => REG[k],
+    reasons: REASONS,
     // can this person edit rows of that centre?
     canEdit: c => CAN.includes(c),
     // the Centre Visits details of a centre (dropdown options, which columns exist), and the centres this person can edit
