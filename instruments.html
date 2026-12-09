@@ -274,7 +274,9 @@ function render(){
   const sw=$('#sw');sw.setAttribute('aria-pressed',VIEW==='cus');
   sw.innerHTML='<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg>'+(VIEW==='cus'?'Catalog view':'Switch to catalog');
   $('#badge').hidden=VIEW==='cus';$('#badge').textContent='Internal only. Do not show customers';
-  if(!CATONLY){try{parent.document.documentElement.classList.toggle('cat-mode',VIEW==='cus');}catch(e){}}
+  // The catalog hides the site's menu, but only while this page is on screen: a copy loading quietly in the background must not take the menu away
+  window.artiumShown=function(){if(CATONLY)return;try{const fe=window.frameElement;if(fe&&fe.hidden)return;parent.document.documentElement.classList.toggle('cat-mode',VIEW==='cus');}catch(e){}};
+  window.artiumShown();
   $('#sub').className=VIEW==='int'?'sub':'assure';
   $('#sub').innerHTML=VIEW==='int'?'Pricing 2026-27. Every figure, for the team only.':'<i><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg></i><span><b>100% genuine Yamaha instruments.</b> Procured directly from Yamaha’s official distributor, always from the latest production batch.</span>';
   pills();

@@ -188,6 +188,7 @@ body[data-q=focus] .hero{padding-bottom:12px}body[data-q=focus] .upd{display:non
 #fa .fx-l small{display:block;font:600 11.5px var(--f);color:var(--ink4);margin-top:1px}
 #fa .fx-sp{flex:1}
 #fa .fx-stat{font:500 12.5px var(--f);color:var(--ink4)}
+#fa .fx-btn[data-fsave]{min-width:96px;justify-content:center}#fa .fx-btn[data-fsave]:disabled{opacity:.7;cursor:progress}#fa .fx-btn[data-fsave].ok{background:var(--mastery)}
 #fa .fx-btn{border:0;border-radius:13px;padding:10px 15px;font:700 13.5px var(--f);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 #fa .fx-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #fa .fx-btn.p{background:var(--v);color:#fff;box-shadow:0 12px 22px -12px rgba(65,1,247,.8)}
@@ -457,7 +458,7 @@ const EMB={goals:'goals.html',problems:'problems.html',insights:'insights.html',
 const canSub=q=>{const s=SUBS.find(x=>x[0]===q);try{return!!s&&(window.ArtiumAuth.pages||[]).includes(s[1]);}catch(e){return false;}};
 let Q=(()=>{let v=null;try{v=sessionStorage.getItem('artium_cc_open');sessionStorage.removeItem('artium_cc_open');}catch(e){}v=v||store('artium_cc_q');return canSub(v)?v:'';})();
 let ACC={centres:[],hide:[],other:{}},DATA={},FUN=null,TG={},MS={},START={},JR={},loaded=false,ERR='';
-let SC=store('artium_cc_c')||'All',VIEW=store('artium_cc_v')==='t'?'t':'s',PER=store('artium_cc_p')==='month'?'month':'life',RN=['all','ft','rp'].includes(store('artium_cc_rn'))?store('artium_cc_rn'):'all';
+let SC=store('artium_cc_c')||'All',VIEW=store('artium_cc_v')==='t'?'t':'s',PER=store('artium_cc_p')==='life'?'life':'month',RN=['all','ft','rp'].includes(store('artium_cc_rn'))?store('artium_cc_rn'):'all';
 let RANGE=store('artium_cc_r')||'12',CFROM='',CTO='',UM=false,UMSG='',UBUSY=false;
 
 /* ── Data ── */
@@ -778,12 +779,15 @@ function tipHtml(id,k,names){
 /* ── Top: key numbers, toolbar ── */
 function pvKpis(names){
   const vis=n=>!ACC.hide.includes(n),K=[];
-  const one=(sec,id,label)=>{if(!vis(sec))return;const d=rowData(id,names),m=d.m,f=FMT[m.k];
-    if(d.na){K.push([label,'NA','',esc(d.na)]);return;}
+  const life=PER==='life';   // the Lifetime / This month switch: the headline figures are either the monthly average over all completed months, or the month so far
+  const one=(sec,id,label,lifeLabel)=>{if(!vis(sec))return;const d=rowData(id,names),m=d.m,f=FMT[m.k];
+    if(d.na){K.push([life?lifeLabel:label,'NA','',esc(d.na)]);return;}
+    if(life){K.push([lifeLabel,d.V.life==null?'—':f(d.V.life),'',m.cnt?'Average per month, over completed months.':'Over all completed months.']);return;}
     const sub=d.tg==null?'No target set.':m.cnt?(d.prog!=null?d.prog+'% of the '+f(d.tg)+' target.':'Target '+f(d.tg)+'.'):'Target '+f(d.tg)+'.';
     K.push([label,d.V.mtd==null?'—':f(d.V.mtd),strokeOf(d.gM,true),sub]);};
-  one(1,'leads','Leads this month');one(3,'conv','Conversions this month');one(3,'v2c','Visit to conversion');
-  one(4,'rach','Renewals achieved'+(RN==='all'?'':RN==='ft'?', first-time':', repeated'));
+  const rnl=RN==='all'?'':RN==='ft'?', first-time':', repeated';
+  one(1,'leads','Leads this month','Leads per month');one(3,'conv','Conversions this month','Conversions per month');one(3,'v2c','Visit to conversion','Visit to conversion');
+  one(4,'rach','Renewals achieved'+rnl,'Renewals per month'+rnl);
   if(vis(5)){const L=ltvData(names);K.push(['Realised LTV',L.real==null?'NA':inr(L.real),'',L.nd?'Per churned learner, lifetime.':'No completed journeys yet.']);}
   if(!K.length)return '';
   return `<div class="pv-kpi">${K.map(k=>`<div><div class="pl">${k[0]}</div><div class="v"><span class="pv-fig ${k[2]}${k[1]==='NA'?' na':''}">${k[1]}</span></div><div class="s">${k[3]}</div></div>`).join('')}</div>`;
@@ -793,6 +797,7 @@ function pvBar(names){
   const rg=k=>RANGE===k?' on':'';
   const menu=RMENU?`<div class="pv-menu" role="dialog"><div class="ml">Ending in</div><input type="month" id="rend" max="${TGKEY}" value="${RANGE==='ending'?CTO:''}" aria-label="Month and year"><div class="ml">Or a range</div><div class="pair"><input type="month" id="rfrom" max="${TGKEY}" value="${RANGE==='custom'?CFROM:''}" aria-label="From"><input type="month" id="rto" max="${TGKEY}" value="${RANGE==='custom'?CTO:''}" aria-label="To"></div><div class="ft">Twelve months end in the month chosen.</div></div>`:'';
   return `<div class="pv-bar"><div class="pv-sg mode"><button type="button" data-v="s" class="${VIEW==='s'?'on':''}">Scorecard</button><button type="button" data-v="t" class="${VIEW==='t'?'on':''}">Trends</button></div>
+   ${VIEW==='s'?`<div class="pv-sg" role="group" aria-label="Headline figures"><button type="button" data-p="month" aria-pressed="${PER==='month'}" class="${PER==='month'?'on':''}">This month</button><button type="button" data-p="life" aria-pressed="${PER==='life'}" class="${PER==='life'?'on':''}">Lifetime</button></div>`:''}
    ${cens.length?`<div class="pv-sg">${cens.map(c=>`<button type="button" data-c="${esc(c)}" class="${c===cur?'on':''}">${c==='All'?'All centres':esc(c)}</button>`).join('')}</div>`:''}
    ${VIEW==='t'?`<div class="pv-sg">${['3','6','9','12'].map(k=>`<button type="button" data-r="${k}" class="${rg(k)}">${k}M</button>`).join('')}<button type="button" data-r="life" class="${rg('life')}">Lifetime</button></div><div style="position:relative"><button type="button" class="pv-pp${RANGE==='custom'||RANGE==='ending'?' on':''}" data-rmenu="1" aria-expanded="${RMENU}">Month and year ${PCH}</button>${menu}</div>`:''}
    <span class="sp"></span>${VIEW==='s'?`<div class="pv-pace"><u><i style="width:${Math.round(PACE*100)}%"></i></u><span><b>${MONTH_FULL[CUR%12]}</b>, ${DAYS_DONE} of ${DAYS_TOTAL} days gone.</span></div>`:''}</div>`;
@@ -921,6 +926,17 @@ async function faFlush(){
   FSAVING=false;
 }
 window.addEventListener('pagehide',()=>{if(FDIRTY)faFlush();});
+/* The Save button (and Ctrl or Cmd + S): saves every note on the page at once, whether or not anything changed, and says so. Notes also still save themselves a moment after you stop typing. */
+async function faSaveNow(){
+  if(!FN.loaded)return;
+  const b=document.getElementById('fxsave');if(b)b.disabled=true;
+  FDIRTY=true;faStatus('Saving…');await faFlush();
+  for(let i=0;i<40&&(FSAVING||FSAVE&&FDIRTY&&!/^Not saved/.test(FSTAT));i++)await new Promise(r=>setTimeout(r,150));
+  const ok=!FDIRTY&&FSTAT==='Saved.';
+  faStatus(ok?'Saved.':'Not saved yet. Trying again.');
+  const b2=document.getElementById('fxsave');if(b2){b2.disabled=false;const lb=b2.lastChild;if(ok){b2.classList.add('ok');b2.lastChild.textContent='Saved';setTimeout(()=>{const c=document.getElementById('fxsave');if(c){c.classList.remove('ok');c.lastChild.textContent='Save';}},1800);}}
+}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==='s'||e.key==='S')&&Q==='focus'){e.preventDefault();faSaveNow();}});
 /* ── copy all as text ── */
 function faWeekLabel(){if(!FN.wk)return'';const a=faD(FN.wk),b=new Date(a.getTime()+6*864e5);return{t:'Week of '+a.getDate()+' '+FA_MON[a.getMonth()],s:'Mon '+a.getDate()+(a.getMonth()!==b.getMonth()?' '+FA_MON[a.getMonth()]:'')+' to Sun '+b.getDate()+' '+FA_MON[b.getMonth()]+' '+b.getFullYear(),u:'WEEK OF '+a.getDate()+' '+FA_MON[a.getMonth()].toUpperCase()+' '+a.getFullYear()};}
 function faCopyText(){
@@ -993,7 +1009,7 @@ function focusPage(){
   const anyOpen=FOCUS.some(([a])=>faIsOpen(a));
   const tb=`<div class="fx-card fx-tb"><div class="fx-wk"><button type="button" class="fx-m" data-fwk="-1" aria-label="Previous week">‹</button><div class="fx-l">${W.t}<small>${W.s}</small></div><button type="button" class="fx-m" data-fwk="1" aria-label="Next week">›</button></div>
     <button type="button" class="fx-btn g fx-hide" data-fbring>Bring over last week’s open notes</button><span class="fx-sp"></span><span class="fx-stat" id="fxstat">${esc(FSTAT)}</span>
-    <button type="button" class="fx-btn s fx-hide" data-fall="${anyOpen?0:1}">${anyOpen?'Collapse all':'Expand all'}</button><button type="button" class="fx-btn p" data-fcopy>${FX_COPY}Copy all as text</button></div>`;
+    <button type="button" class="fx-btn s fx-hide" data-fall="${anyOpen?0:1}">${anyOpen?'Collapse all':'Expand all'}</button><button type="button" class="fx-btn s" data-fcopy>${FX_COPY}Copy all as text</button><button type="button" class="fx-btn p" data-fsave id="fxsave" title="Save every note on this page now (Ctrl or Cmd + S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>Save</button></div>`;
   const P=FN.items.filter(x=>x.p&&faText1(x));
   const pri=`<div class="fx-card fx-pri"><div class="fx-ph">${FX_STAR}<h2>Priorities this week</h2><small>${P.length?'Star any note to pin it here.':'Nothing starred yet. Star any note to pin it here.'}</small></div>${P.map(x=>`<button type="button" class="fx-pl${faDone(x)?' dn':''}" data-fjump="${x.id}"><span>${esc(faText1(x))}</span><em>${esc(x.s||x.a)}</em></button>`).join('')}</div>`;
   const shown=FOCUS.filter(([a])=>faOf(a).some(faLive)||FADD.has(a)||(FOPEN&&FOPEN.has(a)));
@@ -1114,6 +1130,7 @@ document.addEventListener('click',e=>{
   if((b=t.closest('[data-fwk]'))){faWeek(+b.dataset.fwk);return;}
   if(t.closest('[data-fbring]')){faBring();return;}
   if(t.closest('[data-fcopy]')){faCopy();return;}
+  if(t.closest('[data-fsave]')){faSaveNow();return;}
   if(t.closest('[data-fpanel]')){FPANEL=true;faRender();return;}
   if(t.closest('[data-fpclose]')){FPANEL=false;FTOAST='';faRender();return;}
   if((b=t.closest('[data-fopt]'))){const k=b.dataset.fopt;FCOPT[k]=FCOPT[k]?0:1;store('artium_fa_copy',JSON.stringify(FCOPT));faCopy(true);return;}

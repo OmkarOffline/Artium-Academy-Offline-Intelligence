@@ -104,7 +104,18 @@
   }
 
   /* Read a whole tab of a centre's receipts sheet as rows of text, the same way it looks in the sheet */
+  // Pages inside the site share this one copy of ArtiumAuth, so a tab one page has just read is not fetched again by the next
+  // page for two minutes (and two pages asking at the same moment make one request). The Refresh buttons skip it, and any save clears it.
+  const ROWC=new Map();
   async function fetchRows(centre,tab){
+    const k=centre+'|'+tab, c=ROWC.get(k), now=Date.now();
+    const bypass=window.ArtiumAuth&&ArtiumAuth.freshUntil>now;
+    if(!bypass&&c&&now-c.t<120000) return c.p.then(r=>r.map(x=>x.slice()));
+    const p=fetchRowsNet(centre,tab);
+    ROWC.set(k,{t:now,p}); p.catch(()=>{ if(ROWC.get(k)&&ROWC.get(k).p===p) ROWC.delete(k); });
+    return p.then(r=>r.map(x=>x.slice()));
+  }
+  async function fetchRowsNet(centre,tab){
     if(!fresh()){ save(null); showGate('expired'); throw new Error('Your session has expired — sign in again'); }
     const j=await service({action:'rows',centre,tab});
     if(j.error==='expired'){ save(null); showGate('expired'); throw new Error('Your session has expired — sign in again'); }
@@ -134,6 +145,7 @@
     fetchRows, signOut,
     // Any other request to the data service, e.g. call('initiatives') or call('saveInitiative',{item})
     async call(action,body){
+      if(/(save|add|set|update|delete|remove|mark|register|edit|toggle|assign|send|record|post|create|submit|upload|chunk|result|tick|status|task|exam|photo|rate|comment|pin)/i.test(String(action))) ROWC.clear();   // something is being changed: read the sheets again afterwards
       if(!fresh()){ save(null); showGate('expired'); throw new Error('Your session has expired — sign in again'); }
       const j=await service(Object.assign({action},body||{}));
       if(j.error==='expired'){ save(null); showGate('expired'); throw new Error('Your session has expired — sign in again'); }

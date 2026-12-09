@@ -381,8 +381,8 @@
     document.querySelectorAll(".frames iframe").forEach(f => {
       const on = f.id === "frame-" + name;
       if(on && !f.getAttribute("src")) f.src = f.dataset.src + "?v=" + Date.now(); // load each page the first time it is opened, always the latest version
-      else if(on && f.hidden && stale(f, 10)) setTimeout(() => refresh(false), 0);  // back on a page last refreshed 10+ minutes ago
       f.hidden = !on;
+      if(on){ try{ f.contentWindow.artiumShown && f.contentWindow.artiumShown(); }catch(e){} }   // a page that changes the site's frame (the catalog hides the menu) re-applies it only now that it is on screen
     });
     if(location.hash.slice(1).split("&")[0] !== name) history.replaceState(null, "", "#" + name + extra);
     const qm = extra.match(/q=(\w+)/);
@@ -559,9 +559,8 @@
     loadPins().then(ahead);
   });
 
-  /* ── Refresh: the button fetches the latest data for the page on screen (skipping the data service's short-term copy);
-     the page also refreshes itself every 10 minutes while it is on screen, and when you come back to this tab after 2+ minutes away.
-     An automatic refresh waits while a window is open, something is being typed or a slideshow is full screen. ── */
+  /* ── Refresh: the button fetches the latest data for the page on screen (skipping the data service's short-term copy).
+     Pages never refresh by themselves: what you see stays put until you press Refresh, and the button says when it was last updated. ── */
   const rf = document.getElementById("rf"), rfTip = document.getElementById("rf-tip");
   const LAST = new WeakMap();   // when each page last fetched its data
   const cur = () => document.querySelector(".frames iframe:not([hidden])");
@@ -601,8 +600,8 @@
   }
   rf.addEventListener("click", () => refresh(true));
 
-  /* ── Loading ahead, so moving between pages is quick: once the page on screen has its data, the pinned pages load one by one
-     in the background, then every other page this person may open, one at a time over about 10 minutes.
+  /* ── Loading ahead, so moving between pinned pages is quick: once the page on screen has its data, the pinned pages load one by one
+     in the background. Other pages load when they are first opened, so the site does not keep dozens of pages and their data requests running.
      The page on screen always goes first: a background page waits until it has finished. ── */
   const pause = ms => new Promise(r => setTimeout(r, ms));
   function settled(f){   // the page has loaded and fetched its data (its status dot has stopped pulsing), or 45 seconds have passed
@@ -627,15 +626,9 @@
     await pause(1000);
     const c = cur(); if(c) await settled(c);
     const mine = k => ArtiumAuth.pages.includes(k) && document.getElementById("frame-" + k);
-    const all = [...document.querySelectorAll(".nav-g:not(.pins) .tab[data-tab]")].map(t => t.dataset.tab).filter((k, i, a) => a.indexOf(k) === i && mine(k));
     for(const k of PINS.filter(mine)) await warm(document.getElementById("frame-" + k));
-    const rest = all.filter(k => !PINS.includes(k)).map(k => document.getElementById("frame-" + k));
-    const gap = Math.max(10000, Math.min(45000, 600000 / Math.max(1, rest.length)));
-    for(const f of rest){ if(f.getAttribute("src")) continue; await pause(gap); if(!f.getAttribute("src")) await warm(f); }
   }
   rf.addEventListener("mouseenter", tip);
-  setInterval(() => { if(document.visibilityState === "visible" && stale(cur(), 10)) refresh(false); }, 30000);
-  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && stale(cur(), 2)) refresh(false); });
 
   /* Notification bell: activity on goals (updates, status changes), checked every 2 minutes */
   const bell = document.getElementById("bell"), pop = document.getElementById("npop");
