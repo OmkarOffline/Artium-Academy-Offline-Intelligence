@@ -403,6 +403,23 @@ table.cxt{border-collapse:separate;border-spacing:0}
 @media(max-width:760px){.vt{display:flex}.vt button{flex:1;justify-content:center}.ec-chips{margin-left:0}.lnote{padding:0 16px 12px}}
 @media(max-width:1100px){.sc5{grid-template-columns:repeat(2,1fr)}.two,.sc3{grid-template-columns:1fr}}
 @media(max-width:760px){.hero{padding:24px 16px 14px;flex-wrap:wrap}h1{font-size:36px}.page{padding:0 16px 64px}.sec{padding:20px 16px 22px}.lh{padding:20px 16px 14px}.calc2{grid-template-columns:24px 1fr 80px}.sc5{grid-template-columns:1fr}.cards{grid-template-columns:1fr}}
+
+/* Teacher Probability & Conversion */
+.sc3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.k.tpk{cursor:pointer}.k.tpk .v{font:800 34px var(--f);color:var(--v)}.k.tpk.cur{box-shadow:0 0 0 2px var(--v)}.k.tpk .s{font:500 13px var(--f);color:var(--ink3);margin-top:4px}
+.tpn{font:500 13px var(--f);color:var(--ink3);margin-top:12px}
+.tpseg{display:inline-flex;align-items:center;gap:6px;background:#F4F1FD;border-radius:999px;padding:4px;margin-bottom:14px}
+.tpseg span{font:600 12.5px var(--f);color:var(--ink3);padding:0 10px 0 12px}
+.tpseg button{border:0;background:transparent;border-radius:999px;padding:7px 16px;font:600 13px var(--f);color:var(--ink3)}
+.tpseg button[aria-pressed=true]{background:var(--v);color:#fff}
+table.tpt{width:100%;min-width:900px;border-collapse:collapse}
+.tpt th{font:700 10.5px var(--f);letter-spacing:.12em;text-transform:uppercase;color:#6A6488;text-align:right;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tpt th.fc{color:var(--v)}.tpt th.l,.tpt td.l{text-align:left}
+.tpt td{text-align:right;padding:12px 14px;border-bottom:1px solid #F7F4FD;font:500 14px var(--f);color:var(--ink2);vertical-align:top}
+.tpt td.l b{display:block;font:600 14px var(--f);color:var(--ink)}.tpt td small{display:block;font:400 11.5px var(--f);color:var(--ink4);margin-top:2px}
+.tpt td.fc{background:#F8F5FF}.tpt td.pcn{font-weight:700;color:var(--ink)}
+.tpt tr.tt td{font-weight:700;color:var(--ink);background:#FBFAFE;border-top:1px solid var(--line)}
+@media (max-width:900px){.sc3{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -482,7 +499,7 @@ function build(){
 /* ── State ── */
 let selCentre=(()=>{const v=store('artium_rn_centre');return CENTRES.some(c=>c.name===v)?v:'All';})();
 let mode='month',viewY=NOW.getFullYear(),viewM=NOW.getMonth(),rFrom=null,rTo=null;
-const SUBS=[['summary','rsummary'],['pipeline','pipeline'],['wow','rwow'],['agents','agents'],['cohort','rcohort'],['rce','rce'],['pc','rpc']];
+const SUBS=[['summary','rsummary'],['pipeline','pipeline'],['wow','rwow'],['agents','agents'],['cohort','rcohort'],['rce','rce'],['tpc','pipeline'],['pc','rpc']];
 const canSub=q=>{const s=SUBS.find(x=>x[0]===q);try{return!!s&&q!=='pc'&&(window.ArtiumAuth.pages||[]).includes(s[1]);}catch(e){return false;}};
 let Q=(()=>{let v=null;try{v=sessionStorage.getItem('artium_rn_open');sessionStorage.removeItem('artium_rn_open');}catch(e){}v=v||store('artium_rn_q');return canSub(v)?v:'';})();
 let LIST='due',LQ='',SHOW=50,INFO={};
@@ -601,7 +618,7 @@ function renderSummary(){
     <div class="sc3">${rd('rd1','Yet to commit in '+prevLabel,K.r4)}${rd('rd2','Rolled over to '+inW,K.r1)}${rd('rd3','In pipeline in '+prevLabel+', did not renew',K.r3)}</div></section>
   ${listView(K)}`;
 }
-const HEAD={'':['Renewals','Everything about renewals, in one place.'],summary:['Renewal Summary','How are this month’s renewals going?'],pipeline:['Renewal Pipeline','Projected renewal performance.'],wow:['W-o-W Renewal Performance Analysis','Renewal performance week by week.'],cohort:['Monthly Cohort Analysis','How each month’s renewal cohort is doing.'],rce:['Renewal Collection Efficiency','Collected against due, month by month.'],agents:['Agent Performance Analysis','How each agent’s leads are turning into renewals.']};
+const HEAD={'':['Renewals','Everything about renewals, in one place.'],summary:['Renewal Summary','How are this month’s renewals going?'],pipeline:['Renewal Pipeline','Projected renewal performance.'],wow:['W-o-W Renewal Performance Analysis','Renewal performance week by week.'],cohort:['Monthly Cohort Analysis','How each month’s renewal cohort is doing.'],rce:['Renewal Collection Efficiency','Collected against due, month by month.'],agents:['Agent Performance Analysis','How each agent’s leads are turning into renewals.'],tpc:['Teacher Probability & Conversion','How well each teacher’s marks match what happened, and who to follow up.']};
 function render(){
   const land=document.getElementById('land'),sum=document.getElementById('sum'),back=document.getElementById('back');
   if(Q&&!canSub(Q))Q='';
@@ -618,7 +635,7 @@ function render(){
   document.getElementById('mlabel').textContent=MONTH_FULL[viewM]+' '+viewY;
   if(mode==='range'){const P=period();document.getElementById('from').value=iso(P.a);document.getElementById('to').value=iso(P.b);}
   const keep=document.activeElement&&document.activeElement.id==='lq'?document.activeElement.selectionStart:null;
-  if(Q==='pipeline')renderPipe();else if(Q==='wow')renderWow();else if(Q==='agents')renderAgents();else if(Q==='cohort')renderCohort();else if(Q==='rce'){if(EV==='summary')renderRceSum();else renderCohort();}else renderSummary();
+  if(Q==='pipeline')renderPipe();else if(Q==='wow')renderWow();else if(Q==='agents')renderAgents();else if(Q==='tpc')renderTpc();else if(Q==='cohort')renderCohort();else if(Q==='rce'){if(EV==='summary')renderRceSum();else renderCohort();}else renderSummary();
   drawBar();
   if(window.ArtiumWheel&&(Q==='pipeline'||Q==='wow'))ArtiumWheel.refresh();
   if(keep!=null){const e=document.getElementById('lq');if(e){e.focus();e.setSelectionRange(keep,keep);}}
@@ -642,6 +659,7 @@ function landing(){
   if(has('rcohort'))list.push(no=>card('cohort',no,'Monthly Cohort','Analysis','',tiles[4][0]));
   if(has('rce'))list.push(no=>card('rce',no,'Renewal Collection','Efficiency','',tiles[5][0]));
   if(has('agents'))list.push(no=>card('agents',no,'Agent','Performance Analysis','',tiles[3][2]));
+  if(has('pipeline'))list.push(no=>card('tpc',no,'Teacher Probability','& Conversion','','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>'));
   if(has('rpc'))list.push(no=>`<div class="pc soon"><div class="ti"><svg viewBox="0 0 24 24" style="stroke:#B7B0CC">${tiles[1][3]}</svg></div><div class="qq">Package Completion.</div>
     <div class="sn">Coming soon.${has('pipeline')?' <button type="button" data-oldpc>Open the old view</button>':''}</div></div>`);
   if(!list.length)return'<div class="sec"><div class="empty">You don’t have access to any renewal pages yet.</div></div>';
@@ -1084,6 +1102,66 @@ function renderAgents(){
   placeMenu(out);
 }
 
+/* ══ Teacher Probability & Conversion sub-page ══
+   Learners whose original package expiry date falls in the period, grouped by teacher. Renewals due and Probabilities marked cover every learner;
+   the toggle (Low, Medium, High) narrows the other columns to the learners the teacher marked at that level, so Renewal % = Renewed ÷ Marked at that level.
+   Yet to commit = Marked − Renewed − Will not renew − Pipeline (a learner rolling over after an extension sits here). Pipeline is as on the Renewal Pipeline page.
+   Probabilities come from Teacher Marks only. Needs Renewal Pipeline access, the same as Teacher Marks on this page. */
+let TPP=(()=>{const v=store('artium_rn_tpp');return/^(High|Medium|Low)$/.test(v||'')?v:'High';})(),TPL=null;
+function computeTpc(){
+  const P=period(),sel=selCentre==='All'?null:selCentre;
+  const C=DUE.filter(x=>(!sel||x.centre===sel)&&inP(x.end,P));
+  const cat=x=>x.st==='paid'?'ren':x.st==='lost'?'wnr':isExt(x)&&endNow(x)>P.b?'ytc':x.ncd&&x.exp>0&&inP(x.ncd,P)?'pipe':'ytc';
+  const T=new Map();
+  C.forEach(x=>{const nm=String(x.teacher||'').trim()||'No teacher';
+    const t=T.get(nm)||T.set(nm,{name:nm,cs:{},due:[],marked:[],nom:[],byP:{High:[],Medium:[],Low:[]}}).get(nm);
+    t.cs[x.centre]=(t.cs[x.centre]||0)+1;t.due.push(x);
+    const m=tmOf(x);if(m){t.marked.push(x);if(t.byP[m.p])t.byP[m.p].push(x);}else t.nom.push(x);});
+  const mk=(t)=>{const S=t.byP[TPP],g=c=>S.filter(x=>cat(x)===c);
+    return Object.assign({},t,{centre:Object.keys(t.cs).sort((a,b)=>t.cs[b]-t.cs[a])[0]||'',sel:S,ren:g('ren'),wnr:g('wnr'),pipe:g('pipe'),ytc:g('ytc')});};
+  const rows=[...T.values()].map(mk).sort((a,b)=>b.due.length-a.due.length||a.name.localeCompare(b.name));
+  const cat2=a=>[].concat(...a);
+  const tot=mk({name:'All teachers',cs:{},due:cat2(rows.map(r=>r.due)),marked:cat2(rows.map(r=>r.marked)),nom:cat2(rows.map(r=>r.nom)),
+    byP:{High:cat2(rows.map(r=>r.byP.High)),Medium:cat2(rows.map(r=>r.byP.Medium)),Low:cat2(rows.map(r=>r.byP.Low))}});
+  const acc=['High','Medium','Low'].map(l=>{const L=tot.byP[l];return{l,n:L.length,ren:L.filter(x=>cat(x)==='ren').length};});
+  return{P,C,cat,rows,tot,acc};
+}
+function renderTpc(){
+  const out=document.getElementById('out');
+  if(!loaded){out.innerHTML='<div class="sec"><div class="empty">Loading…</div></div>';return;}
+  if(!TM.ok){out.innerHTML='<div class="sec"><div class="empty">Teacher marks are not available to you yet.</div></div>';return;}
+  const K=computeTpc(),{P,cat,rows,tot,acc}=K;
+  const bt=(t,m,v)=>v?`<button type="button" class="lk2${TPL&&TPL.t===t&&TPL.m===m?' cur':''}" data-tpc="${encodeURIComponent(t)}|${m}">${n(v)}</button>`:'<span class="mut">0</span>';
+  const pc=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+  const tr=(r,isT)=>{const t=r.name;return`<tr class="${isT?'tt':''}"><td class="l"><b>${esc(t)}</b>${isT||!r.centre?'':`<small>${esc(r.centre)}</small>`}</td>
+    <td>${bt(t,'due',r.due.length)}</td><td>${bt(t,'marked',r.marked.length)}<small>${pc(r.marked.length,r.due.length)} of due</small></td>
+    <td class="fc">${bt(t,'sel',r.sel.length)}</td><td>${bt(t,'ren',r.ren.length)}</td><td class="pcn">${pc(r.ren.length,r.sel.length)}</td>
+    <td>${bt(t,'wnr',r.wnr.length)}</td><td>${bt(t,'pipe',r.pipe.length)}</td><td>${bt(t,'ytc',r.ytc.length)}</td></tr>`;};
+  const tiles=acc.map(a=>`<button type="button" class="k clk tpk${TPP===a.l?' cur':''}" data-tpp="${a.l}"><div class="t">Marked ${a.l}</div><div class="v">${pc(a.ren,a.n)}</div><div class="s">${n(a.ren)} renewed of ${n(a.n)}.</div></button>`).join('');
+  const toggle=`<div class="tpseg" role="group" aria-label="Probability"><span>Show learners marked</span>${['Low','Medium','High'].map(l=>`<button type="button" data-tpp="${l}" aria-pressed="${TPP===l}">${l}</button>`).join('')}</div>`;
+  const nom=tot.nom.length;
+  let lst='';
+  if(TPL){
+    const R=TPL.t==='All teachers'?tot:rows.find(r=>r.name===TPL.t);
+    if(R){const L0=TPL.m==='sel'?R.sel:R[TPL.m]||[];
+      const ord={pipe:0,ytc:1,wnr:2,ren:3},po={High:0,Medium:1,Low:2};
+      const L=L0.slice().sort((a,b)=>ord[cat(a)]-ord[cat(b)]||(po[(tmOf(a)||{}).p]??3)-(po[(tmOf(b)||{}).p]??3)||String(a.name).localeCompare(String(b.name)));
+      const lab={due:'Renewals due',marked:'Probabilities marked',sel:'Marked '+TPP,ren:'Renewed, marked '+TPP,wnr:'Will not renew, marked '+TPP,pipe:'In pipeline, marked '+TPP,ytc:'Yet to commit, marked '+TPP,nom:'No probability marked'}[TPL.m]||'';
+      const cols=STDc(x=>statusCell(x,cat(x),false),x=>CAT[cat(x)][0],[]);cols.splice(1,0,TMCOL);
+      const T=ltable(L,cols,'tpc');
+      lst=`<section class="sec lst ovf" id="lst"><div class="lh"><div class="lhs"><h3>${esc(lab)} <span>· ${esc(R.name)} · ${n(T.n)}</span></h3><p>Learners still to renew come first. Click any highlighted number above to change this list.</p></div>${SRCH()}</div>${T.html}
+        <div class="foot"><span>Click a learner’s name to see everything about them.</span><span>Scroll sideways for more columns. →</span></div></section>`;}
+  }
+  out.innerHTML=`<section class="sec"><div class="qh"><span class="no">01</span><h2>How accurate are the marks?</h2></div>
+    <div class="sc3">${tiles}</div><p class="tpn">Of the learners marked at each level, the share who have renewed. Click a tile to choose the level.</p></section>
+  <section class="sec"><div class="qh"><span class="no">02</span><h2>Teacher-wise probability and conversion</h2></div>
+    <p class="tpn" style="margin:-8px 0 14px">${esc(P.label)}. Renewals due and Probabilities marked cover every learner. The other columns follow the level chosen below.</p>${toggle}
+    ${rows.length?`<div class="wkw"><table class="tpt"><thead><tr><th class="l">Teacher</th><th>Renewals due</th><th>Probabilities marked</th><th class="fc">Marked ${TPP}</th><th>Renewed</th><th>Renewal %</th><th>Will not renew</th><th>Pipeline</th><th>Yet to commit</th></tr></thead><tbody>${rows.map(r=>tr(r)).join('')}${tr(tot,true)}</tbody></table></div>
+    ${nom?`<p class="tpn">${n(nom)} renewal${nom===1?'':'s'} due ${nom===1?'has':'have'} no probability marked. <button type="button" class="lk2" data-tpc="${encodeURIComponent('All teachers')}|nom">Show them</button></p>`:''}`
+    :`<div class="empty">Nobody has renewals due in ${esc(P.label)}.</div>`}</section>${lst}`;
+  placeMenu(out);
+}
+
 /* ══ Monthly Cohort Analysis sub-page (was Cohort Renewals on Teacher Performance) ══
    A cohort = every membership whose original package expiry date falls in that month. Renewed = renewed since, whenever it was paid.
    Rows = the primary filter (teachers, courses, course levels, age groups or genders); the other four, and the renewal occurrence, narrow the data.
@@ -1437,6 +1515,8 @@ document.addEventListener('click',e=>{
     const ca=t.closest('[data-ca]');if(ca){if(ca.dataset.ca==='all')delete C.f[c];else C.f[c]=['\u0000none'];saveCF();render();return;}
     return;}
   if(DD||OPEN_F||MENU){DD=null;OPEN_F=null;MENU=null;render();}
+  const tpc=e.target.closest('[data-tpc]');if(tpc){const i=tpc.dataset.tpc.lastIndexOf('|');TPL={t:decodeURIComponent(tpc.dataset.tpc.slice(0,i)),m:tpc.dataset.tpc.slice(i+1)};SHOW=50;LQ='';MENU=null;render();const tl=document.getElementById('lst');if(tl)tl.scrollIntoView({behavior:'smooth',block:'start'});return;}
+  const tpp=e.target.closest('[data-tpp]');if(tpp){TPP=tpp.dataset.tpp;store('artium_rn_tpp',TPP);render();return;}
   const q=e.target.closest('[data-q]');if(q){Q=q.dataset.q;store('artium_rn_q',Q);SHOW=50;LQ='';render();window.scrollTo(0,0);return;}
   const i=e.target.closest('[data-info]');if(i){INFO[i.dataset.info]=!INFO[i.dataset.info];render();return;}
   const l=e.target.closest('[data-list]');if(l){LIST=l.dataset.list;SHOW=50;LQ='';render();const t=document.getElementById('lst');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return;}
