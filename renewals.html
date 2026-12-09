@@ -433,11 +433,8 @@ table.tpt{width:100%;min-width:900px;border-collapse:collapse}
 .exlg i.hp,.exstrip i.hp{background:repeating-linear-gradient(45deg,#EDE6FF 0 3px,#C9B8FF 3px 5px)}.exlg .ln{width:18px;height:3px;border-radius:2px;background:#F0766A;display:inline-block}
 .exhc{margin-top:6px}.exc{fill:transparent;cursor:pointer}.exc.on{fill:#F6F2FF}.exc.pk{fill:#EDE4FF}
 .exstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:4px -24px 0;padding:14px 24px;border-top:1px solid #EEE8FB;background:#FBFAFE;font:600 13px var(--f);color:var(--ink2)}.exstrip b{font:800 14px var(--f);color:var(--ink)}.exstrip span{display:flex;align-items:center;gap:7px}.exstrip em{font-style:normal;font-weight:800;color:var(--ink)}.exstrip i{width:10px;height:10px;border-radius:3px}.exstrip .er,.exstrip .er em{color:#C26A4A}.exstrip small{margin-left:auto;font:500 12px var(--f);color:var(--ink4)}
-.exmcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}.exmc{border-radius:20px;padding:18px 18px 10px;box-shadow:inset 0 0 0 1px #EEE8FB;min-width:0}.exmc .mt{font:600 13px var(--f);color:var(--ink3)}
-.exmc .mv{font:800 30px var(--f);letter-spacing:-.8px;color:var(--ink);margin-top:4px;display:flex;align-items:baseline;gap:2px}.exmc .mv small{font:700 15px var(--f);color:var(--ink3);letter-spacing:0}.exmc .dl{margin-left:auto;font:700 11.5px var(--f);border-radius:999px;padding:4px 10px;letter-spacing:0;background:#F4F1FB;color:var(--ink3)}
-.exmc .ms{font:500 12px var(--f);color:var(--ink4);margin:2px 0 4px}.exmc .mx{display:flex;justify-content:space-between;font:600 11px var(--f);color:#A39DBB;margin-top:-2px}
 .extabs{display:flex;flex-wrap:wrap;gap:8px;padding:0 30px 16px}.extabs button{border:0;background:#fff;box-shadow:0 0 0 1.5px #E6DEFB;border-radius:13px;padding:9px 16px;font:700 14px var(--f);color:var(--ink2);cursor:pointer}.extabs button[aria-pressed="true"]{background:var(--v);color:#fff;box-shadow:none}
-@media(max-width:1100px){.exkps{grid-template-columns:repeat(3,minmax(0,1fr))}.exkp:nth-child(4){border-left:0}.exkp{border-top:1px solid #EEE8FB}.exmcs{grid-template-columns:1fr}.exhh{flex-direction:column}.exlg{justify-content:flex-start}}
+@media(max-width:1100px){.exkps{grid-template-columns:repeat(3,minmax(0,1fr))}.exkp:nth-child(4){border-left:0}.exkp{border-top:1px solid #EEE8FB}.exhh{flex-direction:column}.exlg{justify-content:flex-start}}
 @media(max-width:640px){.exkps{grid-template-columns:repeat(2,minmax(0,1fr))}.exqr{flex-wrap:wrap}.exhc{overflow-x:auto;margin:6px -24px 0;padding:0 12px}.exhc svg{min-width:760px}}
 </style>
 </head>
@@ -1249,20 +1246,7 @@ function exHero(ms){
 }
 function exStrip(m){const S=m.S;
   return`<b>${esc(m.full)}</b><span><i style="background:#4101F7"></i>Renewed <em>${n(S.ren)}</em></span><span><i style="background:#DD30B1"></i>Did not renew <em>${n(S.lost)}</em></span><span><i class="hp"></i>Still running <em>${n(S.run)}</em></span>
-    <span>Extensions granted <em>${n(S.n)}</em></span><span class="er">Extension-to-Renewal <em>${S.er==null?'–':Math.round(S.er)+'%'}</em></span><small>${EXM!=null?'The list below shows '+esc(MON[m.a.getMonth()])+'. Click the month again to go back.':'Hover over a month. Click it to list those learners below.'}</small>`;}
-function exMini(id,title,val,unit,sub,chip,vals,fmt,col,mat){
-  const W=360,H=120,L=8,R=8,T=26,B=22,nn=vals.length,xx=i=>L+(W-L-R)*(nn>1?i/(nn-1):.5);
-  const nums=vals.filter(v=>v!=null);if(!nums.length)return`<div class="exmc"><div class="mt">${title}</div><div class="mv">–</div><div class="ms">${sub}</div></div>`;
-  let lo=Math.min(...nums),hi=Math.max(...nums);if(hi===lo){hi+=1;lo=Math.max(0,lo-1);}const pad=(hi-lo)*.15;lo-=pad;hi+=pad;
-  const yy=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
-  const P=vals.map((v,i)=>v==null?null:[xx(i),yy(v),i]).filter(Boolean),fm=P.findIndex(p=>mat[p[2]]),sol=fm<0?P:P.slice(0,fm),das=fm<0?[]:P.slice(Math.max(0,fm-1));
-  let g=`<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="exa${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`;
-  if(sol.length>1)g+=`<path d="${exSmooth(sol)} L${sol[sol.length-1][0].toFixed(1)},${H-B} L${sol[0][0].toFixed(1)},${H-B} Z" fill="url(#exa${id})"/><path d="${exSmooth(sol)}" fill="none" stroke="${col}" stroke-width="2.6"/>`;
-  if(das.length>1)g+=`<path d="${exSmooth(das)}" fill="none" stroke="${col}" stroke-width="2.6" stroke-dasharray="5 5" opacity=".7"/>`;
-  const e=P[P.length-1];g+=`<circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="5" fill="#fff" stroke="${col}" stroke-width="2.6"/><text x="${(e[0]-4).toFixed(1)}" y="${(e[1]-11).toFixed(1)}" text-anchor="end" font-size="12" font-weight="800" fill="#01073C">${fmt(vals[e[2]])}</text>`;
-  const mi=P.reduce((a,p)=>vals[p[2]]>vals[a[2]]?p:a,P[0]);if(mi[2]<nn-3)g+=`<text x="${mi[0].toFixed(1)}" y="${(mi[1]-10).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#8A84A3">${fmt(vals[mi[2]])}</text>`;
-  return g;
-}
+    <span>Extensions granted <em>${n(S.n)}</em></span><span>Average extension <em>${S.avg==null?'–':(Math.round(S.avg*10)/10).toFixed(1)+' days'}</em></span><span>Completed in the period <em>${n(S.done)}</em></span><span class="er">Extension-to-Renewal <em>${S.er==null?'–':Math.round(S.er)+'%'}</em></span><small>${EXM!=null?'The list below shows '+esc(MON[m.a.getMonth()])+'. Click the month again to go back.':'Hover over a month. Click it to list those learners below.'}</small>`;}
 function renderExt(){
   const out=document.getElementById('out');
   if(!loaded){out.innerHTML='<div class="sec"><div class="empty">Loading…</div></div>';return;}
@@ -1276,15 +1260,9 @@ function renderExt(){
   const tog=`<button type="button" class="extg" data-exo="1">${EXO?'Hide':'Show'}<svg viewBox="0 0 24 24"><path d="${EXO?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg></button>`;
   let trends='';
   if(EXO){
-    const last=ms[ms.length-1],prev=ms[ms.length-2],mat=ms.map(m=>m.S.mat);
-    const avgChip=last.S.avg!=null&&prev&&prev.S.avg!=null?(()=>{const d=Math.round((last.S.avg-prev.S.avg)*10)/10;return d===0?'Same as '+prev.s:Math.abs(d).toFixed(1)+(d<0?' fewer than ':' more than ')+prev.s;})():'';
-    const mini=(id,t,v,u,sub,chip,vals,fmt,col)=>`<div class="exmc"><div class="mt">${t}</div><div class="mv">${v}<small>${u}</small>${chip?`<span class="dl">${chip}</span>`:''}</div><div class="ms">${sub}</div>${exMini(id,t,v,u,sub,chip,vals,fmt,col,mat)}<div class="mx"><span>${esc(ms[0].s)}</span><span>${esc(last.s)}</span></div></div>`;
     trends=`<div class="exhero"><div class="exhh"><div><div class="ht">Extensions granted, and what happened next</div><div class="hs">Each month is the month the package was originally due. Extension-to-Renewal % counts learners once their extended period has ended, so months with learners still inside it are dashed.</div></div>
       <div class="exlg"><span><i style="background:linear-gradient(#6601FD,#4101F7)"></i>Renewed</span><span><i style="background:#DD30B1"></i>Did not renew</span><span><i class="hp"></i>Still running</span><span><b class="ln"></b>Extension-to-Renewal %</span></div></div>
-      <div class="exhc">${exHero(ms)}</div><div class="exstrip" id="exstrip">${exStrip(ms[EXH!=null?EXH:EXM!=null?EXM:ms.length-1])}</div></div>
-      <div class="exmcs">${mini('a','Average extension days',last.S.avg==null?'–':d1(last.S.avg),'&nbsp;days',esc(last.full)+'.',avgChip,ms.map(m=>m.S.avg),v=>d1(v),'#6601FD')}
-        ${mini('b','Completed within the extended period',last.S.cp==null?'–':Math.round(last.S.cp),'%',n(last.S.done)+' of '+n(last.S.n)+(last.S.mat?' so far. '+esc(last.s)+' is still running.':'.'),last.S.mat?'Still maturing':'',ms.map(m=>m.S.cp),v=>Math.round(v)+'%','#DD30B1')}
-        ${mini('c','Yet to complete',n(last.S.ytc),'&nbsp;learners','No course completion date yet.',last.S.mat?'Still maturing':'',ms.map(m=>m.S.n?m.S.ytc:null),v=>n(v),'#F0766A')}</div>`;
+      <div class="exhc">${exHero(ms)}</div><div class="exstrip" id="exstrip">${exStrip(ms[EXH!=null?EXH:EXM!=null?EXM:ms.length-1])}</div></div>`;
   }
   // the list
   const base=EXM!=null?ms[EXM].L:C,E=new Map(base.map(x=>[x,exOf(x)]));
