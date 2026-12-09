@@ -236,6 +236,7 @@ function internal(){
   return h;
 }
 const gUp=g=>{const m=String(g||'').match(/(\d+)\s*$/);return m?+m[1]:(/initial/i.test(g)?0:-1);};
+const noG=g=>/^no\s+grades?$/i.test(String(g||'').trim());   // the sheet says "No Grades" for a keyboard that does not suit Trinity exams
 const gLo=g=>{const m=String(g||'').match(/^\s*grade\s*(\d+)/i);return m?+m[1]:0;};
 /* the Trinity ladder: Initial, then Grades 1 to 8; the steps the instrument covers are filled */
 function ladder(g,big){
@@ -250,7 +251,7 @@ function card(r){
   const mrp=Math.round(r.net/0.8/10)*10,off=mrp-r.net;
   c.insertAdjacentHTML('beforeend','<div class="mk">'+esc(r.maker)+' '+esc(r.cat.toLowerCase())+'</div><div class="nm">'+esc(r.model)+'</div>'
     +'<div class="pr"><b>'+inr(r.net)+'</b><s>'+inr(mrp)+'</s></div>'
-    +(r.grade&&GRP==='all'?'<div class="gb"><div class="gt"><span>Trinity grades</span><b>'+esc(r.grade)+'</b></div>'+ladder(r.grade)+'</div>':'')
+    +(r.grade&&GRP==='all'?'<div class="gb"><div class="gt"><span>Trinity grades</span><b>'+(noG(r.grade)?'None':esc(r.grade))+'</b></div>'+ladder(r.grade)+'</div>':'')
     +'<div class="dl">Inclusive of all taxes and delivery. Collect it from our academy.</div>'+(off?'<span class="save">You save <b>'+inr(off)+'</b></span>':''));
   return c;
 }
@@ -259,10 +260,10 @@ function customer(){
   const w=document.createElement('div');
   if(GRP!=='all'&&L.some(r=>r.grade)){
     const by={};L.forEach(r=>{const k=r.grade||'';(by[k]=by[k]||[]).push(r);});
-    Object.keys(by).sort((a,b)=>(gUp(a)<0?99:gUp(a))-(gUp(b)<0?99:gUp(b))).forEach(k=>{
+    Object.keys(by).sort((a,b)=>(noG(a)?98:gUp(a)<0?99:gUp(a))-(noG(b)?98:gUp(b)<0?99:gUp(b))).forEach(k=>{
       const n=by[k].length,row=document.createElement('section');row.className='gr';
-      row.innerHTML='<div class="gl"><h2>'+(k?esc(k):'Grade not set yet')+'</h2>'+(k?ladder(k,true):'')
-        +'<p>'+(k?'Covers every Trinity exam from '+esc(k.replace(/\s+to\s+/i,' up to '))+'.':'The sheet does not say which grades these suit yet.')+'</p><small>'+n+(n>1?' models':' model')+'</small></div>';
+      row.innerHTML='<div class="gl"><h2>'+(noG(k)?'No Trinity grades':k?esc(k):'Grade not set yet')+'</h2>'+(k?ladder(k,true):'')
+        +'<p>'+(noG(k)?'Not suited to Trinity exams.':k?'Covers every Trinity exam from '+esc(k.replace(/\s+to\s+/i,' up to '))+'.':'The sheet does not say which grades these suit yet.')+'</p><small>'+n+(n>1?' models':' model')+'</small></div>';
       const g=document.createElement('div');g.className='grid';by[k].forEach(r=>g.appendChild(card(r)));row.appendChild(g);w.appendChild(row);
     });
   } else {const g=document.createElement('div');g.className='grid';L.forEach(r=>g.appendChild(card(r)));w.appendChild(g);}
