@@ -93,7 +93,7 @@ window.ArtiumBatch = (function () {
     }
   };
   // the follow-up statuses (new Centre Visits template); Converted is worked out from Fresh Sales, so it is never chosen
-  const FU_STATUS = ['Considering', 'Payment Link Shared', 'Batch Assignment Pending', 'No Response Yet', 'Another Trial Requested', 'Will Join Later', 'Not Interested', 'Unsuitable Request', 'Admission Restricted', 'Suggested to Other Centre', 'EFAC'];
+  const FU_STATUS = ['Considering', 'Payment Link Shared', 'Batch Assignment Pending', 'No Response Yet', 'Another Trial Requested', 'Trial Pending - Teacher Unavailable', 'Trial Pending - Learner Unavailable', 'Learner Unsure', 'Will Join Later', 'Not Interested', 'Unsuitable Request', 'Admission Restricted', 'Suggested to Other Centre', 'EFAC'];
   const kind = x => K[x.kind === 'visit' ? 'visit' : 'learner'];
   const key = x => [x.kind || 'l', x.centre, x.tab || '', kind(x).row(x.r), kind(x).title(x.r)].join('|');
   const num = s => String(s || '').replace(/[,\s₹]/g, '');

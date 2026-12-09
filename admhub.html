@@ -598,16 +598,16 @@ const mlab=k=>MON[k%12]+' '+String(Math.floor(k/12)).slice(2);
    [status as kept in the sheet, group, short line on the board] */
 const GROUPS=[['dec','Deciding.','Still making up their mind.'],['cl','Closing.','Close to joining, not paid yet.'],['won','Won.','Fills in from Fresh Sales.'],['x','Closed.','Not joining at this centre.']];
 const STS=[['','dec','Nothing logged after the visit.'],['Considering','dec','Took a demo, needs time.'],['Will Join Later','dec','Has promised a date.'],
-  ['Payment Link Shared','cl','Strongly considering.'],['Batch Assignment Pending','cl','Decided, waiting for a batch.'],['No Response Yet','dec','Called, no reply so far.'],['Another Trial Requested','dec','Wants one more trial class.'],['Converted','won','Admission done.'],
+  ['Payment Link Shared','cl','Strongly considering.'],['Batch Assignment Pending','cl','Decided, waiting for a batch.'],['No Response Yet','dec','Called, no reply so far.'],['Another Trial Requested','dec','Wants one more trial class.'],['Trial Pending - Teacher Unavailable','dec','Trial not taken yet: no teacher free.'],['Trial Pending - Learner Unavailable','dec','Trial not taken yet: the learner could not come.'],['Learner Unsure','dec','Not sure yet about joining.'],['Converted','won','Admission done.'],
   ['Not Interested','x','With the reason.'],['Unsuitable Request','x','Asked for what we don’t offer.'],['Admission Restricted','x','Not allowed by the Centre Manager.'],
   ['Suggested to Other Centre','x','Sent to another centre.'],['EFAC','x','Enrolled for another course.']];
 const SNAME=s=>s||'No status yet';
 const GRP=Object.fromEntries(STS.map(s=>[s[0],s[1]]));
 const CLOSED=['Not Interested','Unsuitable Request','Admission Restricted','Suggested to Other Centre','EFAC'];
 const OPEN3=['Considering','Payment Link Shared','Batch Assignment Pending'];
-const OPEN4=OPEN3.concat(['No Response Yet','Another Trial Requested']);   // the open statuses on the Admission Outreach table
+const OPEN4=OPEN3.concat(['No Response Yet','Another Trial Requested','Trial Pending - Teacher Unavailable','Trial Pending - Learner Unavailable','Learner Unsure']);   // the open statuses on the Admission Outreach table
 // older names in the sheets map to the new ones
-const SMAP=[[/no response/i,'No Response Yet'],[/another trial/i,'Another Trial Requested'],[/^considering/i,'Considering'],[/payment link/i,'Payment Link Shared'],[/batch assignment|slots? to be given/i,'Batch Assignment Pending'],[/will join later/i,'Will Join Later'],
+const SMAP=[[/no response/i,'No Response Yet'],[/another trial/i,'Another Trial Requested'],[/trial pending.*teacher/i,'Trial Pending - Teacher Unavailable'],[/trial pending.*learner/i,'Trial Pending - Learner Unavailable'],[/learner unsure/i,'Learner Unsure'],[/^considering/i,'Considering'],[/payment link/i,'Payment Link Shared'],[/batch assignment|slots? to be given/i,'Batch Assignment Pending'],[/will join later/i,'Will Join Later'],
   [/^converted$/i,'Converted'],[/not interested/i,'Not Interested'],[/unsuitable/i,'Unsuitable Request'],[/admission restricted/i,'Admission Restricted'],[/suggested to other/i,'Suggested to Other Centre'],[/^efac|enrolled for another/i,'EFAC']];
 const normSt=raw=>{const s=String(raw||'').trim();if(!s)return'';const m=SMAP.find(x=>x[0].test(s));return m?m[1]:'';};
 const pill=(s)=>{const g=GRP[s];return s?`<span class="st s-${g}">${esc(s)}</span>`:'<span class="st s-no">No status yet</span>';};
@@ -842,7 +842,7 @@ function renderWow(){
     {op:'−',l:'Not joining · closed',L:cl,lk:1},{op:'=',l:'Yet to convert · part 1',L:y1,cls:'res',lk:1},
     {op:'−',l:'Will Join Later',L:wj,lk:1},{op:'=',l:'Yet to convert · part 2',L:y2,cls:'res',lk:1},
     {op:'−',l:'Converted',L:cv,lk:1},{op:'=',l:'Yet to convert · part 3',L:y3,cls:'res',lk:1},
-    {op:'−',l:'Considering',L:bv(x=>x.bs==='Considering'),lk:1},{op:'−',l:'Payment Link Shared',L:bv(x=>x.bs==='Payment Link Shared'),lk:1},{op:'−',l:'Batch Assignment Pending',L:bv(x=>x.bs==='Batch Assignment Pending'),lk:1},{op:'−',l:'No Response Yet',L:bv(x=>x.bs==='No Response Yet'),lk:1},{op:'−',l:'Another Trial Requested',L:bv(x=>x.bs==='Another Trial Requested'),lk:1},
+    {op:'−',l:'Considering',L:bv(x=>x.bs==='Considering'),lk:1},{op:'−',l:'Payment Link Shared',L:bv(x=>x.bs==='Payment Link Shared'),lk:1},{op:'−',l:'Batch Assignment Pending',L:bv(x=>x.bs==='Batch Assignment Pending'),lk:1},{op:'−',l:'No Response Yet',L:bv(x=>x.bs==='No Response Yet'),lk:1},{op:'−',l:'Another Trial Requested',L:bv(x=>x.bs==='Another Trial Requested'),lk:1},{op:'−',l:'Trial Pending - Teacher Unavailable',L:bv(x=>x.bs==='Trial Pending - Teacher Unavailable'),lk:1},{op:'−',l:'Trial Pending - Learner Unavailable',L:bv(x=>x.bs==='Trial Pending - Learner Unavailable'),lk:1},{op:'−',l:'Learner Unsure',L:bv(x=>x.bs==='Learner Unsure'),lk:1},
     {op:'=',l:'Yet to convey decision · part 4',L:bv(x=>x.bs===''),cls:'fin',lk:1},
     {h:'Demos · by the week of the visit'},{l:'Visits where a demo was taken',L:dm,lk:1},{l:'Demo %',v:pcs(dm,all),cls:'acc'},{l:'Demos that converted',L:dmc,lk:1},{l:'Demo to Conversion %',v:pcs(dmc,dm),cls:'acc'},
     {h:'Admissions · by the week they were paid'},{l:'From '+(monthMode?MN+'’s':'this period’s')+' visits',L:fCur,lk:1},{op:'+',l:'From earlier visits',L:fOld,lk:1},{op:'+',l:'Visit not logged',L:fNo,lk:1,opt:1},
