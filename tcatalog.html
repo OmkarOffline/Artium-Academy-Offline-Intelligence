@@ -104,6 +104,29 @@ th:first-child{background:#FAF8FF;z-index:3}
   .hero{padding:24px 16px 4px}h1{font-size:36px}.page{padding:0 16px 70px}
   .kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}
 }
+/* Trinity grades (column E of the pricing sheet): a ladder on each card, and grade rows on the group pages */
+.mk{font:500 13px var(--f);color:var(--ink4);margin-top:16px}
+.mk::first-letter{text-transform:none}
+.gb{margin-top:14px;padding:12px 14px;border-radius:14px;background:#FAF8FF;box-shadow:inset 0 0 0 1px #EEE8FB}
+.gt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:9px}
+.gt span{font:500 12.5px var(--f);color:var(--ink4)}.gt b{font:600 13.5px var(--f);color:var(--ink)}
+.lad .cells{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}
+.lad i{height:6px;border-radius:3px;background:#E7E1F5;transform-origin:left;transition:background-color .3s ease calc(var(--k)*40ms)}
+.lad i.on{background:var(--v)}
+.lad.big .cells{gap:4px}.lad.big i{height:10px;border-radius:5px}
+.lad .ticks{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:6px}
+.lad .ticks span{font:500 11px var(--f);color:var(--ink4);text-align:center}
+.lad .ticks span:first-child{text-align:left}
+.lad .ticks span.on{color:var(--v);font-weight:600}
+.gr{display:grid;grid-template-columns:300px minmax(0,1fr);gap:36px;padding:34px 0;border-top:1px solid #E9E3F6}
+.gr:first-child{border-top:0;padding-top:8px}
+.gl{position:sticky;top:20px;align-self:start}
+.gl h2{font:700 28px/1.15 var(--f);color:var(--ink);letter-spacing:-.5px;margin-bottom:16px}
+.gl p{margin-top:16px;font:500 15px/1.5 var(--f);color:var(--ink2)}
+.gl small{display:block;margin-top:8px;font:500 13px var(--f);color:var(--ink4)}
+.gr .grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+@media(max-width:980px){.gr{grid-template-columns:1fr;gap:18px}.gl{position:static}}
+@media(prefers-reduced-motion:reduce){.lad i{transition:none}}
 </style>
 </head>
 <body>
@@ -205,25 +228,45 @@ function internal(){
   const best=L.reduce((a,b)=>b.ma>a.ma?b:a),low=L.reduce((a,b)=>pct(b)<pct(a)?b:a);
   const avg=L.reduce((s,r)=>s+r.ma,0)/L.length;
   let h='<div class="kpis"><div class="kpi"><small>Models</small><b>'+L.length+'</b></div><div class="kpi"><small>Average margin after tax</small><b>'+inr(avg)+'</b></div><div class="kpi"><small>Best margin</small><b>'+esc(best.model)+' · '+inr(best.ma)+'</b></div><div class="kpi'+(pct(low)<5?' warn':'')+'"><small>'+(pct(low)<5?'Needs a look':'Lowest margin')+'</small><b>'+esc(low.model)+' · '+inr(low.ma)+'</b></div></div>';
-  h+='<div class="tw"><table><thead><tr><th>Model</th><th>MRP</th><th>Discount</th><th>Net purchase</th><th>Amazon price</th><th>Gross selling</th><th>Customer pays</th><th>Extra vs Amazon</th><th>Margin pre-tax</th><th>Margin after tax</th><th>% of MRP</th></tr></thead><tbody>';
+  h+='<div class="tw"><table><thead><tr><th>Model</th><th style="text-align:left">Trinity grade</th><th>MRP</th><th>Discount</th><th>Net purchase</th><th>Amazon price</th><th>Gross selling</th><th>Customer pays</th><th>Extra vs Amazon</th><th>Margin pre-tax</th><th>Margin after tax</th><th>% of MRP</th></tr></thead><tbody>';
   L.forEach((r,k)=>{const p=pct(r),lo=p<5;
     h+='<tr><td><div class="mc"><button class="th'+(photos(r.model).length?'':' none')+'" data-k="'+ROWS.indexOf(r)+'" aria-label="Photos of '+esc(r.model)+'">'+(photos(r.model).length?'<img src="'+photos(r.model)[0]+'" alt="">':'—')+'</button><div class="mn">'+esc(r.model)+'<small>'+esc(r.maker)+' · '+esc(r.cat)+'</small></div></div></td>'
-     +'<td>'+inr(r.mrp)+'</td><td>'+r.disc+'%</td><td>'+inr(r.netp)+'</td><td>'+inr(r.online)+'</td><td>'+inr(r.gross)+'</td><td>'+inr(r.net)+'</td><td>'+(r.addl>=0?'+':'−')+inr(Math.abs(r.addl))+'</td><td>'+inr(r.mb)+'</td>'
+     +'<td style="text-align:left">'+(r.grade?esc(r.grade):'<span style="color:var(--ink4)">Not set</span>')+'</td><td>'+inr(r.mrp)+'</td><td>'+r.disc+'%</td><td>'+inr(r.netp)+'</td><td>'+inr(r.online)+'</td><td>'+inr(r.gross)+'</td><td>'+inr(r.net)+'</td><td>'+(r.addl>=0?'+':'−')+inr(Math.abs(r.addl))+'</td><td>'+inr(r.mb)+'</td>'
      +'<td class="'+(lo?'low':'')+'">'+inr(r.ma)+(lo?'<span class="fl">Low margin</span>':'')+'</td><td class="'+(lo?'low':'')+'">'+p.toFixed(1)+'%</td></tr>';});
   h+='</tbody></table></div><div class="note">Internal view. Margins come from the Pricing - DMPL tab. Customer pays is the net selling price, which includes the ₹300 delivery.</div>';
   return h;
 }
+const gUp=g=>{const m=String(g||'').match(/(\d+)\s*$/);return m?+m[1]:(/initial/i.test(g)?0:-1);};
+const gLo=g=>{const m=String(g||'').match(/^\s*grade\s*(\d+)/i);return m?+m[1]:0;};
+/* the Trinity ladder: Initial, then Grades 1 to 8; the steps the instrument covers are filled */
+function ladder(g,big){
+  const hi=gUp(g),lo=gLo(g);if(hi<0)return '';
+  let s='';for(let k=0;k<=8;k++)s+='<i class="'+(k>=lo&&k<=hi?'on':'')+'" style="--k:'+k+'"></i>';
+  const lab=['Initial','1','2','3','4','5','6','7','8'];
+  return '<div class="lad'+(big?' big':'')+'" role="img" aria-label="Suitable for Trinity '+esc(g)+'"><div class="cells">'+s+'</div>'+(big?'<div class="ticks">'+lab.map((t,k)=>'<span class="'+(k>=lo&&k<=hi?'on':'')+'">'+t+'</span>').join('')+'</div>':'')+'</div>';
+}
+function card(r){
+  const c=document.createElement('div');c.className='card';
+  const gh=document.createElement('div');c.appendChild(gh);gallery(gh,r.model,{auto:true});
+  const mrp=Math.round(r.net/0.8/10)*10,off=mrp-r.net;
+  c.insertAdjacentHTML('beforeend','<div class="mk">'+esc(r.maker)+' '+esc(r.cat.toLowerCase())+'</div><div class="nm">'+esc(r.model)+'</div>'
+    +'<div class="pr"><b>'+inr(r.net)+'</b><s>'+inr(mrp)+'</s></div>'
+    +(r.grade&&GRP==='all'?'<div class="gb"><div class="gt"><span>Trinity grades</span><b>'+esc(r.grade)+'</b></div>'+ladder(r.grade)+'</div>':'')
+    +'<div class="dl">Inclusive of all taxes and delivery. Collect it from our academy.</div>'+(off?'<span class="save">You save <b>'+inr(off)+'</b></span>':''));
+  return c;
+}
 function customer(){
   const L=rowsNow();if(!L.length)return '<div class="msg">No models here.</div>';
-  const host=document.createElement('div');host.className='grid';
-  L.forEach(r=>{
-    const c=document.createElement('div');c.className='card';
-    const gh=document.createElement('div');c.appendChild(gh);gallery(gh,r.model,{auto:true});
-    const mrp=Math.round(r.net/0.8/10)*10,off=mrp-r.net;
-    c.insertAdjacentHTML('beforeend','<div class="cat">'+esc(r.maker)+' · '+esc(r.cat)+'</div><div class="nm">'+esc(r.model)+'</div><div class="pr"><b>'+inr(r.net)+'</b>'+'<s>'+inr(mrp)+'</s>'+'</div><div class="dl">Inclusive of all taxes and delivery. Collect it from our academy.</div>'+(off?'<span class="save">You save <b>'+inr(off)+'</b></span>':''));
-    host.appendChild(c);
-  });
-  const w=document.createElement('div');w.appendChild(host);
+  const w=document.createElement('div');
+  if(GRP!=='all'&&L.some(r=>r.grade)){
+    const by={};L.forEach(r=>{const k=r.grade||'';(by[k]=by[k]||[]).push(r);});
+    Object.keys(by).sort((a,b)=>(gUp(a)<0?99:gUp(a))-(gUp(b)<0?99:gUp(b))).forEach(k=>{
+      const n=by[k].length,row=document.createElement('section');row.className='gr';
+      row.innerHTML='<div class="gl"><h2>'+(k?esc(k):'Grade not set yet')+'</h2>'+(k?ladder(k,true):'')
+        +'<p>'+(k?'Covers every Trinity exam from '+esc(k.replace(/\s+to\s+/i,' up to '))+'.':'The sheet does not say which grades these suit yet.')+'</p><small>'+n+(n>1?' models':' model')+'</small></div>';
+      const g=document.createElement('div');g.className='grid';by[k].forEach(r=>g.appendChild(card(r)));row.appendChild(g);w.appendChild(row);
+    });
+  } else {const g=document.createElement('div');g.className='grid';L.forEach(r=>g.appendChild(card(r)));w.appendChild(g);}
   w.insertAdjacentHTML('beforeend','<div class="foot"><span>Everything is taken care of: the price includes all taxes and delivery.</span><span>Straight from the official distributor’s warehouse to our academy. Collect it from here.</span></div>');
   return w;
 }

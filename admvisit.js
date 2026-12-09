@@ -104,7 +104,7 @@
       <div class="rsec"><h4><span>2</span>The visitor</h4><div class="g2">
         ${field('name', 'Learner name', 1, 'text')}${field('phone', 'Mobile number', 1, 'tel', null, 0, 'One 10-digit number. Add a second number in the latest update.')}
         ${field('email', 'Email ID', 0, 'text')}${field('gender', 'Gender', 0, 'select', o.gender)}
-        ${field('age', 'Age-group', 1, 'select', o.age)}${field('apt', 'Apartment name', 0, 'text')}${field('loc', 'Locality', 0, 'text', null, 1)}</div>
+        ${field('age', 'Age-group', 1, 'select', o.age)}${field('apt', 'Apartment name', 0, 'text')}${field('loc', 'Locality', 0, o.loc && o.loc.length ? 'select' : 'text', o.loc || null, 1)}</div>
         <div id="rv-dup">${dupNote()}</div></div>
       <div class="rsec"><h4><span>3</span>What they are looking for</h4><div class="g2">
         ${field('course', 'Course', 1, 'select', o.course)}${field('vt', 'Visit type', 0, 'select', o.vt)}
