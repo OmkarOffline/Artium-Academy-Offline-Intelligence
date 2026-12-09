@@ -623,6 +623,7 @@ const pill=(s)=>{const g=GRP[s];return s?`<span class="st s-${g}">${esc(s)}</spa
    (3 days of slack), then the learner's name, the course and the latest visit decide. */
 let J=null,V=[],F=[],VMAP=new Map(),LK={},loaded=false;
 const vkey=x=>x.centre+'|'+cell(x.r,18);
+const dropVisit=(rows,x)=>{const n=+x.r[18];(rows||[]).forEach(r=>{if(+r[18]>n)r[18]=+r[18]-1;});x.r[0]='';};
 function build(){
   const data=(J&&J.visits)||{},fresh=(J&&J.fresh)||{},out=[];
   CENTRES.forEach(c=>(data[c.name]||[]).forEach(r=>{const date=valid(parseDate(r[0]));if(!date)return;
@@ -1158,7 +1159,7 @@ async function load(){
     if(J&&J.error)throw new Error(J.error);
     build();loaded=true;
     if(PENDING){const k=PENDING;PENDING=null;setTimeout(()=>openCardKey(k),0);}
-    if(!load.s&&window.RowEdit){load.s=1;RowEdit.start(x=>{if(x)build();render();});}
+    if(!load.s&&window.RowEdit){load.s=1;RowEdit.start(x=>{if(x){if(x.deleted){((J&&J.visits)||{})[x.centre]&&dropVisit(J.visits[x.centre],x);if(CARD)CARD=null;}build();}render();});}
     ArtiumAuth.call('sheetLinks',{}).then(l=>{LK=(l&&l.visits)||{};render();}).catch(()=>{});
     const t=new Date();
     document.getElementById('updated').textContent='Updated '+t.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+' · '+t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});

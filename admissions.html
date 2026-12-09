@@ -693,12 +693,13 @@ document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{const q=b.d
   if(q==='late'){const l=(V||[]).filter(x=>x.inPipe&&x.state==='late').map(x=>x.ed);rFrom=l.length?new Date(Math.min(...l)):new Date(TODAY);rTo=new Date(TODAY);rTo.setDate(rTo.getDate()-1);show='late';lv='pipe';}
   render();});
 
+const dropVisit=(rows,x)=>{const n=+x.r[18];(rows||[]).forEach(r=>{if(+r[18]>n)r[18]=+r[18]-1;});x.r[0]='';};
 async function load(){
   render();
   try{
     const j=await ArtiumAuth.call('admissions',{});
     V=build(j.visits||{},j.fresh||{});tmApply();
-    RowEdit.start(x=>{if(x){V=build(j.visits||{},j.fresh||{});tmApply();}render();});   // Row, Open row and Edit for every visitor
+    RowEdit.start(x=>{if(x){if(x.deleted)dropVisit((j.visits||{})[x.centre],x);V=build(j.visits||{},j.fresh||{});tmApply();}render();});   // Row, Open row and Edit for every visitor
     loadTm();   // teacher marks
     ArtiumAuth.call('targets',{}).then(j=>{if(j&&j.targets){TARGETS=j.targets;render();}}).catch(()=>{});   // monthly targets (Targets page)
     const t=new Date();

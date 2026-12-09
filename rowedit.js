@@ -123,6 +123,12 @@ window.ArtiumBatch = (function () {
   .re-s{border:0;background:linear-gradient(135deg,#4101F7,#6601FD);color:#fff;border-radius:10px;padding:9px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.re-s:disabled{opacity:.6}
   .re-e{margin-top:10px;font-size:13px;color:#B0204F;background:#FFEDF2;border-radius:10px;padding:8px 12px}
   #re-t{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:#01064C;color:#fff;font-size:14px;font-weight:600;border-radius:14px;padding:12px 18px;transition:all .25s;z-index:90;pointer-events:none}#re-t.on{opacity:1;transform:translate(-50%,0)}
+  .re-dl{display:inline-flex;align-items:center;gap:6px;border:1px solid #F3B8C9;background:#fff;color:#B0204F;border-radius:10px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.re-dl:hover{background:#FFEDF2}.re-dl:disabled{opacity:.6;cursor:default}
+  .re-dl svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .re-cb{position:fixed;inset:0;z-index:90;background:rgba(1,6,76,.38);display:grid;place-items:center;padding:20px}
+  .re-cf{width:min(440px,100%);background:#fff;border-radius:20px;padding:22px 24px;box-shadow:0 30px 60px -20px rgba(1,7,60,.6)}.re-cf b{display:block;font-size:17px;color:#01073C}.re-cf p{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:#4A4466}
+  .re-cw{margin-top:12px;background:#F7F5FC;border-radius:12px;padding:10px 12px;font-size:13px;color:#01073C;font-weight:600}
+  .re-cr{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}.re-yd{border:0;background:#B0204F;color:#fff;border-radius:10px;padding:9px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.re-yd:disabled{opacity:.6;cursor:default}
   @media (max-width:760px){.re-g{grid-template-columns:1fr}.re-f.w{grid-column:auto}}`;
   function toast(t) { let el = document.getElementById('re-t'); if (!el) { el = document.createElement('div'); el.id = 're-t'; document.body.appendChild(el); }
     el.textContent = t; el.className = 'on'; clearTimeout(el._t); el._t = setTimeout(() => el.className = '', 3200); }
@@ -160,9 +166,13 @@ window.ArtiumBatch = (function () {
       <div class="re-h"><div><b>Update ${esc(T.title(r))}</b><span>${esc(x.centre)} · ${T.sheet(x)} · row ${esc(T.row(r))}</span></div>
         <div class="re-k">Checked before saving: ${T.checks(r).map(c => `<i>${esc(c)}</i>`).join('')}</div></div>
       <div class="re-g">${F.map(inp).join('')}</div>
-      <div class="re-a"><span>Only the details you change are written. If anyone has changed one of these cells since you opened this, nothing is saved and you'll see the newer value.</span>
+      <div class="re-a">${x.kind === 'visit' && CAN.includes(x.centre) ? `<button type="button" class="re-dl" data-red${OPEN.busy ? ' disabled' : ''}><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Delete entry</button>` : ''}<span>Only the details you change are written. If anyone has changed one of these cells since you opened this, nothing is saved and you'll see the newer value.</span>
         <button type="button" class="re-x" data-rex>Cancel</button><button type="button" class="re-s" data-res${OPEN.busy ? ' disabled' : ''}>${OPEN.busy ? 'Saving…' : 'Save to sheet'}</button></div>
-      ${OPEN.err ? `<div class="re-e">${esc(OPEN.err)}</div>` : ''}</div>`;
+      ${OPEN.err ? `<div class="re-e">${esc(OPEN.err)}</div>` : ''}</div>
+      ${OPEN.confirm ? `<div class="re-cb"><div class="re-cf" role="alertdialog" aria-label="Delete this entry"><b>Are you sure you want to delete this entry?</b>
+        <p>This removes the whole row from the ${esc(T.sheet(x))} sheet. It cannot be undone from here.</p>
+        <div class="re-cw">${esc(T.checks(r).concat('row ' + T.row(r)).join(' · '))}</div>
+        <div class="re-cr"><button type="button" class="re-x" data-reno${OPEN.busy ? ' disabled' : ''}>No, keep it</button><button type="button" class="re-yd" data-reyes${OPEN.busy ? ' disabled' : ''}>${OPEN.busy ? 'Deleting…' : 'Yes, delete it'}</button></div></div></div>` : ''}`;
     if (!OPEN.busy && !OPEN.form) { const t = bg.querySelector('textarea'); if (t) t.focus(); }
   }
   function close() { OPEN = null; draw(); }
@@ -190,12 +200,25 @@ window.ArtiumBatch = (function () {
       const nm = T.title(r); close(); toast('Saved to the sheet · ' + nm); if (onSaved) onSaved(x);
     } catch (e) { if (OPEN) { OPEN.busy = false; OPEN.err = e.message || String(e); draw(); } }
   }
+  async function del() {
+    const x = REG[OPEN.k], r = x.r, T = kind(x); if (x.kind !== 'visit') return;
+    OPEN.busy = true; OPEN.err = ''; draw();
+    try {
+      const j = await ArtiumAuth.call('visitDelete', Object.assign(T.params(x, r), { row: T.row(r) }));
+      if (j && j.error) throw new Error(j.error === 'not-found' ? 'Couldn’t find exactly this row in the sheet (it may already have been deleted or changed). Nothing was deleted.'
+        : j.error === 'many' ? 'More than one row matches and this one could not be told apart, so nothing was deleted. Please use Open row.' : j.error === 'not-allowed' ? 'You can only delete rows for your own centre.' : j.error);
+      const nm = T.title(r); x.deleted = true; close(); toast('Deleted · ' + nm); if (onSaved) onSaved(x);
+    } catch (e) { if (OPEN) { OPEN.busy = false; OPEN.confirm = false; OPEN.err = e.message || String(e); draw(); } }
+  }
   document.addEventListener('click', e => {
+    if (OPEN && e.target.closest('[data-red]')) { e.preventDefault(); e.stopPropagation(); if (!OPEN.busy) { OPEN.confirm = true; draw(); } return; }
+    if (OPEN && e.target.closest('[data-reno]')) { e.preventDefault(); e.stopPropagation(); if (!OPEN.busy) { OPEN.confirm = false; draw(); } return; }
+    if (OPEN && e.target.closest('[data-reyes]')) { e.preventDefault(); e.stopPropagation(); if (!OPEN.busy) del(); return; }
     const b = e.target.closest('[data-re]'); if (b) { e.preventDefault(); e.stopPropagation(); OPEN = { k: b.dataset.re }; draw(); return; }
     if (e.target.closest('[data-rex]')) { close(); return; }
     if (e.target.closest('[data-res]')) { save(); }
   }, true);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && OPEN) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && OPEN && !OPEN.busy) { if (OPEN.confirm) { OPEN.confirm = false; draw(); } else close(); } });
   window.RowEdit = {
     start(cb) { onSaved = cb; const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
       ArtiumAuth.call('sheetLinks', {}).then(j => { if (j && j.links) { LINKS = j.links; VISITS = j.visits || null; CAN = j.canEdit || []; if (onSaved) onSaved(null); } }).catch(() => {}); },
