@@ -92,7 +92,7 @@
     let bg = document.getElementById('rv-bg'); if (!R) { if (bg) bg.remove(); if (CLOSE) { const c = CLOSE; CLOSE = null; c(); } return; }
     if (!bg) { bg = document.createElement('div'); bg.id = 'rv-bg'; bg.className = 'veil'; document.body.appendChild(bg); bg.addEventListener('click', e => { if (e.target === bg && !R.busy) { R = null; draw(); } }); }
     const Lk = (window.RowEdit && RowEdit.visits(R.v.centre)) || { opts: {}, cols: {} }, o = Lk.opts || {}, cols = Lk.cols || {};
-    const FU = ['Considering', 'Payment Link Shared', 'Batch Assignment Pending', 'No Response Yet', 'Will Join Later', 'Not Interested', 'Unsuitable Request', 'Admission Restricted', 'Suggested to Other Centre', 'EFAC'];
+    const FU = ['Considering', 'Payment Link Shared', 'Batch Assignment Pending', 'No Response Yet', 'Another Trial Requested', 'Will Join Later', 'Not Interested', 'Unsuitable Request', 'Admission Restricted', 'Suggested to Other Centre', 'EFAC'];
     const st = (o.status && o.status.length ? o.status : FU).filter(s => !/^converted$/i.test(s));
     const lv = o.lvl && o.lvl.length ? o.lvl : ['Preparatory', 'Intermediate', 'Proficient', 'Advanced'];
     const sc = bg.querySelector('.dlx') ? bg.querySelector('.dlx').scrollTop : 0;
