@@ -657,20 +657,20 @@ function admK(P,sel){
    a teacher gets the top three and their own place from the data service (ABOARD), so they never see anyone else's visitors. */
 let ABOARD=null,ABKEY='';
 function admRank(S,P){const per={};
-  VIS.forEach(v=>{if(!S.includes(v.c))return;const k=tn(v.teacher),x=per[k]=per[k]||{name:v.teacher,due:0,c:0,early:0,cs:{}};
-    if(inP(v.d,P)){x.due++;if(v.conv)x.c++;x.cs[v.c]=(x.cs[v.c]||0)+1;}else if(v.d<P.a&&v.conv&&inP(v.cd,P))x.early++;});
-  const L=Object.values(per).filter(x=>x.due>0).map(x=>({name:x.name,due:x.due,c:x.c,e:x.c+x.early,centre:Object.keys(x.cs).sort((p,q)=>x.cs[q]-x.cs[p])[0]||''}));
+  VIS.forEach(v=>{if(!S.includes(v.c))return;const k=tn(v.teacher),x=per[k]=per[k]||{name:v.teacher,due:0,c:0,early:0,ex:0,cs:{}};
+    if(inP(v.d,P)){if(!v.conv&&/unsuitable|admission restricted|^efac|enrolled for another/i.test(v.st||''))x.ex++;else{x.due++;if(v.conv)x.c++;x.cs[v.c]=(x.cs[v.c]||0)+1;}}else if(v.d<P.a&&v.conv&&inP(v.cd,P))x.early++;});
+  const L=Object.values(per).filter(x=>x.due>0).map(x=>({name:x.name,due:x.due,c:x.c,e:x.c+x.early,ex:x.ex,centre:Object.keys(x.cs).sort((p,q)=>x.cs[q]-x.cs[p])[0]||''}));
   L.sort((p,q)=>q[LBY]/q.due-p[LBY]/p.due||q[LBY]-p[LBY]||p.name.localeCompare(q.name));
-  const all=L.map((x,i)=>({name:x.name,centre:x.centre,due:x.due,n:x[LBY],rank:i+1,me:tn(x.name)===tn(ME.name)}));
+  const all=L.map((x,i)=>({name:x.name,centre:x.centre,due:x.due,n:x[LBY],ex:x.ex,rank:i+1,me:tn(x.name)===tn(ME.name)}));
   return{teachers:L.length,list:all.filter(x=>x.rank<=3||x.me)};}
 function admBoard(P){
   const MN=mode==='month'?MONTH_FULL[P.a.getMonth()]:'this period',k=pkey(P);
   let B=null,have=true;
   if(ALLM){const S=LSC==='centre'?ME.centres:LSC==='city'?cityCs(ME.centres):CENTRES.map(c=>c.name);B=admRank(S,P);}
   else{have=ABKEY===k;if(!have)fetchBoard(P);B=have&&ABOARD&&ABOARD[LSC]?ABOARD[LSC][LBY]:null;}
-  const cell=(a,b)=>`<td><div class="pv key${bnd(a,b)}"><b>${pc(a,b)}</b><span>${a} of ${b}</span></div><div class="bar2"><i style="width:${b?Math.round(a/b*100):0}%"></i></div></td>`;
+  const cell=(a,b,ex)=>`<td><div class="pv key${bnd(a,b)}"><b>${pc(a,b)}</b><span>${a} of ${b}${ex?`, ${ex} not counted`:''}</span></div><div class="bar2"><i style="width:${b?Math.round(a/b*100):0}%"></i></div></td>`;
   const row=x=>`<tr class="${x.me?'me':''}"><td>${x.rank<=3?`<span class="emo">${['🥇','🥈','🥉'][x.rank-1]}</span>`:`<span class="rk">#${x.rank}</span>`}</td>
-    <td><div class="tw2"><span class="av2">${esc(x.name.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase())}</span><div><b>${esc(x.name)}</b><small>${esc(x.centre)}</small></div></div></td>${cell(x.n,x.due)}</tr>`;
+    <td><div class="tw2"><span class="av2">${esc(x.name.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase())}</span><div><b>${esc(x.name)}</b><small>${esc(x.centre)}</small></div></div></td>${cell(x.n,x.due,x.ex)}</tr>`;
   let body;
   if(!have)body='<tr><td colspan="3" class="ld">Loading the leaderboard…</td></tr>';
   else if(!B||!B.list.length)body='<tr><td colspan="3" class="ld">No trial classes in this period.</td></tr>';
@@ -874,7 +874,7 @@ function lbView(P){
   const ini=n=>esc(n.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase());
   const rk=x=>x.rank<=3?`<span class="emo">${['🥇','🥈','🥉'][x.rank-1]}</span>`:`<span class="rk">#${x.rank}</span>`;
   const who=x=>`<div class="tw2"><span class="av2">${ini(x.name)}</span><div><b>${esc(x.name)}</b><small>${esc(x.centre)}</small></div></div>`;
-  const pcell=x=>`<td><div class="pv key${bnd(x.n,x.due)}"><b>${pc(x.n,x.due)}</b><span>${x.n} of ${x.due}</span></div><div class="bar2"><i style="width:${x.due?Math.min(100,Math.round(x.n/x.due*100)):0}%"></i></div></td>`;
+  const pcell=x=>`<td><div class="pv key${bnd(x.n,x.due)}"><b>${pc(x.n,x.due)}</b><span>${x.n} of ${x.due}${x.ex?`, ${x.ex} not counted`:''}</span></div><div class="bar2"><i style="width:${x.due?Math.min(100,Math.round(x.n/x.due*100)):0}%"></i></div></td>`;
   const gap=(list,x,cols)=>x.rank>4?`<tr class="gap"><td colspan="${cols}">···</td></tr>`:'';
   const rows=(B,cell,cols)=>{const top=B.list.filter(x=>x.rank<=3),me=B.list.find(x=>x.me&&x.rank>3);
     return top.map(x=>`<tr class="${x.me?'me':''}"><td>${rk(x)}</td><td>${who(x)}</td>${cell(x)}</tr>`).join('')+(me?gap(B.list,me,cols)+`<tr class="me"><td>${rk(me)}</td><td>${who(me)}</td>${cell(me)}</tr>`:'');};
@@ -895,16 +895,16 @@ function lbView(P){
     <div><table class="ldb"><thead><tr><th>Rank</th><th>Teacher</th><th style="text-align:right">Score</th></tr></thead><tbody>${ovRows}</tbody></table></div></div>`;
   return bar+feat+`<div class="lps">The four boards behind the score${bi('Percentages on these boards take the colour of the band they fall in.')}</div><div class="lpg">
     ${board('rc','Renewals · '+CO)}${board('re','Renewal collection efficiency')}${board('ac','Demo conversion · '+CO)}${board('ae','Demo conversion · overall')}</div>
-    <div class="lbn" style="margin-top:18px;line-height:20px">How the score works: renewals and admissions count equally. Renewal collection efficiency and overall demo conversion carry 60%, and the ${esc(CO.toLowerCase())} 40%. A teacher is ranked on a board only with ${LB_MIN} or more learners due or trial classes taken. Each rate is blended slightly towards the group average so one or two learners cannot swing it, and a renewal rate above 100% counts as 100%. If a teacher is not ranked on a board, their score uses the boards they are ranked on.</div>`;
+    <div class="lbn" style="margin-top:18px;line-height:20px">How the score works: renewals and admissions count equally. Renewal collection efficiency and overall demo conversion carry 60%, and the ${esc(CO.toLowerCase())} 40%. A teacher is ranked on a board only with ${LB_MIN} or more learners due or trial classes taken. Each rate is blended slightly towards the group average so one or two learners cannot swing it, and a renewal rate above 100% counts as 100%. If a teacher is not ranked on a board, their score uses the boards they are ranked on. Learners a teacher cannot influence are not counted: trial classes marked Unsuitable Request, Admission Restricted or EFAC that did not join, and renewals that moved to another centre or to online. Each row says how many were left out.</div>`;
 }
 function board(P){
   const MN=mode==='month'?MONTH_FULL[P.a.getMonth()]:'this period',k=pkey(P);
   const have=ALLM?!!BOARDS[k]:BKEY===k;
   if(!have)fetchBoard(P);
   const B=boardFor(k);
-  const cell=(a,b)=>`<td><div class="pv key${bnd(a,b)}"><b>${pc(a,b)}</b><span>${a} of ${b}</span></div><div class="bar2"><i style="width:${b?Math.round(a/b*100):0}%"></i></div></td>`;
+  const cell=(a,b,ex)=>`<td><div class="pv key${bnd(a,b)}"><b>${pc(a,b)}</b><span>${a} of ${b}${ex?`, ${ex} not counted`:''}</span></div><div class="bar2"><i style="width:${b?Math.round(a/b*100):0}%"></i></div></td>`;
   const row=x=>`<tr class="${x.me?'me':''}"><td>${x.rank<=3?`<span class="emo">${['🥇','🥈','🥉'][x.rank-1]}</span>`:`<span class="rk">#${x.rank}</span>`}</td>
-    <td><div class="tw2"><span class="av2">${esc(x.name.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase())}</span><div><b>${esc(x.name)}</b><small>${esc(x.centre)}</small></div></div></td>${cell(x.n,x.due)}</tr>`;
+    <td><div class="tw2"><span class="av2">${esc(x.name.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase())}</span><div><b>${esc(x.name)}</b><small>${esc(x.centre)}</small></div></div></td>${cell(x.n,x.due,x.ex)}</tr>`;
   let body;
   if(!have)body='<tr><td colspan="3" class="ld">Loading the leaderboard…</td></tr>';
   else if(!B||!B.list.length)body='<tr><td colspan="3" class="ld">No learners were due in this period.</td></tr>';

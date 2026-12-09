@@ -249,7 +249,6 @@
     <iframe id="frame-minutes" data-src="minutes.html" title="Meeting Minutes" allow="fullscreen" allowfullscreen hidden></iframe>
     <iframe id="frame-talent" data-src="talent.html" title="Talent Billboard" hidden></iframe>
     <iframe id="frame-ott" data-src="ott.html" title="Offline Teacher Training" hidden></iframe>
-    <iframe id="frame-home" data-src="home.html" title="Business Pulse" hidden></iframe>
     <iframe id="frame-daily" data-src="daily.html" title="Daily Tracker" hidden></iframe>
     <iframe id="frame-admhub" data-src="admhub.html" title="Admissions" hidden></iframe>
     <iframe id="frame-admissions" data-src="admissions.html" title="Admissions Pipeline" hidden></iframe>
@@ -323,7 +322,6 @@
      <div class="nav-g">
       <button type="button" class="nav-t">Daily Operations<span class="cnt"></span><svg class="ch" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
       <button class="tab" role="tab" data-tab="loose" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7c3 0 3 4 6 4s3-4 6-4 3 4 4 4"/><path d="M4 15c3 0 3 4 6 4"/><circle cx="17" cy="16" r="3"/><path d="M19.2 18.2L21 20"/></svg>Loose Ends</button>
-      <button class="tab" role="tab" data-tab="home" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l2.5-6 4.5 12 2.5-6H22"/></svg>Business Pulse</button>
      </div>
      <div class="nav-g">
       <button type="button" class="nav-t">Performance Tracking<span class="cnt"></span><svg class="ch" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -369,6 +367,7 @@
     if(name === "pipeline" && !/old/.test(extra)){ name = "renewals"; extra = "&q=pipeline"; }   // the Renewal Pipeline is now a sub-page of Renewals ("&old" opens the retired page, for Package completion)
     const orig = name;   // Goals, Problem Statements, Daily Insights and Check-ins are now sub-pages of the Control Centre
     if(["goals", "problems", "insights", "checkins"].includes(name)){ extra = "&q=" + name + extra; name = "cc"; }
+    if(name === "home"){ name = "cc"; extra = "&q=pulse"; }   // the old Business Pulse page is retired: it is now Business Pulse inside the Control Centre
     if(name === "rce"){ name = "renewals"; extra = "&q=rce"; }   // Renewal Collection Efficiency is now a sub-page of Renewals
     if(name === "texp"){ name = "tch"; extra = "&q=disc"; }   // Teacher Experience is now Teacher Discussions, a sub-page of Teachers
     if(name !== "instruments") document.documentElement.classList.remove("cat-mode");   // catalog view hides the menu; leaving the page brings it back
