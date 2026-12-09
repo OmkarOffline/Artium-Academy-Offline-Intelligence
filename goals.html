@@ -447,6 +447,22 @@
   .psl{display:inline-flex;align-items:center;gap:8px;max-width:100%;border-radius:10px;background:#F7F3FF;padding:6px 10px;font:700 12.5px var(--body);color:#3A0FB8;text-decoration:none;margin-top:2px}
   .psl span{font:800 9.5px var(--body);letter-spacing:.14em;text-transform:uppercase;color:#8F6BF8;flex:none}
   .psl:hover{background:#EFE7FF}
+  /* the result's formatting: toolbar, editor and the saved text */
+  .tvw .rsb .rtw{display:flex;flex-direction:column}
+  .tvw .rsb .rtb{display:flex;align-items:center;gap:4px;flex-wrap:wrap;border:1px solid var(--border);border-bottom:0;border-radius:10px 10px 0 0;background:#fff;padding:5px}
+  .tvw .rsb .rtb button{height:30px;min-width:32px;padding:0 10px;border:0;border-radius:8px;background:none;font:600 13px var(--body);color:var(--ink2);cursor:pointer}
+  .tvw .rsb .rtb button:hover{background:#F1ECFC}.tvw .rsb .rtb button.on{background:#E8E0FF;color:#4101F7}
+  .tvw .rsb .rtb .bb,.tvw .rsb .rtb .bh{font-weight:800}.tvw .rsb .rtb .bi{font-style:italic;font-family:Georgia,serif}.tvw .rsb .rtb .bu{text-decoration:underline}
+  .tvw .rsb .rtb .sep{width:1px;height:20px;background:var(--border);margin:0 4px}
+  .tvw .rsb .rtb .bl{display:grid;place-items:center}.tvw .rsb .rtb .bl svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.tvw .rsb .rtb .bl svg circle{fill:currentColor;stroke:none}
+  .tvw .rsb .rte{min-height:140px;max-height:420px;overflow:auto;border:1px solid var(--border);border-radius:0 0 10px 10px;background:#fff;padding:10px 12px;font:400 14px/1.55 var(--body);color:var(--ink);outline:none;white-space:pre-wrap;word-break:break-word}
+  .tvw .rsb .rte:focus{border-color:#4101F7;box-shadow:0 0 0 3px rgba(65,1,247,.12)}
+  .tvw .rsb .rte h1{font:700 17px/1.5 var(--body);margin:0;color:var(--ink)}.tvw .rsb .rte div,.tvw .rsb .rte p{margin:0}
+  .tvw .rsb .rte ul{margin:0;padding-left:22px}.tvw .rsb .rte li{margin:0}
+  .tvw .rsb .rte:empty:before{content:attr(data-ph);color:var(--faint)}
+  .tvw .rsb .rtx{margin-top:8px;font-size:14px;line-height:1.55;color:var(--ink2)}
+  .tvw .rsb .rtx h4{font:700 16px/1.45 var(--body);color:var(--ink);margin:10px 0 2px}.tvw .rsb .rtx h4:first-child{margin-top:0}
+  .tvw .rsb .rtx p{margin:0}.tvw .rsb .rtx ul{margin:0;padding-left:20px}.tvw .rsb .rtx .gap{height:10px}
 </style>
 </head>
 <body>
@@ -970,35 +986,94 @@ function drawTV(){
 }
 /* A follow-up from the Meeting Minutes: its owners add the result here, and it opens from the "Since last week" slide of the Weekly Offline Review */
 let RES=null;
+/* The result's text is kept as lines: "# " starts a heading, "- " a bullet point; <b>, <i> and <u> mark bold, italics and underline */
+const RFMT=/<\/?(b|i|u)>/,rinl=t=>esc(t).replace(/&lt;(\/?)(b|i|u)&gt;/g,'<$1$2>');
+function resRich(ls){let h='',ul=false;
+  (ls||[]).forEach(l=>{l=String(l);const b=/^[-•]\s/.test(l),hd=l.startsWith('# ');
+    if(b&&!ul){h+='<ul>';ul=true;}if(!b&&ul){h+='</ul>';ul=false;}
+    const t=b?l.replace(/^[-•]\s+/,''):hd?l.slice(2):l;
+    h+=!l.trim()?'<div class="gap"></div>':b?`<li>${rinl(t)}</li>`:hd?`<h4>${rinl(t)}</h4>`:`<p>${rinl(t)}</p>`;});
+  return h+(ul?'</ul>':'');}
+function resToEd(ls){let h='',ul=false;
+  (ls||[]).forEach(l=>{l=String(l);const b=/^[-•]\s/.test(l),hd=l.startsWith('# ');
+    if(b&&!ul){h+='<ul>';ul=true;}if(!b&&ul){h+='</ul>';ul=false;}
+    const t=b?l.replace(/^[-•]\s+/,''):hd?l.slice(2):l,x=rinl(t);
+    h+=!l.trim()?'<div><br></div>':b?`<li>${x||'<br>'}</li>`:hd?`<h1>${x||'<br>'}</h1>`:`<div>${x}</div>`;});
+  return h+(ul?'</ul>':'');}
+function resFromEd(root){const out=[];
+  const inline=n=>{if(n.nodeType===3)return n.nodeValue.replace(/ /g,' ');if(n.nodeType!==1)return'';const t=n.tagName;if(t==='BR')return'';
+    let x=[...n.childNodes].map(inline).join('');if(!x)return'';
+    const st=n.style||{},b=t==='B'||t==='STRONG'||+st.fontWeight>=600||st.fontWeight==='bold',it=t==='I'||t==='EM'||st.fontStyle==='italic',u=t==='U'||/underline/.test(st.textDecoration||st.textDecorationLine||'');
+    if(u)x='<u>'+x+'</u>';if(it)x='<i>'+x+'</i>';if(b)x='<b>'+x+'</b>';return x;};
+  const walk=(n,pre)=>{let cur='';const push=()=>{out.push(cur.trim()?pre+cur:'');cur='';};
+    [...n.childNodes].forEach(c=>{
+      if(c.nodeType===1&&c.tagName==='BR'){push();return;}
+      if(c.nodeType===1&&/^(UL|OL)$/.test(c.tagName)){if(cur.trim())push();[...c.childNodes].forEach(x=>{if(x.nodeType===1)walk(x,'- ');else if(x.nodeValue&&x.nodeValue.trim())out.push('- '+x.nodeValue.trim());});return;}
+      if(c.nodeType===1&&/^(DIV|P|H[1-6]|LI)$/.test(c.tagName)){if(cur.trim())push();walk(c,/^H[1-6]$/.test(c.tagName)?'# ':c.tagName==='LI'?'- ':pre);return;}
+      cur+=inline(c);});
+    if(cur.trim())push();};
+  walk(root,'');
+  let v=out.map(l=>l.replace(/<(b|i|u)><\/\1>/g,'').replace(/<\/(b|i|u)><\1>/g,'').replace(/\s+$/,''));
+  while(v.length&&!v[0].trim())v.shift();while(v.length&&!v[v.length-1].trim())v.pop();
+  return v.filter((l,i)=>l.trim()||(v[i-1]||'').trim()).slice(0,200);}
+const resEdLines=()=>{const ed=document.getElementById('rstext');return ed?resFromEd(ed):(RES?RES.lines:[]);};
+function resRtState(){const w=document.querySelector('.tvw .rsb .rtw');if(!w)return;const ed=w.querySelector('.rte'),sel=getSelection(),inside=sel.rangeCount&&ed.contains(sel.anchorNode);
+  let h=false;if(inside){let n=sel.anchorNode;while(n&&n!==ed){if(n.nodeType===1&&n.tagName==='H1')h=true;n=n.parentNode;}}
+  w.querySelectorAll('[data-rt]').forEach(b=>{const k=b.dataset.rt;let on=false;if(inside){if(k==='h1')on=h;else{try{on=document.queryCommandState(k);}catch(e){}}}b.classList.toggle('on',on);});}
+document.addEventListener('selectionchange',resRtState);
 function resHtml(t,can){
-  const fromMin=t.source&&t.source.kind==='minutes',r=t.res;if(!fromMin&&!r)return'';
-  if(RES&&RES.id===t.id){return`<div><div class="lab">Result for the review</div><div class="rsb"><div class="ed">
+  const fromMin=t.source&&t.source.kind==='minutes',r=t.res;if(!r&&!can)return'';
+  if(RES&&RES.id===t.id){return`<div><div class="lab">${fromMin?'Result for the review':'Result'}</div><div class="rsb"><div class="ed">
     <div class="r2"><input id="rsfig" maxlength="20" placeholder="Figure, e.g. ₹ 2,340" value="${esc(RES.fig)}"><input id="rsfigl" maxlength="160" placeholder="What the figure shows, e.g. cost to acquire one learner, November" value="${esc(RES.figl)}"></div>
-    <textarea id="rstext" placeholder="What we found. One point per line; start a line with - for a bullet point.">${esc(RES.text)}</textarea>
+    <div class="rtw"><div class="rtb" role="toolbar" aria-label="Text formatting"><button type="button" class="bb" data-rt="bold" title="Bold (Ctrl+B)">B</button><button type="button" class="bi" data-rt="italic" title="Italics (Ctrl+I)">I</button><button type="button" class="bu" data-rt="underline" title="Underline (Ctrl+U)">U</button><span class="sep"></span><button type="button" class="bh" data-rt="h1" title="Heading">H1</button><button type="button" class="bl" data-rt="insertUnorderedList" title="Bullet points (or type - and a space)"><svg viewBox="0 0 24 24"><circle cx="5" cy="7" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="5" cy="17" r="1.4"/><path d="M10 7h10M10 12h10M10 17h10"/></svg></button></div><div class="rte" id="rstext" contenteditable="true" data-ph="What we found. Use the buttons above for bold, italics, underline, a heading or bullet points.">${resToEd(RES.lines)}</div></div>
     <div class="act">${RES.keep.map((p,i)=>`<span class="chip">🖼 ${esc(p.name)}<button type="button" data-rsk="${i}">✕</button></span>`).join('')}${RES.add.map((f,i)=>`<span class="chip">🖼 ${esc(f.name)}<button type="button" data-rsa="${i}">✕</button></span>`).join('')}
       ${RES.keep.length+RES.add.length<4?'<label class="btn" style="height:30px">🖼 Add photos<input type="file" id="rsfile" accept="image/*" multiple hidden></label>':''}</div>
     <div class="act"><span class="msg" id="rsmsg" style="font-size:13px;color:var(--muted)">${esc(RES.msg||'')}</span><span style="flex:1"></span><button class="btn" type="button" data-rsc style="height:32px">Cancel</button><button class="btn pri" type="button" data-rss style="height:32px">Save the result</button></div>
     <div style="font-size:12px;color:var(--faint)">Files and links on the task are shown with the result too.</div></div></div></div>`;}
-  const body=r?`${r.fig||r.figl?`<div class="fig">${r.fig?`<b>${esc(r.fig)}</b>`:''}${r.figl?`<span>${esc(r.figl)}</span>`:''}</div>`:''}${(r.text||[]).filter(String).length?`<ul>${r.text.filter(String).map(l=>`<li style="${/^[-•]\s/.test(l)?'':'list-style:none;margin-left:-18px'}">${esc(l.replace(/^[-•]\s+/,''))}</li>`).join('')}</ul>`:''}${(r.photos||[]).length?`<div class="ph">🖼 ${r.photos.map(p=>esc(p.name)).join(' · ')}</div>`:''}`
-    :`<div class="no">Not added yet. When it is, it opens from the "Since last week" slide of the Weekly Offline Review.</div>`;
-  return`<div><div class="lab">Result for the review</div><div class="rsb">${body}${can?`<div style="margin-top:10px"><button class="btn" type="button" data-rse style="height:30px">${r?'Edit the result':'Add the result'}</button></div>`:''}</div></div>`;
+  const body=r?`${r.fig||r.figl?`<div class="fig">${r.fig?`<b>${esc(r.fig)}</b>`:''}${r.figl?`<span>${esc(r.figl)}</span>`:''}</div>`:''}${(r.text||[]).filter(String).length?`<div class="rtx">${resRich(r.text)}</div>`:''}${(r.photos||[]).length?`<div class="ph">🖼 ${r.photos.map(p=>esc(p.name)).join(' · ')}</div>`:''}`
+    :`<div class="no">Not added yet.${fromMin?' When it is, it opens from the "Since last week" slide of the Weekly Offline Review.':''}</div>`;
+  return`<div><div class="lab">${fromMin?'Result for the review':'Result'}</div><div class="rsb">${body}${can?`<div style="margin-top:10px"><button class="btn" type="button" data-rse style="height:30px">${r?'Edit the result':'Add the result'}</button></div>`:''}</div></div>`;
 }
 document.getElementById('tvwin').addEventListener('click',async e=>{
   const t=TASKS.find(x=>x.id===TV);if(!t)return;
-  const rd=()=>{if(RES){const g=id=>document.getElementById(id);if(g('rsfig')){RES.fig=g('rsfig').value;RES.figl=g('rsfigl').value;RES.text=g('rstext').value;}}};
-  if(e.target.closest('[data-rse]')){const r=t.res||{};RES={id:t.id,fig:r.fig||'',figl:r.figl||'',text:(r.text||[]).join('\n'),keep:(r.photos||[]).slice(),add:[],msg:''};drawTV();return;}
+  const rd=()=>{if(RES){const g=id=>document.getElementById(id);if(g('rsfig')){RES.fig=g('rsfig').value;RES.figl=g('rsfigl').value;RES.lines=resEdLines();}}};
+  if(e.target.closest('[data-rse]')){const r=t.res||{};RES={id:t.id,fig:r.fig||'',figl:r.figl||'',lines:(r.text||[]).slice(),keep:(r.photos||[]).slice(),add:[],msg:''};drawTV();return;}
   if(e.target.closest('[data-rsc]')){RES=null;drawTV();return;}
   const k=e.target.closest('[data-rsk]');if(k){rd();RES.keep.splice(+k.dataset.rsk,1);drawTV();return;}
   const a=e.target.closest('[data-rsa]');if(a){rd();RES.add.splice(+a.dataset.rsa,1);drawTV();return;}
   const b=e.target.closest('[data-rss]');if(!b)return;rd();
   b.disabled=true;RES.msg=RES.add.length?'Uploading…':'Saving…';const m=document.getElementById('rsmsg');if(m)m.textContent=RES.msg;
   try{const addPhotos=await Promise.all(RES.add.map(readFile));
-    const j=await ArtiumAuth.call('taskResult',{id:t.id,res:{fig:RES.fig.trim(),figl:RES.figl.trim(),text:RES.text.split('\n').map(x=>x.replace(/\s+$/,''))},keep:RES.keep.map(p=>p.id),addPhotos});
+    const j=await ArtiumAuth.call('taskResult',{id:t.id,res:{fig:RES.fig.trim(),figl:RES.figl.trim(),text:RES.lines},keep:RES.keep.map(p=>p.id),addPhotos});
     if(j&&j.error)throw new Error(j.error==='not-allowed'?'only the task\'s owners can add its result':j.error);
     RES=null;await load(true);drawTV();}
   catch(err){RES.msg='Couldn\'t save: '+err.message+'.';b.disabled=false;drawTV();}
 });
-document.getElementById('tvwin').addEventListener('change',e=>{if(e.target.id!=='rsfile'||!RES)return;const g=id=>document.getElementById(id);RES.fig=g('rsfig').value;RES.figl=g('rsfigl').value;RES.text=g('rstext').value;
+/* the result's formatting buttons; pasting brings in the words only; "- " and a space at the start of a line makes a bullet point */
+document.getElementById('tvwin').addEventListener('mousedown',e=>{if(e.target.closest('[data-rt]'))e.preventDefault();});
+document.getElementById('tvwin').addEventListener('click',e=>{
+  const b=e.target.closest('[data-rt]');if(!b)return;e.stopPropagation();
+  const ed=document.getElementById('rstext');if(!ed)return;const sel=getSelection();
+  if(!(sel.rangeCount&&ed.contains(sel.anchorNode))){ed.focus();const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);sel.removeAllRanges();sel.addRange(r);}
+  const inH=()=>{let n=getSelection().anchorNode;while(n&&n!==ed){if(n.nodeType===1&&n.tagName==='H1')return true;n=n.parentNode;}return false;};
+  const k=b.dataset.rt;
+  if(k==='h1'){const h=inH();if(!h){try{if(document.queryCommandState('insertUnorderedList'))document.execCommand('insertUnorderedList');}catch(x){}}document.execCommand('formatBlock',false,h?'div':'h1');}
+  else if(k==='insertUnorderedList'){if(inH())document.execCommand('formatBlock',false,'div');document.execCommand(k);}
+  else document.execCommand(k);
+  resRtState();},true);
+document.getElementById('tvwin').addEventListener('paste',e=>{if(!e.target.closest||!e.target.closest('.rte'))return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'));});
+document.getElementById('tvwin').addEventListener('input',e=>{if(e.target.id!=='rstext')return;
+  const sel=getSelection();if(!sel.rangeCount)return;const n=sel.anchorNode,ed=e.target;
+  if(!n||n.nodeType!==3||!ed.contains(n)||sel.anchorOffset!==2||!/^-[  ]/.test(n.nodeValue))return;
+  let blk=n.parentNode;while(blk&&blk!==ed&&!/^(DIV|P|H[1-6]|LI)$/.test(blk.tagName))blk=blk.parentNode;
+  if(!blk||blk.tagName==='LI'||/^H[1-6]$/.test(blk.tagName))return;
+  if(blk!==ed){const w=document.createTreeWalker(blk,NodeFilter.SHOW_TEXT);if(w.nextNode()!==n)return;}
+  else{const p=n.previousSibling;if(p&&!(p.nodeType===1&&/^(BR|DIV|P|H[1-6]|UL|OL)$/.test(p.tagName)))return;}
+  const rest=n.nodeValue.slice(2),r=document.createRange();
+  if(rest){n.nodeValue=rest;r.setStart(n,0);}else{const br=document.createElement('br');n.parentNode.replaceChild(br,n);r.setStartBefore(br);}
+  r.collapse(true);sel.removeAllRanges();sel.addRange(r);document.execCommand('insertUnorderedList');});
+try{document.execCommand('defaultParagraphSeparator',false,'div');}catch(e){}
+document.getElementById('tvwin').addEventListener('change',e=>{if(e.target.id!=='rsfile'||!RES)return;const g=id=>document.getElementById(id);RES.fig=g('rsfig').value;RES.figl=g('rsfigl').value;RES.lines=resEdLines();
   for(const f of e.target.files){if(!/^image\//.test(f.type))continue;if(RES.keep.length+RES.add.length<4)RES.add.push(f);}e.target.value='';drawTV();});
 /* Write an update straight from the board: a small window, the update goes into the task */
 function quickUpd(id){const t=TASKS.find(x=>x.id===id);if(!t)return;TV=id;TFILES=[];
