@@ -538,12 +538,14 @@ html.rvonly,html.rvonly body{background:transparent!important}html.rvonly body>*
 .vcgo:hover{background:#EBE1FF}
 .vcsp{flex:1}
 @media(max-width:640px){.vch,.vcs,.vcf{padding-left:22px;padding-right:22px}.vch h2{font-size:34px}.vcg{grid-template-columns:1fr 1fr}.vcrow select{min-width:0;flex:1}}
-.calc2.c4{grid-template-columns:28px 1fr 80px 96px 118px;max-width:none}
+.calc2.c4{grid-template-columns:28px 1fr 92px 120px;max-width:none}
 .calc2 .ch{font:700 11px var(--f);letter-spacing:.12em;text-transform:uppercase;color:#6A6488;border-bottom:1.5px solid #D9D1EE;padding:0 0 10px!important}.calc2 .ch.r{text-align:right}
 .calc2 .ch small{display:block;font:500 10px var(--f);letter-spacing:.04em;text-transform:none;color:var(--ink4);margin-top:2px}
+.ob{max-width:820px}
+.calc2 .pt{grid-column:1/-1;font:700 13px var(--f);color:#A8431E;letter-spacing:.02em;padding:4px 0 6px!important}.calc2 .pt.pb{margin-top:26px}
 .cpr{display:flex;justify-content:flex-end;margin-top:16px}.cpb{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--v);color:#fff;border-radius:12px;padding:10px 16px;font:600 13.5px var(--f)}
 .cpb svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.cpb:disabled{opacity:.6}
-@media(max-width:760px){.calc2.c4{grid-template-columns:20px 1fr 52px 70px 84px}.calc2 .ch{letter-spacing:.04em}}
+@media(max-width:760px){.calc2.c4{grid-template-columns:24px 1fr 64px 88px}.calc2 .ch{letter-spacing:.04em}}
 </style>
 </head>
 <body>
@@ -693,7 +695,7 @@ function compute(){
 const INFOC={
   s1:[['No. of centre visits','Every visit logged in the centre visit sheets in the period.'],['Conversions','Admissions from Fresh Sales in the period, whenever the visit was. They are split into those from this period’s visits and those from earlier visits.'],
     ['Demo to Conversion %','Visitors from this period’s visits who joined ÷ visits where a demo was taken.'],['Collections and ATV','Collections are the fees paid on those admissions. ATV is collections ÷ conversions.']],
-  s2:[['How it is counted','Each visit sits in one line only, by where the visitor stands now. A visitor who has joined is always Converted, whatever the sheet says.'],['Today, Yesterday and the month','All three columns count centre visits by the date of the visit: made today, made yesterday, and made in the period on screen. Each visitor sits in the row for where they stand now.'],['Parts 1 to 4','Each part takes more visitors out. What is left in part 4 are visitors with no status yet.'],['Copy image','Copies this table as a picture, to paste into WhatsApp.']],
+  s2:[['How it is counted','Each visit sits in one line only, by where the visitor stands now. A visitor who has joined is always Converted, whatever the sheet says.'],['Today and the month','Both columns count centre visits by the date of the visit: made today, and made in the period on screen. Each visitor sits in the row for where they stand now. A status row shows only when it has visitors.'],['Parts 1 to 4','Each part takes more visitors out. What is left in part 4 are visitors with no status yet.'],['Part B','Admissions paid in the period, grouped by the month of the visit behind them. “No visit logged” are admissions with no matching visit. The total matches Fresh Sales.'],['Copy image','Copies this table as a picture, to paste into WhatsApp.']],
   s3:[['How it is counted','Admissions paid in the period, grouped by the month of the visit behind them. “No visit logged” are admissions with no matching visit. The total matches Fresh Sales.']],
   s4:[['Considering','Last month’s visitors who are still Considering, or have been sent a payment link or are waiting for a batch.'],['Will Join Later','Visitors from earlier months who promised a date in this period. The promised date is the Next Call Date.'],
     ['Yet to convey decision','Last month’s visitors with no status yet.'],['Converted','How many of each group joined in this period. It keeps changing as admissions come in. Visitors already marked Converted in the sheet are not counted here.']],
@@ -714,11 +716,12 @@ async function outreachBlob(){
   const W=760,PAD=36,S=2,RH=40,F=(w,z)=>w+' '+z+'px Onest, system-ui, sans-serif';
   const mc=document.createElement('canvas').getContext('2d');mc.font=F(500,13);const SL=[];let ln='';
   O.sub.split(' ').forEach(w=>{const t=ln?ln+' '+w:w;if(mc.measureText(t).width>W-PAD*2&&ln){SL.push(ln);ln=w;}else ln=t;});if(ln)SL.push(ln);
-  const H=PAD+34+SL.length*19+12+48+O.rows.length*RH+20+34;
+  const CH=O.coh&&O.coh.length?40+O.coh.length*RH+28:0,H=PAD+34+SL.length*19+12+24+48+O.rows.length*RH+20+CH+34;
   const cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;const c=cv.getContext('2d');c.scale(S,S);c.fillStyle='#fff';c.fillRect(0,0,W,H);
   const T=(x,y,t,f,col,al,ls)=>{c.font=f;c.fillStyle=col;c.textAlign=al||'left';try{c.letterSpacing=ls||'0px';}catch(e){}c.fillText(t,x,y);try{c.letterSpacing='0px';}catch(e){}};
-  const XS=[W-PAD-260,W-PAD-140,W-PAD];let y=PAD+14;
+  const XS=[W-PAD-150,W-PAD];let y=PAD+14;
   T(PAD,y+16,O.title,F(700,26),'#4101F7');y+=34;SL.forEach(l=>{T(PAD,y+8,l,F(500,13),'#6A6488');y+=19;});y+=12;
+  T(PAD,y+12,'Part A · Admission outreach',F(700,14),'#A8431E');y+=24;
   O.h.forEach((h,i)=>T(XS[i],y+18,h.toUpperCase(),F(700,11),'#6A6488','right','1.3px'));y+=38;
   c.fillStyle='#D9D1EE';c.fillRect(PAD,y,W-PAD*2,1.5);y+=10;
   O.rows.forEach(r=>{const bold=/res|fin/.test(r.cls),fin=/fin/.test(r.cls),rl=/rl/.test(r.cls);
@@ -729,6 +732,13 @@ async function outreachBlob(){
     r.v.forEach((v,i)=>T(XS[i],by,v==null?'–':String(v),F(bold?800:700,fin?20:18),!bold&&!v?'#B7B0CC':'#01073C','right'));
     if(fin){c.fillStyle='#01073C';c.fillRect(PAD,y+RH-1,W-PAD*2,1);c.fillRect(PAD,y+RH+2,W-PAD*2,1);}
     y+=RH;});
+  if(CH){y+=40;T(PAD,y+8,'Part B · Converted cohort breakdown',F(700,14),'#A8431E');y+=10;
+    O.coh.forEach(r=>{const fin=r.cls==='fin',by=y+RH/2+6;
+      if(fin){c.fillStyle='#01073C';c.fillRect(PAD,y,W-PAD*2,1.5);}
+      T(PAD,by,r.op,F(600,17),fin?'#01073C':'#8A84A3');T(PAD+28,by,r.l,F(fin?700:500,15.5),fin?'#01073C':'#4A4466');
+      T(XS[1],by,String(r.v),F(fin?800:700,fin?20:18),!fin&&!r.v?'#B7B0CC':'#01073C','right');
+      if(fin){c.fillStyle='#01073C';c.fillRect(PAD,y+RH-1,W-PAD*2,1);c.fillRect(PAD,y+RH+2,W-PAD*2,1);}
+      y+=RH;});y+=18;}
   T(W-PAD,y+30,'Artium Offline',F(600,11.5),'#8A83A6','right');
   return new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('Could not make the image')),'image/png'));
 }
@@ -775,7 +785,7 @@ function renderSummary(){
   const mineV=mineF(),YDAY=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()-1),onDay=d=>V.filter(x=>mineV(x)&&x.date&&x.date.getTime()===d.getTime());   // every column goes by the date of the visit
   const outCol=(VX,pre,ttl)=>{const by=s=>VX.filter(x=>x.bs===s),c=s=>by(s).length,cl=CLOSED.reduce((t,s)=>t+c(s),0),q1=VX.length-cl,q2=q1-c('Will Join Later'),q3=q2-c('Converted'),q4=q3-OPEN4.reduce((t,s)=>t+c(s),0);
     return{by,L:s=>lkb(pre+s,SNAME(s)+ttl,by(s)),V:lkb(pre+'visits','No. of centre visits'+ttl,VX),q:{q1,q2,q3,q4},nv:VX.length};};
-  const cT=outCol(onDay(TODAY),'t:',' · today'),cY=outCol(onDay(YDAY),'y:',' · yesterday'),cM=outCol(K.VP,'s:','');
+  const cT=outCol(onDay(TODAY),'t:',' · today'),cM=outCol(K.VP,'s:','');
   const D=[['','No. of centre visits','v','','res']].concat(CLOSED.map(x=>['−',SNAME(x),'s',x,'']),[['=','Yet to convert · part 1','q','q1','res rl'],['−','Will Join Later','s','Will Join Later',''],['=','Yet to convert · part 2','q','q2','res rl'],['−','Converted','s','Converted',''],['=','Yet to convert · part 3','q','q3','res rl']],
     OPEN4.map(x=>['−',x,'s',x,'']),[['=','Yet to convey decision · part 4','e','','fin']]);
   const cellOf=(c,k,key)=>k==='v'?c.V:k==='s'?c.L(key):k==='q'?n(c.q[key]):c.L('');
@@ -783,8 +793,11 @@ function renderSummary(){
   const curMonth=monthMode&&P.a.getMonth()===TODAY.getMonth()&&P.a.getFullYear()===TODAY.getFullYear();
   const mh=!monthMode?'Period':curMonth?'Month so far':MN,otitle='Admission Outreach – '+(selCentre==='All'?'All centres':selCentre);
   const osub='Today counts visitors whose follow-up status changed today ('+fmtD(TODAY)+'), whenever they visited. '+mh+' counts the visits of '+fmtD(P.a)+' to '+fmtD(P.b>TODAY?TODAY:P.b)+'.';
-  OUT={title:otitle,sub:'',h:['Today','Yesterday',mh],rows:D.map(d=>({op:d[0],l:d[1],cls:d[4],v:[cT,cY,cM].map(c=>numOf(c,d[2],d[3]))}))};
-  const outRows=D.map(d=>`<div class="op ${d[4]}">${d[0]}</div><div class="lb ${d[4]}">${esc(d[1])}${d[3]==='No Response Yet'?'':''}</div>${[cT,cY,cM].map(c=>`<div class="nm ${d[4]}">${cellOf(c,d[2],d[3])}</div>`).join('')}`).join('');
+  const D2=D.filter(d=>d[2]!=='s'||[cT,cM].some(c=>c.by(d[3]).length));D.length=0;D.push(...D2);   // a status row only when it has visitors in some column
+  // the Converted cohort breakdown, for the copied image only
+  const cohRows=[{op:'',l:monthMode?MN:'This period’s visits',v:uniq(K.fromCur.map(fsItem)).length}].concat(K.mrows.map(r=>({op:'+',l:r.label,v:uniq(r.L.map(fsItem)).length})),[{op:'=',l:'Total admissions achieved'+(monthMode?' in '+MN:''),v:K.fsP.length,cls:'fin'}]);
+  OUT={title:otitle,sub:'',h:['Today',mh],coh:cohRows,rows:D.map(d=>({op:d[0],l:d[1],cls:d[4],v:[cT,cM].map(c=>numOf(c,d[2],d[3]))}))};
+  const outRows=D.map(d=>`<div class="op ${d[4]}">${d[0]}</div><div class="lb ${d[4]}">${esc(d[1])}${d[3]==='No Response Yet'?'':''}</div>${[cT,cM].map(c=>`<div class="nm ${d[4]}">${cellOf(c,d[2],d[3])}</div>`).join('')}`).join('');
   const card=(id,t,L,cls='')=>{reg(id,t,L);return`<button type="button" class="k clk ${cls}${LIST===id?' cur':''}" data-list="${id}">${EYE}<div class="t">${t}</div><div class="v">${n(L.length)}</div></button>`;};
   const rd=(id,t,L,rows)=>{reg(id,t,L);const r=L.filter(K.wonNow).length;return`<button type="button" class="k clk rd${LIST===id?' cur':''}" data-list="${id}">${EYE}<div class="t">${t}</div><div class="rows"><div><span>Visitors</span><b>${n(L.length)}</b></div>${rows}<div><span>Converted in ${esc(inW)}</span><b>${n(r)}</b></div><div class="pcx"><span>% Conversion</span><b>${pc(r,L.length)}</b></div></div><div class="trk"><i style="width:${L.length?Math.round(r/L.length*100):0}%"></i></div></button>`;};
   const sm=(t,v)=>`<div class="sm"><span>${t}</span><b>${n(v)}</b></div>`;
@@ -800,15 +813,13 @@ function renderSummary(){
       <div class="k"><div class="t">Collections – Fresh Sales</div><div class="v">${inrS(K.coll)}</div></div>
       <div class="k"><div class="t">ATV – Fresh Sales</div><div class="v">${nConv?inr(K.coll/nConv):'–'}</div></div>
     </div></section>
-  <div class="two">
   <section class="sec">${sech('02',esc(otitle),'s2')}
-    <div class="calc2 c4"><div class="ch"></div><div class="ch"></div><div class="ch r">Today</div><div class="ch r">Yesterday</div><div class="ch r">${esc(mh)}</div>${outRows}</div>
-    <div class="cpr"><button type="button" class="cpb" data-oscopy><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg>Copy image</button></div></section>
-  <section class="sec" style="align-self:start">${sech('03','Converted cohort breakdown','s3')}
-    <div class="calc2">${crow('',esc(monthMode?MN:'This period’s visits'),lkb('c:cur','Admissions from '+coh,uniq(K.fromCur.map(fsItem))))}${K.mrows.map(r=>crow('+',esc(r.label),lkb('c:'+r.key,'Admissions from '+r.label+(r.label==='No visit logged'?'':'’s visits'),uniq(r.L.map(fsItem))))).join('')}${crow('=','Total admissions achieved'+(monthMode?' in '+MN:''),n(nConv),'fin')}</div>
-    <div class="nt2">Admissions paid in ${esc(inW)}, grouped by the month of the visit. The total matches Fresh Sales.</div></section>
-  </div>
-  <section class="sec">${sech('04','In the Radar','s4')}
+    <div class="ob"><div class="calc2 c4"><div class="pt">Part A · Admission outreach</div><div class="ch"></div><div class="ch"></div><div class="ch r">Today</div><div class="ch r">${esc(mh)}</div>${outRows}
+      <div class="pt pb">Part B · Converted cohort breakdown</div>
+      ${[['',esc(monthMode?MN:'This period’s visits'),lkb('c:cur','Admissions from '+coh,uniq(K.fromCur.map(fsItem))),'']].concat(K.mrows.map(r=>['+',esc(r.label),lkb('c:'+r.key,'Admissions from '+r.label+(r.label==='No visit logged'?'':'’s visits'),uniq(r.L.map(fsItem))),'']),[['=','Total admissions achieved'+(monthMode?' in '+MN:''),n(K.fsP.length),'fin']]).map(r=>`<div class="op ${r[3]}">${r[0]}</div><div class="lb ${r[3]}">${r[1]}</div><div class="nm ${r[3]}"></div><div class="nm ${r[3]}">${r[2]}</div>`).join('')}</div>
+    <div class="nt2">Part B: admissions paid in ${esc(inW)}, grouped by the month of the visit. The total matches Fresh Sales.</div>
+    <div class="cpr"><button type="button" class="cpb" data-oscopy><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg>Copy image</button></div></div></section>
+  <section class="sec">${sech('03','In the Radar','s4')}
     <div class="sc3">${rd('r:1','Considering in '+LM,K.r1,sm('Considering',K.r1.filter(x=>x.st==='Considering').length)+sm('Payment Link Shared',K.r1.filter(x=>x.st==='Payment Link Shared').length)+sm('Batch Assignment Pending',K.r1.filter(x=>x.st==='Batch Assignment Pending').length))}
       ${rd('r:2','Will Join Later, promised in '+(monthMode?MN:'the period'),K.r2,sm('From '+LM,K.r2.filter(x=>inP(x.date,K.PP)).length)+sm('From earlier months',K.r2.filter(x=>x.date<K.PP.a).length))}
       ${rd('r:3','Yet to convey decision in '+LM,K.r3,'')}</div></section>
