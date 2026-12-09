@@ -96,7 +96,7 @@ window.ArtiumBatch = (function () {
   // the follow-up statuses (new Centre Visits template); Converted is worked out from Fresh Sales, so it is never chosen
   // the reason asked for when the follow-up status is one of these three (kept on the dashboard with the status; the same lists are in Code.gs)
   const REASONS = {
-    'Not Interested': ['Unhappy with Trial Class', 'High Fees', 'Long Distance', 'Unhappy with Post-Trial Discussion'],
+    'Not Interested': ['Unhappy with Trial Class', 'High Fees', 'Long Distance', 'Unhappy with Post-Trial Discussion', 'Ghosting after Trial Class'],
     'Unsuitable Request': ['Customised Curriculum Required', 'Prefers Online Classes', 'Needs One Class per Week', 'Requested Batches Outside Operating Hours', 'Course Not Offered', 'Learner Too Young'],
     'Admission Restricted': ['Learner’s Attitude is Questionable', 'Suspected Competitor', 'Special Child', 'Attention Span Issues', 'Deemed Uncoachable']
   };
