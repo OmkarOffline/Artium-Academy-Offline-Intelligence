@@ -562,14 +562,15 @@ let FLW=[];
 function renderFlw(s,ctx){
   const M=(ctx.minutes||{}).prev,I=M?M.items:[];
   if(!ctx.thumb)FLW=I;
-  const z=s.z||1,a=s.pg?(s.pg-1)*(s.per||99):0,L=I.slice(a,a+(s.per||99));
-  const st=I.map(fuState),cnt=k=>st.filter(x=>x.k===k).length,done=cnt('ok'),late=cnt('late'),open=I.length-done-late;
-  const rows=L.map((x,j)=>{const S=fuState(x),k=a+j;return`<div class="r"><div class="w">${e(dot(x.what))}<small>${e(forOf(x,ctx))}</small>${hasRes(x)?(ctx.thumb||ctx.edit?`<span class="rs">▤ See the result</span>`:`<button type="button" class="rs" data-flwres="${k}">▤ See the result</button>`):''}</div>
-    <div class="o">${(x.owners||[]).map(o=>`<span>${e(o)}</span>`).join('')}</div><div class="d">${x.due?e(dShort(x.due)):'–'}</div>
-    <div><span class="s ${S.k}">${e(S.t)}</span>${S.k!=='ok'&&x.prog>0?`<div class="bar"><i style="width:${Math.round(x.prog*100)}%"></i></div>`:''}</div></div>`;}).join('');
-  return`<div class="sx sxp sx-flw" style="--z:${z}">${LOGO.v}<div class="top"><div class="lab"><i>↻</i>Since last week<span>${M?'Follow-ups from '+e(longDay(M.held||M.week)):''}</span>${s.cont?' <span class="sx-cont">(continued)</span>':''}</div><h1>What we said we'd <em>do.</em></h1></div>
-    ${M&&!s.cont?`<div class="sum"><div class="g"><b>${done}</b><span>Done</span></div><div><b>${open}</b><span>In progress</span></div><div class="rd"><b>${late}</b><span>Overdue</span></div></div>`:''}
-    <div class="list sv">${M?`<div class="hd"><span>Follow-up</span><span>Owners</span><span>Due</span><span>Where it stands</span></div>${rows}`:`<div class="sx-none">No follow-ups were recorded at the last meeting. They come from the Meeting Minutes page.</div>`}</div>
+  const per=s.per||4,a=s.pg?(s.pg-1)*per:0,L=I.slice(a,a+per);
+  const st=I.map(fuState),cnt=k=>st.filter(x=>x.k===k).length;
+  const cards=L.map((x,j)=>{const S=fuState(x),k=a+j,rb=hasRes(x)?(ctx.thumb||ctx.edit?`<span class="rs">▤ See the result</span>`:`<button type="button" class="rs" data-flwres="${k}">▤ See the result</button>`):'<span class="rs" style="visibility:hidden">▤</span>';
+    return`<div class="fc ${S.k}"><div class="h"><span class="n">${String(k+1).padStart(2,'0')}</span><span class="s ${S.k}">${e(S.t)}</span></div>
+      <h3>${e(dot(x.what))}</h3><div class="w">${e(dot(forOf(x,ctx)))}</div>${S.k!=='ok'&&x.prog>0?`<div class="bar"><i style="width:${Math.round(x.prog*100)}%"></i></div>`:''}
+      <div class="bt"><div class="du"><span>Due</span><b>${x.due?e(dShort(x.due)):'–'}</b></div><div class="o">${(x.owners||[]).map(o=>`<span>${e(o)}</span>`).join('')}</div>${rb}</div></div>`;}).join('');
+  return`<div class="sx sxp sx-flw" style="--z:1">${LOGO.v}<div class="top"><div class="lab"><i>↻</i>Since last week<span>${M?'Follow-ups from '+e(longDay(M.held||M.week)):''}</span>${s.cont?' <span class="sx-cont">(continued)</span>':''}</div><h1>What we said we'd <em>do.</em></h1></div>
+    ${M&&!s.cont?`<div class="sum"><div class="ok"><b>${cnt('ok')}</b><span>Done</span></div><div class="pr"><b>${cnt('pr')}</b><span>In progress</span></div><div class="nw"><b>${cnt('nw')}</b><span>Not started</span></div><div class="late"><b>${cnt('late')}</b><span>Overdue</span></div></div>`:''}
+    ${M?`<div class="cards">${cards}</div>`:`<div class="list sv"><div class="sx-none">No follow-ups were recorded at the last meeting. They come from the Meeting Minutes page.</div></div>`}
     ${pFoot('Live from the tasks on Goals. "See the result" opens what the owners added')}${foot(ctx)}</div>`;
 }
 function renderAgr(s,ctx){
@@ -582,6 +583,7 @@ function renderAgr(s,ctx){
     ${pFoot((A&&A.by?'Minutes by '+A.by+'. ':'')+'Each follow-up is a task on Goals, and next week\'s review opens with them')}${foot(ctx)}</div>`;
 }
 function splitMin(s,ctx){
+  if(s.tpl==='flw'){const n=(((ctx.minutes||{}).prev||{}).items||[]).length,per=4,out=[];for(let p=1;(p-1)*per<n;p++)out.push(Object.assign({},s,{z:1,pg:p,per,cont:p>1}));return out.length?out:[s];}   // four cards a slide; the rest carry on
   const c=Object.assign({},ctx,{thumb:true}),fits=t=>!overflow(isMin(t.tpl)&&t.tpl==='flw'?renderFlw(t,c):renderAgr(t,c));
   for(const z of [1,.94,.88]){const t=Object.assign({},s,{z});if(fits(t))return[t];}
   if(s.tpl==='flw'){const n=(((ctx.minutes||{}).prev||{}).items||[]).length,per=5,out=[];for(let p=1;(p-1)*per<n;p++)out.push(Object.assign({},s,{z:.94,pg:p,per,cont:p>1}));return out.length?out:[s];}
@@ -1050,7 +1052,21 @@ const css=`
 .sx-agr .lab{color:#6A3FE0}.sx-agr .lab i{background:#F1EAFE;color:#6A3FE0}
 .sx-flw .sum{position:absolute;right:72px;top:150px;display:flex;gap:12px}
 .sx-flw .sum div{border-radius:18px;background:#fff;box-shadow:0 20px 40px -26px rgba(47,85,212,.45);padding:12px 18px;text-align:center;min-width:120px}.sx-flw .sum b{display:block;font:800 34px Onest,sans-serif;color:#01073C;letter-spacing:-1px}.sx-flw .sum span{font:700 11px Onest,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6a6488}
-.sx-flw .sum .g b{color:#17714A}.sx-flw .sum .rd b{color:#B42318}
+.sx-flw .sum .ok b{color:#17714A}.sx-flw .sum .pr b{color:#C07A0C}.sx-flw .sum .nw b{color:#D46A6A}.sx-flw .sum .late b{color:#B42318}
+.sx-flw .cards{position:absolute;left:72px;right:72px;top:262px;bottom:76px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.sx-flw .fc{position:relative;min-width:0;border-radius:24px;background:#fff;box-shadow:0 24px 48px -30px rgba(47,85,212,.55);padding:28px 24px 22px;display:flex;flex-direction:column;overflow:hidden}
+.sx-flw .fc::before{content:"";position:absolute;left:0;top:0;right:0;height:6px}
+.sx-flw .fc.ok::before{background:#2FA36B}.sx-flw .fc.pr::before{background:#F2B33D}.sx-flw .fc.nw::before{background:#F3A8A8}.sx-flw .fc.late::before{background:#D64545}
+.sx-flw .fc .h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sx-flw .fc .n{font:800 40px Onest,sans-serif;letter-spacing:-1.5px;color:#E3DDF3}
+.sx-flw .fc .s{font-size:13.5px;padding:6px 11px;white-space:nowrap}
+.sx-flw .fc h3{font:700 25px/1.28 Onest,sans-serif;letter-spacing:-.3px;color:#01073C;margin:14px 0 0;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.sx-flw .fc .w{font:600 14px Onest,sans-serif;color:#8a83a6;margin-top:6px}
+.sx-flw .fc .bar{width:100%;margin-top:12px}.sx-flw .fc .bar i{background:linear-gradient(90deg,#F6C25B,#E39B1B)}
+.sx-flw .fc .bt{margin-top:auto;display:flex;flex-direction:column;gap:12px;padding-top:14px;border-top:1.5px solid #F3EFFB}
+.sx-flw .fc .du{display:flex;justify-content:space-between;font:600 14px Onest,sans-serif;color:#6a6488}.sx-flw .fc .du b{font:800 16px Onest,sans-serif;color:#01073C}
+.sx-flw .fc .o{display:flex;flex-wrap:wrap;gap:6px}.sx-flw .fc .o span{margin:0}
+.sx-flw .fc .rs{margin:0;justify-content:center;padding:10px 15px;font-size:14px}
 .sx-flw .list{position:absolute;left:72px;right:72px;top:262px;bottom:76px;display:flex;flex-direction:column;gap:10px}
 .sx-flw .hd,.sx-flw .r{display:grid;grid-template-columns:1fr 280px 110px 200px;gap:20px}
 .sx-flw .hd{font:800 11px Onest,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6275B8;padding:0 24px}
@@ -1059,7 +1075,7 @@ const css=`
 .sx-flw .o span,.sx-agr .o span{display:inline-block;font:700 13.5px Onest,sans-serif;padding:5px 10px;border-radius:999px;background:#EEF0FF;color:#3341B8;margin:2px 4px 2px 0}
 .sx-flw .d,.sx-agr .d{font:800 16px Onest,sans-serif;color:#01073C}
 .sx-flw .s,.sxr .s{display:inline-block;font:700 14px Onest,sans-serif;padding:7px 12px;border-radius:10px}
-.sx-flw .s.ok,.sxr .s.ok{background:#E7F6EE;color:#17714A}.sx-flw .s.pr,.sxr .s.pr{background:#F1EAFE;color:#6A3FE0}.sx-flw .s.late,.sxr .s.late{background:#FDE8E8;color:#B42318}.sx-flw .s.nw,.sxr .s.nw{background:#F4F1FB;color:#6a6488}
+.sx-flw .s.ok,.sxr .s.ok{background:#E7F6EE;color:#17714A}.sx-flw .s.pr,.sxr .s.pr{background:#FFF3D9;color:#94600A}.sx-flw .s.late,.sxr .s.late{background:#FDE8E8;color:#B42318}.sx-flw .s.nw,.sxr .s.nw{background:#FDECEC;color:#B54747}
 .sx-flw .bar{height:6px;border-radius:3px;background:#EEE8FC;margin-top:6px;width:150px;overflow:hidden}.sx-flw .bar i{display:block;height:100%;background:linear-gradient(90deg,#7B5CFA,#DD30B1)}
 .sx-flw .rs{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font:700 13px Onest,sans-serif;color:#fff;background:linear-gradient(135deg,#4101F7,#DD30B1);padding:6px 12px;border-radius:999px;border:0;cursor:pointer;box-shadow:0 10px 20px -10px rgba(102,1,253,.8)}
 .sx-agr .body{position:absolute;left:72px;right:72px;top:232px;bottom:76px;display:flex;flex-direction:column;gap:20px}
