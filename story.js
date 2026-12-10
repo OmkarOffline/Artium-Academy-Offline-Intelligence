@@ -633,12 +633,17 @@ function fvPane(){const f=FV.L[FV.i];if(!f)return'';const k=fKind(f);
   const src=fEmbed(f);
   if(src)return`<iframe src="${e(src)}" title="${e(f.name||k[1])}" allow="autoplay; fullscreen"></iframe>`;
   return`<div class="fvmsg"><b>This page can't be shown inside the presentation.</b><span>Open it in a new tab, then come back here.</span><a href="${e(fOpen(f))}" target="_blank" rel="noopener">Open in a new tab ↗</a></div>`;}
-function fvWrap(){return FV.L.length?`<div class="fvw"><div class="fvt"><div class="fvt-l">${fvTabs()}</div><a class="fvo" href="${e(fOpen(FV.L[FV.i]))}" target="_blank" rel="noopener">Open in a new tab ↗</a></div><div class="fvv">${fvPane()}</div></div>`:'';}
-function fvPaint(){const h=document.getElementById('sxres');if(!h||!FV.L.length)return;const t=h.querySelector('.fvt-l'),o=h.querySelector('.fvo'),v=h.querySelector('.fvv');
-  if(t)t.innerHTML=fvTabs();if(o)o.href=fOpen(FV.L[FV.i]);if(v)v.innerHTML=fvPane();}
+function fvWrap(){return FV.L.length?`<div class="fvw"><div class="fvt"><div class="fvt-l">${fvTabs()}</div><button type="button" class="fvo" data-fvx>${FVX_I}<span>Expand</span></button></div><div class="fvv">${fvPane()}</div></div>`:'';}
+// Expand: the file covers the whole window, with Collapse at the top right to come back to the result
+const FVX_I='<svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',FVC_I='<svg viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>';
+function fvExpand(on){const h=document.getElementById('sxres'),w=h&&h.querySelector('.sxr'),b=h&&h.querySelector('[data-fvx]');if(!w)return;w.classList.toggle('fvx',on);
+  if(b)b.innerHTML=on?FVC_I+'<span>Collapse</span>':FVX_I+'<span>Expand</span>';}
+function fvPaint(){const h=document.getElementById('sxres');if(!h||!FV.L.length)return;const t=h.querySelector('.fvt-l'),v=h.querySelector('.fvv');
+  if(t)t.innerHTML=fvTabs();if(v)v.innerHTML=fvPane();}
 let RW=null;
 function resHost(){let h=document.getElementById('sxres');if(!h){h=document.createElement('div');h.id='sxres';document.body.appendChild(h);
   h.addEventListener('click',ev=>{if(ev.target.closest('[data-resx]')){RW=null;FW=null;FV={L:[],i:0};h.innerHTML='';return;}
+    if(ev.target.closest('[data-fvx]')){const w=h.querySelector('.sxr');fvExpand(!(w&&w.classList.contains('fvx')));return;}
     const t=ev.target.closest('[data-fvi]');if(t){FV.i=+t.dataset.fvi;fvPaint();}});}return h;}
 function openResult(x,ctx,where){RW={x,ctx,where};FW=null;FV={L:(x.links||[]).map(l=>({url:l.url,name:l.name||l.url})).concat((x.images||[]).concat(x.files||[])),i:0};drawRes();}
 // Files on a slide: the same window, with only the files
@@ -659,7 +664,8 @@ function drawRes(){
     <div class="sxr-bd${side?'':' one'}"><div class="sxr-l">${left}</div>${side?fvWrap():''}</div></div></div>`;
 }
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-flwres]');if(!b)return;ev.stopPropagation();ev.preventDefault();const x=FLW[+b.dataset.flwres];if(x)openResult(x,LASTCTX||{},'Since last week');},true);
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&(RW||FW)){ev.stopPropagation();RW=null;FW=null;FV={L:[],i:0};const h=document.getElementById('sxres');if(h)h.innerHTML='';}},true);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&(RW||FW)&&document.querySelector('#sxres .sxr.fvx')){ev.stopPropagation();fvExpand(false);return;}
+  if(ev.key==='Escape'&&(RW||FW)){ev.stopPropagation();RW=null;FW=null;FV={L:[],i:0};const h=document.getElementById('sxres');if(h)h.innerHTML='';}},true);
 let LASTCTX=null;
 
 /* ── Insights to use: the Daily Insights, read while building slides, added to the slide being edited ── */
@@ -1093,7 +1099,9 @@ const css=`
 .fvn{min-width:0}.fvn b{display:block;font:700 13.5px Onest,sans-serif;color:#01073C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fvn small{display:block;font:500 11.5px Onest,sans-serif;color:#8a83a6}
 .fvb{min-width:30px;height:30px;padding:0 6px;border-radius:9px;display:grid;place-items:center;flex:none;font:800 9.5px Onest,sans-serif;letter-spacing:.02em}
 .fvb.sh{background:#EFE8FF;color:#4101F7}.fvb.dc{background:#E9EEFF;color:#2F4FD9}.fvb.sl{background:#FDEBE3;color:#B9502A}.fvb.pd{background:#F8E6F6;color:#9A1F95}.fvb.dr{background:#F1EDF9;color:#4A4466}
-.fvo{flex:none;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border-radius:11px;background:#F4F1FB;color:#4101F7;font:700 13px Onest,sans-serif;text-decoration:none}.fvo:hover{background:#EDE5FF}
+.fvo{flex:none;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 15px;border:0;border-radius:11px;background:#F4F1FB;color:#4101F7;font:700 13.5px Onest,sans-serif;cursor:pointer}.fvo:hover{background:#EDE5FF}
+.fvo svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.sxr.fvx .fvw{position:absolute;inset:0;z-index:3}.sxr.fvx .fvt{padding:12px 14px 12px 18px}.sxr.fvx .fvo{background:linear-gradient(135deg,#4101F7,#DD30B1);color:#fff;box-shadow:0 12px 24px -12px rgba(102,1,253,.8)}.sxr.fvx .fvv{margin:12px 14px 14px}
 .fvv{position:relative;flex:1;margin:16px 18px 18px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px #ECE6FA,0 20px 40px -30px rgba(1,7,60,.35);background:#fff;min-height:0}
 .fvv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .fvv .fimg{position:absolute;inset:0;display:grid;place-items:center;background:#F7F5FC;padding:16px}.fvv .fimg img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
