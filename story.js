@@ -564,14 +564,14 @@ function renderFlw(s,ctx){
   if(!ctx.thumb)FLW=I;
   const per=s.per||4,a=s.pg?(s.pg-1)*per:0,L=I.slice(a,a+per);
   const st=I.map(fuState),cnt=k=>st.filter(x=>x.k===k).length;
-  const cards=L.map((x,j)=>{const S=fuState(x),k=a+j,rb=hasRes(x)?(ctx.thumb||ctx.edit?`<span class="rs">▤ See the result</span>`:`<button type="button" class="rs" data-flwres="${k}">▤ See the result</button>`):'<span class="rs" style="visibility:hidden">▤</span>';
-    return`<div class="fc ${S.k}"><div class="h"><span class="n">${String(k+1).padStart(2,'0')}</span><span class="s ${S.k}">${e(S.t)}</span></div>
-      <h3>${e(dot(x.what))}</h3><div class="w">${e(dot(forOf(x,ctx)))}</div>${S.k!=='ok'&&x.prog>0?`<div class="bar"><i style="width:${Math.round(x.prog*100)}%"></i></div>`:''}
-      <div class="bt"><div class="du"><span>Due</span><b>${x.due?e(dShort(x.due)):'–'}</b></div><div class="o">${(x.owners||[]).map(o=>`<span>${e(o)}</span>`).join('')}</div>${rb}</div></div>`;}).join('');
+  const RICON='<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+  const cards=L.map((x,j)=>{const S=fuState(x),k=a+j,rb=hasRes(x)?(ctx.thumb||ctx.edit?`<span class="rs" title="See result">${RICON}</span>`:`<button type="button" class="rs" data-flwres="${k}" title="See result" aria-label="See result">${RICON}</button>`):'';
+    return`<div class="fc ${S.k}"><span class="n">${String(k+1).padStart(2,'0')}</span><h3>${e(dot(x.what))}</h3>
+      <div class="bt"><div class="o">${(x.owners||[]).map(o=>`<span>${e(o)}</span>`).join('')}</div><div class="sr"><span class="s ${S.k}">${e(S.t)}</span>${rb}</div></div></div>`;}).join('');
   return`<div class="sx sxp sx-flw" style="--z:1">${LOGO.v}<div class="top"><div class="lab"><i>↻</i>Since last week<span>${M?'Follow-ups from '+e(longDay(M.held||M.week)):''}</span>${s.cont?' <span class="sx-cont">(continued)</span>':''}</div><h1>What we said we'd <em>do.</em></h1></div>
     ${M&&!s.cont?`<div class="sum"><div class="ok"><b>${cnt('ok')}</b><span>Done</span></div><div class="pr"><b>${cnt('pr')}</b><span>In progress</span></div><div class="nw"><b>${cnt('nw')}</b><span>Not started</span></div><div class="late"><b>${cnt('late')}</b><span>Overdue</span></div></div>`:''}
     ${M?`<div class="cards">${cards}</div>`:`<div class="list sv"><div class="sx-none">No follow-ups were recorded at the last meeting. They come from the Meeting Minutes page.</div></div>`}
-    ${pFoot('Live from the tasks on Goals. "See the result" opens what the owners added')}${foot(ctx)}</div>`;
+    ${pFoot('Live from the tasks on Goals. The report icon opens what the owners added')}${foot(ctx)}</div>`;
 }
 function renderAgr(s,ctx){
   const A=(ctx.minutes||{}).agreed;
@@ -1053,20 +1053,20 @@ const css=`
 .sx-flw .sum{position:absolute;right:72px;top:150px;display:flex;gap:12px}
 .sx-flw .sum div{border-radius:18px;background:#fff;box-shadow:0 20px 40px -26px rgba(47,85,212,.45);padding:12px 18px;text-align:center;min-width:120px}.sx-flw .sum b{display:block;font:800 34px Onest,sans-serif;color:#01073C;letter-spacing:-1px}.sx-flw .sum span{font:700 11px Onest,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6a6488}
 .sx-flw .sum .ok b{color:#17714A}.sx-flw .sum .pr b{color:#C07A0C}.sx-flw .sum .nw b{color:#D46A6A}.sx-flw .sum .late b{color:#B42318}
-.sx-flw .cards{position:absolute;left:72px;right:72px;top:262px;bottom:76px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.sx-flw .cards{position:absolute;left:72px;right:72px;top:262px;height:420px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .sx-flw .fc{position:relative;min-width:0;border-radius:24px;background:#fff;box-shadow:0 24px 48px -30px rgba(47,85,212,.55);padding:28px 24px 22px;display:flex;flex-direction:column;overflow:hidden}
 .sx-flw .fc::before{content:"";position:absolute;left:0;top:0;right:0;height:6px}
 .sx-flw .fc.ok::before{background:#2FA36B}.sx-flw .fc.pr::before{background:#F2B33D}.sx-flw .fc.nw::before{background:#F3A8A8}.sx-flw .fc.late::before{background:#D64545}
-.sx-flw .fc .h{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.sx-flw .fc .n{font:800 40px Onest,sans-serif;letter-spacing:-1.5px;color:#E3DDF3}
-.sx-flw .fc .s{font-size:13.5px;padding:6px 11px;white-space:nowrap}
-.sx-flw .fc h3{font:700 25px/1.28 Onest,sans-serif;letter-spacing:-.3px;color:#01073C;margin:14px 0 0;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
-.sx-flw .fc .w{font:600 14px Onest,sans-serif;color:#8a83a6;margin-top:6px}
-.sx-flw .fc .bar{width:100%;margin-top:12px}.sx-flw .fc .bar i{background:linear-gradient(90deg,#F6C25B,#E39B1B)}
-.sx-flw .fc .bt{margin-top:auto;display:flex;flex-direction:column;gap:12px;padding-top:14px;border-top:1.5px solid #F3EFFB}
-.sx-flw .fc .du{display:flex;justify-content:space-between;font:600 14px Onest,sans-serif;color:#6a6488}.sx-flw .fc .du b{font:800 16px Onest,sans-serif;color:#01073C}
+.sx-flw .fc h3{font:700 25px/1.3 Onest,sans-serif;letter-spacing:-.3px;color:#01073C;margin:0;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.sx-flw .fc .n{font:800 36px/1 Onest,sans-serif;letter-spacing:-1.3px;color:#D9D1F0;margin-bottom:14px}
+.sx-flw .fc .w{font:600 14px Onest,sans-serif;color:#8a83a6;margin-top:8px}
+.sx-flw .fc .bt{margin-top:auto;display:flex;flex-direction:column;gap:12px;padding-top:16px;border-top:1.5px solid #F3EFFB}
 .sx-flw .fc .o{display:flex;flex-wrap:wrap;gap:6px}.sx-flw .fc .o span{margin:0}
-.sx-flw .fc .rs{margin:0;justify-content:center;padding:10px 15px;font-size:14px}
+.sx-flw .fc .sr{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
+.sx-flw .fc .s{font-size:13.5px;padding:6px 11px;white-space:nowrap}
+.sx-flw .fc .rs{width:40px;height:40px;margin:0;padding:0;border:1.5px solid #E6DEFB;border-radius:12px;background:#fff;color:#6A3FE0;display:grid;place-items:center;box-shadow:none;cursor:pointer;flex:none}
+.sx-flw .fc .rs:hover{border-color:#4101F7;color:#4101F7;background:#FAF7FF}
+.sx-flw .fc .rs svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .sx-flw .list{position:absolute;left:72px;right:72px;top:262px;bottom:76px;display:flex;flex-direction:column;gap:10px}
 .sx-flw .hd,.sx-flw .r{display:grid;grid-template-columns:1fr 280px 110px 200px;gap:20px}
 .sx-flw .hd{font:800 11px Onest,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6275B8;padding:0 24px}
