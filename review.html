@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="auth.js"></script>
-<script src="story.js?v=8"></script>
+<script src="story.js?v=9"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
@@ -226,6 +226,21 @@ body.fs.intro #stage .slide{opacity:0;animation:inS .75s cubic-bezier(.2,.8,.2,1
 .lead button[aria-pressed="true"]{background:#fff;color:#01073C;box-shadow:0 1px 2px rgba(1,7,60,.08)}
 /* Go to page: a button on the slide, and the page in a window over the presentation */
 .gopill{display:inline-flex;align-items:center;gap:12px;padding:12px 22px 12px 14px;border:0;border-radius:999px;background:linear-gradient(135deg,#4101F7,#DD30B1);color:#fff;font:700 19px/1.15 var(--f);text-align:left;cursor:pointer;box-shadow:0 20px 40px -18px rgba(102,1,253,.8);margin-right:26px}
+.fpill{display:inline-flex;align-items:center;gap:11px;max-width:330px;padding:9px 18px 9px 9px;border:1.5px solid #E6DEFB;border-radius:999px;background:#fff;color:#01073C;font:700 17px/1.15 var(--f);text-align:left;cursor:pointer;box-shadow:0 16px 32px -22px rgba(65,1,247,.6);margin-right:14px}
+.fpill:hover{border-color:#4101F7}.fpill>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fpill small{display:block;font:600 11.5px var(--f);color:#8A84A3}
+.sfw{margin:-4px 0 18px;padding:14px 16px;border:1px solid #EEE8FB;border-radius:14px;background:#FCFBFF}
+.sfh{font:700 13px var(--f);color:#01073C}.sfh span{font:600 12px var(--f);color:#8A84A3;margin-left:6px}.sfh small{display:block;font:500 12px/1.45 var(--f);color:#6A6488;margin-top:3px}
+.sfr{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 8px 8px 10px;border:1px solid #EFEAFB;border-radius:12px;background:#fff}
+.sfr .t{flex:1;min-width:0}.sfr .t .in{height:34px;width:100%}.sfr .t small{display:block;font:500 12px var(--f);color:#8A84A3;margin-top:3px}.sfr .t b{font:700 13.5px var(--f);color:#01073C}
+.sfx{width:30px;height:30px;border:0;border-radius:8px;background:none;color:#9A96A3;cursor:pointer;flex:none}.sfx:hover{background:#F4F1FB;color:#B42318}
+.sfp{height:5px;border-radius:5px;background:#ECE6FA;margin-top:6px}.sfp i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#4101F7,#B42BD0)}
+.sfa{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:10px}
+.sfd{display:flex;align-items:center;gap:12px;border:1.5px dashed #CFC2F5;border-radius:12px;padding:10px 12px;background:#fff;text-align:left;font-family:var(--f);cursor:pointer}
+.sfd b{display:block;font:700 13.5px var(--f);color:#4101F7}.sfd small{display:block;font:500 12px/1.4 var(--f);color:#6A6488;margin-top:2px}
+.sfd .pi{width:32px;height:32px;border-radius:10px;background:#F1EAFE;color:#4101F7;display:grid;place-items:center;flex:none}
+.sfd .pi svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sfl{cursor:default}.sfli{display:flex;gap:6px;margin-top:6px}.sfli .in{height:34px;flex:1;min-width:0}
+.sfbtn{height:34px;padding:0 14px;border:0;border-radius:9px;background:#4101F7;color:#fff;font:700 13px var(--f);cursor:pointer}
 .gopill i{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;flex:none}
 .gopill i svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .gopill small{display:block;font:700 11.5px var(--f);letter-spacing:.14em;text-transform:uppercase;opacity:.82}
@@ -697,7 +712,12 @@ function cardHtml(c,k){
     ${of?`<div class="meter"><div class="n">${done.toLocaleString('en-IN')}<small> / ${of.toLocaleString('en-IN')}</small></div><div class="bw"><div><span>${esc(c.unit||'')}</span><b>${pct}%</b></div><div class="tr"><i style="width:${Math.min(100,pct)}%"></i></div></div></div>`:''}</div>`;
 }
 /* One slide, 1600 × 900 */
-function goBtn(s,thumb){const pg=pageLink(s.go);return pg?`<button type="button" class="gopill"${thumb?' tabindex="-1"':` data-gopage="${esc(pg.id)}"`}><i>${GO_ICON}</i><span><small>Go to page</small>${esc(pg.name)}</span></button>`:'';}
+const SFILES={};   // Files to show, by slide: opened in a window from the buttons on the slide
+function goBtn(s,thumb){const pg=pageLink(s.go);
+  const bt=thumb?'span':'button';   // thumbnails are buttons themselves, so the buttons inside them are drawn as plain shapes
+  const go=pg?`<${bt}${thumb?'':' type="button"'} class="gopill"${thumb?'':` data-gopage="${esc(pg.id)}"`}><i>${GO_ICON}</i><span><small>Go to page</small>${esc(pg.name)}</span></${bt}>`:'';
+  const L=s.files||[];if(L.length&&s.id)SFILES[s.id]={files:L,title:s.title||''};
+  return go+L.map((f,i)=>{const k=Story.fKind(f);return`<${bt}${thumb?'':' type="button"'} class="fpill"${thumb?'':` data-sfile="${esc(s.id)}" data-fi="${i}"`}><span class="fvb ${k[2]}">${k[0]}</span><span><small>Open</small>${esc(f.name||k[1])}</span></${bt}>`;}).join('');}
 function slideHtml(page,s,i,n,thumb){
   if(Story.is(s.tpl))return Story.render(s,Object.assign(SCTX(page,thumb),{go:goBtn(s,thumb)}));
   if(s.tpl==='chl'||s.tpl==='inl')return xSlide(s,thumb,goBtn(s,thumb));
@@ -764,6 +784,7 @@ function openPage(id){
 function closePage(){document.getElementById('gopage').innerHTML='';try{window.focus();}catch(e){}}
 document.getElementById('gopage').addEventListener('click',e=>{if(e.target.closest('#goback'))closePage();});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gopage]');if(b){e.stopPropagation();openPage(b.dataset.gopage);}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sfile]');if(!b)return;e.stopPropagation();e.preventDefault();const x=SFILES[b.dataset.sfile];if(!x)return;Story.openFiles(x.files,x.title);const L=document.querySelector('#sxres [data-fvi="'+(+b.dataset.fi||0)+'"]');if(L)L.click();},true);
 
 /* ── Rendering ── */
 function renderSubs(){
@@ -910,6 +931,7 @@ function renderEditor(){
     {const ps=sitePages(),cur=s.go||'',gs=[...new Set(ps.map(p=>p.group))];
      f+=`<div class="row" style="margin:-4px 0 16px"><label class="fl" style="flex:1">Go to page <small>Optional. A button on the slide opens this page in a window during the presentation, with a way back to the slide.</small>
        <select data-f="go"><option value="">None</option>${gs.map(g=>`<optgroup label="${esc(g||'Pages')}">${ps.filter(p=>p.group===g).map(p=>`<option value="${esc(p.id)}"${p.id===cur?' selected':''}>${esc(p.name)}</option>`).join('')}</optgroup>`).join('')}${cur&&!ps.some(p=>p.id===cur)?`<option value="${esc(cur)}" selected>A page you can't open</option>`:''}</select></label></div>`;}
+    f+=sfForm(s);
     if(Story.is(s.tpl)){f+=Story.form(s,SCTX(page,false));}
     else if(s.tpl==='cii'){
       const ob=s.lead==='objective',box=(k,lab,hint,ph)=>`<div class="fl">${lab} <small>${hint}</small><div class="rtw"><div class="rtb" role="toolbar" aria-label="Text formatting"><button type="button" class="bh" data-rt="h1" title="Heading 1">H1</button><button type="button" class="bl" data-rt="insertUnorderedList" title="Bullet points (or type - and a space)"><svg viewBox="0 0 24 24"><circle cx="5" cy="7" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="5" cy="17" r="1.4"/><path d="M10 7h10M10 12h10M10 17h10"/></svg></button><span class="sep"></span><button type="button" class="bb" data-rt="bold" title="Bold (Ctrl+B)">B</button><button type="button" class="bi" data-rt="italic" title="Italics (Ctrl+I)">I</button><button type="button" class="bu" data-rt="underline" title="Underline (Ctrl+U)">U</button></div><div class="rte" contenteditable="true" data-f="${k}" data-ph="${ph}">${toEd(s[k])}</div></div></div>`;
@@ -962,12 +984,14 @@ function saveBar(){return DIRTY||(deckOf(SUB).carried&&DRAFT.length)?`<div class
 function refreshCanvas(){const page=pageOf(SUB),s=cur();const el=document.getElementById('eslide');if(el&&s)el.innerHTML=slideHtml(page,s,SEL,DRAFT.length);spillNote();
   const th=document.querySelector(`.th[data-sel="${SEL}"] .slide`);if(th&&s)th.innerHTML=slideHtml(page,s,SEL,DRAFT.length,true);
   const sv=document.querySelector('.save');if(!sv){const host=document.getElementById('ed').lastElementChild;if(host)host.insertAdjacentHTML('beforeend',saveBar());}else document.getElementById('save-n').textContent=UPLOADING?'Wait for the upload to finish before saving.':'Changes not saved yet.';}
+document.getElementById('ed').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.sflink!=null){e.preventDefault();sfAddLink();}});
 document.getElementById('ed').addEventListener('input',e=>{
   const s=cur();if(!s)return;const t=e.target,v=t.value;
   if(t.dataset.mv!=null){const x=t.value;t.value='';if(x)moveSlide(x);return;}
   if(t.dataset.note!=null){s.note=v;touch();refreshCanvas();return;}
   if(Story.onInput(e,s,SCTX(pageOf(SUB)),SAPI))return;
   if(xInput(e,s))return;
+  if(t.dataset.sfname!=null){const x=(s.files||[])[+t.dataset.sfname];if(x){x.name=v;touch();refreshCanvas();}return;}
   if(t.classList&&t.classList.contains('rte')){if(e.inputType==='insertText'&&e.data===' ')autoList(t);const ls=fromEd(t);
     if(t.dataset.cf){s.cards[+t.closest('[data-c]').dataset.c].lines=ls;}else s[t.dataset.f]=ls;
     touch();refreshCanvas();return;}
@@ -988,6 +1012,9 @@ document.getElementById('ed').addEventListener('click',async e=>{
   if(e.target.id==='go'){save();return;}
   if(await Story.onClick(e,cur(),SCTX(pageOf(SUB)),SAPI))return;
   const ld=e.target.closest('[data-lead]');if(ld){const s=cur();if(s){s.lead=ld.dataset.lead;touch();renderEditor();}return;}
+  const sfd=e.target.closest('[data-sfdel]');if(sfd){const s=cur();if(s&&s.files){s.files.splice(+sfd.dataset.sfdel,1);if(!s.files.length)delete s.files;touch();renderEditor();}return;}
+  if(e.target.closest('[data-sfadd]')){sfAddLink();return;}
+  if(e.target.closest('[data-sfpick]')){const s=cur();if(s)sfPick(s);return;}
   const b=e.target.closest('[data-a]');if(!b)return;const s=cur(),a=b.dataset.a;
   if(a==='up'&&SEL>0){DRAFT.splice(SEL,1);DRAFT.splice(SEL-1,0,s);SEL--;}
   else if(a==='down'&&SEL<DRAFT.length-1){DRAFT.splice(SEL,1);DRAFT.splice(SEL+1,0,s);SEL++;}
@@ -1045,6 +1072,36 @@ async function shrink(f,d){
   const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.88));return{blob:blob||f,w,h};
 }
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).replace(/^data:[^,]*,/,''));r.onerror=rej;r.readAsDataURL(blob);});
+/* Files to show on a slide: up to 3 uploaded files (30 MB each) or Google links, each a button on the slide */
+const SF_UP='<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>',SF_LK='<svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>';
+function sfForm(s){const L=s.files||[],n=L.length,u=s._sfup;
+  return`<div class="sfw"><div class="sfh">Files to show <span>${n} of 3</span><small>Optional. Each one becomes a button on the slide and opens in a window during the presentation, with a way back to the slide.</small></div>
+    ${L.map((f,i)=>{const k=Story.fKind(f);return`<div class="sfr"><span class="fvb ${k[2]}">${k[0]}</span><div class="t"><input class="in" data-sfname="${i}" maxlength="120" value="${esc(f.name||'')}" placeholder="Name on the button"><small>${esc(k[1])}${f.size?', '+Story.fMB(f.size):''}.</small></div><button type="button" class="sfx" data-sfdel="${i}" title="Remove">✕</button></div>`;}).join('')}
+    ${u?`<div class="sfr"><span class="fvb dr">…</span><div class="t"><b>${esc(u.name)}</b><small>${esc(u.text)}</small><div class="sfp"><i style="width:${u.pct}%"></i></div></div></div>`:''}
+    ${n<3&&!u?`<div class="sfa"><button type="button" class="sfd" data-sfpick><span class="pi">${SF_UP}</span><span><b>Attach a file</b><small>PDF, Word, Excel, PowerPoint or a photo, up to 30 MB.</small></span></button>
+      <div class="sfd sfl"><span class="pi">${SF_LK}</span><span style="flex:1;min-width:0"><b>Add a Google link</b><span class="sfli"><input class="in" data-sflink placeholder="Paste a Sheet, Doc, Slides or Drive link"><button type="button" class="sfbtn" data-sfadd>Add</button></span></span></div></div>`:''}</div>`;}
+function sfAddLink(){const s=cur(),i=document.querySelector('#ed [data-sflink]');if(!s||!i)return;const u=i.value.trim();
+  if(!/^https?:\/\/\S+$/i.test(u)){alert('Paste a full link, starting with https://.');return;}
+  const k=Story.fKind({url:u}),nm=k[0]==='LINK'?u.replace(/^https?:\/\/(www\.)?/,'').split(/[/?#]/)[0]:k[1];
+  s.files=(s.files||[]).concat({url:u,name:nm}).slice(0,3);touch();renderEditor();
+  setTimeout(()=>{const x=document.querySelector(`#ed [data-sfname="${s.files.length-1}"]`);if(x){x.focus();x.select();}},0);}
+const SF_MIME={pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',csv:'text/csv',txt:'text/plain',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp'};
+function sfPick(s){const inp=document.createElement('input');inp.type='file';inp.accept='.pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.txt,image/*';inp.onchange=()=>{const f=inp.files[0];if(f)sfUpload(s,f);};inp.click();}
+async function sfUpload(s,f){
+  const ext=(f.name.match(/\.([^.]+)$/)||['',''])[1].toLowerCase(),type=SF_MIME[ext];
+  if(!type){alert('Choose a PDF, Word, Excel, PowerPoint or photo file.');return;}
+  if(f.size>30*1048576){alert(f.name+' is larger than 30 MB.');return;}
+  UPLOADING++;s._sfup={name:f.name,pct:0,text:'Getting ready…'};renderEditor();
+  try{
+    const st=await ArtiumAuth.call('reviewUploadStart',{file:{name:f.name,type,size:f.size,doc:1}});if(st.error)throw new Error(st.error);
+    let off=0,res=null;
+    while(off<f.size){const end=Math.min(f.size,off+st.chunk),data=await b64(f.slice(off,end));
+      res=await ArtiumAuth.call('reviewUploadChunk',{id:st.upload,offset:off,data});if(res.error)throw new Error(res.error);
+      off=res.done?f.size:res.next;s._sfup={name:f.name,pct:Math.round(off/f.size*100),text:'Uploading, '+Math.round(off/f.size*100)+'% of '+Story.fMB(f.size)+'.'};if(cur()===s)renderEditor();}
+    s.files=(s.files||[]).concat({id:res.id,name:f.name.replace(/\.[^.]+$/,''),mime:type,size:f.size}).slice(0,3);touch();
+  }catch(err){alert('The upload stopped: '+err.message+'.');}
+  delete s._sfup;UPLOADING--;renderEditor();
+}
 async function upload(s,f){
   const T=TPL[s.tpl],kind=/^video\//.test(f.type)?'video':/^image\//.test(f.type)?'image':null;
   if(T[3]==='mix'?!kind:kind!==T[3]){alert(T[3]==='video'?'This slide needs a video.':T[3]==='mix'?'Choose a photo or a video.':'This slide needs a photo.');return;}
@@ -1201,7 +1258,7 @@ function pstep(d){
 // A click on the slide moves on too (not on its buttons, links, videos or photos that open)
 document.getElementById('stage').addEventListener('click',e=>{
   if(!document.body.classList.contains('fs')||document.body.classList.contains('intro'))return;
-  if(e.target.closest('a,button,iframe,video,input,select,textarea,label,[data-flwres],[data-gopage],.md video'))return;
+  if(e.target.closest('a,button,iframe,video,input,select,textarea,label,[data-flwres],[data-gopage],[data-sfile],#sxres,.md video'))return;
   pstep(1);
 });
 document.getElementById('fsb').addEventListener('click',e=>{
@@ -1214,6 +1271,7 @@ document.addEventListener('mousemove',()=>{if(document.body.classList.contains('
 document.addEventListener('keydown',e=>{
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))return;
   if(document.getElementById('gov'))return;
+  if(document.querySelector('#sxres .sxr-ov'))return;   // the result or files window is open over the slide
   if(document.getElementById('ov')){if(e.key==='Escape')closeDlg();return;}
   const fs=document.body.classList.contains('fs');
   const fwd=e.key==='ArrowRight'||e.key==='PageDown'||(fs&&e.key===' '),back=e.key==='ArrowLeft'||e.key==='PageUp';

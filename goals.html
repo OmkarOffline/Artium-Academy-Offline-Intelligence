@@ -438,6 +438,23 @@
   .ring{background:conic-gradient(#4101F7 calc(var(--p)*1%),#ECE7F8 0)}
   /* links and files on a task; the problem a task was made for */
   .lkf{display:flex;flex-direction:column;gap:8px}
+  .lkf .lrow{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border:1px solid #EFEAFB;border-radius:12px;background:#FCFBFF}
+  .lkf .lrow .t{flex:1;min-width:0}.lkf .lrow .t b,.lkf .lrow .t .nm{display:block;font:700 14px var(--body);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+  .lkf .lrow .t small{display:block;font:500 12.5px var(--body);color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lkf .lrow .t small a{color:var(--muted)}
+  .lkf .in.sm{height:34px;font-size:14px;font-weight:600}
+  .lkf .x{width:30px;height:30px;border:0;border-radius:8px;background:none;color:var(--faint);cursor:pointer;flex:none}.lkf .x:hover{background:var(--accent-soft);color:var(--bad)}
+  .lkf .fb{min-width:30px;height:30px;padding:0 6px;border-radius:9px;display:grid;place-items:center;flex:none;font:800 9.5px var(--body);letter-spacing:.02em}
+  .lkf .fb.sh{background:#EFE8FF;color:#4101F7}.lkf .fb.dc{background:#E9EEFF;color:#2F4FD9}.lkf .fb.sl{background:#FDEBE3;color:#B9502A}.lkf .fb.pd{background:#F8E6F6;color:#9A1F95}.lkf .fb.dr{background:#F1EDF9;color:#4A4466}
+  .lkf .prog{height:5px;border-radius:5px;background:#ECE6FA;margin-top:6px;max-width:260px}.lkf .prog i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#4101F7,#B42BD0)}
+  .lkf .fadd{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;margin-top:2px}
+  .lkf .drop{display:flex;align-items:flex-start;gap:12px;border:1.5px dashed #CFC2F5;border-radius:14px;padding:12px 14px;background:#FCFAFF;cursor:pointer;text-transform:none;letter-spacing:0}
+  .lkf .drop,.lkf .drop *{text-transform:none!important;letter-spacing:0!important}
+  .lkf .drop.dl{cursor:default}.lkf .drop b{display:block;font:700 14px var(--body);color:var(--accent)}.lkf .drop small{display:block;font:500 12.5px/1.4 var(--body);color:var(--muted);margin-top:2px}
+  .lkf .drop .pi{width:34px;height:34px;border-radius:11px;background:#F1EAFE;color:var(--accent);display:grid;place-items:center;flex:none}
+  .lkf .drop .pi svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .lkf .paste{display:flex;gap:6px;margin-top:8px}.lkf .paste .in{flex:1;min-width:0}
+  .lkf .pbtn{height:34px;padding:0 14px;border:0;border-radius:9px;background:var(--accent);color:#fff;font:700 13px var(--body);cursor:pointer}
+  .lkf .fhint{font:500 12.5px/1.45 var(--body);color:var(--muted);margin:2px 0 0}
   .lkr{display:grid;grid-template-columns:24px 1fr 1.3fr 30px;gap:8px;align-items:center}
   .lkr.f1{grid-template-columns:24px 1fr 30px;min-height:40px;padding:0 4px 0 8px;border-radius:10px;background:#FAF8FF;border:1px solid var(--line);font-size:13.5px;color:var(--ink)}
   .lkr.f1 a{color:var(--accent);font-weight:600;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lkr.f1 em{font-style:normal;color:var(--faint)}
@@ -861,6 +878,24 @@ async function tcall(action,body,msg){
   catch(err){if(msg)msg.textContent='Couldn\'t save: '+err.message+'.';else alert('Couldn\'t save: '+err.message+'.');document.getElementById('dot').className='dot';return false;}
 }
 let DFHTML='';
+// Links and files on a task: what kind each is, for its badge (Google files open inside the Weekly Offline Review)
+function tfKind(f){const u=String(f.url||''),n=String(f.name||'').toLowerCase(),m=String(f.mime||'');
+  if(/docs\.google\.com\/spreadsheets/.test(u))return['SHEET','Google Sheet','sh'];
+  if(/docs\.google\.com\/document/.test(u))return['DOC','Google Doc','dc'];
+  if(/docs\.google\.com\/presentation/.test(u))return['SLIDES','Google Slides','sl'];
+  if(/docs\.google\.com\/forms/.test(u))return['FORM','Google Form','dc'];
+  if(m==='application/pdf'||/\.pdf$/.test(n))return['PDF','PDF','pd'];
+  if(/^image\//.test(m)||f.image||/\.(jpe?g|png|gif|webp)$/.test(n))return['PHOTO','Photo','dr'];
+  if(/sheet|excel|csv/.test(m)||/\.(xlsx?|csv)$/.test(n))return['XLS','Excel','sh'];
+  if(/presentation|powerpoint/.test(m)||/\.pptx?$/.test(n))return['PPT','PowerPoint','sl'];
+  if(/word/.test(m)||/\.docx?$/.test(n))return['DOC','Word','dc'];
+  if(/drive\.google\.com/.test(u))return['DRIVE','Google Drive','dr'];
+  if(!u)return['FILE','File','dr'];
+  return['LINK','Web page','dr'];}
+const tfMB=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const tfB64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).replace(/^data:[^,]*,/,''));r.onerror=rej;r.readAsDataURL(blob);});
+const TF_MIME={pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',csv:'text/csv',txt:'text/plain',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp'};
+const TF_UP='<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>',TF_LK='<svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>';
 function taskWin(t){
   const staff=STAFF.filter(s=>s.email),w=document.getElementById('twin');
   w.innerHTML=`<div class="tscrim"><div class="tdlg tedit" role="dialog" aria-label="Task"><div class="dh"><h2>${t?'Edit the task':'New task'}</h2><button class="x" data-x>×</button></div>
@@ -879,10 +914,29 @@ function taskWin(t){
   drawOw();
   // links (a name and a web address) and files (kept ones, plus new ones uploaded when the task is saved)
   let LK=t&&t.links?t.links.map(l=>({...l})):[],FK=t&&t.files?t.files.slice():[],FN=[];
-  const drawLf=()=>{w.querySelector('#xlf').innerHTML=LK.map((l,i)=>`<div class="lkr"><span class="ic">🔗</span><input class="in" data-lk="name" data-i="${i}" value="${esc(l.name)}" placeholder="Name, e.g. Progress note draft"><input class="in" data-lk="url" data-i="${i}" value="${esc(l.url)}" placeholder="https://…"><button type="button" data-rml="${i}" aria-label="Remove">✕</button></div>`).join('')
-    +FK.map((f,i)=>`<div class="lkr f1"><span class="ic">${f.image?'🖼':'📎'}</span><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a><button type="button" data-rmf="${i}" aria-label="Remove">✕</button></div>`).join('')
-    +FN.map((f,i)=>`<div class="lkr f1"><span class="ic">${/^image\//.test(f.type)?'🖼':'📎'}</span><span>${esc(f.name)} <em>· ${f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(f.size/1024))+' KB'}, uploads when you save</em></span><button type="button" data-rmn="${i}" aria-label="Remove">✕</button></div>`).join('')
-    +`<div class="lka"><button type="button" class="addsub" id="xaddl">${IPLUS} Add a link</button><label class="addsub">${IPLUS} Attach a photo or file<input type="file" id="xfile" multiple hidden></label></div>`;};
+  // new files upload as soon as they are chosen (up to 30 MB, sent in pieces); other kinds of file of up to 8 MB upload when the task is saved
+  const upRow=(x,i)=>{const k=tfKind({name:x.name,mime:x.type});return`<div class="lrow" data-up="${i}"><span class="fb ${k[2]}">${k[0]}</span><div class="t"><b>${esc(x.name)}</b><small>${tfMB(x.size)} · ${x.err?'couldn\'t upload: '+esc(x.err)+'.':x.id?'uploaded.':x.old?'uploads when you save.':'uploading, '+(x.pct||0)+'%.'}</small>${!x.id&&!x.err&&!x.old?`<div class="prog"><i style="width:${x.pct||0}%"></i></div>`:''}</div><button type="button" class="x" data-rmn="${i}" aria-label="Remove">✕</button></div>`;};
+  const drawLf=()=>{const n=LK.length+FK.length+FN.length;w.querySelector('#xlf').innerHTML=
+    LK.map((l,i)=>{const k=tfKind({url:l.url});return`<div class="lrow"><span class="fb ${k[2]}">${k[0]}</span><div class="t"><input class="in sm" data-lk="name" data-i="${i}" value="${esc(l.name)}" placeholder="Name, e.g. November renewals cohort"><small>${/^(SHEET|DOC|SLIDES|DRIVE)$/.test(k[0])&&k[1]!=='Word'?esc(k[1])+' · opens inside the presentation. ':''}<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.url.replace(/^https?:\/\//,'').slice(0,70))}</a></small></div><button type="button" class="x" data-rml="${i}" aria-label="Remove">✕</button></div>`;}).join('')
+    +FK.map((f,i)=>{const k=tfKind(f);return`<div class="lrow"><span class="fb ${k[2]}">${k[0]}</span><div class="t"><a class="nm" href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a><small>${f.size?tfMB(f.size)+' · ':''}saved.</small></div><button type="button" class="x" data-rmf="${i}" aria-label="Remove">✕</button></div>`;}).join('')
+    +FN.map(upRow).join('')
+    +(n<12?`<div class="fadd"><label class="drop"><span class="pi">${TF_UP}</span><span><b>Attach a file</b><small>PDF, Word, Excel, PowerPoint or a photo, up to 30 MB.</small></span><input type="file" id="xfile" multiple hidden></label>
+      <div class="drop dl"><span class="pi">${TF_LK}</span><span style="flex:1;min-width:0"><b>Add a link</b><small>Google Sheet, Doc, Slides or Drive, or any web page.</small><span class="paste"><input class="in sm" id="xlink" placeholder="Paste the link"><button type="button" class="pbtn" id="xaddl">Add</button></span></span></div></div>
+      <p class="fhint">Google files open inside the presentation for anyone at Artium who can see them. Up to 12 files and links.</p>`:'');};
+  const upOne=async x=>{
+    try{const st=await ArtiumAuth.call('taskUploadStart',{file:{name:x.name,type:x.type,size:x.size}});if(st.error)throw new Error(st.error);
+      let off=0,res=null;
+      while(off<x.size){const end=Math.min(x.size,off+st.chunk),data=await tfB64(x.f.slice(off,end));
+        res=await ArtiumAuth.call('taskUploadChunk',{id:st.upload,offset:off,data});if(res.error)throw new Error(res.error);
+        off=res.done?x.size:res.next;x.pct=Math.round(off/x.size*100);
+        const r=w.querySelector(`[data-up="${FN.indexOf(x)}"]`);if(r){const pi=r.querySelector('.prog i'),sm=r.querySelector('small');if(pi)pi.style.width=x.pct+'%';if(sm)sm.textContent=tfMB(x.size)+' · uploading, '+x.pct+'%.';}}
+      x.id=res.id;}
+    catch(err){x.err=String(err.message||err).replace(/\.$/,'');}
+    if(FN.includes(x)&&w.querySelector('#xlf'))drawLf();};
+  const addLink=()=>{const i=w.querySelector('#xlink');if(!i)return;const u=i.value.trim();if(!u)return;
+    if(!/^https?:\/\/\S+$/i.test(u)){w.querySelector('#xmsg').textContent='Paste a full web address, starting with https://.';return;}
+    const k=tfKind({url:u});LK.push({name:k[0]==='LINK'?u.replace(/^https?:\/\/(www\.)?/,'').split(/[/?#]/)[0]:k[1],url:u});drawLf();
+    const ins=w.querySelectorAll('[data-lk=name]');if(ins.length){ins[ins.length-1].focus();ins[ins.length-1].select();}};
   drawLf();
   // subtasks: a title, an owner and a date each, grouped in sections; drag the handle to move one to another place or section
   const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -917,14 +971,19 @@ function taskWin(t){
   w.oninput=e=>{const sc=e.target.dataset.secname;if(sc){const c=SECS.find(x=>x.k===sc);if(c)c.name=e.target.value;return;}
     if(e.target.dataset.lk){LK[+e.target.dataset.i][e.target.dataset.lk]=e.target.value;return;}
     const r=e.target.closest('[data-si]');if(r&&e.target.dataset.sf)SB[+r.dataset.si][e.target.dataset.sf]=e.target.value;};
-  w.onchange=e=>{if(e.target.id==='xfile'){const m=w.querySelector('#xmsg');for(const f of e.target.files){if(f.size>8*1024*1024){m.textContent=f.name+' is over 8 MB.';continue;}if(FK.length+FN.length<12)FN.push(f);}e.target.value='';drawLf();return;}
+  w.onchange=e=>{if(e.target.id==='xfile'){const m=w.querySelector('#xmsg');m.textContent='';
+      for(const f of e.target.files){if(LK.length+FK.length+FN.length>=12)break;const ext=(f.name.match(/\.([^.]+)$/)||['',''])[1].toLowerCase(),type=TF_MIME[ext];
+        if(type){if(f.size>30*1024*1024){m.textContent=f.name+' is over 30 MB.';continue;}const x={f,name:f.name,type,size:f.size,pct:0};FN.push(x);upOne(x);}
+        else{if(f.size>8*1024*1024){m.textContent=f.name+' is over 8 MB. Files other than PDF, Word, Excel, PowerPoint and photos can be up to 8 MB.';continue;}FN.push({f,name:f.name,type:f.type||'application/octet-stream',size:f.size,old:true});}}
+      e.target.value='';drawLf();return;}
     if(e.target.id==='xadd'&&e.target.value){OW.push(e.target.value);VIA.delete(e.target.value);drawOw();return;}
     if(e.target.dataset.sf==='owner'){const r=e.target.closest('[data-si]'),x=SB[+r.dataset.si];x.owner=e.target.value;
       if(x.owner&&!OW.includes(x.owner)){OW.push(x.owner);VIA.add(x.owner);drawOw();}drawSb();}};
+  w.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='xlink'){e.preventDefault();addLink();}};
   w.onclick=async e=>{
     if(e.target.closest('[data-x]')){if(!tbusy)w.innerHTML='';return;}
     const rm=e.target.closest('[data-rmo]');if(rm){const em=rm.dataset.rmo;if(SB.some(x=>x.owner===em)){w.querySelector('#xmsg').textContent='They own a subtask. Change that subtask\'s owner first.';return;}OW=OW.filter(x=>x!==em);VIA.delete(em);drawOw();return;}
-    if(e.target.closest('#xaddl')){LK.push({name:'',url:''});drawLf();const ins=w.querySelectorAll('[data-lk=name]');if(ins.length)ins[ins.length-1].focus();return;}
+    if(e.target.closest('#xaddl')){addLink();return;}
     const rml=e.target.closest('[data-rml]');if(rml){LK.splice(+rml.dataset.rml,1);drawLf();return;}
     const rmf=e.target.closest('[data-rmf]');if(rmf){FK.splice(+rmf.dataset.rmf,1);drawLf();return;}
     const rmn=e.target.closest('[data-rmn]');if(rmn){FN.splice(+rmn.dataset.rmn,1);drawLf();return;}
@@ -951,8 +1010,9 @@ function taskWin(t){
     if(LK.some(l=>l.url.trim()&&!/^https?:\/\/\S+$/i.test(l.url.trim()))){msg.textContent='Each link needs a full web address, starting with https://.';return;}
     if(e.target.id==='xnow'&&!confirm('Send this task now, by email and on Slack? You\'ll be copied on the email.'))return;
     tbusy=true;e.target.disabled=true;
-    let addFiles=[];if(FN.length){msg.style.color='var(--muted)';msg.textContent='Uploading '+FN.length+' file'+(FN.length>1?'s':'')+'…';try{addFiles=await Promise.all(FN.map(readFile));}catch(err){msg.style.color='';msg.textContent=err.message+'.';tbusy=false;e.target.disabled=false;return;}}
-    const ok=await tcall('saveTask',{task:{links:LK.filter(l=>l.url.trim()).map(l=>({name:l.name.trim(),url:l.url.trim()})),files:FK.map(f=>({id:f.id})),addFiles,id:t?t.id:'',title:w.querySelector('#xt').value,desc:w.querySelector('#xd').value,owners:OW.map(e=>({email:e,via:VIA.has(e)})),tags:[...w.querySelectorAll('[data-ttag][aria-pressed=true]')].map(b=>b.dataset.ttag),due:w.querySelector('#xdue').value,secs:SECS.map(c=>c.name.trim()),subs:SB.filter(x=>x.title.trim()).map(x=>({id:x.id,title:x.title,due:x.due,owner:x.owner,sec:((SECS.find(c=>c.k===x.sk)||{}).name||'').trim()})),emailNow:e.target.id==='xnow'}},msg);
+    if(FN.some(x=>!x.old&&!x.id&&!x.err)){msg.textContent='Wait for the files to finish uploading.';tbusy=false;e.target.disabled=false;return;}
+    const OLD=FN.filter(x=>x.old).map(x=>x.f);let addFiles=[];if(OLD.length){msg.style.color='var(--muted)';msg.textContent='Uploading '+OLD.length+' file'+(OLD.length>1?'s':'')+'…';try{addFiles=await Promise.all(OLD.map(readFile));}catch(err){msg.style.color='';msg.textContent=err.message+'.';tbusy=false;e.target.disabled=false;return;}}
+    const ok=await tcall('saveTask',{task:{links:LK.filter(l=>l.url.trim()).map(l=>({name:l.name.trim(),url:l.url.trim()})),files:FK.map(f=>({id:f.id})),addFiles,upFiles:FN.filter(x=>x.id).map(x=>({id:x.id})),id:t?t.id:'',title:w.querySelector('#xt').value,desc:w.querySelector('#xd').value,owners:OW.map(e=>({email:e,via:VIA.has(e)})),tags:[...w.querySelectorAll('[data-ttag][aria-pressed=true]')].map(b=>b.dataset.ttag),due:w.querySelector('#xdue').value,secs:SECS.map(c=>c.name.trim()),subs:SB.filter(x=>x.title.trim()).map(x=>({id:x.id,title:x.title,due:x.due,owner:x.owner,sec:((SECS.find(c=>c.k===x.sk)||{}).name||'').trim()})),emailNow:e.target.id==='xnow'}},msg);
     tbusy=false;if(ok)w.innerHTML='';else e.target.disabled=false;
   };
 }

@@ -587,30 +587,79 @@ function splitMin(s,ctx){
   if(s.tpl==='flw'){const n=(((ctx.minutes||{}).prev||{}).items||[]).length,per=5,out=[];for(let p=1;(p-1)*per<n;p++)out.push(Object.assign({},s,{z:.94,pg:p,per,cont:p>1}));return out.length?out:[s];}
   return[Object.assign({},s,{z:.82})];
 }
-// The result window: what a follow-up's owners added, over the slide, with a way back
+// The result window: what a follow-up's owners added, over the slide, with a way back; the task's files and links open inside it
 const RIMG={};
 function resImg(id){
   if(RIMG[id])return RIMG[id]==='x'?'':RIMG[id];
   RIMG[id]='…';
-  Promise.resolve().then(()=>window.ArtiumAuth.call('minutesMedia',{id})).then(j=>{RIMG[id]=j&&j.data?'data:'+(j.mime||'image/jpeg')+';base64,'+j.data:'x';}).catch(()=>{RIMG[id]='x';}).then(()=>{if(RW)drawRes();});
+  Promise.resolve().then(()=>window.ArtiumAuth.call('minutesMedia',{id})).then(j=>{RIMG[id]=j&&j.data?'data:'+(j.mime||'image/jpeg')+';base64,'+j.data:'x';}).catch(()=>{RIMG[id]='x';})
+    .then(()=>{document.querySelectorAll('#sxres [data-rimg="'+id+'"]').forEach(el=>{el.innerHTML=phInner(id);});});
   return'';
 }
+const phInner=id=>{const src=resImg(id);return src&&src!=='…'?`<img src="${src}" alt="">`:`<span>${RIMG[id]==='x'?'This photo couldn\'t be loaded.':'Loading the photo…'}</span>`;};
+// Files and links shown inside the presentation: Google files in Google's own viewer, PDFs and photos through the site
+function fKind(f){const u=String(f.url||''),n=String(f.name||'').toLowerCase(),m=String(f.mime||'');
+  if(/docs\.google\.com\/spreadsheets/.test(u))return['SHEET','Google Sheet','sh'];
+  if(/docs\.google\.com\/document/.test(u))return['DOC','Google Doc','dc'];
+  if(/docs\.google\.com\/presentation/.test(u))return['SLIDES','Google Slides','sl'];
+  if(/docs\.google\.com\/forms/.test(u))return['FORM','Google Form','dc'];
+  if(m==='application/pdf'||/\.pdf$/.test(n))return['PDF','PDF','pd'];
+  if(/^image\//.test(m)||f.image||/\.(jpe?g|png|gif|webp)$/.test(n))return['PHOTO','Photo','dr'];
+  if(/sheet|excel|csv/.test(m)||/\.(xlsx?|csv)$/.test(n))return['XLS','Excel','sh'];
+  if(/presentation|powerpoint/.test(m)||/\.pptx?$/.test(n))return['PPT','PowerPoint','sl'];
+  if(/word/.test(m)||/\.docx?$/.test(n))return['DOC','Word','dc'];
+  if(/drive\.google\.com/.test(u))return['DRIVE','Google Drive','dr'];
+  if(f.id)return['FILE','File','dr'];
+  return['LINK','Web page','dr'];}
+const fMB=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+function fEmbed(f){const u=String(f.url||'');let m;
+  if((m=u.match(/docs\.google\.com\/(document|spreadsheets|presentation)\/d\/([\w-]{10,})/)))return`https://docs.google.com/${m[1]}/d/${m[2]}/preview`;
+  if(f.id)return`https://drive.google.com/file/d/${f.id}/preview`;
+  if(/drive\.google\.com/.test(u)&&(m=u.match(/\/d\/([\w-]{10,})/)||u.match(/[?&]id=([\w-]{10,})/)))return`https://drive.google.com/file/d/${m[1]}/preview`;
+  return'';}
+const fOpen=f=>f.url||(f.id?`https://drive.google.com/file/d/${f.id}/view`:'#');
+const FMED={};
+function fMed(f){const id=f.id;if(FMED[id])return FMED[id];FMED[id]='…';
+  Promise.resolve().then(()=>window.ArtiumAuth.call('fileMedia',{id})).then(j=>{
+    if(!j||!j.data)throw 0;const b=atob(j.data),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+    FMED[id]=URL.createObjectURL(new Blob([a],{type:j.mime||'application/octet-stream'}));}).catch(()=>{FMED[id]='x';}).then(fvPaint);
+  return'…';}
+let FV={L:[],i:0},FW=null;
+function fvTabs(){return FV.L.map((f,i)=>{const k=fKind(f);return`<button type="button" class="fvtab${i===FV.i?' on':''}" data-fvi="${i}"><span class="fvb ${k[2]}">${k[0]}</span><span class="fvn"><b>${e(f.name||k[1])}</b><small>${e(k[1])}${f.size?', '+fMB(f.size):''}</small></span></button>`;}).join('');}
+function fvPane(){const f=FV.L[FV.i];if(!f)return'';const k=fKind(f);
+  if(f.id&&(k[0]==='PDF'||k[0]==='PHOTO')&&!(f.size>20*1048576)){const s=fMed(f);
+    if(s==='…')return`<div class="fvmsg"><span>Loading ${e(f.name||'the file')}…</span></div>`;
+    if(s!=='x')return k[0]==='PDF'?`<iframe src="${s}#view=FitH" title="${e(f.name)}"></iframe>`:`<div class="fimg"><img src="${s}" alt=""></div>`;}
+  const src=fEmbed(f);
+  if(src)return`<iframe src="${e(src)}" title="${e(f.name||k[1])}" allow="autoplay; fullscreen"></iframe>`;
+  return`<div class="fvmsg"><b>This page can't be shown inside the presentation.</b><span>Open it in a new tab, then come back here.</span><a href="${e(fOpen(f))}" target="_blank" rel="noopener">Open in a new tab ↗</a></div>`;}
+function fvWrap(){return FV.L.length?`<div class="fvw"><div class="fvt"><div class="fvt-l">${fvTabs()}</div><a class="fvo" href="${e(fOpen(FV.L[FV.i]))}" target="_blank" rel="noopener">Open in a new tab ↗</a></div><div class="fvv">${fvPane()}</div></div>`:'';}
+function fvPaint(){const h=document.getElementById('sxres');if(!h||!FV.L.length)return;const t=h.querySelector('.fvt-l'),o=h.querySelector('.fvo'),v=h.querySelector('.fvv');
+  if(t)t.innerHTML=fvTabs();if(o)o.href=fOpen(FV.L[FV.i]);if(v)v.innerHTML=fvPane();}
 let RW=null;
-function openResult(x,ctx,where){RW={x,ctx,where};drawRes();}
+function resHost(){let h=document.getElementById('sxres');if(!h){h=document.createElement('div');h.id='sxres';document.body.appendChild(h);
+  h.addEventListener('click',ev=>{if(ev.target.closest('[data-resx]')){RW=null;FW=null;FV={L:[],i:0};h.innerHTML='';return;}
+    const t=ev.target.closest('[data-fvi]');if(t){FV.i=+t.dataset.fvi;fvPaint();}});}return h;}
+function openResult(x,ctx,where){RW={x,ctx,where};FW=null;FV={L:(x.links||[]).map(l=>({url:l.url,name:l.name||l.url})).concat((x.images||[]).concat(x.files||[])),i:0};drawRes();}
+// Files on a slide: the same window, with only the files
+function openFiles(files,title){RW=null;FW={title};FV={L:[].concat(files||[]),i:0};const h=resHost();
+  h.innerHTML=`<div class="sxr-ov"><div class="sxr" role="dialog" aria-label="Files on this slide"><div class="sxr-b"><span class="nm"><i>▤</i>Files on this slide${title?`<small>${e(dot(title))}</small>`:''}</span><button type="button" class="bk" data-resx>← Back to presentation</button></div>
+    <div class="sxr-bd fo">${fvWrap()}</div></div></div>`;}
 function drawRes(){
-  let h=document.getElementById('sxres');if(!h){h=document.createElement('div');h.id='sxres';document.body.appendChild(h);h.addEventListener('click',ev=>{if(ev.target.closest('[data-resx]')){RW=null;drawRes();}});}
+  const h=resHost();
   if(!RW){h.innerHTML='';return;}
-  const x=RW.x,r=x.res||{},S=fuState(x),txt=(r.text||[]).filter(l=>l!=null);
-  const ph=(r.photos||[]).map(p=>{const src=resImg(p.id);return`<div class="ph">${src&&src!=='…'?`<img src="${src}" alt="">`:`<span>${RIMG[p.id]==='x'?'This photo couldn\'t be loaded.':'Loading the photo…'}</span>`}</div>`;}).join('');
-  const lf=(x.links||[]).map(l=>`<a href="${e(l.url)}" target="_blank" rel="noopener">🔗 ${e(l.name||l.url)}</a>`).join('')+(x.images||[]).concat(x.files||[]).map(f=>`<a href="${e(f.url)}" target="_blank" rel="noopener">${f.image?'🖼':'📄'} ${e(f.name)}</a>`).join('');
-  const left=`${r.fig||r.figl?`<div class="fig">${r.fig?`<b>${e(r.fig)}</b>`:''}${r.figl?`<span>${e(dot(r.figl))}</span>`:''}</div>`:''}${txt.length?`<div class="tx"><ul class="sxt">${RW.ctx.rich?RW.ctx.rich(txt):txt.map(l=>`<li>${e(l)}</li>`).join('')}</ul></div>`:''}${!x.res?'<div class="none">No result written yet; the files and links on the task are below.</div>':''}`;
-  const right=`${ph}${lf?`<div class="lf">${lf}</div>`:''}`;
+  const x=RW.x,r=x.res||{},S=fuState(x),txt=(r.text||[]).filter(l=>l!=null),side=FV.L.length>0;
+  const ph=(r.photos||[]).map(p=>`<div class="ph" data-rimg="${e(p.id)}">${phInner(p.id)}</div>`).join('');
+  const left=`<h2>${ttl(x.what)}</h2><div class="meta">${(x.owners||[]).map(o=>`<span class="ow">${e(o)}</span>`).join('')}<span class="s ${S.k}">${e(S.t)}</span>${x.due?`<span class="du">Due ${e(dShort(x.due))}.</span>`:''}</div>
+    ${r.fig||r.figl?`<div class="fig">${r.fig?`<b>${e(r.fig)}</b>`:''}${r.figl?`<span>${e(dot(r.figl))}</span>`:''}</div>`:''}
+    ${txt.length?`<div class="rtx"><ul class="sxt">${RW.ctx.rich?RW.ctx.rich(txt):txt.map(l=>`<li>${e(l)}</li>`).join('')}</ul></div>`:''}
+    ${!x.res?`<div class="none">No result written yet.${side?' The files and links on the task are beside this.':''}</div>`:''}
+    ${ph?`<div class="phs">${ph}</div>`:''}`;
   h.innerHTML=`<div class="sxr-ov"><div class="sxr" role="dialog" aria-label="The result"><div class="sxr-b"><span class="nm"><i>▤</i>The result${RW.where?`<small>Opened from ${e(RW.where)}.</small>`:''}</span><button type="button" class="bk" data-resx>← Back to presentation</button></div>
-    <div class="sxr-in"><h2>${ttl(x.what)}</h2><div class="meta"><span class="ow">${(x.owners||[]).map(e).join('</span><span class="ow">')}</span><span class="s ${S.k}">${e(S.t)}</span>${x.due?`<span class="du">Due ${e(dShort(x.due))}</span>`:''}</div>
-    <div class="g${right.trim()?'':' one'}"><div>${left}</div>${right.trim()?`<div>${right}</div>`:''}</div></div></div></div>`;
+    <div class="sxr-bd${side?'':' one'}"><div class="sxr-l">${left}</div>${side?fvWrap():''}</div></div></div>`;
 }
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-flwres]');if(!b)return;ev.stopPropagation();ev.preventDefault();const x=FLW[+b.dataset.flwres];if(x)openResult(x,LASTCTX||{},'Since last week');},true);
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&RW){ev.stopPropagation();RW=null;drawRes();}},true);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&(RW||FW)){ev.stopPropagation();RW=null;FW=null;FV={L:[],i:0};const h=document.getElementById('sxres');if(h)h.innerHTML='';}},true);
 let LASTCTX=null;
 
 /* ── Insights to use: the Daily Insights, read while building slides, added to the slide being edited ── */
@@ -1022,16 +1071,34 @@ const css=`
 .sxr-b{height:62px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 12px 0 20px;background:linear-gradient(90deg,#F4EEFF,#FCEFFA);border-bottom:1px solid #EDE6FB}
 .sxr-b .nm{display:flex;align-items:center;gap:12px;font:700 16px Onest,sans-serif;color:#01073C;white-space:nowrap;overflow:hidden}.sxr-b .nm i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#4101F7,#DD30B1);display:grid;place-items:center;color:#fff;font-style:normal;flex:none}.sxr-b .nm small{font:500 13px Onest,sans-serif;color:#6a6488}
 .sxr-b .bk{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#4101F7,#DD30B1);color:#fff;font:700 14px Onest,sans-serif;cursor:pointer;flex:none}
-.sxr-in{flex:1;overflow:auto;padding:34px 56px 48px}
-.sxr-in h2{font:800 40px/1.1 Onest,sans-serif;letter-spacing:-1.2px;color:#01073C;margin:0}.sxr-in h2 em{font-style:normal;background:linear-gradient(90deg,#4101F7,#DD30B1 60%,#F5906F);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sxr .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.sxr .meta .ow{font:700 13px Onest,sans-serif;padding:5px 10px;border-radius:999px;background:#EEF0FF;color:#3341B8}.sxr .meta .du{font:700 14px Onest,sans-serif;color:#01073C;margin-left:6px}
-.sxr .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:26px;align-items:start}.sxr .g.one{grid-template-columns:minmax(0,820px)}
-.sxr .fig{border-radius:22px;background:#FBFAFF;border:1.5px solid #EEE8FC;padding:20px 24px;margin-bottom:22px}.sxr .fig b{display:block;font:800 64px/1 Onest,sans-serif;letter-spacing:-2.5px;background:linear-gradient(100deg,#4101F7,#DD30B1);-webkit-background-clip:text;background-clip:text;color:transparent}.sxr .fig span{display:block;font:600 16px Onest,sans-serif;color:#4a4466;margin-top:8px}
-.sxr .tx .sxt li{position:relative;padding-left:22px;font:500 17px/1.6 Onest,sans-serif;color:#1c1940;margin-bottom:10px;list-style:none}.sxr .tx .sxt li.pln{padding-left:0}.sxr .tx .sxt li.bul::before{content:"";position:absolute;left:0;top:.6em;width:9px;height:9px;border-radius:3px;background:linear-gradient(135deg,#7B5CFA,#DD30B1)}.sxr .tx .sxt li.h1{padding-left:0;font-weight:800;color:#01073C;font-size:19px}.sxr .tx .sxt li.sp{height:.6em}
-.sxr .tx ul{margin:0;padding:0}
-.sxr .ph{border-radius:18px;overflow:hidden;border:1.5px solid #EEE8FC;margin-bottom:16px;background:#FBFAFF;min-height:120px;display:grid;place-items:center}.sxr .ph img{display:block;width:100%;height:auto}.sxr .ph span{font:600 14px Onest,sans-serif;color:#8a83a6}
-.sxr .lf{display:flex;flex-wrap:wrap;gap:10px}.sxr .lf a{font:700 14px Onest,sans-serif;padding:9px 13px;border-radius:10px;background:#F4F1FB;color:#01073C;text-decoration:none}
-.sxr .none{font:500 italic 15px Onest,sans-serif;color:#8a83a6;margin-bottom:14px}
+.sxr-b .nm small{overflow:hidden;text-overflow:ellipsis}
+.sxr-bd{flex:1;display:grid;grid-template-columns:420px minmax(0,1fr);min-height:0}
+.sxr-bd.one{display:block;overflow:auto}.sxr-bd.fo{display:flex;flex-direction:column}.sxr-bd.fo .fvw{flex:1}
+.sxr-l{padding:30px 30px 34px 34px;border-right:1px solid #F1ECFB;overflow:auto;min-height:0}
+.sxr-bd.one .sxr-l{border:0;max-width:900px;margin:0 auto;padding:40px 48px 52px;overflow:visible}
+.sxr-l h2{font:800 30px/1.15 Onest,sans-serif;letter-spacing:-.8px;color:#01073C;margin:0}.sxr-bd.one .sxr-l h2{font-size:40px;letter-spacing:-1.2px}
+.sxr-l h2 em{font-style:normal;background:linear-gradient(90deg,#4101F7,#DD30B1 60%,#F5906F);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sxr .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}.sxr .meta .ow{font:700 12.5px Onest,sans-serif;padding:4px 10px;border-radius:999px;background:#EEF0FF;color:#3341B8}.sxr .meta .s{font-size:12.5px;padding:4px 10px;border-radius:999px}.sxr .meta .du{font:600 13px Onest,sans-serif;color:#6a6488;margin-left:4px}
+.sxr .fig{border-radius:18px;background:#FBFAFF;border:1.5px solid #EEE8FC;padding:16px 20px;margin-top:22px}.sxr .fig b{display:block;font:800 48px/1 Onest,sans-serif;letter-spacing:-1.8px;background:linear-gradient(100deg,#4101F7,#DD30B1);-webkit-background-clip:text;background-clip:text;color:transparent}.sxr .fig span{display:block;font:600 14.5px/1.4 Onest,sans-serif;color:#4a4466;margin-top:6px}
+.sxr .rtx{margin-top:20px}.sxr .rtx .sxt li{position:relative;padding-left:20px;font:500 16px/1.55 Onest,sans-serif;color:#1c1940;margin-bottom:9px;list-style:none}.sxr .rtx .sxt li.pln{padding-left:0}.sxr .rtx .sxt li.bul::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:8px;border-radius:3px;background:linear-gradient(135deg,#7B5CFA,#DD30B1)}.sxr .rtx .sxt li.h1{padding-left:0;font-weight:800;color:#01073C;font-size:18px}.sxr .rtx .sxt li.sp{height:.6em}
+.sxr .rtx ul{margin:0;padding:0}
+.sxr .phs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.sxr-bd.one .phs{grid-template-columns:repeat(3,1fr)}
+.sxr .ph{border-radius:16px;overflow:hidden;border:1.5px solid #EEE8FC;background:#FBFAFF;min-height:110px;display:grid;place-items:center}.sxr .ph img{display:block;width:100%;height:auto}.sxr .ph span{font:600 13px Onest,sans-serif;color:#8a83a6;padding:10px;text-align:center}
+.sxr .none{font:500 15px/1.5 Onest,sans-serif;color:#8a83a6;margin-top:18px}
+.fvw{display:flex;flex-direction:column;min-height:0;background:#FBFAFF}
+.fvt{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #F1ECFB;background:#fff}
+.fvt-l{display:flex;gap:8px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin}
+.fvtab{display:flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:14px;border:1.5px solid #EEE8FC;background:#fff;max-width:280px;cursor:pointer;text-align:left;font-family:Onest,sans-serif;flex:none}
+.fvtab:hover{border-color:#D6C8FC}.fvtab.on{border-color:#4101F7;box-shadow:0 0 0 1px #4101F7;background:#FAF7FF}
+.fvn{min-width:0}.fvn b{display:block;font:700 13.5px Onest,sans-serif;color:#01073C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fvn small{display:block;font:500 11.5px Onest,sans-serif;color:#8a83a6}
+.fvb{min-width:30px;height:30px;padding:0 6px;border-radius:9px;display:grid;place-items:center;flex:none;font:800 9.5px Onest,sans-serif;letter-spacing:.02em}
+.fvb.sh{background:#EFE8FF;color:#4101F7}.fvb.dc{background:#E9EEFF;color:#2F4FD9}.fvb.sl{background:#FDEBE3;color:#B9502A}.fvb.pd{background:#F8E6F6;color:#9A1F95}.fvb.dr{background:#F1EDF9;color:#4A4466}
+.fvo{flex:none;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border-radius:11px;background:#F4F1FB;color:#4101F7;font:700 13px Onest,sans-serif;text-decoration:none}.fvo:hover{background:#EDE5FF}
+.fvv{position:relative;flex:1;margin:16px 18px 18px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px #ECE6FA,0 20px 40px -30px rgba(1,7,60,.35);background:#fff;min-height:0}
+.fvv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.fvv .fimg{position:absolute;inset:0;display:grid;place-items:center;background:#F7F5FC;padding:16px}.fvv .fimg img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.fvmsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:30px;font:500 15px Onest,sans-serif;color:#6a6488}.fvmsg b{font:800 20px Onest,sans-serif;color:#01073C}
+.fvmsg a{margin-top:10px;display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:999px;background:linear-gradient(135deg,#4101F7,#DD30B1);color:#fff;font:700 14px Onest,sans-serif;text-decoration:none}
 `;
 document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
 
@@ -1187,5 +1254,5 @@ html.spk-on,html.spk-on body{overflow:hidden}
 .spk-x{display:block;margin:22px auto 0;height:44px;padding:0 22px;border:1.5px solid #E2DAF5;border-radius:999px;background:#fff;font:700 14px Onest,sans-serif;color:#4a4466;cursor:pointer}
 </style>`);
 
-window.Story={KINDS,PARTS,isStory,isPurp,isMin,openResult,is:t=>!!KINDS[t]||isPurp(t)||isMin(t),render,split,blank,picker,pickerClick,pickerInput,pickerReset,form,onInput,onClick,rdy,WP,dirtyWording,dropWording,clear:()=>CACHE.clear(),ytId,igId,openInsights,points,showPoints,presPub,spkOpen,spkClose,spkRedraw,spkOn:()=>!!SV};
+window.Story={KINDS,PARTS,isStory,isPurp,isMin,openResult,openFiles,fKind,fMB,is:t=>!!KINDS[t]||isPurp(t)||isMin(t),render,split,blank,picker,pickerClick,pickerInput,pickerReset,form,onInput,onClick,rdy,WP,dirtyWording,dropWording,clear:()=>CACHE.clear(),ytId,igId,openInsights,points,showPoints,presPub,spkOpen,spkClose,spkRedraw,spkOn:()=>!!SV};
 })();
