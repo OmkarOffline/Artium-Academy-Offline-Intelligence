@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="auth.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--v:#4101f7;--ink:#01073C;--ink2:#4A4466;--ink3:#6A6488;--ink4:#8A84A3;--line:#F1EDF9;--f:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif}
+html,body{background:#FBFAFF;overflow-x:clip}
+body{font-family:var(--f);color:var(--ink2);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;min-height:100vh;position:relative}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:2px solid var(--v);outline-offset:2px}
+.clouds{position:absolute;inset:0 0 auto 0;height:520px;pointer-events:none;overflow:hidden;z-index:0}
+.clouds i{position:absolute;border-radius:50%;filter:blur(70px)}
+.clouds .k1{width:640px;height:640px;left:-160px;top:-340px;background:#F1B6FA;opacity:.6}
+.clouds .k2{width:600px;height:600px;right:-140px;top:-300px;background:#9BB6FF;opacity:.55}
+.clouds .k3{width:480px;height:480px;right:30%;top:-120px;background:#FFC9B0;opacity:.4}
+.hero{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:40px 48px 22px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.eyebrow{font:700 12px var(--f);letter-spacing:1.68px;text-transform:uppercase;color:#6A6488;margin-bottom:4px}
+h1{font:800 50px/1.06 var(--f);letter-spacing:-1.6px;padding-bottom:4px;background:linear-gradient(90deg,#4101F7 0%,#6601FD 35%,#DD30B1 75%,#F1B6FA 100%);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.sub{font:400 17px var(--f);color:var(--ink2);margin-top:8px}
+.upd{font:500 13px var(--f);color:var(--ink3);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#3DDC97}.dot.loading{background:#C9B8FF}.dot.error{background:#C8245F}
+.page{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:0 48px 48px}
+.back{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:10px 16px;font:600 13.5px var(--f);color:var(--v);box-shadow:0 1px 2px rgba(1,7,60,.06),0 10px 22px -16px rgba(1,7,60,.4);margin-bottom:14px}
+.back svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+body[data-emb] .hero{display:none}body[data-emb] .page{padding-top:18px;padding-bottom:0}
+#embw{margin:0 -48px}#embf{display:block;width:100%;height:calc(100vh - 80px);border:0;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 1px 2px rgba(1,7,60,.05),0 30px 60px -40px rgba(65,1,247,.4)}
+/* landing */
+.grp{margin-bottom:30px}
+.gh{display:flex;align-items:baseline;gap:12px;margin:0 4px 12px}
+.gh h2{font:800 20px var(--f);letter-spacing:-.4px;color:var(--ink)}.gh span{font:600 13px var(--f);color:var(--ink4)}
+.rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(1,7,60,.05),0 30px 60px -44px rgba(65,1,247,.4);overflow:hidden}
+.pr{display:flex;align-items:center;gap:14px;padding:18px 20px;background:#fff;text-align:left;box-shadow:inset -1px 0 0 var(--line),inset 0 -1px 0 var(--line);transition:background .12s}
+.pr:hover{background:#FAF7FF}.pr:hover .prt b{color:var(--v)}.pr:hover .pa{color:#fff;background:var(--v)}
+.pi{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#F1EAFE}
+.pi svg{width:20px;height:20px;fill:none;stroke:var(--v);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.prt{flex:1;min-width:0}.prt b{display:block;font:700 15.5px var(--f);color:var(--ink)}.prt small{display:block;margin-top:3px;font:500 13px/1.4 var(--f);color:var(--ink3)}
+.pa{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#B9AEE0}
+.pa svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.empty{padding:40px;text-align:center;font:500 15px var(--f);color:var(--ink3);background:#fff;border-radius:24px}
+/* top bar */
+.bar{background:#fff;border-radius:22px;padding:10px;box-shadow:0 0 0 1px #EEE8FB,0 20px 40px -34px rgba(65,1,247,.5);margin-bottom:22px}
+.vt{display:flex;gap:4px;padding:2px 2px 10px;border-bottom:1px solid #F1EDF9;margin-bottom:10px;flex-wrap:wrap}
+.vt button{padding:10px 16px;border-radius:12px;font:700 14.5px var(--f);color:var(--ink3)}
+.vt button.on{background:var(--v);color:#fff}
+.fl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.t3{display:inline-flex;background:#F4F1FB;border-radius:12px;padding:3px;flex-wrap:wrap}
+.t3 button{padding:7px 13px;border-radius:9px;font:600 13px var(--f);color:var(--ink2)}
+.t3 button.on{background:#fff;color:var(--v);box-shadow:0 1px 3px rgba(18,14,43,.12)}
+.lb{font:600 12.5px var(--f);color:var(--ink4);margin:0 2px 0 8px}
+.mo{display:inline-flex;align-items:center;gap:6px}
+.mo button{width:32px;height:34px;border-radius:10px;background:#F4F1FB;display:grid;place-items:center;color:var(--ink2);font-size:15px}
+.mo button:disabled{opacity:.35;cursor:default}
+.mo .l{min-width:120px;text-align:center;font:700 14.5px var(--f);color:var(--ink)}
+.sep{width:1px;height:26px;background:#ECE6FA;margin:0 4px}
+/* cards */
+.hc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.hc.two2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kc{position:relative;background:#fff;border-radius:20px;padding:20px 20px 18px;box-shadow:0 1px 2px rgba(1,7,60,.05),0 30px 60px -44px rgba(65,1,247,.4)}
+.kc .t{font:500 13.5px var(--f);color:var(--ink3)}
+.kc .v{font:800 28px/1.1 var(--f);color:var(--ink);margin-top:8px;letter-spacing:-.03em}
+.kc .v small{font:600 14px var(--f);color:var(--ink3);letter-spacing:0;margin-left:6px}
+.kc .d{margin-top:8px;font:500 13px/1.4 var(--f);color:var(--ink3)}
+.kc .d b{font-weight:700}.up{color:#B9502A}.dn{color:#4101F7}
+.sec{position:relative;background:#fff;border-radius:28px;box-shadow:0 1px 2px rgba(1,7,60,.05),0 40px 80px -50px rgba(1,7,60,.3);margin-bottom:22px;padding:24px 28px 26px}
+.qh{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.qh h2{font:700 24px/1.15 var(--f);letter-spacing:-.6px;color:var(--ink)}
+.qh .r{margin-left:auto}
+.ib{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#F1EAFE;font:700 12px var(--f);color:var(--v);margin-left:8px;vertical-align:3px}
+.ib.on{background:var(--v);color:#fff}
+.kc .t .ib{width:18px;height:18px;font-size:10.5px;vertical-align:1px}
+.tip{margin:12px 0 4px;padding:12px 16px;border-radius:16px;background:#ECE7F8;font:400 14px/1.6 var(--f);color:var(--ink2);max-width:980px}
+.tip b{color:var(--ink)}
+.pop{position:absolute;z-index:5;left:0;top:calc(100% + 8px);width:min(660px,90vw);background:#fff;border-radius:20px;padding:18px 20px;box-shadow:0 0 0 1px #E6DEFB,0 30px 60px -20px rgba(1,7,60,.35);cursor:default}
+.pop .ph{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--f);color:var(--ink)}.pop .ph button{color:var(--ink4);font-size:18px;padding:2px 6px}
+.pop p{font:500 13.5px/1.5 var(--f);color:var(--ink2);margin:8px 0 12px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 18px;font:600 12.5px var(--f);color:var(--ink2);margin:14px 0 14px}
+.lg span{display:inline-flex;align-items:center;gap:7px}.lg i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.lg i.ln{height:0;border-top:2px dashed #8A84A3;border-radius:0;width:16px}
+table.tb{width:100%;border-collapse:collapse;font:500 14px var(--f);color:var(--ink2)}
+.tb th{font:600 12.5px var(--f);color:var(--ink4);text-align:left;padding:0 10px 9px;border-bottom:1px solid #ECE6FA;white-space:nowrap}
+.tb td{padding:11px 10px;border-bottom:1px solid #F4F1FB;vertical-align:middle}
+.tb .n{text-align:right}
+.tb td:first-child{color:var(--ink);font-weight:600}
+.sb{display:flex;align-items:center;gap:10px;justify-content:flex-end}.sb i{display:block;height:7px;border-radius:6px;background:#C9B8FF}
+.note{font:500 12.5px var(--f);color:var(--ink4);margin-top:12px}
+.err{padding:28px;font:500 15px var(--f);color:#B83A12}
+.loading{padding:40px;text-align:center;font:500 15px var(--f);color:var(--ink3)}
+svg text{font-family:var(--f)}
+.chart{width:100%;height:auto;display:block}
+/* distribution rows */
+.mrows{display:flex;flex-direction:column;gap:12px}
+.mr{display:grid;grid-template-columns:150px minmax(0,1fr) 120px;gap:18px;align-items:center}
+.ml b{display:block;font:700 15px var(--f);color:var(--ink)}.ml small{font:500 12.5px var(--f);color:var(--ink4)}
+.sbar{position:relative;display:flex;height:44px;border-radius:12px;overflow:hidden;background:#F7F5FC}
+.sbar>div{display:flex;align-items:center;justify-content:center;border-right:2px solid #fff;min-width:0;overflow:hidden}.sbar b{font:700 14px var(--f);white-space:nowrap}
+.sbar .rest{flex:1;border:2px dashed #DCD3F5;border-left:0;border-radius:0 12px 12px 0;font:500 13px var(--f);color:var(--ink4);background:#fff}
+.sbar .ev{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed rgba(1,7,60,.45);pointer-events:none}
+.mt{text-align:right}.mt b{display:block;font:800 16px var(--f);color:var(--ink)}.mt small{font:500 12.5px var(--f);color:var(--ink4)}
+.cal{display:grid;grid-template-columns:60px repeat(31,minmax(0,1fr));gap:4px;align-items:center}
+.cal .dn2{font:600 11px var(--f);color:var(--ink4);text-align:center}
+.cc{height:34px;border-radius:7px;display:grid;place-items:center;font:600 10.5px var(--f)}
+.cc.fut{background:#fff;box-shadow:inset 0 0 0 1.5px #EEE8FB}.cc.na{background:transparent}
+/* forecast */
+.fm{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+.fc{border-radius:20px;background:#F7F5FC;padding:18px 18px 16px}
+.fc .mn{font:800 17px var(--f);color:var(--ink)}.fc .mn small{font:600 12.5px var(--f);color:var(--ink4);margin-left:6px}
+.fc .big{font:800 30px var(--f);color:var(--ink);margin-top:10px;letter-spacing:-.03em}.fc .big small{font:600 13px var(--f);color:var(--ink3);letter-spacing:0;margin-left:6px}
+.fc .row{display:flex;justify-content:space-between;font:500 13px var(--f);color:var(--ink3);padding:4px 0}.fc .row b{color:var(--ink);font-weight:700}
+.fc hr{border:0;border-top:1px solid #E8E1F8;margin:10px 0}
+.fc .peak{font:600 12.5px/1.4 var(--f);color:var(--ink2);margin-top:8px}
+/* learners */
+.seg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.sg{background:#fff;border-radius:18px;padding:16px 16px 14px;box-shadow:0 0 0 1.5px #E6DEFB;text-align:left}
+.sg.on{box-shadow:0 0 0 2px var(--v)}
+.sg .t{font:600 13px/1.35 var(--f);color:var(--ink2);min-height:36px}
+.sg .v{font:800 26px var(--f);color:var(--ink);margin-top:6px;letter-spacing:-.03em}.sg .v small{font:600 13px var(--f);color:var(--ink4);margin-left:6px;letter-spacing:0}
+.sg .d{font:500 12.5px/1.4 var(--f);color:var(--ink3);margin-top:6px}
+.chip{display:inline-block;font:600 12px var(--f);padding:3px 9px;border-radius:999px;margin:2px 4px 2px 0;white-space:nowrap}
+.ch1{background:#EFE8FF;color:#4101F7}.ch2{background:#F8E6F6;color:#9A1F95}.ch3{background:#FDEBE3;color:#A8431E}.ch4{background:#F1EDF9;color:#4A4466}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:#F4F1FB;font:600 13px var(--f);color:var(--v)}
+.scrollx{overflow-x:auto}
+@media(max-width:1100px){.hc{grid-template-columns:repeat(2,minmax(0,1fr))}.seg{grid-template-columns:repeat(3,minmax(0,1fr))}.rows{grid-template-columns:1fr}}
+@media(max-width:760px){.hero,.page{padding-left:16px;padding-right:16px}#embw{margin:0 -16px}h1{font-size:36px}.hc,.hc.two2{grid-template-columns:1fr}.seg{grid-template-columns:repeat(2,minmax(0,1fr))}.mr{grid-template-columns:90px minmax(0,1fr)}.mr .mt{display:none}.cal{min-width:900px}}
+</style>
+</head>
+<body>
+<div class="clouds"><i class="k1"></i><i class="k2"></i><i class="k3"></i></div>
+<div class="hero"><div><div class="eyebrow" id="eyebrow" hidden>Analytics</div><h1 id="h1">Analytics</h1><div class="sub" id="sub">The patterns behind the numbers, in one place.</div></div>
+  <div class="upd"><span class="dot" id="dot"></span><span id="updated"></span></div></div>
+<div class="page">
+  <button type="button" class="back" id="back" hidden><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All Analytics pages</button>
+  <div id="land"></div>
+  <div id="pt" hidden></div>
+  <div id="embw" hidden><iframe id="embf" title=""></iframe></div>
+</div>
+<script>
+/* ══ Analytics ══
+   A landing page with one row per sub-page, like the Control Centre: Payment Trends (drawn here), and Churn Analysis and
+   Cohort Analysis (the existing pages, shown inside this one as they are).
+   Payment Trends reads each centre's Fresh Sales and Renewals tabs, the same way the other pages do:
+   A Date · D Learner ID · E Learner's name · I Course · J Level · M No. of months · Q Net coaching fees (Renewals) ·
+   R Total receipts (Fresh Sales) · X Package expiry date · Z Renewal status · 36 New package expiry date · 37 Extension days.
+   A renewal's turnaround (E2P) is the days from the original expiry date of the learner's previous membership to the renewal
+   payment: early before it, on time on it, late after it. */
+const CENTRES=['Alwarpet','Thoraipakkam','Borewell Road'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH_FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+function parseDate(str){
+  if(!str)return null;const s=String(str).trim();
+  const a=s.match(/^(\d{1,2})-([A-Za-z]+)-(\d{2,4})$/);
+  if(a){const m=MON.findIndex(x=>x.toLowerCase()===a[2].slice(0,3).toLowerCase());const y=a[3].length===2?2000+ +a[3]:+a[3];if(m>=0)return new Date(y,m,+a[1]);}
+  const b=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+  if(b){const y=b[3].length===2?2000+ +b[3]:+b[3];return new Date(y,+b[2]-1,+b[1]);}
+  const d=new Date(s);return isNaN(d)?null:new Date(d.getFullYear(),d.getMonth(),d.getDate());
+}
+const valid=d=>d&&d.getFullYear()>=2020&&d.getFullYear()<2100?d:null;
+const parseNum=s=>s?parseFloat(String(s).replace(/[^0-9.\-]/g,''))||0:0;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
+const num=v=>Math.round(v).toLocaleString('en-IN');
+const inr=v=>'₹'+Math.round(v).toLocaleString('en-IN');
+const lakh=v=>Math.abs(v)>=1e7?'₹'+(v/1e7).toFixed(2)+' Cr':Math.abs(v)>=1e5?'₹'+(v/1e5).toFixed(1)+'L':inr(v);
+const pc=(a,b)=>b?Math.round(a/b*100):0;
+const mk=d=>d.getFullYear()*12+d.getMonth();
+const kDate=k=>new Date(Math.floor(k/12),k%12,1);
+const dimK=k=>new Date(Math.floor(k/12),k%12+1,0).getDate();
+const kName=k=>MONTH_FULL[k%12]+' '+Math.floor(k/12);
+const kShort=k=>MON[k%12];
+const NOW=new Date(),TODAY=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate()),CUR=mk(TODAY);
+const DAY=864e5,days=(a,b)=>Math.round((b-a)/DAY);
+const ord=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');
+const ICON='<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+/* ── Sub-pages ── */
+const SUBS=[['pay','ptrends'],['churn','churn'],['cohort','cohort']];
+const EMB={churn:'churn.html',cohort:'cohort.html'};   // existing pages, shown inside Analytics as they are
+const HEAD={'':['Analytics','The patterns behind the numbers, in one place.'],pay:['Payment Trends','When, why and from whom learners pay.'],churn:['Churn Analysis',''],cohort:['Cohort Analysis','']};
+const canSub=q=>{const s=SUBS.find(x=>x[0]===q);try{return!!s&&(window.ArtiumAuth.pages||[]).includes(s[1]);}catch(e){return false;}};
+let Q=(()=>{let v=null;try{v=sessionStorage.getItem('artium_an_open');sessionStorage.removeItem('artium_an_open');}catch(e){}v=v||store('artium_an_q');return canSub(v)?v:'';})();
+
+/* ── Payment Trends state ── */
+let V=store('artium_pt_v')||'dist',PAY='all',CEN='',RNG='6M',BRK='10',TM=CUR-1,TRNG='12M',FCN=4,LSEG='early',LALL=false,INFO='';
+let ROWS=[],RENS=[],CEN_OK=[],loaded=false,loading=false,ERR='',UPD=null;
+
+function landing(){
+  const has=k=>{try{return(window.ArtiumAuth.pages||[]).includes(k);}catch(e){return false;}};
+  const grp=(t,rows)=>rows.length?`<section class="grp"><div class="gh"><h2>${t}</h2><span>${rows.length} page${rows.length===1?'':'s'}</span></div><div class="rows">${rows.join('')}</div></section>`:'';
+  const row=(q,ic,t,m)=>`<button type="button" class="pr" data-q="${q}"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></span><span class="prt"><b>${t}</b><small>${m}</small></span><i class="pa">${ICON}</i></button>`;
+  const C=[],L=[];
+  if(has('ptrends'))C.push(row('pay','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 15h2M14 15h2"/>','Payment Trends','When and why learners pay, and what is due in the months ahead.'));
+  if(has('churn'))L.push(row('churn','<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M17 8h5M19.5 5.5L22 8l-2.5 2.5"/>','Churn Analysis','Which teachers are losing the most learners, and why.'));
+  if(has('cohort'))L.push(row('cohort','<rect x="3" y="4" width="5" height="5" rx="1.2"/><rect x="10" y="4" width="5" height="5" rx="1.2"/><rect x="17" y="4" width="4" height="5" rx="1.2"/><rect x="3" y="11" width="5" height="5" rx="1.2"/><rect x="10" y="11" width="5" height="5" rx="1.2"/><rect x="3" y="18" width="5" height="3" rx="1"/>','Cohort Analysis','How each month’s admissions are doing as the months go by.'));
+  if(!C.length&&!L.length)return '<div class="empty">You don’t have access to any Analytics pages yet.</div>';
+  return grp('Collections',C)+grp('Learners',L);
+}
+
+function render(){
+  if(Q&&!canSub(Q))Q='';
+  const inS=!!Q,emb=!!EMB[Q];
+  document.body.dataset.q=Q||'land';if(emb)document.body.dataset.emb='1';else delete document.body.dataset.emb;
+  document.getElementById('embw').hidden=!emb;
+  document.getElementById('land').hidden=inS;document.getElementById('pt').hidden=Q!=='pay';document.getElementById('back').hidden=!inS;
+  document.getElementById('eyebrow').hidden=!inS;document.getElementById('h1').textContent=HEAD[Q][0];document.getElementById('sub').textContent=HEAD[Q][1];
+  if(!inS){document.getElementById('land').innerHTML=landing();setUpd();return;}
+  if(emb){const f=document.getElementById('embf');if(f.getAttribute('src')!==EMB[Q]){f.src=EMB[Q];f.title=HEAD[Q][0];}return;}
+  if(!loaded&&!loading&&!ERR)load();
+  setUpd();drawPT();
+}
+function setUpd(){
+  const d=document.getElementById('dot'),u=document.getElementById('updated');
+  if(Q!=='pay'){d.className='dot';u.textContent='';d.hidden=true;return;}
+  d.hidden=false;
+  if(ERR){d.className='dot error';u.textContent='Error.';return;}
+  if(!loaded){d.className='dot loading';u.textContent='Loading…';return;}
+  d.className='dot';u.textContent='Updated '+UPD.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+' · '+UPD.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+
+/* ── Data ── */
+async function fetchTab(centre,tab){const rows=await ArtiumAuth.fetchRows(centre,tab);return rows.slice(2).filter(r=>r[0]&&String(r[0]).toLowerCase()!=='date');}
+async function load(){
+  loading=true;ERR='';render();
+  try{
+    const res=await Promise.all(CENTRES.map(c=>Promise.all([fetchTab(c,'Fresh Sales'),fetchTab(c,'Renewals')]).catch(e=>({err:e}))));
+    const T=[];CEN_OK=[];let firstErr=null;
+    CENTRES.forEach((c,i)=>{const r=res[i];if(r.err){firstErr=firstErr||r.err;return;}CEN_OK.push(c);
+      [['fs',r[0]],['rn',r[1]]].forEach(([tab,rows])=>rows.forEach(x=>{
+        if((x[2]||'').trim()&&(x[2]||'').trim()!==c)return;
+        const d=valid(parseDate(x[0]));if(!d)return;
+        T.push({c,tab,d,id:String(x[3]||'').trim().toUpperCase(),name:String(x[4]||'').trim(),course:[x[8],x[9]].map(s=>String(s||'').trim()).filter(Boolean).join(', '),
+          m:parseNum(x[12]),amt:parseNum(tab==='fs'?x[17]:x[16]),end:valid(parseDate(x[23])),status:String(x[25]||'').trim(),newEnd:valid(parseDate(x[36])),ext:parseNum(x[37])});}));});
+    if(!CEN_OK.length)throw firstErr||new Error('no data');
+    // each learner's memberships in order: the renewal's previous membership, its turnaround and whether it was renewed
+    const by=new Map();T.forEach(t=>{if(t.id)(by.get(t.id)||by.set(t.id,[]).get(t.id)).push(t);});
+    by.forEach(l=>{l.sort((a,b)=>a.d-b.d);l.forEach((t,i)=>{t.last=i===l.length-1;if(i>0){t.prev=l[i-1];l[i-1].renewed=l[i-1].renewed||t.tab==='rn';}
+      if(t.tab==='rn'&&t.prev&&t.prev.end){t.e2p=days(t.prev.end,t.d);t.wasExt=t.prev.ext>0||!!t.prev.newEnd;}});});
+    ROWS=T;RENS=T.filter(t=>t.tab==='rn'&&t.e2p!=null&&Math.abs(t.e2p)<=400);
+    if(CEN&&!CEN_OK.includes(CEN))CEN='';
+    loaded=true;UPD=new Date();
+  }catch(e){ERR=/access/i.test(e.message||'')?'You don’t have access to the receipts data.':'The data could not be loaded ('+(e.message||e)+').';}
+  loading=false;render();
+}
+const inC=t=>!CEN||t.c===CEN;
+
+/* ── Payment Trends: the top bar and the four views ── */
+const VIEWS=[['dist','Distribution'],['tat','Turnaround'],['fc','Forecast'],['lrn','Learners']];
+const tog=(attr,cur,list)=>`<div class="t3">${list.map(([v,l])=>`<button type="button" data-${attr}="${v}" class="${String(v)===String(cur)?'on':''}">${l}</button>`).join('')}</div>`;
+const RANGES=[['CM','CM'],['3M','3M'],['6M','6M'],['12M','12M'],['Lifetime','Lifetime']];
+const ib=k=>`<button type="button" class="ib${INFO===k?' on':''}" data-info="${k}" aria-label="What this means" aria-expanded="${INFO===k}">i</button>`;
+const TIPS={
+  coll:'Every payment in the months chosen: admission payments (Total receipts in Fresh Sales) and renewal payments (Net coaching fees in Renewals), for the centres and payments chosen above.',
+  last10:'The share of each full month’s collections that came in its last ten days. The current month is left out until it ends.',
+  brk:'Each bar is one month, split by when in the month the money came in. The dashed lines mark where the splits would fall if the money came in at the same rate every day. A part longer than its dashed line got more than its fair share. For the current month, the bar is measured against last month’s total, and the rest of the bar is still to come. Hover over a part for the amount and the number of payments.',
+  exp:'Renewals paid in the months chosen, grouped by the day of the month on which the learner’s previous membership expired. Average E2P is the average number of days from that expiry date to the renewal payment. Paid in the next month counts renewals paid in a later calendar month than the expiry.',
+  e2p:'E2P turnaround time is the average number of days from a membership’s original expiry date to its renewal payment, for the renewals paid in each month. Lower is better. A renewal paid before the expiry date counts as a negative number. The dashed line is the lifetime average.',
+  tdist:'Each month’s renewals by when they were paid: early (before the original expiry date), on the day, or 1 to 7, 8 to 15 or more than 15 days late.',
+  due:'Memberships of active learners that expire in each month and have not been renewed yet, using the new expiry date where there has been an extension. Learners marked Will not renew, discontinued or refunded are left out. The small bars show where in the month the expiries fall, by five-day stretch.',
+  wk:'The memberships falling due in each week of each month. W1 is the 1st to the 7th, W2 the 8th to the 14th, and so on, with W5 from the 29th to the end of the month. For the current month, only the weeks from this week on are shown. The darker bars are the busiest weeks.',
+  lrn:'Learners with at least three renewals, grouped by how they usually pay. A learner usually pays early, on the day or late when most of their renewals were paid that way. One learner can sit in more than one group. Click a group to list its learners.'};
+const tip=k=>INFO===k?`<div class="tip">${TIPS[k]}</div>`:'';
+function topBar(){
+  let f='';
+  if(V==='dist')f+=`<span class="lb">Payments</span>${tog('pay',PAY,[['all','All'],['fs','Admissions'],['rn','Renewals']])}<span class="sep"></span><span class="lb">Months</span>${tog('rng',RNG,RANGES)}<span class="sep"></span>`;
+  else if(V==='tat')f+=`<span class="lb">Renewals only.</span><span class="sep"></span><div class="mo"><button type="button" data-tm="-1" aria-label="Previous month">‹</button><span class="l">${kName(TM)}</span><button type="button" data-tm="1" aria-label="Next month" ${TM>=CUR?'disabled':''}>›</button></div><span class="sep"></span>`;
+  else if(V==='fc')f+=`<span class="lb">Renewals only. Looking ahead from today, ${TODAY.getDate()} ${MONTH_FULL[TODAY.getMonth()]}.</span><span class="sep"></span>`;
+  else f+=`<span class="lb">Renewals only. Based on every renewal so far.</span><span class="sep"></span>`;
+  const cs=[['','All centres']].concat((CEN_OK.length?CEN_OK:CENTRES).map(c=>[c,c]));
+  if(cs.length>2)f+=tog('cen',CEN,cs);
+  return `<div class="bar"><div class="vt">${VIEWS.map(([v,l])=>`<button type="button" data-v="${v}" class="${V===v?'on':''}">${l}</button>`).join('')}</div><div class="fl">${f}</div></div>`;
+}
+function drawPT(){
+  const el=document.getElementById('pt');
+  let body;
+  if(ERR)body=`<div class="sec"><div class="err">${esc(ERR)}</div></div>`;
+  else if(!loaded)body='<div class="sec"><div class="loading">Loading the Fresh Sales and Renewals tabs…</div></div>';
+  else try{body=V==='dist'?distView():V==='tat'?tatView():V==='fc'?fcView():lrnView();}catch(e){body=`<div class="sec"><div class="err">This view could not be drawn (${esc(e.message)}).</div></div>`;console.error(e);}
+  el.innerHTML=topBar()+body;
+}
+const kc=(t,v,d,k)=>`<div class="kc"><div class="t">${t}${k?ib(k):''}</div><div class="v">${v}</div><div class="d">${d}</div>${k&&INFO===k&&k!=='expc'?`<div class="tip">${TIPS[k]}</div>`:''}</div>`;
+const PAL={2:['#F1B6FA','#4101F7'],3:['#F1B6FA','#B42BD0','#4101F7'],5:['#F6D4FA','#E08AE6','#B42BD0','#7B2CF0','#4101F7'],6:['#F6D4FA','#E8A2EC','#C850D6','#9A2FE6','#6601FD','#4101F7'],7:['#F6D4FA','#ECAEEF','#D06ADA','#B42BD0','#8A2EEF','#6601FD','#4101F7']};
+const lightTxt=c=>['#F1B6FA','#F6D4FA','#E8A2EC','#ECAEEF','#E08AE6'].includes(c);
+
+/* ── Distribution ── */
+function stretches(mode,k){
+  const dim=dimK(k);
+  const R=a=>a.map(([s,e],i,arr)=>({lab:(i===arr.length-1&&e>=28?ord(s)+' to the end':ord(s)+' to '+ord(Math.min(e,dim))),days:Math.max(0,Math.min(e,dim)-s+1),f:d=>d.getDate()>=s&&d.getDate()<=e}));
+  if(mode==='wk')return R([[1,7],[8,14],[15,21],[22,28],[29,31]]);
+  if(mode==='10')return R([[1,10],[11,20],[21,31]]);
+  if(mode==='5')return R([[1,5],[6,10],[11,15],[16,20],[21,25],[26,31]]);
+  const cnt=w=>{let n=0;for(let d=1;d<=dim;d++){const x=(new Date(Math.floor(k/12),k%12,d).getDay()+6)%7;if(w.includes(x))n++;}return n;};
+  if(mode==='wd')return WD.map((l,i)=>({lab:l,days:cnt([i]),f:d=>(d.getDay()+6)%7===i}));
+  return [{lab:'Monday to Friday',days:cnt([0,1,2,3,4]),f:d=>(d.getDay()+6)%7<5},{lab:'Saturday and Sunday',days:cnt([5,6]),f:d=>(d.getDay()+6)%7>=5}];
+}
+function distView(){
+  const P=ROWS.filter(t=>inC(t)&&(PAY==='all'||t.tab===PAY)&&t.amt>0);
+  const first=P.length?Math.min(...P.map(t=>mk(t.d))):CUR;
+  const n=RNG==='CM'?1:RNG==='Lifetime'?CUR-first+1:parseInt(RNG,10);
+  const ks=[];for(let k=CUR;k>CUR-n&&k>=first-0;k--)ks.push(k);
+  const byM=new Map();P.forEach(t=>{const k=mk(t.d);(byM.get(k)||byM.set(k,[]).get(k)).push(t);});
+  const sum=a=>a.reduce((s,t)=>s+t.amt,0);
+  const inR=ks.flatMap(k=>byM.get(k)||[]);
+  const nf=inR.filter(t=>t.tab==='fs').length,nr=inR.length-nf;
+  const full=ks.filter(k=>k<CUR&&(byM.get(k)||[]).length);
+  const l10=k=>{const a=byM.get(k)||[],dim=dimK(k);return sum(a)?sum(a.filter(t=>t.d.getDate()>dim-10))/sum(a):0;};
+  const avg10=full.length?full.reduce((s,k)=>s+l10(k),0)/full.length:null;
+  const lastFull=full[0];
+  const title=ks.length===1?'Collected in '+MONTH_FULL[ks[0]%12]:'Collected, '+MONTH_FULL[ks[ks.length-1]%12]+(Math.floor(ks[ks.length-1]/12)!==Math.floor(ks[0]/12)?' '+Math.floor(ks[ks.length-1]/12):'')+' to '+MONTH_FULL[ks[0]%12];
+  const what=PAY==='fs'?`${num(inR.length)} admission payments.`:PAY==='rn'?`${num(inR.length)} renewal payments.`:`<b>${num(inR.length)}</b> payments: ${num(nf)} admissions and ${num(nr)} renewals.`;
+  let h=`<div class="hc two2">${kc(title,inr(sum(inR)),what,'coll')}${kc('Share in the last ten days',avg10==null?'–':Math.round(avg10*100)+'%',avg10==null?'Shown once a full month is in the range.':(full.length===1?'In '+MONTH_FULL[lastFull%12]+'.':`Average of the ${full.length} full months. <b class="up">${Math.round(l10(lastFull)*100)}%</b> in ${MONTH_FULL[lastFull%12]}.`),'last10')}</div>`;
+  const TABS=[['wk','Weekly'],['10','10-day'],['5','5-day'],['wd','Weekday'],['we','Weekday vs weekend'],['cal','Calendar day']];
+  h+=`<div class="sec"><div class="qh"><h2>Payment distribution breakdown${ib('brk')}</h2><div class="r">${tog('brk',BRK,TABS)}</div></div>${tip('brk')}`;
+  if(!inR.length){h+='<div class="loading">No payments in these months.</div></div>';return h;}
+  if(BRK==='cal'){
+    let mx=0;const share={};ks.forEach(k=>{const a=byM.get(k)||[],tot=sum(a);share[k]=[];for(let d=1;d<=31;d++){const x=a.filter(t=>t.d.getDate()===d);share[k][d]={p:tot?sum(x)/tot*100:0,a:sum(x),n:x.length};if(k<CUR)mx=Math.max(mx,share[k][d].p);}});
+    const col=p=>{const r=mx?p/mx:0;return r<.2?'#F3EEFF':r<.4?'#C9B8FF':r<.6?'#8A5CFF':r<.8?'#4101F7':'#2A0099';};
+    h+=`<div class="lg"><span>Each square is one calendar day’s share of that month’s collections.</span><span style="margin-left:auto">Less</span>${['#F3EEFF','#C9B8FF','#8A5CFF','#4101F7','#2A0099'].map(c=>`<i style="background:${c}"></i>`).join('')}<span>More</span></div>
+      <div class="scrollx"><div class="cal"><div></div>${Array.from({length:31},(_,j)=>`<span class="dn2">${j+1}</span>`).join('')}`;
+    ks.forEach(k=>{h+=`<div class="ml"><b>${kShort(k)}</b><small>${Math.floor(k/12)}</small></div>`;const dim=dimK(k);
+      for(let d=1;d<=31;d++){if(d>dim){h+='<span class="cc na"></span>';continue;}if(k===CUR&&d>TODAY.getDate()){h+='<span class="cc fut"></span>';continue;}
+        const s=share[k][d],c=col(s.p);h+=`<span class="cc" style="background:${c};color:${['#F3EEFF','#C9B8FF'].includes(c)?'#4A4466':'#fff'}" title="${d} ${MONTH_FULL[k%12]}: ${inr(s.a)}, ${s.n} payment${s.n===1?'':'s'}">${s.p.toFixed(1)}</span>`;}});
+    h+='</div></div></div>';return h;
+  }
+  const S0=stretches(BRK,ks[0]),C=PAL[S0.length]||PAL[7];
+  h+=`<div class="lg">${S0.map((s,i)=>`<span><i style="background:${C[i]}"></i>${s.lab}</span>`).join('')}<span><i class="ln"></i>Even spread</span></div><div class="mrows">`;
+  ks.forEach(k=>{
+    const a=byM.get(k)||[],tot=sum(a),S=stretches(BRK,k),dim=dimK(k);
+    const parts=S.map(s=>{const x=a.filter(t=>s.f(t.d));return{amt:sum(x),n:x.length,lab:s.lab,days:s.days};});
+    let bar;
+    if(k===CUR){
+      const base=Math.max(sum(byM.get(k-1)||[]),tot)||1;
+      bar=`<div class="sbar">${parts.map((p,i)=>p.amt?`<div style="width:${p.amt/base*100}%;background:${C[i]};color:${lightTxt(C[i])?'#5B1270':'#fff'}" title="${esc(p.lab)}: ${inr(p.amt)}, ${p.n} payments"><b>${p.amt/base>=.08?lakh(p.amt):''}</b></div>`:'').join('')}<div class="rest">Rest of the month still to come</div></div>`;
+    }else if(!tot)bar='<div class="sbar"><div class="rest" style="border-left:2px dashed #DCD3F5;border-radius:12px">No payments</div></div>';
+    else{
+      let cum=0;const ev=[];S.slice(0,-1).forEach(s=>{cum+=s.days;ev.push(cum/dim*100);});
+      bar=`<div class="sbar">${parts.map((p,i)=>`<div style="width:${p.amt/tot*100}%;background:${C[i]};color:${lightTxt(C[i])?'#5B1270':'#fff'}" title="${esc(p.lab)}: ${inr(p.amt)}, ${p.n} payments"><b>${p.amt/tot>=.06?Math.round(p.amt/tot*100)+'%':''}</b></div>`).join('')}${ev.map(x=>`<i class="ev" style="left:${x}%"></i>`).join('')}</div>`;
+    }
+    h+=`<div class="mr"><div class="ml"><b>${MONTH_FULL[k%12]}</b><small>${k===CUR?'So far, to the '+ord(TODAY.getDate()):Math.floor(k/12)}</small></div>${bar}<div class="mt"><b>${lakh(tot)}</b><small>${a.length} payment${a.length===1?'':'s'}</small></div></div>`;
+  });
+  h+='</div></div>';return h;
+}
+
+/* ── Turnaround ── */
+const avgE=a=>a.length?a.reduce((s,t)=>s+t.e2p,0)/a.length:null;
+const dd=v=>v==null?'–':(Math.round(v*10)/10).toFixed(1);
+function tatView(){
+  const R=RENS.filter(inC),inM=k=>R.filter(t=>mk(t.d)===k);
+  const life=avgE(R),m=inM(TM),ma=avgE(m),ly=inM(TM-12);
+  const eo=a=>a.length?a.filter(t=>t.e2p<=0).length/a.length:null,l15=a=>a.length?a.filter(t=>t.e2p>15).length/a.length:null;
+  const first=R.length?new Date(Math.min(...R.map(t=>+t.d))):TODAY;
+  const cmp=(a,b,better)=>a==null||b==null?'':(Math.round(a*100)===Math.round(b*100)?`Same as a year ago (${Math.round(b*100)}%).`:`<b class="${(a>b)===better?'dn':'up'}">${a>b?'Up':'Down'} from ${Math.round(b*100)}%</b> a year ago.`);
+  let h=`<div class="hc">${kc('Average turnaround, lifetime',dd(life)+' days <small>after expiry</small>',`Across ${num(R.length)} renewals since ${MONTH_FULL[first.getMonth()]} ${first.getFullYear()}.`)}
+    ${kc('Average turnaround, '+MONTH_FULL[TM%12],ma==null?'–':dd(ma)+' days',ma==null||life==null?'No renewals with a known expiry date this month.':`<b class="${ma<=life?'dn':'up'}">${dd(Math.abs(life-ma))} days ${ma<=life?'quicker':'slower'}</b> than the lifetime average.`)}
+    ${kc('Paid early or on the day',eo(m)==null?'–':Math.round(eo(m)*100)+'%',cmp(eo(m),eo(ly),true)||'In '+MONTH_FULL[TM%12]+'.')}
+    ${kc('Paid more than 15 days late',l15(m)==null?'–':Math.round(l15(m)*100)+'%',cmp(l15(m),l15(ly),false)||'In '+MONTH_FULL[TM%12]+'.')}</div>`;
+  // Does the expiry date decide when people pay?
+  const n=TRNG==='CM'?1:TRNG==='Lifetime'?1e4:parseInt(TRNG,10),T2=R.filter(t=>mk(t.d)>CUR-n);
+  const G=[['1st to 10th',d=>d<=10],['11th to 20th',d=>d>10&&d<=20],['21st to the end',d=>d>20]];
+  const WKS=[[1,7],[8,14],[15,21],[22,28],[29,31]];
+  const rows=G.map(([l,f])=>{const a=T2.filter(t=>f(t.prev.end.getDate()));const nx=a.filter(t=>mk(t.d)>mk(t.prev.end)).length;
+    const cnt={};a.forEach(t=>{const w=WKS.findIndex(([s,e])=>t.d.getDate()>=s&&t.d.getDate()<=e),rel=mk(t.d)-mk(t.prev.end),key=w+'|'+Math.max(-1,Math.min(1,rel));cnt[key]=(cnt[key]||0)+1;});
+    const top=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0];let most='–';
+    if(top){const[w,rel]=top.split('|').map(Number),[s,e]=WKS[w];most=(e>=29?ord(s)+' to the end':ord(s)+' to '+ord(e))+(rel>0?', next month':rel<0?', the month before':'');}
+    return{l,n:a.length,avg:avgE(a),nx:a.length?Math.round(nx/a.length*100):0,most};});
+  const mxA=Math.max(1,...rows.map(r=>Math.abs(r.avg||0)));
+  h+=`<div class="sec"><div class="qh"><h2>Does the expiry date decide when people pay?${ib('exp')}</h2><div class="r">${tog('trng',TRNG,RANGES)}</div></div>${tip('exp')}
+    <div class="scrollx"><table class="tb" style="margin-top:14px"><tr><th>When the membership expired</th><th class="n">Renewals</th><th class="n">Average E2P</th><th class="n">Paid in the next month</th><th>Most payments arrive</th></tr>
+    ${rows.map(r=>`<tr><td>${r.l}</td><td class="n">${num(r.n)}</td><td class="n"><div class="sb"><i style="width:${Math.round(Math.abs(r.avg||0)/mxA*140)}px;${r.avg!=null&&r.avg===Math.max(...rows.map(x=>x.avg??-1e9))?'background:#F5906F':''}"></i>${r.avg==null?'–':dd(r.avg)+' days'}</div></td><td class="n">${r.n?r.nx+'%':'–'}</td><td>${r.most}</td></tr>`).join('')}</table></div></div>`;
+  // E2P turnaround time: the twelve months up to the month chosen
+  const ks=[];for(let k=TM-11;k<=TM;k++)ks.push(k);
+  const vals=ks.map(k=>avgE(inM(k)));
+  const W=1244,H=300,pl=44,pb=40,pt=26,vv=vals.filter(v=>v!=null).concat(life||0),mx=Math.max(2,Math.ceil(Math.max(...vv)/2)*2+2),mn=Math.min(0,Math.floor(Math.min(...vv)/2)*2);
+  const X=i=>pl+30+(W-pl-60)*i/11,Y=v=>pt+(H-pt-pb)*(1-(v-mn)/(mx-mn));
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="E2P turnaround time, month by month">`;
+  for(let g=mn;g<=mx;g+=Math.max(2,Math.round((mx-mn)/5/2)*2))s+=`<line x1="${pl}" x2="${W}" y1="${Y(g)}" y2="${Y(g)}" stroke="#F1EDF9"/><text x="0" y="${Y(g)+4}" font-size="11.5" fill="#8A84A3" font-weight="600">${g}d</text>`;
+  if(life!=null)s+=`<line x1="${pl}" x2="${W}" y1="${Y(life)}" y2="${Y(life)}" stroke="#8A84A3" stroke-width="2" stroke-dasharray="5 4"/><text x="${pl+6}" y="${Y(life)-8}" font-size="12" font-weight="700" fill="#6A6488">Lifetime ${dd(life)}</text>`;
+  const pts=vals.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean);
+  if(pts.length>1)s+=`<path d="M${pts.map(p=>p.join(',')).join(' L')}" fill="none" stroke="#4101F7" stroke-width="3" stroke-linejoin="round"/>`;
+  vals.forEach((v,i)=>{const last=i===11;if(v!=null)s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${last?6:4}" fill="${last?'#4101F7':'#fff'}" stroke="#4101F7" stroke-width="2.5"/><text x="${X(i)}" y="${Y(v)-12}" text-anchor="middle" font-size="12.5" font-weight="${last?800:600}" fill="${last?'#01073C':'#6A6488'}">${dd(v)}</text>`;
+    s+=`<text x="${X(i)}" y="${H-12}" text-anchor="middle" font-size="12.5" font-weight="${last?800:600}" fill="${last?'#01073C':'#6A6488'}">${kShort(ks[i])}</text>`;});
+  s+='</svg>';
+  h+=`<div class="sec"><div class="qh"><h2>E2P turnaround time${ib('e2p')}</h2></div>${tip('e2p')}${s}</div>`;
+  // Turnaround time distribution
+  const B=[['Early',t=>t.e2p<0,'#4101F7'],['On the day',t=>t.e2p===0,'#B42BD0'],['1 to 7 days late',t=>t.e2p>=1&&t.e2p<=7,'#FAD0C0'],['8 to 15 days late',t=>t.e2p>=8&&t.e2p<=15,'#F5906F'],['More than 15 days late',t=>t.e2p>15,'#C35A2E']];
+  const W2=1244,H2=320,pb2=40,cw=(W2-40)/12;
+  let s2=`<svg class="chart" viewBox="0 0 ${W2} ${H2}" role="img" aria-label="Turnaround time distribution">`;
+  [0,50,100].forEach(g=>{const y=10+(H2-10-pb2)*(1-g/100);s2+=`<text x="0" y="${y+4}" font-size="11.5" fill="#8A84A3" font-weight="600">${g}%</text>`;});
+  ks.forEach((k,i)=>{const a=inM(k),x=40+cw*i+10,bw=cw-20;let y=10;
+    if(a.length)B.forEach(([l,f,c])=>{const v=a.filter(f).length/a.length*100,hh=(H2-10-pb2)*v/100;if(hh>0){s2+=`<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(0,hh-2)}" rx="5" fill="${c}"><title>${kName(k)}, ${l}: ${Math.round(v)}%</title></rect>`;if(v>=7)s2+=`<text x="${x+bw/2}" y="${y+hh/2+4}" text-anchor="middle" font-size="12" font-weight="700" fill="${c==='#FAD0C0'?'#7A2E10':'#fff'}">${Math.round(v)}%</text>`;}y+=hh;});
+    else s2+=`<rect x="${x}" y="10" width="${bw}" height="${H2-10-pb2}" rx="5" fill="#F7F5FC"/>`;
+    s2+=`<text x="${x+bw/2}" y="${H2-12}" text-anchor="middle" font-size="12.5" font-weight="${i===11?800:600}" fill="${i===11?'#01073C':'#6A6488'}">${kShort(k)}</text>`;});
+  s2+='</svg>';
+  h+=`<div class="sec"><div class="qh"><h2>Turnaround time distribution${ib('tdist')}</h2></div>${tip('tdist')}<div class="lg">${B.map(b=>`<span><i style="background:${b[2]}"></i>${b[0]}</span>`).join('')}</div>${s2}</div>`;
+  return h;
+}
+
+/* ── Forecast ── */
+const NOREN=/will not renew|won'?t renew|discontinu|refund/i;
+const pkgOf=m=>{const r=Math.round(m);return [1,3,6,12].includes(r)?r:r>0?r:0;};
+const pkgName=p=>p?p+(p===1?' month':' months'):'Not given';
+function fcView(){
+  const effEnd=t=>t.newEnd||t.end;
+  const lastK=CUR+FCN-1,lastDay=new Date(Math.floor(lastK/12),lastK%12+1,0);
+  const due=ROWS.filter(t=>inC(t)&&t.last&&effEnd(t)&&effEnd(t)>=TODAY&&effEnd(t)<=lastDay&&!NOREN.test(t.status));
+  // past renewal rate by package: memberships whose original expiry fell in the last twelve months
+  const past=ROWS.filter(t=>inC(t)&&t.end&&t.end<TODAY&&t.end>=new Date(TODAY-365*DAY));
+  const rateAll=past.length?past.filter(t=>t.renewed).length/past.length:0;
+  const rate=p=>{const a=past.filter(t=>pkgOf(t.m)===p);return a.length>=5?a.filter(t=>t.renewed).length/a.length:rateAll;};
+  const expd=t=>t.amt*rate(pkgOf(t.m));
+  const tot=due.reduce((s,t)=>s+expd(t),0),ext=due.filter(t=>t.ext>0||t.newEnd).length;
+  const l10=due.filter(t=>{const e=effEnd(t);return e.getDate()>new Date(e.getFullYear(),e.getMonth()+1,0).getDate()-10;}).length;
+  const ks=[];for(let k=CUR;k<=lastK;k++)ks.push(k);
+  const byK=k=>due.filter(t=>mk(effEnd(t))===k);
+  const heavy=ks.slice().sort((a,b)=>byK(b).length-byK(a).length)[0];
+  const P=[...new Set(due.map(t=>pkgOf(t.m)))].sort((a,b)=>(a||99)-(b||99));
+  const pop=INFO==='expc'?`<div class="pop" role="dialog" aria-label="How expected renewal collections is worked out"><div class="ph"><span>How expected renewal collections is worked out</span><button type="button" data-info="expc" aria-label="Close">×</button></div>
+    <p>For each package, the memberships expiring × the average amount of their last package × the share of that package’s learners who renewed in the last 12 months.</p>
+    <table class="tb"><tr><th>Package</th><th class="n">Expiring</th><th class="n">Average last package</th><th class="n">Past renewal rate</th><th class="n">Expected</th></tr>
+    ${P.map(p=>{const a=due.filter(t=>pkgOf(t.m)===p),am=a.reduce((s,t)=>s+t.amt,0);return`<tr><td>${pkgName(p)}</td><td class="n">${num(a.length)}</td><td class="n">${inr(a.length?am/a.length:0)}</td><td class="n">${Math.round(rate(p)*100)}%</td><td class="n">${inr(a.reduce((s,t)=>s+expd(t),0))}</td></tr>`;}).join('')}
+    <tr><td style="font-weight:800">Total</td><td class="n" style="font-weight:800;color:#01073C">${num(due.length)}</td><td></td><td></td><td class="n" style="font-weight:800;color:#01073C">${inr(tot)}</td></tr></table></div>`:'';
+  let h=`<div class="hc">${kc(`Expiring in the next ${FCN} months`,num(due.length)+' <small>memberships</small>',due.length?MONTH_FULL[heavy%12]+' is the heaviest month.':'Nothing falls due in these months.')}
+    <div class="kc"><div class="t">Expected renewal collections${ib('expc')}</div><div class="v">${lakh(tot)}</div><div class="d">Click the i to see how this is worked out.</div>${pop}</div>
+    ${kc('Already extended',num(ext),due.length?pc(ext,due.length)+'% of those expiring.':'')}
+    ${kc('Expiring in the last ten days',due.length?pc(l10,due.length)+'%':'–','Of the memberships expiring in these months.')}</div>`;
+  h+=`<div class="sec"><div class="qh"><h2>What is coming due${ib('due')}</h2><div class="r">${tog('fcn',FCN,[[2,'2M'],[4,'4M'],[6,'6M']])}</div></div>${tip('due')}<div class="fm">`;
+  const ST=[1,6,11,16,21,26];
+  ks.forEach(k=>{const a=byK(k),e=a.reduce((s,t)=>s+expd(t),0);
+    const b=ST.map((s,i)=>a.filter(t=>{const d=effEnd(t).getDate();return d>=s&&d<(ST[i+1]||99);}).length),mx=Math.max(1,...b),hi=b.indexOf(Math.max(...b));
+    const bars=b.map((v,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px"><div style="height:70px;display:flex;align-items:flex-end;width:100%"><div title="${v}" style="width:100%;height:${v/mx*70}px;border-radius:6px;background:${v&&i===hi?'#4101F7':'#C9B8FF'}"></div></div><span style="font:600 10.5px var(--f);color:#8A84A3">${ST[i]}</span></div>`).join('');
+    h+=`<div class="fc"><div class="mn">${MONTH_FULL[k%12]}<small>${k===CUR?'rest of the month':Math.floor(k/12)}</small></div><div class="big">${num(a.length)}<small>expiring</small></div>
+      <div class="row"><span>Expected collections</span><b>${lakh(e)}</b></div><hr><div style="display:flex;gap:6px">${bars}</div><div class="peak">${a.length?'Heaviest: '+(hi===5?'26th to the end':ord(ST[hi])+' to '+ord(ST[hi+1]-1))+'.':'Nothing due yet.'}</div></div>`;});
+  h+='</div></div>';
+  // week by week
+  const Wk=[];ks.forEach(k=>{const dim=dimK(k);for(let w=1;w<=5;w++){const s=(w-1)*7+1;if(s>dim)break;const e=w===5?dim:w*7;
+    if(k===CUR&&e<TODAY.getDate())continue;Wk.push({k,w,n:byK(k).filter(t=>{const d=effEnd(t).getDate();return d>=s&&d<=e;}).length});}});
+  const W=1244,H=320,pb=80,pt=30,cw=(W-40)/Math.max(1,Wk.length),top=Math.max(4,...Wk.map(x=>x.n)),mx=Math.ceil(top*1.15/5)*5,Y=v=>pt+(H-pt-pb)*(1-v/mx);
+  const avg=Wk.length?Wk.reduce((s,x)=>s+x.n,0)/Wk.length:0;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Renewals due, week by week">`;
+  [0,.5,1].forEach(g=>{const v=Math.round(mx*g);s+=`<line x1="40" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#F1EDF9"/><text x="0" y="${Y(v)+4}" font-size="11.5" fill="#8A84A3" font-weight="600">${v}</text>`;});
+  Wk.forEach((w,i)=>{const x=40+cw*i+cw*.2,bw=cw*.6,hi=w.n>0&&w.n>=avg*1.4;
+    s+=`<rect x="${x}" y="${Y(w.n)}" width="${bw}" height="${H-pb-Y(w.n)}" rx="7" fill="${hi?'#4101F7':'#C9B8FF'}"><title>${kName(w.k)}, W${w.w}: ${w.n}</title></rect><text x="${x+bw/2}" y="${Y(w.n)-8}" text-anchor="middle" font-size="13" font-weight="800" fill="#01073C">${w.n}</text>`;
+    s+=`<text x="${x+bw/2}" y="${H-pb+22}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#01073C">W${w.w}</text>`;});
+  const G=[];Wk.forEach((w,i)=>{const g=G[G.length-1];if(g&&g.k===w.k)g.b=i;else G.push({k:w.k,a:i,b:i});});
+  G.forEach((g,j)=>{const x1=40+cw*g.a+cw*.12,x2=40+cw*(g.b+1)-cw*.12,y=H-pb+40;
+    s+=`<path d="M${x1} ${y-6} V${y} H${x2} V${y-6}" fill="none" stroke="#D9D0F3" stroke-width="1.5"/><text x="${(x1+x2)/2}" y="${y+22}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#01073C">${kName(g.k)}</text>`;
+    if(j)s+=`<line x1="${40+cw*g.a}" x2="${40+cw*g.a}" y1="${pt}" y2="${H-pb+8}" stroke="#ECE6FA" stroke-dasharray="4 4"/>`;});
+  s+='</svg>';
+  h+=`<div class="sec"><div class="qh"><h2>Renewals due, week by week${ib('wk')}</h2></div>${tip('wk')}<div class="lg"><span><i style="background:#C9B8FF"></i>Renewals due that week</span><span><i style="background:#4101F7"></i>Busiest weeks</span></div><div class="scrollx">${s}</div></div>`;
+  return h;
+}
+
+/* ── Learners ── */
+function learnerList(){
+  const by=new Map();RENS.filter(inC).forEach(t=>{(by.get(t.id)||by.set(t.id,[]).get(t.id)).push(t);});
+  const L=[];
+  by.forEach((a,id)=>{if(a.length<3)return;const last=a[a.length-1];
+    const n=c=>a.filter(c).length,e=n(t=>t.e2p<0),o=n(t=>t.e2p===0),l=n(t=>t.e2p>0);
+    const usual=l>=e&&l>=o?'late':e>=o?'early':'day';
+    const dimOf=d=>new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+    const f10=n(t=>t.d.getDate()<=10),l10=n(t=>t.d.getDate()>dimOf(t.d)-10),m10=a.length-f10-l10;
+    const pays=f10>=m10&&f10>=l10?'1st to 10th':l10>=m10?'Last ten days':'11th to 20th';
+    L.push({id,name:last.name||id,c:last.c,course:last.course,n:a.length,avg:avgE(a),usual,ext:n(t=>t.wasExt)>a.length/2,first10:f10>a.length/2,last10:l10>a.length/2,pays});});
+  return L;
+}
+const SEGS=[['early','Usually pays early','Pays before the expiry date.',x=>x.usual==='early','ch1:Early'],['day','Usually pays on the day','Pays on the expiry date.',x=>x.usual==='day','ch2:On the day'],['late','Usually pays late','Pays after the expiry date.',x=>x.usual==='late','ch3:Late'],
+  ['ext','Renews after an extension','Extended before most renewals.',x=>x.ext,'ch4:After an extension'],['f10','Pays in the first ten days','Whatever the expiry date.',x=>x.first10,'ch4:First ten days'],['l10','Pays in the last ten days','Whatever the expiry date.',x=>x.last10,'ch4:Last ten days']];
+let LCACHE=null;
+function lrnView(){
+  const L=LCACHE&&LCACHE.c===CEN?LCACHE.L:(LCACHE={c:CEN,L:learnerList()}).L;
+  const seg=SEGS.find(s=>s[0]===LSEG)||SEGS[0],list=L.filter(seg[3]).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
+  let h=`<div class="qh" style="margin:0 4px 14px"><h2 style="font-size:20px">How learners usually pay${ib('lrn')}</h2></div>${tip('lrn')}<div class="seg">`;
+  SEGS.forEach(s=>{h+=`<button type="button" class="sg${s[0]===seg[0]?' on':''}" data-lseg="${s[0]}"><div class="t">${s[1]}</div><div class="v">${num(L.filter(s[3]).length)}<small>learners</small></div><div class="d">${s[2]}</div></button>`;});
+  h+='</div>';
+  const shown=LALL?list:list.slice(0,25);
+  const chips=x=>SEGS.filter(s=>s[3](x)).map(s=>{const[a,b]=s[4].split(':');return`<span class="chip ${a}">${b}</span>`;}).join('');
+  const sgn=v=>v==null?'–':(v<0?'−':'')+dd(Math.abs(v))+' days';
+  h+=`<div class="sec"><div class="qh"><h2>${seg[1]}</h2><span style="font:600 14px var(--f);color:var(--ink4)">${num(list.length)} learner${list.length===1?'':'s'}</span><div class="r"><button type="button" class="btn" data-dl="1">Download list</button></div></div>
+    ${list.length?`<div class="scrollx"><table class="tb" style="margin-top:14px"><tr><th>Learner</th><th>Centre</th><th>Course</th><th class="n">Renewals</th><th class="n">Average turnaround</th><th>Usually pays</th><th>Groups</th></tr>
+    ${shown.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.c)}</td><td>${esc(x.course)}</td><td class="n">${x.n}</td><td class="n">${sgn(x.avg)}</td><td>${x.pays}</td><td>${chips(x)}</td></tr>`).join('')}</table></div>
+    ${list.length>shown.length?`<p class="note">Showing ${shown.length} of ${num(list.length)}. <button type="button" class="btn" data-lall="1" style="margin-left:8px">Show all</button></p>`:''}`:'<div class="loading">No learners in this group.</div>'}</div>`;
+  return h;
+}
+function download(){
+  const L=(LCACHE&&LCACHE.L)||learnerList(),seg=SEGS.find(s=>s[0]===LSEG)||SEGS[0],list=L.filter(seg[3]);
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const csv=[['Learner ID','Learner','Centre','Course','Renewals','Average turnaround (days)','Usually pays']].concat(list.map(x=>[x.id,x.name,x.c,x.course,x.n,x.avg==null?'':dd(x.avg),x.pays])).map(r=>r.map(q).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=seg[1]+'.csv';document.body.appendChild(a);a.click();a.remove();
+}
+
+/* ── Clicks ── */
+document.addEventListener('click',e=>{
+  const t=e.target;let b;
+  if((b=t.closest('.pr[data-q]'))){Q=b.dataset.q;store('artium_an_q',Q);render();window.scrollTo(0,0);return;}
+  if(t.closest('#back')){Q='';store('artium_an_q','');render();return;}
+  if((b=t.closest('[data-info]'))){INFO=INFO===b.dataset.info?'':b.dataset.info;drawPT();return;}
+  if((b=t.closest('[data-v]'))){V=b.dataset.v;INFO='';store('artium_pt_v',V);drawPT();return;}
+  if((b=t.closest('[data-pay]'))){PAY=b.dataset.pay;drawPT();return;}
+  if((b=t.closest('[data-rng]'))){RNG=b.dataset.rng;drawPT();return;}
+  if((b=t.closest('[data-brk]'))){BRK=b.dataset.brk;drawPT();return;}
+  if((b=t.closest('[data-cen]'))){CEN=b.dataset.cen;LALL=false;drawPT();return;}
+  if((b=t.closest('[data-tm]'))){TM=Math.min(CUR,TM+ +b.dataset.tm);drawPT();return;}
+  if((b=t.closest('[data-trng]'))){TRNG=b.dataset.trng;drawPT();return;}
+  if((b=t.closest('[data-fcn]'))){FCN=+b.dataset.fcn;drawPT();return;}
+  if((b=t.closest('[data-lseg]'))){LSEG=b.dataset.lseg;LALL=false;drawPT();return;}
+  if(t.closest('[data-lall]')){LALL=true;drawPT();return;}
+  if(t.closest('[data-dl]')){download();return;}
+  if(INFO==='expc'&&!t.closest('.pop')){INFO='';drawPT();}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&INFO){INFO='';drawPT();}});
+window.artiumOpenSub=q=>{if(canSub(q)){Q=q;store('artium_an_q',q);render();window.scrollTo(0,0);}};
+window.artiumRefresh=()=>{if(Q==='pay'){try{ArtiumAuth.freshUntil=Date.now()+60000;}catch(e){}loaded=false;LCACHE=null;load();}else if(EMB[Q]){try{document.getElementById('embf').contentWindow.artiumRefresh&&document.getElementById('embf').contentWindow.artiumRefresh();}catch(e){}}};
+/* The embedded pages link to other pages by changing "the parent's" address: pass it up to the site */
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(!h)return;try{history.replaceState(null,'',location.pathname+location.search);window.parent.location.hash=h;}catch(e){}});
+render();
+</script>
+</body>
+</html>

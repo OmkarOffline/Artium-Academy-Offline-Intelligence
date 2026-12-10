@@ -254,8 +254,7 @@
     <iframe id="frame-admissions" data-src="admissions.html" title="Admissions Pipeline" hidden></iframe>
     <iframe id="frame-renewals" data-src="renewals.html" title="Renewals" hidden></iframe>
     <iframe id="frame-pipeline" data-src="pipeline.html" title="Renewal Pipeline" hidden></iframe>
-    <iframe id="frame-churn" data-src="churn.html" title="Churn Analysis" hidden></iframe>
-    <iframe id="frame-cohort" data-src="cohort.html" title="Cohort Analysis" hidden></iframe>
+    <iframe id="frame-analytics" data-src="analytics.html" title="Analytics" hidden></iframe>
     <iframe id="frame-centres" data-src="dfd.html" title="Offline Centres" hidden></iframe>
     <iframe id="frame-mom" data-src="mom.html" title="Month on Month Dashboard" hidden></iframe>
     <iframe id="frame-cc" data-src="cc.html" title="Control Centre" hidden></iframe>
@@ -292,6 +291,7 @@
      <div class="nav-g home-g">
       <button class="tab" role="tab" data-tab="start" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>Home</button>
       <button class="tab" role="tab" data-tab="cc" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Control Centre</button>
+      <button class="tab" role="tab" data-tab="analytics" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/><path d="M8.5 12.5v-2M11 12.5v-4M13.5 12.5v-1"/></svg>Analytics</button>
       <button class="tab" role="tab" data-tab="tch" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>Teachers</button>
       <button class="tab" role="tab" data-tab="marketing" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v3a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/><path d="M19.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>Marketing</button>
       <button class="tab" role="tab" data-tab="ott" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M8 21h8"/></svg>Offline Teacher Training</button>
@@ -303,11 +303,6 @@
       <button class="tab" role="tab" data-tab="renewals" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Renewals</button>
       <button class="tab" role="tab" data-tab="learners" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 15c1.8.6 2.8 2.3 3 5"/></svg>Monthly Active Learners</button>
       <button class="tab" role="tab" data-tab="targets" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Targets</button>
-     </div>
-     <div class="nav-g">
-      <button type="button" class="nav-t">Analysis<span class="cnt"></span><svg class="ch" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-      <button class="tab" role="tab" data-tab="churn" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M17 8h5M19.5 5.5L22 8l-2.5 2.5"/></svg>Churn Analysis</button>
-      <button class="tab" role="tab" data-tab="cohort" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="5" rx="1.2"/><rect x="10" y="4" width="5" height="5" rx="1.2"/><rect x="17" y="4" width="4" height="5" rx="1.2"/><rect x="3" y="11" width="5" height="5" rx="1.2"/><rect x="10" y="11" width="5" height="5" rx="1.2"/><rect x="3" y="18" width="5" height="3" rx="1"/></svg>Cohort Analysis</button>
      </div>
      <div class="nav-g">
       <button type="button" class="nav-t">Review Meetings<span class="cnt"></span><svg class="ch" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -369,7 +364,8 @@
     if(["goals", "problems", "insights", "checkins"].includes(name)){ extra = "&q=" + name + extra; name = "cc"; }
     if(name === "home"){ name = "cc"; extra = "&q=pulse"; }   // the old Business Pulse page is retired: it is now Business Pulse inside the Control Centre
     if(name === "rce"){ name = "renewals"; extra = "&q=rce"; }   // Renewal Collection Efficiency is now a sub-page of Renewals
-    if(name === "texp"){ name = "tch"; extra = "&q=disc"; }   // Teacher Experience is now Teacher Discussions, a sub-page of Teachers
+    if(name === "texp"){ name = "tch"; extra = "&q=disc"; }
+    if(name === "churn" || name === "cohort"){ extra = "&q=" + name + extra; name = "analytics"; }   // Churn Analysis and Cohort Analysis are now sub-pages of Analytics   // Teacher Experience is now Teacher Discussions, a sub-page of Teachers
     if(name !== "instruments") document.documentElement.classList.remove("cat-mode");   // catalog view hides the menu; leaving the page brings it back
     if(!document.getElementById("frame-" + name)) name = "start";
     if(!ArtiumAuth.pages.includes(name)) name = ArtiumAuth.pages[0];   // only pages this person may open
@@ -388,6 +384,7 @@
     if(name === "renewals" && qm){ try{ sessionStorage.setItem("artium_rn_open", qm[1]); const f = document.getElementById("frame-renewals"); if(f.contentWindow && f.contentWindow.artiumOpenSub) f.contentWindow.artiumOpenSub(qm[1]); }catch(e){} }
     if(name === "admhub" && qm){ try{ sessionStorage.setItem("artium_ad_open", qm[1]); const f = document.getElementById("frame-admhub"); if(f.contentWindow && f.contentWindow.artiumOpenSub) f.contentWindow.artiumOpenSub(qm[1]); }catch(e){} }
     if(name === "cc" && qm){ try{ sessionStorage.setItem("artium_cc_open", qm[1]); const f = document.getElementById("frame-cc"); if(f.contentWindow && f.contentWindow.artiumOpenSub) f.contentWindow.artiumOpenSub(qm[1]); }catch(e){} }
+    if(name === "analytics" && qm){ try{ sessionStorage.setItem("artium_an_open", qm[1]); const f = document.getElementById("frame-analytics"); if(f.contentWindow && f.contentWindow.artiumOpenSub) f.contentWindow.artiumOpenSub(qm[1]); }catch(e){} }
     if(name === "tch" && qm){ try{ sessionStorage.setItem("artium_tc_open", qm[1]); const f = document.getElementById("frame-tch"); if(f.contentWindow && f.contentWindow.artiumOpenSub) f.contentWindow.artiumOpenSub(qm[1]); }catch(e){} }
     // a link to one goal, task, problem or insight: the Control Centre opens that page, then the item
     if(name === "cc" && orig !== "cc"){ try{
