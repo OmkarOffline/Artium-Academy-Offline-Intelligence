@@ -449,10 +449,18 @@ function renderEng(s,ctx){
   const ms=(s.media||[]).filter(Boolean),F=(s.figs||[]).filter(f=>f.v||f.l);
   const sec=(k,cls,t)=>(s[k]||[]).length?`<div class="c ${cls}"><div class="sec">${t}</div>${bul(s[k],ctx)}</div>`:'';
   const R=[sec('l1','s w','What we did'),sec('l2','l','What we learnt'),sec('l3','n','Next time')].filter(Boolean);
+  // What the activity was: formatted text, one point per line (slides saved before this kept it as one plain line in "what")
+  const W=(s.wl||[]).length?s.wl:(s.what?[s.what]:[]);
+  const what=W.length?`<div class="what"><ul class="sxt">${ctx.rich(W)}</ul></div>`:noneYet(ctx,'Say what the activity was.');
+  const part=F.length?`<div class="part">${F.map(f=>`<div><b>${e(f.v)}</b><span>${e(f.l)}</span></div>`).join('')}</div>`:'';
+  const rb=R.join('')||noneYet(ctx,'Write what we did, what we learnt and what is next.');
+  // With photos: every word on the left, the photos large on the right. Without: the activity on the left, the sections on the right.
+  if(ms.length)return`<div class="sx sxp sx-eng ph" style="--z:${s.z||1}">${pTop(s,ctx,'★','Learner Engagement')}
+    <div class="L sv">${what}${part}${R.length?`<div class="R">${rb}</div>`:''}</div>
+    ${tiles(ms,ctx,{x:870,y:196,w:658,h:640})}${pFoot('Typed by the Learner Engagement team')}${foot(ctx)}</div>`;
   return`<div class="sx sxp sx-eng" style="--z:${s.z||1}">${pTop(s,ctx,'★','Learner Engagement')}
-    <div class="L">${s.what?`<div class="what">${e(dot(s.what))}</div>`:noneYet(ctx,'Say in a line what the activity was.')}${F.length?`<div class="part">${F.map(f=>`<div><b>${e(f.v)}</b><span>${e(f.l)}</span></div>`).join('')}</div>`:''}</div>
-    ${tiles(ms,ctx,{x:72,y:F.length?560:470,w:560,h:F.length?260:350})}
-    <div class="R sv">${R.join('')||noneYet(ctx,'Write what we did, what we learnt and what is next.')}</div>${pFoot('Typed by the Learner Engagement team')}${foot(ctx)}</div>`;
+    <div class="L">${what}${part}</div>
+    <div class="R sv">${rb}</div>${pFoot('Typed by the Learner Engagement team')}${foot(ctx)}</div>`;
 }
 const chg=(a,b,unit,word)=>a===b?`<span class="d">Same as last ${word}</span>`:`<span class="d ${a>b?'up':'dn'}">${a>b?'↑':'↓'} ${nf(Math.abs(a-b))} ${a>b?'more':'fewer'} than last ${word} (${nf(b)})</span>`;
 const insCell=(s,k,ctx)=>{const v=(s.ins||{})[k];return v?`<div class="c">${e(dot(v))}</div>`:`<div class="c none">No insight added yet.</div>`;};
@@ -527,7 +535,7 @@ function formPurp(s,ctx){
   else if(T==='soc')h+=`<label class="fl">Followers today <small>Type it every week; the trend line builds from these.</small><input class="in" data-f="fol" inputmode="numeric" value="${e(s.fol==null?'':s.fol)}" placeholder="e.g. 2486"></label>`
     +fld('What we tried, and how it went','One point per line.',ctx.rte('lines',s.lines,'e.g. Reels of first songs got 3 times the reach of photos.'));
   else if(T==='ptm')h+=PTMS.map(([k,l])=>fld(l,'One point per line.',ctx.rte(k,s[k],''))).join('');
-  else if(T==='eng')h+=`<label class="fl">What the activity was<textarea class="in" data-f="what" maxlength="300" placeholder="e.g. Learners recorded one piece at home; teachers picked a winner for each course.">${e(s.what||'')}</textarea></label>`
+  else if(T==='eng')h+=fld('What the activity was','One point per line. Dates, venue and who it was for.',ctx.rte('wl',(s.wl||[]).length?s.wl:(s.what?[s.what]:[]),'e.g. Dates: 26 and 27 December.'))
     +fld('Figures','Up to three, like Entries or Courses.',`${(s.figs||[]).map((f,k)=>`<div class="sxf-3 two" data-g="${k}"><input class="in" data-gf="v" maxlength="12" value="${e(f.v)}" placeholder="e.g. 64"><input class="in" data-gf="l" maxlength="30" value="${e(f.l)}" placeholder="e.g. Entries"><button class="ic del" data-sx="delfig" title="Remove">✕</button></div>`).join('')}${(s.figs||[]).length<3?'<button type="button" class="addc" data-sx="addfig">+ Add a figure</button>':''}`)
     +fld('What we did','One point per line.',ctx.rte('l1',s.l1,''))+fld('What we learnt','',ctx.rte('l2',s.l2,''))+fld('Next time','',ctx.rte('l3',s.l3,''));
   else if(T==='adm')h+=insF('vis','Insight: centre visits','e.g. Saturday walk-ins doubled after the school-gate flyers.')+insF('trial','Insight: trial class experience','')+insF('conv','Insight: demo to conversion','')+insF('fol','Insight: post-visit follow-up','')+insF('pipe','Insight: admission pipeline','');
@@ -652,6 +660,25 @@ function openResult(x,ctx,where){RW={x,ctx,where};FW=null;FV={L:(x.links||[]).ma
 function openFiles(files,title){RW=null;FW={title};FV={L:[].concat(files||[]),i:0};const h=resHost();
   h.innerHTML=`<div class="sxr-ov"><div class="sxr" role="dialog" aria-label="Files on this slide"><div class="sxr-b"><span class="nm"><i>▤</i>Files on this slide${title?`<small>${e(dot(title))}</small>`:''}</span><button type="button" class="bk" data-resx>← Back to presentation</button></div>
     <div class="sxr-bd fo">${fvWrap()}</div></div></div>`;}
+// Photos on a slide: a click opens them large in a window over the slide; the arrow keys (or the arrows on screen) move between them, Esc closes
+let LB=null;
+function lbHost(){let h=document.getElementById('sxlb');if(!h){h=document.createElement('div');h.id='sxlb';document.body.appendChild(h);
+  h.addEventListener('click',ev=>{const b=ev.target.closest('[data-lb]');if(b){ev.stopPropagation();const d=b.dataset.lb;if(d==='x')lbClose();else lbGo(+d);return;}
+    if(!ev.target.closest('img'))lbClose();});}return h;}
+function lbOpen(srcs,i){LB={L:srcs,i:Math.max(0,i)};lbPaint();}
+function lbClose(){LB=null;const h=document.getElementById('sxlb');if(h)h.innerHTML='';}
+function lbGo(d){if(!LB||LB.L.length<2)return;LB.i=(LB.i+d+LB.L.length)%LB.L.length;lbPaint();}
+function lbPaint(){const h=lbHost();if(!LB){h.innerHTML='';return;}const n=LB.L.length;
+  h.innerHTML=`<div class="sxr-ov lb-ov" role="dialog" aria-label="Photo ${LB.i+1} of ${n}"><button type="button" class="lb-x" data-lb="x" aria-label="Close">✕</button>
+    ${n>1?`<button type="button" class="lb-a l" data-lb="-1" aria-label="Previous photo">‹</button><button type="button" class="lb-a r" data-lb="1" aria-label="Next photo">›</button>`:''}
+    <img src="${LB.L[LB.i]}" alt="Photo ${LB.i+1} of ${n}">${n>1?`<div class="lb-n">${LB.i+1} of ${n}</div>`:''}</div>`;}
+document.addEventListener('click',ev=>{const im=ev.target.closest('.sx .md img');if(!im||im.closest('#sxlb,#sxres'))return;
+  const sx=im.closest('.sx');if(!sx||sx.getBoundingClientRect().width<560)return;   // not on the small slides in the list
+  const L=[...sx.querySelectorAll('.md img')].filter(x=>x.getAttribute('src'));ev.stopPropagation();ev.preventDefault();
+  lbOpen(L.map(x=>x.getAttribute('src')),L.indexOf(im));},true);
+window.addEventListener('keydown',ev=>{if(!LB)return;
+  if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'||ev.key==='Escape'||ev.key===' '||ev.key==='PageDown'||ev.key==='PageUp'){ev.preventDefault();ev.stopImmediatePropagation();
+    if(ev.key==='Escape')lbClose();else if(ev.key==='ArrowLeft'||ev.key==='PageUp')lbGo(-1);else lbGo(1);}},true);
 function drawRes(){
   const h=resHost();
   if(!RW){h.innerHTML='';return;}
@@ -1021,7 +1048,20 @@ const css=`
 .sx-eng .c{border-radius:24px;background:#fff;box-shadow:0 30px 60px -36px rgba(47,85,212,.5);padding:20px 24px}
 .sx-eng .c.w{grid-column:1/3}
 .sx-eng .c .sec{color:#2F55D4}.sx-eng .c.l .sec{color:#6A3FE0}.sx-eng .c.n .sec{color:#C9502A}
+.sx .md img{cursor:zoom-in}
+#sxlb .lb-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(1,5,46,.92);display:grid;place-items:center;cursor:zoom-out}
+#sxlb img{width:min(88vw,1600px);height:86vh;object-fit:contain;cursor:default}
+#sxlb .lb-x{position:absolute;top:22px;right:24px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 20px Onest,sans-serif;cursor:pointer}
+#sxlb .lb-a{position:absolute;top:50%;transform:translateY(-50%);width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font:400 34px/1 Onest,sans-serif;cursor:pointer}
+#sxlb .lb-a.l{left:24px}#sxlb .lb-a.r{right:24px}
+#sxlb button:hover{background:rgba(255,255,255,.28)}#sxlb button:focus-visible{outline:2px solid #F1B6FA;outline-offset:2px}
+#sxlb .lb-n{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font:600 14px Onest,sans-serif;color:#CEC8EA}
 .sx-eng .c .sxt li{font-weight:600;color:#1c1940}
+.sx-eng .what .sxt li{font-weight:600;color:#01073C;font-size:calc(21px*var(--Z));margin-bottom:6px}.sx-eng .what .sxt li.h1{font-size:calc(24px*var(--Z));font-weight:800}.sx-eng .what .sxt li.bul::before{background:#9DB2FF}
+.sx-eng.ph .L{left:44px;top:226px;bottom:50px;width:806px;padding:0 28px 26px;display:flex;flex-direction:column;gap:22px}
+.sx-eng.ph .part{margin-top:0}
+.sx-eng.ph .R{position:static;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:start}
+.sx-eng.ph .c{padding:18px 22px}
 /* admissions and renewals */
 .sx-tbl{background:radial-gradient(700px 460px at 100% 0%,rgba(155,182,255,.45),transparent 60%),#F8F9FF}
 .sx-tbl .lab{color:#24418F}.sx-tbl .lab i{background:#E2EAFF;color:#24418F}
@@ -1148,7 +1188,7 @@ function points(root){
   else if(has('.sx-exf')){g=kids(root.querySelector('.sx-exf > .flow:not(.f0)'),'.ar').concat(one('.sx-exf .low > *'));}
   else if(has('.sx-soc')){g=one('.sx-soc .L > *');const po=q('.sx-soc .R .po'),sec=root.querySelector('.sx-soc .R > .sec');po.forEach((p,k)=>g.push(k||!sec?[p]:[sec,p]));}
   else if(has('.sx-ptm')){const bx=q('.sx-ptm .bx');bx.sort((a,b)=>(+((a.querySelector('.sec i')||{}).textContent)||0)-(+((b.querySelector('.sec i')||{}).textContent)||0));g=bx.map(x=>[x]);}
-  else if(has('.sx-eng')){g=one('.sx-eng .L > *').concat(one('.sx-eng .R > .c'));}
+  else if(has('.sx-eng')){g=one('.sx-eng .L > :not(.R)').concat(one('.sx-eng .R > .c'));}
   else if(has('.sx-adm')||has('.sx-ren')){g=one('.tbl > .r').concat(one('.sx-ren > .lrn'));}
   else if(has('.sx-flw')){g=one('.sx-flw .list > .r');}
   else if(has('.sx-agr')){g=one('.sx-agr .dec li');const r=q('.sx-agr .fu .r');r.forEach((x,k)=>g.push(k?[x]:q('.sx-agr .fu > .sec,.sx-agr .fu > .hd').concat([x])));}
