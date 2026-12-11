@@ -107,6 +107,10 @@ table.fu td small{display:block;font:500 12.5px var(--f);color:var(--ink4);margi
 .p .tag{font:700 11.5px var(--f);padding:3px 8px;border-radius:7px;background:#F4F1FB;color:var(--ink3)}
 .cf{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px 16px;border-radius:14px;background:#F6F3FF;font:600 15px/1.45 var(--f);color:var(--ink);cursor:pointer}
 .cf input{width:20px;height:20px;accent-color:#6A3FE0;flex:none;margin-top:1px}
+.dlg.pv{width:min(760px,100%)}
+.pvh{margin-top:16px;border-radius:16px;background:#F7F5FC;padding:12px 16px;font:500 14px/1.6 var(--f);color:var(--ink2)}.pvh span{display:inline-block;width:70px;color:var(--ink4)}.pvh b{color:var(--ink)}
+.pvf{display:block;width:100%;height:min(68vh,760px);border:1px solid #ECE7F7;border-radius:16px;margin-top:12px;background:#F6F4FB}
+.pvl{padding:40px 0;text-align:center;font:500 15px var(--f);color:var(--ink3)}
 .dft{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
 /* presenting */
 .fs{position:fixed;inset:0;z-index:70;background:#0b0920;display:flex;align-items:center;justify-content:center}
@@ -266,7 +270,7 @@ function editHtml(){
       <td><input class="in" type="date" data-ff="due" value="${e(f.due)}" style="width:150px"></td><td>${forSel(f)}</td>
       <td>${f.task?'<span class="st tk">✓ Task on Goals</span>':'<span class="st pr">New, saved as a task on Save</span>'}</td><td><button type="button" class="del" data-unf="${i}" aria-label="Remove"${f.task?' title="Removes it from the minutes; its task stays on Goals."':''}>✕</button></td></tr>`).join('')}</table>`:'<div class="none" style="margin-bottom:12px">No follow-ups yet.</div>'}
     <div class="bar"><button type="button" class="addc" data-a="addf">+ Add a follow-up</button>
-      <div class="r"><span class="msg ${MSGK}" id="bmsg">${e(MSG||(DIRTY?'Changes not saved yet.':''))}</span><button type="button" class="btn" data-a="present">▶ Present the minutes</button><button type="button" class="btn" data-a="email"${D.m?'':' disabled title="Save the minutes first"'}>✉ Email the minutes</button><button type="button" class="btn pri" data-a="save"${BUSY?' disabled':''}>${BUSY?'Saving…':'Save'}</button></div></div>
+      <div class="r"><span class="msg ${MSGK}" id="bmsg">${e(MSG||(DIRTY?'Changes not saved yet.':''))}</span><button type="button" class="btn" data-a="present">▶ Present the minutes</button><button type="button" class="btn" data-a="preview"${D.m?'':' disabled title="Save the minutes first"'}>Preview the email</button><button type="button" class="btn" data-a="email"${D.m?'':' disabled title="Save the minutes first"'}>✉ Email the minutes</button><button type="button" class="btn pri" data-a="save"${BUSY?' disabled':''}>${BUSY?'Saving…':'Save'}</button></div></div>
     ${last?`<div class="sent">Emailed on ${e(new Date(last.at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}))} at ${e(new Date(last.at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))} to ${last.to.length} ${last.to.length===1?'person':'people'}.</div>`:''}</div>`;
 }
 function readHtml(){
@@ -335,6 +339,7 @@ main.addEventListener('click',async ev=>{
   if(d.a==='save'){await save();return;}
   if(d.a==='present'){present();return;}
   if(d.a==='email'){openEmail();return;}
+  if(d.a==='preview'){openPreview();return;}
 });
 async function taskOp(id,op,due){
   try{const j=await call('minutesTask',{week:iso(WEEK),id,op,due:due||''});D.prev=j.prev;D.weeks=j.weeks;MSG=op==='done'?'Marked done. Its task on Goals is completed.':op==='open'?'Reopened.':'Due date moved.';MSGK='ok';}
@@ -365,6 +370,24 @@ function present(){
   const fs=document.getElementById('fs');try{if(fs.requestFullscreen)fs.requestFullscreen().then(()=>setTimeout(fit,100)).catch(()=>{});}catch(x){}
 }
 
+/* ── Preview: the email exactly as it will go, built by the data service without sending it; Send opens the usual list of people ── */
+let PV=null;
+async function openPreview(){
+  if(DIRTY){if(!confirm('Save the minutes first, so the preview shows the latest version?'))return;const ok=await save();if(!ok)return;}
+  PV={busy:true,err:'',p:null};EM=null;drawPreview();
+  try{const j=await call('minutesPreview',{week:iso(WEEK)});PV={busy:false,err:'',p:j.preview};}
+  catch(err){PV={busy:false,err:'The preview could not be made ('+err.message+').',p:null};}
+  drawPreview();
+}
+function drawPreview(){
+  const h=document.getElementById('dlg');if(!PV){h.innerHTML='';return;}
+  const p=PV.p;
+  h.innerHTML=`<div class="ov" data-pvx><div class="dlg pv" role="dialog" aria-label="Preview of the minutes email"><h3>Preview of the email</h3>
+    <p class="l">This is how the minutes email will look. Nothing has been sent.</p>
+    ${p?`<div class="pvh"><div><span>From</span>${e(p.from)}</div><div><span>Subject</span><b>${e(p.subject)}</b></div></div><iframe class="pvf" title="The minutes email" sandbox="allow-popups"></iframe>`:`<div class="pvl">${PV.busy?'Building the email…':e(PV.err)}</div>`}
+    <div class="dft"><button type="button" class="btn" data-pvc>Close</button>${p?'<button type="button" class="btn pri" data-pvs>✉ Choose who gets it</button>':''}</div></div></div>`;
+  const f=h.querySelector('.pvf');if(f&&p){f.srcdoc=p.html.replace('<head>','<head><base target="_blank">');}
+}
 /* ── emailing the minutes: present people, plus anyone else; the list is confirmed before Send turns on ── */
 function openEmail(){
   if(DIRTY){if(!confirm('Save the minutes first, so the email has the latest version?'))return;save().then(ok=>{if(ok)openEmail();});return;}
@@ -401,6 +424,7 @@ dlg.addEventListener('change',ev=>{const t=ev.target;if(!EM)return;
   if(t.dataset.emo!=null){EM.list[+t.dataset.emo].on=t.checked;EM.ok=false;EM.focus=false;drawEmail();}});
 dlg.addEventListener('mousedown',ev=>{if(ev.target.closest('[data-emadd]'))ev.preventDefault();});
 dlg.addEventListener('click',async ev=>{
+  if(PV){if(ev.target.closest('[data-pvc]')||ev.target.matches('[data-pvx]')){PV=null;drawPreview();return;}if(ev.target.closest('[data-pvs]')){PV=null;openEmail();return;}}
   if(ev.target.closest('[data-fsx]')){try{if(document.fullscreenElement)document.exitFullscreen();}catch(x){}dlg.innerHTML='';return;}
   if(!EM)return;
   const a=ev.target.closest('[data-emadd]');if(a){EM.list.push({e:a.dataset.emadd,on:true,why:''});EM.q='';EM.ok=false;EM.focus=true;drawEmail();return;}
@@ -412,7 +436,7 @@ dlg.addEventListener('click',async ev=>{
     catch(err){EM.busy=false;EM.msg='Couldn\'t send: '+err.message+'.';drawEmail();}
   }
 });
-document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(document.getElementById('fs')){try{if(document.fullscreenElement)document.exitFullscreen();}catch(x){}dlg.innerHTML='';}else if(EM){EM=null;drawEmail();}});
+document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(document.getElementById('fs')){try{if(document.fullscreenElement)document.exitFullscreen();}catch(x){}dlg.innerHTML='';}else if(PV){PV=null;drawPreview();}else if(EM){EM=null;drawEmail();}});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.getElementById('fs'))dlg.innerHTML='';});
 
 drawAll();load();
