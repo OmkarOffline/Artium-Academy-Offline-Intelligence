@@ -503,8 +503,19 @@
   @media (max-width:1100px){.vis .vhero{grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:32px}.vis .vnum{font-size:190px;letter-spacing:-10px}.vis .vbig{font-size:40px}.vis .vrest{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media (max-width:760px){body.v-del .stage{height:auto}body.v-del .stage .vtg{position:static;margin:0 0 6px}.vis .vhi{padding-right:0;line-height:1.5}.vis .vhero{grid-template-columns:1fr;gap:20px;margin-top:36px}.vis .vnum{font-size:140px;letter-spacing:-8px}.vis .vlab{margin-top:12px}.vis .vbig{font-size:32px;letter-spacing:-1px}.vis .vrest{grid-template-columns:1fr;margin-top:48px}}
   @media (prefers-reduced-motion:reduce){body.v-del .vis{animation:none}}
-  /* Meter now carries the day's collections sentence, the data line and the pinned pages */
-  body.v-met .stage>.story{display:block!important;margin:0 0 18px;padding-right:240px}
+  /* ── Meter is the business in 30 seconds (meter.js): the same dark ink and glow as Delight. The old Meter cards (today's tiles, to-do list,
+     collections, check-ins and pinned pages) are retired from here. ── */
+  body.v-met{background:#110D24;min-height:100vh}html:has(body.v-met){background:#110D24}
+  body.v-met .vglow{display:block}
+  body.v-met #pulse,body.v-met .wrap,body.v-met #ckd,body.v-met #jh,body.v-met #links,body.v-met #answer,body.v-met .bg,body.v-met .studio,body.v-met .stk{display:none!important}
+  body.v-met .stage>*:not(.vtg){display:none!important}
+  body.v-met .story,body.v-met .stage .sub{display:none!important}
+  body.v-del .stage,body.v-met .stage{position:relative;z-index:6}
+  body.v-met .stage{padding:0!important;min-height:0;height:0}
+  body.v-met .stage .vtg{background:rgba(244,241,251,.06);box-shadow:0 0 0 1px rgba(244,241,251,.12);backdrop-filter:none;-webkit-backdrop-filter:none}
+  body.v-met .vtg button{color:#A9A2C6}body.v-met .vtg button[aria-pressed="true"]{background:rgba(244,241,251,.12);color:#F4F1FB;box-shadow:none}
+  body.v-met .mtr{padding-top:64px}
+  @media (max-width:760px){body.v-met .stage{height:auto}body.v-met .stage .vtg{position:static;margin:0 0 6px}body.v-met .mtr{padding-top:12px}}
   /* ORBIT wordmark: the O planet with its orbit and ember moon, and the ember spark above the I */
   .olg{display:inline-flex;align-items:flex-end;font:800 var(--olz,30px)/1 "Onest",system-ui,sans-serif;letter-spacing:-.03em;color:var(--olc,#4101F7);white-space:nowrap}
   .olg .oo{width:1.116em;height:1.116em;margin:0 .023em -.07em -.07em;flex:none}
@@ -551,6 +562,9 @@
     <div class="vhero"><div><div class="vnum" id="vnum" aria-hidden="true"></div><div class="vlab">Today's promise, of six.<b id="vthe"></b></div></div><h1 class="vbig" id="vbig"></h1></div>
     <div class="vrest" id="vrest"></div>
   </section>
+
+  <!-- Meter: today, this month, and hygiene and productivity (meter.js) -->
+  <section class="mtr" id="mtr" aria-label="Meter"></section>
 
 
   <section class="pulse" id="pulse" hidden aria-label="Today at a glance"><div class="pt money" id="pt-pay" hidden><div class="pl"><i style="background:rgba(255,255,255,.18)"><svg viewBox="0 0 24 24"><path d="M6 3h12M6 8h12M14.5 21L6 13h3a5 5 0 0 0 0-10"/></svg></i>Collected today</div><div class="pb" id="pb-pay"></div></div><div class="pt" id="pt-todo" hidden><div class="pl"><i style="background:linear-gradient(135deg,#4101F7,#6601FD)"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></i>My to-do</div><div class="pb" id="pb-todo"></div></div><div class="pt" id="pt-ck" hidden><div class="pl"><i style="background:linear-gradient(135deg,#C8245F,#F58AA6)"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></i>Calls waiting</div><div class="pb" id="pb-ck"></div></div><div class="pt" id="pt-done" hidden><div class="pl"><i style="background:linear-gradient(135deg,#1F9E6A,#3DDC97)"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Check-ins done today</div><div class="pb" id="pb-done"></div></div></section>
@@ -1081,6 +1095,7 @@ async function load(){
     const fun=ArtiumAuth.call('funnel',{}).then(j=>j&&j.funnel||{}).catch(()=>({}));
     const cal=ArtiumAuth.call('holidays',{}).then(j=>upcoming(j)).catch(()=>[]);
     const res=await Promise.all(CENTRES.map(c=>Promise.all([fetchTab(c.name,'Fresh Sales'),fetchTab(c.name,'Renewals')]).catch(()=>null)));
+    window.MTR_RES=res;try{if(window.Meter)Meter.receipts(res);}catch(e){}   // the Meter view reads the same receipts
     CENTRES.forEach((c,i)=>{if(!res[i])return;
       const mine=rows=>rows.filter(x=>!(x[2]||'').trim()||(x[2]||'').trim()===c.name);
       const ms=memberships(c.name,mine(res[i][0]),mine(res[i][1]));
@@ -1482,5 +1497,7 @@ document.getElementById('go').disabled=true;
 
 load();
 </script>
+<script src="admvisit.js?v=20261211a"></script>
+<script src="meter.js?v=20261211a"></script>
 </body>
 </html>
