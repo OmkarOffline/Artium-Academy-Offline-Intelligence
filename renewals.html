@@ -412,7 +412,11 @@ table.cxt{border-collapse:separate;border-spacing:0}
 .tpseg span{font:600 12.5px var(--f);color:var(--ink3);padding:0 10px 0 12px}
 .tpseg button{border:0;background:transparent;border-radius:999px;padding:7px 16px;font:600 13px var(--f);color:var(--ink3)}
 .tpseg button[aria-pressed=true]{background:var(--v);color:#fff}
-table.tpt{width:100%;min-width:900px;border-collapse:collapse}
+table.tpt{width:100%;min-width:1080px;border-collapse:collapse}
+.tpt tr.grp th{font:700 12px var(--f);letter-spacing:0;text-transform:none;text-align:center;padding:9px 14px;border-bottom:0;border-radius:12px 12px 0 0}
+.tpt tr.grp th.g1{background:#F4F1FB;color:var(--ink)}.tpt tr.grp th.g2{background:#EDE5FF;color:var(--v)}.tpt tr.grp th.g3{background:#FCEFFA;color:#9B1E7A}
+.tpt .gs{border-left:2px solid #fff}.tpt th{vertical-align:bottom}
+.tpt td.c1{background:#FAF9FD}.tpt td.c2{background:#F8F5FF}.tpt td.c3{background:#FEF9FD}.tpt td.pcv{font-weight:800;color:var(--v)}
 .tpt th{font:700 10.5px var(--f);letter-spacing:.12em;text-transform:uppercase;color:#6A6488;text-align:right;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
 .tpt th.fc{color:var(--v)}.tpt th.l,.tpt td.l{text-align:left}
 .tpt td{text-align:right;padding:12px 14px;border-bottom:1px solid #F7F4FD;font:500 14px var(--f);color:var(--ink2);vertical-align:top}
@@ -577,7 +581,9 @@ const INFOCARDS={
     ['In pipeline','Not renewed, with a promised payment date in the period and an expected amount, as on the Renewal Pipeline page.'],['Yet to commit','Everyone left once the other groups are taken out. Each learner sits in one line only.']],
   s3:[['How it is counted','Renewals paid in the period, grouped by the month the learner’s earlier package was due. Months with no renewals are left out.']],
   s4:[['Last month’s leftovers','Learners due last month who had not renewed by its last day and did not say Will not renew, in three groups: rolled over, in pipeline and yet to commit.'],
-    ['Renewed','How many of each group have renewed in the period. This is live, so it keeps changing as renewals come in.']]
+    ['Renewed','How many of each group have renewed in the period. This is live, so it keeps changing as renewals come in.']],
+  t2:[['Overall Renewal %','Renewed ÷ Renewals due. It counts every learner, marked or not, so it shows how the teacher is doing on renewals.'],
+    ['Probability marked Renewal %','Renewed ÷ learners marked at the chosen level. It shows how often the teacher’s call came true. Learners who renewed before they were marked count only in Overall.']]
 };
 const info=k=>INFO[k]?`<div class="dg">${INFOCARDS[k].map(c=>`<div class="dc"><div class="dh"><div class="dn">${c[0]}</div><div class="dm">${c[1]}</div></div></div>`).join('')}</div>`:'';
 const sech=(no,t,k)=>`<div class="qh"><span class="no">${no}</span><h2>${t}</h2><button type="button" class="ib" data-info="${k}" aria-expanded="${!!INFO[k]}" aria-label="About this section">i</button></div>${info(k)}`;
@@ -1135,7 +1141,7 @@ function computeTpc(){
     t.cs[x.centre]=(t.cs[x.centre]||0)+1;t.due.push(x);
     const m=tmOf(x);if(m){t.marked.push(x);if(t.byP[m.p])t.byP[m.p].push(x);}else t.nom.push(x);});
   const mk=(t)=>{const S=t.byP[TPP],g=c=>S.filter(x=>cat(x)===c);
-    return Object.assign({},t,{centre:Object.keys(t.cs).sort((a,b)=>t.cs[b]-t.cs[a])[0]||'',sel:S,ren:g('ren'),wnr:g('wnr'),pipe:g('pipe'),ytc:g('ytc')});};
+    return Object.assign({},t,{centre:Object.keys(t.cs).sort((a,b)=>t.cs[b]-t.cs[a])[0]||'',oren:t.due.filter(x=>cat(x)==='ren'),sel:S,ren:g('ren'),wnr:g('wnr'),pipe:g('pipe'),ytc:g('ytc')});};
   const rows=[...T.values()].map(mk).sort((a,b)=>b.due.length-a.due.length||a.name.localeCompare(b.name));
   const cat2=a=>[].concat(...a);
   const tot=mk({name:'All teachers',cs:{},due:cat2(rows.map(r=>r.due)),marked:cat2(rows.map(r=>r.marked)),nom:cat2(rows.map(r=>r.nom)),
@@ -1151,9 +1157,9 @@ function renderTpc(){
   const bt=(t,m,v)=>v?`<button type="button" class="lk2${TPL&&TPL.t===t&&TPL.m===m?' cur':''}" data-tpc="${encodeURIComponent(t)}|${m}">${n(v)}</button>`:'<span class="mut">0</span>';
   const pc=(a,b)=>b?Math.round(a/b*100)+'%':'–';
   const tr=(r,isT)=>{const t=r.name;return`<tr class="${isT?'tt':''}"><td class="l"><b>${esc(t)}</b>${isT||!r.centre?'':`<small>${esc(r.centre)}</small>`}</td>
-    <td>${bt(t,'due',r.due.length)}</td><td>${bt(t,'marked',r.marked.length)}<small>${pc(r.marked.length,r.due.length)} of due</small></td>
-    <td class="fc">${bt(t,'sel',r.sel.length)}</td><td>${bt(t,'ren',r.ren.length)}</td><td class="pcn">${pc(r.ren.length,r.sel.length)}</td>
-    <td>${bt(t,'wnr',r.wnr.length)}</td><td>${bt(t,'pipe',r.pipe.length)}</td><td>${bt(t,'ytc',r.ytc.length)}</td></tr>`;};
+    <td class="c1">${bt(t,'due',r.due.length)}</td><td class="c1">${bt(t,'oren',r.oren.length)}</td><td class="c1 pcn">${pc(r.oren.length,r.due.length)}</td>
+    <td class="c2 gs">${bt(t,'marked',r.marked.length)}<small>${pc(r.marked.length,r.due.length)} of due</small></td><td class="c2">${bt(t,'sel',r.sel.length)}</td><td class="c2">${bt(t,'ren',r.ren.length)}</td><td class="c2 pcv">${pc(r.ren.length,r.sel.length)}</td>
+    <td class="c3 gs">${bt(t,'wnr',r.wnr.length)}</td><td class="c3">${bt(t,'pipe',r.pipe.length)}</td><td class="c3">${bt(t,'ytc',r.ytc.length)}</td></tr>`;};
   const tiles=acc.map(a=>`<button type="button" class="k clk tpk${TPP===a.l?' cur':''}" data-tpp="${a.l}"><div class="t">Marked ${a.l}</div><div class="v">${pc(a.ren,a.n)}</div><div class="s">${n(a.ren)} renewed of ${n(a.n)}.</div></button>`).join('');
   const toggle=`<div class="tpseg" role="group" aria-label="Probability"><span>Show learners marked</span>${['Low','Medium','High'].map(l=>`<button type="button" data-tpp="${l}" aria-pressed="${TPP===l}">${l}</button>`).join('')}</div>`;
   const nom=tot.nom.length;
@@ -1163,7 +1169,7 @@ function renderTpc(){
     if(R){const L0=TPL.m==='sel'?R.sel:R[TPL.m]||[];
       const ord={pipe:0,ytc:1,wnr:2,ren:3},po={High:0,Medium:1,Low:2};
       const L=L0.slice().sort((a,b)=>ord[cat(a)]-ord[cat(b)]||(po[(tmOf(a)||{}).p]??3)-(po[(tmOf(b)||{}).p]??3)||String(a.name).localeCompare(String(b.name)));
-      const lab={due:'Renewals due',marked:'Probabilities marked',sel:'Marked '+TPP,ren:'Renewed, marked '+TPP,wnr:'Will not renew, marked '+TPP,pipe:'In pipeline, marked '+TPP,ytc:'Yet to commit, marked '+TPP,nom:'No probability marked'}[TPL.m]||'';
+      const lab={due:'Renewals due',oren:'Renewed',marked:'Probabilities marked',sel:'Marked '+TPP,ren:'Renewed, marked '+TPP,wnr:'Will not renew, marked '+TPP,pipe:'In pipeline, marked '+TPP,ytc:'Yet to commit, marked '+TPP,nom:'No probability marked'}[TPL.m]||'';
       const cols=STDc(x=>statusCell(x,cat(x),false),x=>CAT[cat(x)][0],[]);cols.splice(1,0,TMCOL);
       const T=ltable(L,cols,'tpc');
       lst=`<section class="sec lst ovf" id="lst"><div class="lh"><div class="lhs"><h3>${esc(lab)} <span>· ${esc(R.name)} · ${n(T.n)}</span></h3><p>Learners still to renew come first. Click any highlighted number above to change this list.</p></div>${SRCH()}</div>${T.html}
@@ -1171,9 +1177,9 @@ function renderTpc(){
   }
   out.innerHTML=`<section class="sec"><div class="qh"><span class="no">01</span><h2>How accurate are the marks?</h2></div>
     <div class="sc3">${tiles}</div><p class="tpn">Of the learners marked at each level, the share who have renewed. Click a tile to choose the level.</p></section>
-  <section class="sec"><div class="qh"><span class="no">02</span><h2>Teacher-wise probability and conversion</h2></div>
-    <p class="tpn" style="margin:-8px 0 14px">${esc(P.label)}. Renewals due and Probabilities marked cover every learner. The other columns follow the level chosen below.</p>${toggle}
-    ${rows.length?`<div class="wkw"><table class="tpt"><thead><tr><th class="l">Teacher</th><th>Renewals due</th><th>Probabilities marked</th><th class="fc">Marked ${TPP}</th><th>Renewed</th><th>Renewal %</th><th>Will not renew</th><th>Pipeline</th><th>Yet to commit</th></tr></thead><tbody>${rows.map(r=>tr(r)).join('')}${tr(tot,true)}</tbody></table></div>
+  <section class="sec">${sech('02','Teacher-wise probability and conversion','t2')}
+    <p class="tpn" style="margin:-8px 0 14px">${esc(P.label)}. Overall covers every renewal due. Probability marked shows how the teacher’s marks turned out, and the last three columns follow the level chosen below.</p>${toggle}
+    ${rows.length?`<div class="wkw"><table class="tpt"><thead><tr class="grp"><th></th><th class="g1" colspan="3">Overall</th><th class="g2 gs" colspan="4">Probability marked</th><th class="g3 gs" colspan="3">Marked ${TPP}, not renewed yet</th></tr><tr><th class="l">Teacher</th><th>Renewals due</th><th>Renewed</th><th>Renewal %</th><th class="gs">Marked</th><th class="fc">Marked ${TPP}</th><th>Renewed</th><th>Renewal %</th><th class="gs">Will not renew</th><th>Pipeline</th><th>Yet to commit</th></tr></thead><tbody>${rows.map(r=>tr(r)).join('')}${tr(tot,true)}</tbody></table></div>
     ${nom?`<p class="tpn">${n(nom)} renewal${nom===1?'':'s'} due ${nom===1?'has':'have'} no probability marked. <button type="button" class="lk2" data-tpc="${encodeURIComponent('All teachers')}|nom">Show them</button></p>`:''}`
     :`<div class="empty">Nobody has renewals due in ${esc(P.label)}.</div>`}</section>${lst}`;
   placeMenu(out);
