@@ -31,7 +31,7 @@
   .updated{display:flex;align-items:center;gap:8px;font:500 13px var(--f);color:var(--mu)}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--lv)}.dot.loading{background:var(--em);animation:blink 1s infinite}.dot.error{background:#F04438}
   @keyframes blink{50%{opacity:.35}}
-  .add{display:inline-flex;align-items:center;gap:8px;font:600 13.5px var(--f);padding:10px 16px;border:0;border-radius:13px;background:rgba(244,241,251,.08);box-shadow:0 0 0 1px var(--hl);cursor:pointer}
+  .add{display:inline-flex;white-space:nowrap;align-items:center;gap:8px;font:600 13.5px var(--f);padding:10px 16px;border:0;border-radius:13px;background:rgba(244,241,251,.08);box-shadow:0 0 0 1px var(--hl);cursor:pointer}
   .add:hover{background:rgba(244,241,251,.14)}
   h1{font:700 50px/1.1 var(--f);letter-spacing:-1.6px;margin-top:30px}h1 em{font-style:normal;color:var(--em)}
   .sub{font-size:16px;line-height:1.5;color:var(--mu);margin-top:10px}
@@ -51,7 +51,7 @@
   .ring circle.v{transition:stroke-dasharray 1s cubic-bezier(.3,.8,.3,1)}
   .um{margin-top:14px;padding:14px 18px;font-size:14px;color:var(--mu);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .um button{border:0;background:none;color:var(--li);font:600 14px var(--f);cursor:pointer;padding:0}
-  .det{margin-top:22px;padding:30px 32px 26px;animation:rise .35s ease both}
+  .det{margin-top:22px;padding:30px 32px 26px}.det.rise{animation:rise .35s ease both}
   @keyframes rise{from{opacity:0;transform:translateY(8px)}}
   .dh{display:flex;justify-content:space-between;gap:30px;align-items:center;padding-bottom:24px;border-bottom:1px solid var(--hl)}
   .dt .nm{font-size:15px;font-weight:700;color:var(--li);margin-left:10px}
@@ -113,7 +113,8 @@
   .ow{display:flex;align-items:center;gap:12px}.ow input{width:96px!important;font-weight:700!important}
   .own p{font-size:12px;color:var(--mu);margin-top:10px}
   .mf{display:flex;align-items:center;gap:10px;padding:16px 30px 20px;border-top:1px solid var(--hl);margin-top:18px;flex-wrap:wrap}
-  .mf .sp{flex:1}
+  .mf .sp{flex:0}
+  .mf .msg{flex:1 1 0;min-width:180px}
   .msg{font-size:13px;color:var(--mu)}.msg.err{color:#FDA29B}
   .ghost,.pri,.del{height:42px;padding:0 18px;border:0;border-radius:12px;font:600 14px var(--f);cursor:pointer}
   .ghost{background:none;box-shadow:0 0 0 1px var(--hl)}.ghost:hover{background:rgba(244,241,251,.08)}
@@ -129,6 +130,33 @@
     .ih{flex-wrap:wrap;gap:10px}.ih .stp{order:3;margin-left:58px}.ib{padding:4px 10px 14px}
     .mb,.mh,.mf{padding-left:18px;padding-right:18px}
   }
+
+  /* Focus areas: menu, order arrows, small dialogs (editors only) */
+  .gh{position:relative}.gh .cnt{font-size:12.5px;font-weight:500;color:var(--mu)}
+  .mbtn{margin-left:auto;width:32px;height:32px;border:0;border-radius:9px;display:grid;place-items:center;background:none;color:var(--mu);box-shadow:0 0 0 1px var(--hl);cursor:pointer;font:700 15px var(--f)}
+  .mbtn:hover,.mbtn[aria-expanded="true"]{background:rgba(244,241,251,.12);color:var(--tx)}
+  .menu{position:absolute;right:0;top:40px;z-index:8;width:250px;padding:6px;border-radius:14px;background:#231C44;box-shadow:0 0 0 1px var(--hl),0 20px 40px -10px rgba(0,0,0,.6)}
+  .menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:9px;font:500 14px var(--f);color:#E4DFF4;cursor:pointer}
+  .menu button:hover,.menu button:focus-visible{background:rgba(244,241,251,.08);outline:none}.menu button:disabled{opacity:.4;cursor:default;background:none}
+  .menu hr{border:0;border-top:1px solid var(--hl);margin:5px 4px}.menu .dg{color:#FDA29B}
+  .dpi{font-size:12px;color:var(--mu);padding:3px 9px;border-radius:99px;box-shadow:0 0 0 1px var(--hl);font-weight:500;white-space:nowrap}
+  .ord{display:flex;flex-direction:column;gap:2px;flex:none}.ord button{border:0;background:none;color:var(--mu);font-size:10px;line-height:1;padding:3px 5px;border-radius:5px;cursor:pointer}
+  .ord button:hover{background:rgba(244,241,251,.1);color:var(--tx)}.ord button:disabled{opacity:.25;cursor:default;background:none}
+  .btns{display:flex;gap:8px;margin-left:auto}.btns .edit{margin-left:0}
+  .noit{font-size:13.5px;color:var(--mu2);padding:10px 16px 4px}
+  .addfa{border:0;background:none;color:var(--li);font:600 15px var(--f);cursor:pointer;margin-top:22px;padding:4px 0}
+  .dlg .modal{max-width:760px}.dlg .mb{padding-bottom:4px}
+  .opts.sm .opt small{display:none}
+  .secsel{border-radius:14px;box-shadow:0 0 0 1px var(--hl);background:rgba(17,13,36,.6);padding:6px;display:flex;flex-direction:column;gap:2px}
+  .secsel button{display:flex;justify-content:space-between;gap:12px;border:0;background:none;text-align:left;padding:10px 12px;border-radius:10px;font:500 14px var(--f);cursor:pointer}
+  .secsel button small{color:var(--mu);font-size:12.5px;white-space:nowrap}.secsel button:hover{background:rgba(244,241,251,.06)}
+  .secsel button[aria-checked="true"]{background:linear-gradient(150deg,rgba(65,1,247,.5),rgba(221,48,177,.28));box-shadow:0 0 0 1px rgba(244,241,251,.35)}
+  .secsel .new{color:var(--li);font-weight:600}
+  .radio{display:flex;flex-direction:column;gap:8px}.radio label{flex-direction:row!important;align-items:center;gap:12px!important;padding:12px 14px;border-radius:12px;box-shadow:0 0 0 1px var(--hl);font:500 14px var(--f)!important;color:var(--tx)!important;flex-wrap:wrap;cursor:pointer}
+  .radio input[type=radio]{width:16px;height:16px;accent-color:#8C6BFF;box-shadow:none;flex:none}
+  .radio select{flex:1;min-width:240px}
+  .warn{margin-top:14px;font-size:14px;line-height:1.5;color:#E4DFF4}
+  .pri.dgb{background:#D92D20}.pri.dgb:hover{background:#F04438}
 </style>
 </head>
 <body>
@@ -146,7 +174,7 @@
   <div class="grid" id="grid" role="group" aria-label="Vision statements"></div>
   <div id="um"></div>
   <div id="content"><div class="card loadc">Loading the initiatives…</div></div>
-  <p class="fn">Progress is the average of each statement's initiatives. The department beside each area is its owner.</p>
+  <p class="fn">Progress is the average of each statement's initiatives. The label on each initiative is the department that owns it.</p>
 </div>
 
 <!-- Add / Edit initiative -->
@@ -158,11 +186,10 @@
       <div class="opts" id="ed-vis" role="radiogroup" aria-label="Vision statement"></div>
       <div class="msec">Where it belongs</div>
       <div class="g3">
-        <label>Department<select id="ed-dept" onchange="fillAreas()"></select></label>
-        <label>Area<select id="ed-area" onchange="areaChanged()"></select><span class="hint">Pick one, or choose "+ New area".</span></label>
-        <label>Group within the area (optional)<input id="ed-group" list="ed-groups" placeholder="e.g. Pre-Purchase › Academic Counsellor"><datalist id="ed-groups"></datalist><span class="hint">Shows beside the area name.</span></label>
+        <label>Focus area<select id="ed-fa" onchange="faChanged()"></select><span class="hint">Pick one under the statement above, or choose "+ New focus area".</span></label>
+        <label id="ed-newfa-l" hidden>New focus area name<input id="ed-newfa" placeholder="e.g. In-class experience"></label>
+        <label>Department<select id="ed-dept"></select><span class="hint">The department that owns it.</span></label>
       </div>
-      <label id="ed-newarea-l" style="margin-top:14px" hidden>New area name<input id="ed-newarea" placeholder="e.g. Admin operations"></label>
       <label style="margin-top:14px">Initiative name<input id="ed-name" placeholder="Short name, e.g. Lamp Posts"></label>
       <div class="msec">The three states<small>One point per line.</small></div>
       <div class="g3">
@@ -179,11 +206,15 @@
     <div class="mf"><button class="del" type="button" id="ed-del" hidden onclick="delInit()">Delete initiative</button><span class="msg" id="ed-msg"></span><span class="sp"></span><button class="ghost" type="button" onclick="closeEditor()">Cancel</button><button class="pri" type="button" id="ed-save" onclick="save()">Save initiative</button></div>
   </div>
 </div>
+
+<!-- Small dialogs: focus areas and moving an initiative -->
+<div class="modal-bg dlg" id="dlg" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dlg-title"><div class="mh"><div><h2 id="dlg-title"></h2><p id="dlg-sub"></p></div><button class="x" type="button" data-dx="1" aria-label="Close">×</button></div><div class="mb" id="dlg-body"></div><div class="mf"><span class="msg" id="dlg-msg"></span><span class="sp"></span><button class="ghost" type="button" data-dx="1">Cancel</button><button class="pri" type="button" id="dlg-ok">Save</button></div></div></div>
 <script>
 /* Vision (formerly Offline Centres). Initiatives come from the "Offline Centres – Initiatives" Google Sheet through the data service (see auth.js).
-   The six vision statements are the top level. Each initiative carries one statement (column N of the Initiatives tab, 1 to 6).
-   Inside a statement, initiatives are grouped by their folder (area › group), with the department as a label.
-   An initiative's % is set by hand; a statement's % is the average of its initiatives. The same six statements are on the Home page. */
+   The six vision statements are the top level. Under each sit focus areas ("Focus areas" tab), in the order set here; under each focus area, its initiatives.
+   A focus area can be created, renamed, moved to another statement, reordered and deleted (its initiatives are never deleted with it).
+   An initiative can be moved to any focus area and reordered within it. Its % is set by hand; a statement's % is the average of its initiatives.
+   The same six statements are on the Home page. Only editors see the controls that change things. */
 const VISION=[
   {n:'01',k:'1',t:'Classes',s:'Every class at Artium should feel like an ideal learning experience.',h:'an ideal learning experience'},
   {n:'02',k:'2',t:'Renewals',s:'Membership renewal should become a natural outcome of an exceptional learner journey.',h:'a natural outcome'},
@@ -191,8 +222,8 @@ const VISION=[
   {n:'04',k:'4',t:'Teachers',s:'Artium should become the institution where the best music teachers aspire to teach and build long-term careers.',h:'the best music teachers'},
   {n:'05',k:'5',t:'Parents',s:'Parents should regard Artium as the most trusted destination for foundational music education.',h:'the most trusted destination'},
   {n:'06',k:'6',t:'Operations',s:'Our sales and administration teams should operate with exceptional speed, clarity, and minimal friction.',h:'exceptional speed, clarity, and minimal friction'}];
-let DATA=null,D=[],CAN_EDIT=false,GOALS={},STAFF=[],CENTRES=['Alwarpet','Thoraipakkam','Borewell Road'],DEPT={};
-let sel=(()=>{try{return localStorage.getItem('artium_vision')||'1';}catch(e){return'1';}})(),showUm=false;
+let DATA=null,D=[],FA=[],FAB={},CAN_EDIT=false,GOALS={},STAFF=[],CENTRES=['Alwarpet','Thoraipakkam','Borewell Road'],DEPT={},MENU='',BUSY=false,ANIM=true;
+let sel=(()=>{try{return localStorage.getItem('artium_vision')||'1';}catch(e){return'1';}})();
 const openIts=new Set();
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -204,23 +235,20 @@ const STAGE=p=>p>=100?'Beautifully done':p>=95?'One nudge away':p>80?'So close n
 const stOf=p=>p>=100?'lv':p<=0?'ns':'ip';
 const counts=a=>{const c={lv:0,ip:0,ns:0};a.forEach(x=>c[stOf(pctOf(x))]++);return c;};
 const plural=(n,w,ws)=>n+' '+(n===1?w:(ws||w+'s'));
-const visOf=x=>VISION.find(v=>v.k===String(x.v||'').trim());
+const VOF=k=>VISION.find(v=>v.k===k);
 const hiLite=(v,tag)=>esc(v.s).replace(esc(v.h),`<${tag}>${esc(v.h)}</${tag}>`);
 
-/* Departments → areas (for the editor), and every initiative's area and group */
+/* Departments (for the owner label and the editor), focus areas, and each initiative's place */
 function build(){
   DEPT={};(DATA.departments||[]).forEach(d=>DEPT[d.k]=d.n);
-  D=DATA.departments.map(d=>{
-    const areas=[],byN={};
-    const area=n=>byN[n]||(byN[n]=areas[areas.push({n,items:[]})-1]);
-    DATA.folders.filter(f=>f.k===d.k&&!f.path.includes(SEP)).forEach(f=>area(f.path));
-    const items=DATA.initiatives.filter(x=>x.k===d.k).map(x=>{const p=String(x.path||'').split(SEP);return Object.assign(x,{area:p[0]||'Other',group:p.slice(1).join(SEP)});});
-    items.forEach(x=>area(x.area).items.push(x));
-    return{k:d.k,n:d.n,areas,items};
-  });
+  D=(DATA.departments||[]).map(d=>({k:d.k,n:d.n,items:DATA.initiatives.filter(x=>x.k===d.k)}));
+  FA=(DATA.focusAreas||[]).slice();FAB={};FA.forEach(f=>FAB[f.id]=f);
+  DATA.initiatives.forEach((x,i)=>{x._i=i;if(!FAB[x.fa])x.fa='';});
 }
-const itemsOf=k=>DATA.initiatives.filter(x=>String(x.v||'').trim()===k);
-const unmapped=()=>DATA.initiatives.filter(x=>!visOf(x));
+const areasOf=k=>FA.filter(f=>f.v===k).sort((a,b)=>a.ord-b.ord||a.n.localeCompare(b.n));
+const itemsIn=id=>DATA.initiatives.filter(x=>x.fa===id).sort((a,b)=>(a.ord||1e9)-(b.ord||1e9)||a._i-b._i);
+const itemsOf=k=>DATA.initiatives.filter(x=>x.fa&&FAB[x.fa].v===k);
+const unmapped=()=>DATA.initiatives.filter(x=>!x.fa);
 
 function ring(p,s,w,fs){
   const r=(s-w)/2,C=2*Math.PI*r,id='rg'+Math.random().toString(36).slice(2,7);
@@ -234,126 +262,191 @@ function renderGrid(){
   $('grid').innerHTML=VISION.map(v=>{const a=itemsOf(v.k),c=counts(a);
     return`<button type="button" class="card pc" data-v="${v.k}" aria-pressed="${v.k===sel}"><div class="ph"><div><span class="no">${v.n}</span><b>${esc(v.t)}</b></div>${ring(avg(a),58,6,13)}</div>
       <p class="st">${hiLite(v,'em')}</p>${a.length?mixHtml(c):'<div class="mix"><span>No initiatives yet.</span></div>'}</button>`;}).join('');
-  const all=DATA.initiatives,mapped=all.length-unmapped().length;
-  $('sub').textContent=`Six promises. Each of the ${mapped} initiatives serves one of them. Overall, we are ${avg(all)}% of the way to where we want to be.`;
-  const U=unmapped();
-  $('um').innerHTML=U.length?`<div class="card um"><span>${plural(U.length,'initiative is','initiatives are')} not mapped to a vision statement yet.</span><button type="button" data-um="1">${sel==='0'?'Hide them':'Show them'}</button></div>`:'';
+  const all=DATA.initiatives,U=unmapped();
+  $('sub').textContent=`Six promises. Each of the ${all.length-U.length} initiatives serves one of them. Overall, we are ${avg(all)}% of the way to where we want to be.`;
+  $('um').innerHTML=U.length?`<div class="card um"><span>${plural(U.length,'initiative is','initiatives are')} not mapped to a focus area yet.</span><button type="button" data-um="1">${sel==='0'?'Hide them':'Show them'}</button></div>`:'';
 }
 
-const ICON_LINES=x=>(x.dsx||(x.ds||[]).map(t=>({t,g:''}))).map(l=>({t:l.t,g:l.g||'',goal:l.g&&GOALS[l.g]||null}));
+const LINES=x=>(x.dsx||(x.ds||[]).map(t=>({t,g:''}))).map(l=>({t:l.t,g:l.g||'',goal:l.g&&GOALS[l.g]||null}));
 const list=a=>a&&a.length?`<ul>${a.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<p class="none">Nothing written yet.</p>';
-function item(x){
-  const p=pctOf(x),k=stOf(p),open=openIts.has(x.id),L=ICON_LINES(x);
-  const ds=L.length?`<ul>${L.map((l,i)=>`<li>${esc(l.t)}${l.goal?`<button type="button" class="gl ${l.goal.status}" data-goal="${esc(l.goal.id)}" title="Open the goal"><i></i>Goal: ${{tbp:'To be picked',inp:'In progress',cmp:'Completed'}[l.goal.status]||'Goal'}</button>`:(CAN_EDIT?`<button type="button" class="mk" data-mk="${esc(x.id)}|${i}">+ Make it a goal</button>`:'')}</li>`).join('')}</ul>`:'<p class="none">Nothing written yet.</p>';
+function item(x,i,n){
+  const p=pctOf(x),k=stOf(p),open=openIts.has(x.id),L=LINES(x);
+  const ds=L.length?`<ul>${L.map((l,j)=>`<li>${esc(l.t)}${l.goal?`<button type="button" class="gl ${l.goal.status}" data-goal="${esc(l.goal.id)}" title="Open the goal"><i></i>Goal: ${{tbp:'To be picked',inp:'In progress',cmp:'Completed'}[l.goal.status]||'Goal'}</button>`:(CAN_EDIT?`<button type="button" class="mk" data-mk="${esc(x.id)}|${j}">+ Make it a goal</button>`:'')}</li>`).join('')}</ul>`:'<p class="none">Nothing written yet.</p>';
+  const ord=CAN_EDIT&&x.fa?`<div class="ord"><button type="button" data-iup="${esc(x.id)}" aria-label="Move ${esc(x.n)} up"${i===0?' disabled':''}>▲</button><button type="button" data-idn="${esc(x.id)}" aria-label="Move ${esc(x.n)} down"${i===n-1?' disabled':''}>▼</button></div>`:'';
   return`<div class="it${open?' open':''}" data-id="${esc(x.id)}">
-    <div class="ih" tabindex="0" role="button" aria-expanded="${open}" data-open="${esc(x.id)}">${ring(p,44,5,11)}<div class="in"><b>${esc(x.n)}</b></div>
-      <span class="stp ${k}"><i></i>${STAGE(p)}</span><span class="cv" aria-hidden="true">${open?'–':'+'}</span></div>
+    <div class="ih">${ord}<div class="ih" style="padding:0;flex:1;min-width:0" tabindex="0" role="button" aria-expanded="${open}" data-open="${esc(x.id)}">${ring(p,44,5,11)}<div class="in"><b>${esc(x.n)}</b></div>
+      ${DEPT[x.k]?`<span class="dpi">${esc(DEPT[x.k])}</span>`:''}<span class="stp ${k}"><i></i>${STAGE(p)}</span><span class="cv" aria-hidden="true">${open?'–':'+'}</span></div></div>
     <div class="ib"><div class="three"><div class="col"><h4>Desired state</h4>${ds}</div><div class="col"><h4>Current state</h4>${list(x.cs)}</div><div class="col"><h4>Plan ahead</h4>${list(x.pa)}</div></div>
-      ${x.at||CAN_EDIT?`<div class="foot">${x.at?`<span>Updated ${esc(x.at)}</span>`:''}${CAN_EDIT?`<button type="button" class="edit" data-edit="${esc(x.id)}">Edit initiative</button>`:''}</div>`:''}</div></div>`;
+      ${x.at||CAN_EDIT?`<div class="foot">${x.at?`<span>Updated ${esc(x.at)}</span>`:''}${CAN_EDIT?`<div class="btns"><button type="button" class="edit" data-mv="${esc(x.id)}">Move</button><button type="button" class="edit" data-edit="${esc(x.id)}">Edit initiative</button></div>`:''}</div>`:''}</div></div>`;
 }
-/* Initiatives grouped by their folder; bigger groups first */
-function groupsOf(a){
-  const G=[];a.forEach(x=>{const key=x.k+'|'+x.path;let g=G.find(z=>z.key===key);if(!g)G.push(g={key,n:x.path||'Other',dept:DEPT[x.k]||'',items:[]});g.items.push(x);});
-  return G.sort((p,q)=>q.items.length-p.items.length||p.n.localeCompare(q.n));
+function areaHead(f,i,n,cnt){
+  const open=MENU===f.id;
+  const menu=open?`<div class="menu" role="menu"><button type="button" role="menuitem" data-fren="${f.id}">Rename</button><button type="button" role="menuitem" data-fmv="${f.id}">Move to another statement</button><button type="button" role="menuitem" data-fup="${f.id}"${i===0?' disabled':''}>Move up</button><button type="button" role="menuitem" data-fdn="${f.id}"${i===n-1?' disabled':''}>Move down</button><hr><button type="button" role="menuitem" class="dg" data-fdel="${f.id}">Delete focus area</button></div>`:'';
+  return`<div class="gh">${esc(f.n)}<span class="cnt">${plural(cnt,'initiative')}</span>${CAN_EDIT?`<button type="button" class="mbtn" data-fmenu="${f.id}" aria-haspopup="menu" aria-expanded="${open}" aria-label="Focus area options for ${esc(f.n)}">⋯</button>${menu}`:''}</div>`;
 }
-function autoSum(a,G){
-  const c=counts(a);let t=`${plural(a.length,'initiative')} across ${plural(G.length,'area')}: ${c.lv} complete, ${c.ip} in progress and ${c.ns} yet to start.`;
-  if(G.length>1){const s=G.slice().sort((x,y)=>avg(y.items)-avg(x.items));if(avg(s[0].items)!==avg(s[s.length-1].items))t+=` ${s[0].n} is furthest along at ${avg(s[0].items)}%, and ${s[s.length-1].n} has the most left to do at ${avg(s[s.length-1].items)}%.`;}
+function autoSum(a,A){
+  const c=counts(a),F=A.filter(f=>itemsIn(f.id).length);let t=`${plural(a.length,'initiative')} across ${plural(A.length,'focus area')}: ${c.lv} complete, ${c.ip} in progress and ${c.ns} yet to start.`;
+  if(F.length>1){const s=F.slice().sort((x,y)=>avg(itemsIn(y.id))-avg(itemsIn(x.id)));const hi=avg(itemsIn(s[0].id)),lo=avg(itemsIn(s[s.length-1].id));if(hi!==lo)t+=` ${s[0].n} is furthest along at ${hi}%, and ${s[s.length-1].n} has the most left to do at ${lo}%.`;}
   return t;
 }
 function render(){
   if(!DATA)return;
   if(sel==='0'&&!unmapped().length)sel='1';
-  if(sel!=='0'&&!VISION.some(v=>v.k===sel))sel='1';
+  if(sel!=='0'&&!VOF(sel))sel='1';
   renderGrid();
   let h;
   if(sel==='0'){
-    const a=unmapped(),G=groupsOf(a);
-    h=`<section class="card det"><div class="dh"><div class="dt"><span class="no">Not mapped</span><h2>These initiatives don't serve a vision statement yet.</h2><p class="auto">${CAN_EDIT?'Open each one and choose the statement it serves.':'They will move under a statement once one is chosen for them.'}</p></div>${ring(avg(a),128,12,30)}</div>
-      <div class="body">${G.map(g=>`<div class="gh">${esc(g.n)}${g.dept?`<span class="dp">${esc(g.dept)}</span>`:''}<small>${g.items.length}</small></div>${g.items.map(item).join('')}`).join('')}</div></section>`;
+    const a=unmapped();
+    h=`<section class="card det${ANIM?' rise':''}"><div class="dh"><div class="dt"><span class="no">Not mapped</span><h2>These initiatives don't sit in a focus area yet.</h2><p class="auto">${CAN_EDIT?'Open each one and use Move to place it.':'They will move under a statement once they are placed.'}</p></div>${ring(avg(a),128,12,30)}</div>
+      <div class="body" style="margin-top:18px">${a.map((x,i)=>item(x,i,a.length)).join('')}</div></section>`;
   }else{
-    const v=VISION.find(z=>z.k===sel),a=itemsOf(sel),G=groupsOf(a);
-    h=`<section class="card det" aria-label="${esc(v.t)}"><div class="dh"><div class="dt"><span class="no">${v.n}</span><span class="nm">${esc(v.t)}</span><h2>${hiLite(v,'em')}</h2>
-      <p class="auto">${a.length?esc(autoSum(a,G)):'No initiative serves this statement yet.'}</p></div>${ring(avg(a),128,12,30)}</div>
-      <div class="body">${a.length?G.map(g=>`<div class="gh">${esc(g.n)}${g.dept?`<span class="dp">${esc(g.dept)}</span>`:''}<small>${g.items.length}</small></div>${g.items.map(item).join('')}`).join('')
-        :`<div class="empty"><b>Nothing here yet.</b>${CAN_EDIT?'Add an initiative and choose this statement for it.':'Initiatives will appear here once they are added.'}</div>`}</div></section>`;
+    const v=VOF(sel),a=itemsOf(sel),A=areasOf(sel);
+    h=`<section class="card det${ANIM?' rise':''}" aria-label="${esc(v.t)}"><div class="dh"><div class="dt"><span class="no">${v.n}</span><span class="nm">${esc(v.t)}</span><h2>${hiLite(v,'em')}</h2>
+      <p class="auto">${a.length?esc(autoSum(a,A)):A.length?`${plural(A.length,'focus area')}, with no initiatives yet.`:'No focus area or initiative serves this statement yet.'}</p></div>${ring(avg(a),128,12,30)}</div>
+      <div class="body">${A.map((f,i)=>{const its=itemsIn(f.id);return areaHead(f,i,A.length,its.length)+(its.length?its.map((x,j)=>item(x,j,its.length)).join(''):`<p class="noit">No initiatives yet.</p>`);}).join('')}
+      ${!A.length?`<div class="empty"><b>Nothing here yet.</b>${CAN_EDIT?'Add a focus area, then add initiatives to it.':'Initiatives will appear here once they are added.'}</div>`:''}
+      ${CAN_EDIT?`<button type="button" class="addfa" data-fadd="1">+ Add focus area</button>`:''}</div></section>`;
   }
-  $('content').innerHTML=h;
+  $('content').innerHTML=h;ANIM=false;
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.ring circle.v').forEach(c=>c.setAttribute('stroke-dasharray',c.dataset.to))));
+  if(MENU){const m=document.querySelector('.menu button:not(:disabled)');if(m)m.focus();}
 }
-function pick(k){sel=k;try{if(k!=='0')localStorage.setItem('artium_vision',k);}catch(e){}render();}
+function pick(k){sel=k;MENU='';ANIM=true;try{if(k!=='0')localStorage.setItem('artium_vision',k);}catch(e){}render();}
+
+/* Every change to focus areas and initiative order goes through one call; the reply is the fresh data */
+function status(t,cls){$('updated').textContent=t;$('dot').className='dot'+(cls?' '+cls:'');}
+async function faOp(op,body){
+  BUSY=true;status('Saving…','loading');
+  try{const r=await ArtiumAuth.call('focusArea',Object.assign({op},body));if(r&&r.error)throw new Error(r.error==='not-allowed'?'Only editors can change this.':r.error);
+    apply(r);status('Saved.');return r.result;}
+  catch(e){status('Couldn\'t save: '+e.message,'error');throw e;}
+  finally{BUSY=false;}
+}
+function apply(j){DATA=j;CAN_EDIT=!!j.canEdit;if(j.centres)CENTRES=j.centres;STAFF=j.staff||[];GOALS={};(j.goals||[]).forEach(g=>GOALS[g.id]=g);build();render();$('add-btn').hidden=!CAN_EDIT;}
+function swap(ids,id,d){const i=ids.indexOf(id),j=i+d;if(i<0||j<0||j>=ids.length)return null;[ids[i],ids[j]]=[ids[j],ids[i]];return ids;}
 
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.pc');if(b)pick(b.dataset.v);});
 $('um').addEventListener('click',e=>{if(e.target.closest('[data-um]'))pick(sel==='0'?(localStorage.getItem('artium_vision')||'1'):'0');});
-$('content').addEventListener('click',e=>{
+$('content').addEventListener('click',async e=>{
   const b=e.target.closest('button,[data-open]');if(!b)return;const d=b.dataset;
   if(d.goal){try{sessionStorage.setItem('artium_open_goal',d.goal);}catch(err){}
     try{const f=window.top.document.getElementById('frame-goals');if(f&&f.contentWindow&&f.contentWindow.openGoal)f.contentWindow.openGoal(d.goal);window.top.location.hash='goals';}catch(err){}return;}
-  if(d.mk){const[id,i]=d.mk.split('|'),x=DATA.initiatives.find(z=>z.id===id),l=ICON_LINES(x)[+i];
+  if(d.mk){const[id,i]=d.mk.split('|'),x=DATA.initiatives.find(z=>z.id===id),l=LINES(x)[+i];
     GoalForm.open({init:{id:x.id,n:x.n,path:x.path,dept:DEPT[x.k]||''},line:l.t,lineCentres:CENTRES,staff:STAFF,onSaved:()=>load()});return;}
   if(d.edit){openEditor(d.edit);return;}
-  if(d.open){const it=b.closest('.it'),o=!it.classList.contains('open');it.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.querySelector('.cv').textContent=o?'–':'+';o?openIts.add(d.open):openIts.delete(d.open);}
+  if(d.open){const it=b.closest('.it'),o=!it.classList.contains('open');it.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.querySelector('.cv').textContent=o?'–':'+';o?openIts.add(d.open):openIts.delete(d.open);return;}
+  if(BUSY)return;
+  if(d.fmenu){MENU=MENU===d.fmenu?'':d.fmenu;render();if(!MENU)document.querySelector(`[data-fmenu="${d.fmenu}"]`).focus();return;}
+  const f=FAB[d.fren||d.fmv||d.fup||d.fdn||d.fdel];if(MENU){MENU='';if(!(d.fup||d.fdn))render();}
+  if(d.fadd){askName(null);return;}
+  if(d.fren){askName(f);return;}
+  if(d.fmv){askMoveArea(f);return;}
+  if(d.fdel){askDelete(f);return;}
+  if(d.fup||d.fdn){const ids=swap(areasOf(f.v).map(z=>z.id),f.id,d.fup?-1:1);render();if(ids)try{await faOp('order',{ids});}catch(err){}return;}
+  if(d.iup||d.idn){const x=DATA.initiatives.find(z=>z.id===(d.iup||d.idn)),ids=swap(itemsIn(x.fa).map(z=>z.id),x.id,d.iup?-1:1);if(ids)try{await faOp('orderInits',{ids});}catch(err){}return;}
+  if(d.mv){askMoveInit(DATA.initiatives.find(z=>z.id===d.mv));return;}
 });
 $('content').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-open]')){e.preventDefault();e.target.click();}});
+document.addEventListener('click',e=>{if(MENU&&!e.target.closest('.menu,.mbtn')){MENU='';render();}});
+
+/* ── Small dialogs ── */
+let DLG=null,dlgFocus=null;
+function openDlg(o){DLG=o;dlgFocus=document.activeElement;$('dlg-title').textContent=o.title;$('dlg-sub').textContent=o.sub||'';$('dlg-ok').textContent=o.ok||'Save';$('dlg-ok').className='pri'+(o.danger?' dgb':'');$('dlg-ok').disabled=false;
+  $('dlg-msg').textContent=o.msg||'';$('dlg-msg').className='msg';o.draw();$('dlg').hidden=false;const f=$('dlg-body').querySelector('input:not([type=radio]),[aria-checked="true"],button,select');if(f)f.focus();}
+function closeDlg(){$('dlg').hidden=true;DLG=null;if(dlgFocus&&dlgFocus.isConnected)try{dlgFocus.focus();}catch(e){}}
+function dmsg(t,err){$('dlg-msg').textContent=t;$('dlg-msg').className='msg'+(err?' err':'');}
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg')||e.target.closest('[data-dx]'))closeDlg();else if(DLG&&DLG.click)DLG.click(e);});
+$('dlg').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input:not([type=radio])')){e.preventDefault();$('dlg-ok').click();}});
+$('dlg-ok').addEventListener('click',async()=>{if(!DLG||BUSY)return;const b=$('dlg-ok');b.disabled=true;dmsg('Saving…');
+  try{const done=await DLG.run();if(done!==false)closeDlg();else b.disabled=false;}catch(err){dmsg(err.message,true);b.disabled=false;}});
+const statCards=(cur,attr)=>`<div class="opts sm" role="radiogroup" aria-label="Vision statement">${VISION.map(v=>`<button type="button" class="opt" role="radio" ${attr}="${v.k}" aria-checked="${v.k===cur}"><span class="no">${v.n}</span><b>${esc(v.t)}</b><small></small></button>`).join('')}</div>`;
+
+function askName(f){   // create (f empty) or rename
+  openDlg({title:f?'Rename focus area':'Add focus area',sub:f?`Under ${VOF(f.v).n} ${VOF(f.v).t}.`:`Under ${VOF(sel).n} ${VOF(sel).t}. It goes at the end.`,ok:f?'Rename':'Add focus area',
+    draw(){$('dlg-body').innerHTML=`<label>Focus area name<input id="dlg-name" maxlength="90" value="${esc(f?f.n:'')}" placeholder="e.g. In-class experience"></label>`;},
+    async run(){const n=$('dlg-name').value.trim();if(!n){dmsg('Give the focus area a name.',true);return false;}
+      await faOp('save',{id:f?f.id:'',v:f?f.v:sel,n});}});
+}
+function askMoveArea(f){
+  let to=f.v;const cnt=itemsIn(f.id).length;
+  openDlg({title:'Move focus area',sub:`${f.n} moves with its ${plural(cnt,'initiative')}. It goes to the end of the statement you pick.`,ok:'Move focus area',
+    draw(){$('dlg-body').innerHTML=`<div class="msec" style="margin-top:4px">Vision statement</div>${statCards(to,'data-tv')}`;},
+    click(e){const b=e.target.closest('[data-tv]');if(b){to=b.dataset.tv;this.draw();$('dlg-body').querySelector(`[data-tv="${to}"]`).focus();}},
+    async run(){if(to===f.v){dmsg('It is already under this statement. Pick another.',true);return false;}await faOp('save',{id:f.id,v:to,n:f.n});pick(to);}});
+}
+function askDelete(f){
+  const its=itemsIn(f.id),others=FA.filter(z=>z.id!==f.id);
+  const opt=VISION.map(v=>{const A=areasOf(v.k).filter(z=>z.id!==f.id);return A.length?`<optgroup label="${v.n} ${esc(v.t)}">${A.map(z=>`<option value="${z.id}">${esc(z.n)}</option>`).join('')}</optgroup>`:'';}).join('');
+  openDlg({title:`Delete the ${f.n} focus area`,sub:its.length?`It still holds ${plural(its.length,'initiative')}. Choose where they go first.`:'It has no initiatives, so nothing else changes.',ok:'Delete focus area',danger:true,
+    draw(){$('dlg-body').innerHTML=(its.length?`<div class="radio">${others.length?`<label><input type="radio" name="dto" value="move" checked>Move them to another focus area<select id="dlg-to">${opt}</select></label>`:''}
+      <label><input type="radio" name="dto" value="none"${others.length?'':' checked'}>Send them to "not mapped" and place them later</label></div>`:'')+
+      `<p class="warn">${its.length?'The initiatives are never deleted with the focus area. ':''}The focus area's name is kept in the "Deleted focus areas" tab of the sheet.</p>`;
+      const s=$('dlg-to');if(s){const near=areasOf(f.v).find(z=>z.id!==f.id);if(near)s.value=near.id;}},
+    async run(){const m=its.length?(document.querySelector('[name=dto]:checked')||{}).value:'none';await faOp('delete',{id:f.id,to:m==='move'?$('dlg-to').value:''});}});
+}
+function askMoveInit(x){
+  let v=x.fa?FAB[x.fa].v:sel==='0'?'1':sel,to=x.fa||'';
+  openDlg({title:'Move initiative',sub:`${x.n} moves with everything it holds: its three states, progress and goal links.`,ok:'Move initiative',
+    draw(){const A=areasOf(v);if(to!=='__new'&&!A.some(z=>z.id===to))to=A.length?(A.find(z=>z.id!==x.fa)||A[0]).id:'__new';
+      $('dlg-body').innerHTML=`<div class="msec" style="margin-top:4px">Vision statement</div>${statCards(v,'data-tv')}
+        <div class="msec">Focus area in ${VOF(v).n} ${esc(VOF(v).t)}</div><div class="secsel" role="radiogroup" aria-label="Focus area">${A.map(z=>`<button type="button" role="radio" data-tf="${z.id}" aria-checked="${z.id===to}">${esc(z.n)}<small>${z.id===x.fa?'Now here':plural(itemsIn(z.id).length,'initiative')}</small></button>`).join('')}
+        <button type="button" role="radio" class="new" data-tf="__new" aria-checked="${to==='__new'}">+ New focus area</button></div>
+        ${to==='__new'?`<label style="margin-top:12px">New focus area name<input id="dlg-newfa" maxlength="90" placeholder="e.g. Practice habits"></label>`:''}`;
+      const z=FAB[to];dmsg(to==='__new'?'It goes into the new focus area.':z?(z.id===x.fa?'This is where it is now.':`It goes to the end of ${z.n}.`):'');},
+    click(e){const t=e.target.closest('[data-tv]'),g=e.target.closest('[data-tf]');if(t){v=t.dataset.tv;this.draw();}else if(g){to=g.dataset.tf;this.draw();const n=$('dlg-newfa');(n||$('dlg-body').querySelector(`[data-tf="${to}"]`)).focus();}},
+    async run(){let fa=to;
+      if(fa===x.fa){dmsg('Pick a different focus area.',true);return false;}
+      if(fa==='__new'){const n=($('dlg-newfa')||{}).value||'';if(!n.trim()){dmsg('Give the new focus area a name.',true);return false;}fa=await faOp('save',{v,n:n.trim()});}
+      await faOp('moveInit',{id:x.id,fa});pick(v);}});
+}
 
 async function load(){
   try{
-    DATA=await ArtiumAuth.call('initiatives');
-    CAN_EDIT=!!DATA.canEdit;if(DATA.centres)CENTRES=DATA.centres;STAFF=DATA.staff||[];GOALS={};(DATA.goals||[]).forEach(g=>GOALS[g.id]=g);
-    build();render();
-    $('add-btn').hidden=!CAN_EDIT;
+    const j=await ArtiumAuth.call('initiatives');apply(j);
     const t=new Date();
-    $('updated').textContent='Updated '+t.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+', '+t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+'.';
-    $('dot').className='dot';
-  }catch(e){$('updated').textContent='Error: '+e.message;$('dot').className='dot error';$('content').innerHTML='';}
+    status('Updated '+t.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+', '+t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+'.');
+  }catch(e){status('Error: '+e.message,'error');$('content').innerHTML='';}
 }
 
 /* ── Add / Edit initiative ── */
 let editing=null,REC=0,VSEL='';
 function fillVis(k){VSEL=k||'';
-  $('ed-vis').innerHTML=VISION.map(v=>`<button type="button" class="opt" role="radio" data-ev="${v.k}" aria-checked="${v.k===VSEL}" tabindex="${v.k===VSEL||(!VSEL&&v.k==='1')?0:-1}"><span class="no">${v.n}</span><b>${esc(v.t)}</b><small>${esc(v.s)}</small></button>`).join('');
-  visMsg();}
-function visMsg(){const v=VISION.find(z=>z.k===VSEL);msg(v?`Vision shows it under ${v.n} ${v.t} once saved.`:'Choose the vision statement this initiative serves.');}
-$('ed-vis').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b)return;fillVis(b.dataset.ev);$('ed-vis').querySelector(`[data-ev="${VSEL}"]`).focus();});
+  $('ed-vis').innerHTML=VISION.map(v=>`<button type="button" class="opt" role="radio" data-ev="${v.k}" aria-checked="${v.k===VSEL}" tabindex="${v.k===VSEL||(!VSEL&&v.k==='1')?0:-1}"><span class="no">${v.n}</span><b>${esc(v.t)}</b><small>${esc(v.s)}</small></button>`).join('');}
+function edMsg(){const v=VOF(VSEL),fa=$('ed-fa').value,f=FAB[fa];msg(!v?'Choose the vision statement this initiative serves.':fa==='__new'?`Vision shows it under ${v.n} ${v.t}, in the new focus area, once saved.`:f?`Vision shows it under ${v.n} ${v.t}, in ${f.n}, once saved.`:'Choose its focus area.');}
+function fillFas(cur){
+  const A=VSEL?areasOf(VSEL):[];
+  $('ed-fa').innerHTML=A.map(f=>`<option value="${f.id}"${f.id===cur?' selected':''}>${esc(f.n)}</option>`).join('')+(VSEL?'<option value="__new">+ New focus area</option>':'<option value="">Choose a statement first</option>');
+  if(VSEL&&!A.length)$('ed-fa').value='__new';
+  faChanged();
+}
+function faChanged(){$('ed-newfa-l').hidden=$('ed-fa').value!=='__new';edMsg();}
+$('ed-vis').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b)return;fillVis(b.dataset.ev);fillFas('');$('ed-vis').querySelector(`[data-ev="${VSEL}"]`).focus();});
 $('ed-vis').addEventListener('keydown',e=>{const i=VISION.findIndex(v=>v.k===VSEL),dir={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!dir)return;e.preventDefault();
-  const n=VISION[((i<0?0:i)+dir+6)%6].k;fillVis(n);$('ed-vis').querySelector(`[data-ev="${n}"]`).focus();});
-function fillDepts(k){$('ed-dept').innerHTML=D.map(d=>`<option value="${esc(d.k)}"${d.k===k?' selected':''}>${esc(d.n)}</option>`).join('');}
-function fillAreas(area){
-  const d=D.find(x=>x.k===$('ed-dept').value);
-  $('ed-area').innerHTML=(d?d.areas:[]).map(a=>`<option${a.n===area?' selected':''}>${esc(a.n)}</option>`).join('')+'<option value="__new">+ New area</option>';
-  if(!d||!d.areas.length)$('ed-area').value='__new';
-  areaChanged();
-}
-function areaChanged(){
-  const a=$('ed-area').value,d=D.find(x=>x.k===$('ed-dept').value);
-  $('ed-newarea-l').hidden=a!=='__new';
-  const groups=new Set();if(d)d.items.filter(x=>x.area===a&&x.group).forEach(x=>groups.add(x.group));
-  (DATA.folders||[]).filter(f=>d&&f.k===d.k&&f.path.startsWith(a+SEP)).forEach(f=>groups.add(f.path.split(SEP).slice(1).join(SEP)));
-  $('ed-groups').innerHTML=[...groups].map(g=>`<option value="${esc(g)}">`).join('');
-}
+  const n=VISION[((i<0?0:i)+dir+6)%6].k;fillVis(n);fillFas('');$('ed-vis').querySelector(`[data-ev="${n}"]`).focus();});
 let lastFocus=null;
 function openEditor(id){
   lastFocus=document.activeElement;
   editing=id?DATA.initiatives.find(x=>x.id===id):null;
   const k0=(D.find(d=>d.items.length)||D[0]||{}).k;
-  const x=editing||{k:k0,area:'',group:'',n:'',pct:0,ds:[],cs:[],pa:[],v:sel==='0'?'':sel};
+  const x=editing||{k:k0,n:'',pct:0,ds:[],cs:[],pa:[],fa:''};
   $('ed-title').textContent=editing?'Edit initiative':'Add initiative';
   {const b=$('ed-del');b.hidden=!editing;b.classList.remove('sure');b.textContent='Delete initiative';b.disabled=false;}
-  fillDepts(x.k);fillAreas(x.area||((D.find(d=>d.k===x.k)||{areas:[]}).areas[0]||{}).n);
-  $('ed-group').value=x.group||'';$('ed-newarea').value='';$('ed-name').value=x.n||'';
+  $('ed-dept').innerHTML=D.map(d=>`<option value="${esc(d.k)}"${d.k===x.k?' selected':''}>${esc(d.n)}</option>`).join('');
+  $('ed-name').value=x.n||'';$('ed-newfa').value='';
   $('ed-ds').value=(x.ds||[]).join('\n');$('ed-cs').value=(x.cs||[]).join('\n');$('ed-pa').value=(x.pa||[]).join('\n');
   suggest();setPct(editing?pctOf(editing):REC);
-  fillVis(String(x.v||'').trim());$('editor').hidden=false;$('ed-name').focus();
+  fillVis(x.fa?FAB[x.fa].v:(editing?'':(sel==='0'?'':sel)));fillFas(x.fa);
+  $('editor').hidden=false;$('ed-name').focus();
 }
-function closeEditor(){$('editor').hidden=true;editing=null;if(lastFocus&&lastFocus.focus)try{lastFocus.focus();}catch(e){}}
+function closeEditor(){$('editor').hidden=true;editing=null;if(lastFocus&&lastFocus.isConnected)try{lastFocus.focus();}catch(e){}}
 /* Delete: the first click asks to confirm, the second deletes. The sheet keeps a copy in its "Deleted initiatives" tab. */
 let delTimer=null;
 async function delInit(){
   const b=$('ed-del');if(!editing)return;
   if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Click again to delete';msg('This removes "'+editing.n+'" from the page. A copy stays in the "Deleted initiatives" tab of the sheet.',true);
-    clearTimeout(delTimer);delTimer=setTimeout(()=>{b.classList.remove('sure');b.textContent='Delete initiative';visMsg();},6000);return;}
+    clearTimeout(delTimer);delTimer=setTimeout(()=>{b.classList.remove('sure');b.textContent='Delete initiative';edMsg();},6000);return;}
   clearTimeout(delTimer);b.disabled=true;msg('Deleting…');
-  try{await ArtiumAuth.call('deleteInitiative',{id:editing.id});openIts.delete(editing.id);closeEditor();$('dot').className='dot loading';$('updated').textContent='Deleted, refreshing…';await load();}
+  try{await ArtiumAuth.call('deleteInitiative',{id:editing.id});openIts.delete(editing.id);closeEditor();status('Deleted, refreshing…','loading');await load();}
   catch(err){msg(err.message,true);}
   b.disabled=false;b.classList.remove('sure');b.textContent='Delete initiative';
 }
@@ -363,20 +456,25 @@ function setPct(v){v=Math.max(0,Math.min(100,Math.round(+v||0)));$('ed-range').v
 function suggest(){const r=recommendPct({cs:split($('ed-cs').value),pa:split($('ed-pa').value)});REC=r.pct;$('rec-pct').textContent=r.pct+'%';$('rec-why').textContent=r.reason;}
 function useRec(){setPct(REC);}
 async function save(){
-  const k=$('ed-dept').value,area=$('ed-area').value==='__new'?$('ed-newarea').value.trim():$('ed-area').value,name=$('ed-name').value.trim();
+  const k=$('ed-dept').value,name=$('ed-name').value.trim();let fa=$('ed-fa').value;const newName=$('ed-newfa').value.trim();
   if(!VSEL)return msg('Choose the vision statement this initiative serves.',true);
+  if(!fa)return msg('Choose its focus area.',true);
+  if(fa==='__new'&&!newName)return msg('Give the new focus area a name.',true);
   if(!name)return msg('Give the initiative a name.',true);
-  if(!area)return msg('Choose an area, or type a name for the new one.',true);
-  const group=$('ed-group').value.split(/·|›/).map(s=>s.trim()).filter(Boolean);
-  const item={id:editing&&editing.id,k,path:[area].concat(group).join(SEP),n:name,v:VSEL,ds:split($('ed-ds').value),cs:split($('ed-cs').value),pa:split($('ed-pa').value),pct:+$('ed-pct').value||0};
+  const was=editing;
+  const item={id:was&&was.id,k,n:name,ds:split($('ed-ds').value),cs:split($('ed-cs').value),pa:split($('ed-pa').value),pct:+$('ed-pct').value||0};
   // Keep any goal already linked to a Desired state line that hasn't changed
-  if(editing&&editing.dsx){const by={};editing.dsx.forEach(l=>by[l.t]=l);item.dsx=item.ds.map(t=>({t,c:(by[t]||{}).c||null,g:(by[t]||{}).g||''}));}
+  if(was&&was.dsx){const by={};was.dsx.forEach(l=>by[l.t]=l);item.dsx=item.ds.map(t=>({t,c:(by[t]||{}).c||null,g:(by[t]||{}).g||''}));}
   const b=$('ed-save');b.disabled=true;msg('Saving…');
-  try{await ArtiumAuth.call('saveInitiative',{item});sel=VSEL;try{localStorage.setItem('artium_vision',sel);}catch(e){}closeEditor();$('dot').className='dot loading';$('updated').textContent='Saved, refreshing…';await load();}
+  try{
+    if(fa==='__new')fa=await faOp('save',{v:VSEL,n:newName});
+    item.fa=fa;item.path=(FAB[fa]||{}).n||newName||(was&&was.path)||'Vision';
+    const r=await ArtiumAuth.call('saveInitiative',{item});if(r&&r.error)throw new Error(r.error==='not-allowed'?'Only editors can change this.':r.error);
+    sel=VSEL;try{localStorage.setItem('artium_vision',sel);}catch(e){}closeEditor();status('Saved, refreshing…','loading');await load();}
   catch(err){msg(err.message,true);}
   b.disabled=false;
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('editor').hidden)closeEditor();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('dlg').hidden)closeDlg();else if(!$('editor').hidden)closeEditor();else if(MENU){const m=MENU;MENU='';render();const b=document.querySelector(`[data-fmenu="${m}"]`);if(b)b.focus();}});
 $('editor').addEventListener('click',e=>{if(e.target===$('editor'))closeEditor();});
 
 /* Suggest a % by reading an initiative's text: no AI, just rules.
