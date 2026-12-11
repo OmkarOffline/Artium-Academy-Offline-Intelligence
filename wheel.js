@@ -6,7 +6,7 @@
 (function(){
 const CSS=`
 .aw-fab{position:fixed;right:24px;bottom:84px;width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;z-index:940;color:#fff;padding:0;
-  background:linear-gradient(135deg,#4101F7,#DD30B1);box-shadow:0 12px 24px -10px rgba(102,1,253,.7);transition:transform .2s}
+  background:#4101F7;box-shadow:0 12px 24px -10px rgba(65,1,247,.7),inset 0 0 0 1px rgba(255,255,255,.12);transition:transform .2s}
 .aw-fab:hover{transform:scale(1.06)}
 .aw-fab svg{position:absolute;left:12px;top:12px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s cubic-bezier(.2,.9,.25,1.2),opacity .25s}
 .aw-fab .ix{opacity:0;transform:rotate(-90deg) scale(.6)}.aw-fab.on .ia{opacity:0;transform:rotate(90deg) scale(.6)}.aw-fab.on .ix{opacity:1;transform:none}

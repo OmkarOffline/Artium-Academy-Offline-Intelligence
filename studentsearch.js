@@ -6,9 +6,13 @@
   if(window.parent!==window) return;   // only on the site's landing page, which holds the other pages
   const css=`
 .ssfab{position:fixed;right:24px;bottom:24px;z-index:60;display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;cursor:pointer;color:#fff;
-  background:linear-gradient(135deg,#4101F7,#DD30B1);box-shadow:0 12px 24px -10px rgba(102,1,253,.7);transition:transform .2s}
+  background:#4101F7;box-shadow:0 12px 24px -10px rgba(65,1,247,.7),inset 0 0 0 1px rgba(255,255,255,.12);transition:transform .2s}
 .ssfab:hover{transform:scale(1.06)}
 .ssfab svg{width:24px;height:24px}
+.ssfab svg.orb{width:40px;height:40px}
+.ssfab .mn{transform-origin:24px 24px;transition:transform .6s cubic-bezier(.2,.9,.25,1.1)}
+.ssfab:hover .mn,body.qaopen .ssfab .mn{transform:rotate(120deg)}
+@media (prefers-reduced-motion:reduce){.ssfab .mn{transition:none}}
 .ssfab[hidden],body.ssopen .ssfab{display:none}
 .ssfab::before{content:"Quick actions.";position:absolute;right:60px;top:50%;transform:translateY(-50%);background:#01073C;color:#fff;font:600 13px Onest,system-ui,sans-serif;
   padding:7px 12px;border-radius:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
@@ -184,7 +188,7 @@ body.ssopen .qam{display:none}
   const phone=p=>{ const d=digits(p); return d.length===10?d.slice(0,5)+' '+d.slice(5):String(p||''); };
   
   // ── the button and the two layers ──
-  const fab=document.createElement('button');fab.className='ssfab';fab.hidden=true;fab.setAttribute('aria-label','Quick actions');fab.setAttribute('aria-haspopup','menu');fab.setAttribute('aria-expanded','false');fab.innerHTML=ICON.bolt;
+  const fab=document.createElement('button');fab.className='ssfab';fab.hidden=true;fab.setAttribute('aria-label','Quick actions');fab.setAttribute('aria-haspopup','menu');fab.setAttribute('aria-expanded','false');ICON.orbit='<svg class="orb" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="2 3.5" opacity=".5"/><circle cx="24" cy="24" r="9.5" fill="none" stroke="#fff" stroke-width="5.5"/><g class="mn"><circle cx="37.4" cy="10.6" r="3.6" fill="#F5906F"/></g></svg>';fab.innerHTML=ICON.orbit;
   const qa=document.createElement('div');qa.className='qam';qa.hidden=true;qa.setAttribute('role','menu');
   qa.innerHTML='<h6>Quick actions</h6><button class="qai" type="button" role="menuitem" data-qa="find"><span class="ic">'+ICON.search+'</span>Find a learner.</button><button class="qai" type="button" role="menuitem" data-qa="visit"><span class="ic">'+ICON.pin2+'</span>Register a Centre Visit.</button><div class="qasep"></div><button class="qai" type="button" role="menuitem" disabled><span class="ic">'+ICON.cart+'</span>Register a Fresh Sale.<small>Coming soon.</small></button><button class="qai" type="button" role="menuitem" disabled><span class="ic">'+ICON.again+'</span>Register a Renewal.<small>Coming soon.</small></button>';
   const ov=document.createElement('div');ov.className='ssov';ov.hidden=true;
@@ -220,7 +224,7 @@ body.ssopen .qam{display:none}
   }
   function closeAll(){ ov.hidden=true; dv.hidden=true; document.body.classList.remove('ssopen'); }
   // ── the quick actions menu ──
-  function setMenu(on){ qa.hidden=!on; document.body.classList.toggle('qaopen',on); fab.setAttribute('aria-expanded',String(on)); fab.innerHTML=on?ICON.x:ICON.bolt; }
+  function setMenu(on){ qa.hidden=!on; document.body.classList.toggle('qaopen',on); fab.setAttribute('aria-expanded',String(on)); fab.innerHTML=on?ICON.x:ICON.orbit; }
   // The form is the Register Centre Visit form of the Admissions page: it opens in a see-through layer over the current page and closes itself when done.
   let RVF=null;
   function rvNote(t){ let el=document.getElementById('qa-t'); if(!el){ el=document.createElement('div'); el.id='qa-t'; el.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:120;background:#01073C;color:#fff;font:600 14px Onest,system-ui,sans-serif;padding:11px 18px;border-radius:14px;box-shadow:0 14px 30px -12px rgba(1,7,60,.6)'; document.body.appendChild(el); }
