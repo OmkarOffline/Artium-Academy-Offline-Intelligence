@@ -157,6 +157,38 @@
   .radio select{flex:1;min-width:240px}
   .warn{margin-top:14px;font-size:14px;line-height:1.5;color:#E4DFF4}
   .pri.dgb{background:#D92D20}.pri.dgb:hover{background:#F04438}
+
+  /* Levels (L1 to L5) */
+  .tb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:22px 0 4px}.tb .sp{flex:1}
+  .tbb{border:0;background:none;font:600 13px var(--f);padding:8px 13px;border-radius:10px;box-shadow:0 0 0 1px var(--hl);color:#E4DFF4;cursor:pointer}
+  .tbb:hover{background:rgba(244,241,251,.08)}.tbb.pri2{background:#4101F7;box-shadow:none;color:#fff}.tbb.pri2:hover{background:#5419FF}.tbb:disabled{opacity:.4;cursor:default;background:none}
+  .tbb:focus-visible,.chev:focus-visible{outline:2px solid var(--li);outline-offset:2px}
+  .kids{margin-left:12px;padding-left:20px;border-left:1px solid rgba(244,241,251,.1)}
+  .fh{display:flex;align-items:center;gap:10px;padding:8px 4px;margin-top:6px;position:relative}
+  .chev{width:24px;height:24px;border:0;background:none;color:var(--mu);font-size:12px;border-radius:6px;cursor:pointer;flex:none}.chev:hover{background:rgba(244,241,251,.08);color:var(--tx)}
+  .tag{font:700 11px var(--f);color:var(--em);padding:2px 7px;border-radius:6px;background:rgba(245,144,111,.12);flex:none}
+  .fh .fn2{font-weight:700;font-size:16px;line-height:1.3}.fh.d2 .fn2{font-size:15px}.fh.d3 .fn2,.fh.d4 .fn2,.fh.d5 .fn2{font-size:14.5px}
+  .fh .cnt{font-size:12.5px;color:var(--mu);white-space:nowrap}.fh .rt{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .fh .mbtn{margin-left:0}.fh .menu{top:44px}
+  /* Edit structure outline */
+  .ol{margin-top:18px;border-radius:16px;box-shadow:0 0 0 1px var(--hl);background:rgba(17,13,36,.45);padding:10px 8px}
+  .or{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;font-size:14.5px;position:relative;min-height:40px;outline:none}
+  .or:hover,.or:focus,.or:focus-within{background:rgba(244,241,251,.05)}.or:focus-visible{box-shadow:0 0 0 2px var(--li)}
+  .or .h{color:var(--mu2);font-size:13px;letter-spacing:-2px;width:14px;cursor:grab;flex:none}
+  .or .chev{width:20px;height:20px;font-size:11px}
+  .or .on2{font-weight:700}.or.i{color:#DAD4EE;font-size:14px}.or .cnt{font-size:12.5px;color:var(--mu)}
+  .or .dt2{width:7px;height:7px;border-radius:50%;flex:none}.dt2.lv{background:var(--lv)}.dt2.ip{background:var(--pk)}.dt2.ns{background:var(--ns)}
+  .or .pc2{font-size:12.5px;color:var(--mu);margin-left:auto}
+  .or .ac{margin-left:auto;display:none;gap:6px}.or:hover .ac,.or:focus-within .ac,.or:focus .ac{display:flex}
+  .or .ac button{border:0;background:none;font:600 12px var(--f);padding:4px 9px;border-radius:8px;box-shadow:0 0 0 1px var(--hl);color:#DAD4EE;cursor:pointer}.or .ac button:hover{background:rgba(244,241,251,.08)}.or .ac .dg{color:#FDA29B}
+  .or input.rn{font:600 14.5px var(--f);color:var(--tx);background:rgba(17,13,36,.8);border:0;box-shadow:0 0 0 2px var(--li);border-radius:8px;padding:6px 10px;width:min(420px,60%)}
+  .or.dragging{opacity:.4}
+  .or.dz-in{background:linear-gradient(150deg,rgba(65,1,247,.4),rgba(221,48,177,.22));box-shadow:0 0 0 1px rgba(244,241,251,.35)}
+  .or.dz-b::before,.or.dz-a::after{content:"";position:absolute;left:8px;right:8px;height:2px;border-radius:2px;background:var(--li)}.or.dz-b::before{top:-1px}.or.dz-a::after{bottom:-1px}
+  .addl1{border:0;background:none;color:var(--li);font:600 14.5px var(--f);cursor:pointer;padding:8px 10px}
+  .keys{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:12.5px;color:var(--mu)}.keys kbd{font:600 11.5px var(--f);color:#E4DFF4;padding:2px 7px;border-radius:6px;box-shadow:0 0 0 1px var(--hl);margin-right:6px}
+  .secsel button.dep{padding-left:calc(12px + var(--d,0) * 22px)}
+  @media (max-width:700px){.kids{margin-left:4px;padding-left:12px}.or .ac{display:flex;flex-wrap:wrap}.fh{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -186,7 +218,7 @@
       <div class="opts" id="ed-vis" role="radiogroup" aria-label="Vision statement"></div>
       <div class="msec">Where it belongs</div>
       <div class="g3">
-        <label>Focus area<select id="ed-fa" onchange="faChanged()"></select><span class="hint">Pick one under the statement above, or choose "+ New focus area".</span></label>
+        <label>Focus area<select id="ed-fa" onchange="faChanged()"></select><span class="hint">Any level under the statement above, or "+ New L1 focus area".</span></label>
         <label id="ed-newfa-l" hidden>New focus area name<input id="ed-newfa" placeholder="e.g. In-class experience"></label>
         <label>Department<select id="ed-dept"></select><span class="hint">The department that owns it.</span></label>
       </div>
@@ -211,10 +243,10 @@
 <div class="modal-bg dlg" id="dlg" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dlg-title"><div class="mh"><div><h2 id="dlg-title"></h2><p id="dlg-sub"></p></div><button class="x" type="button" data-dx="1" aria-label="Close">×</button></div><div class="mb" id="dlg-body"></div><div class="mf"><span class="msg" id="dlg-msg"></span><span class="sp"></span><button class="ghost" type="button" data-dx="1">Cancel</button><button class="pri" type="button" id="dlg-ok">Save</button></div></div></div>
 <script>
 /* Vision (formerly Offline Centres). Initiatives come from the "Offline Centres – Initiatives" Google Sheet through the data service (see auth.js).
-   The six vision statements are the top level. Under each sit focus areas ("Focus areas" tab), in the order set here; under each focus area, its initiatives.
-   A focus area can be created, renamed, moved to another statement, reordered and deleted (its initiatives are never deleted with it).
-   An initiative can be moved to any focus area and reordered within it. Its % is set by hand; a statement's % is the average of its initiatives.
-   The same six statements are on the Home page. Only editors see the controls that change things. */
+   The six vision statements are the top level. Under each sit focus areas ("Focus areas" tab), which nest up to five levels (L1 to L5),
+   in the order set here. An initiative sits in any focus area. Every level shows the average progress and the count of everything beneath it.
+   Editors restructure through each focus area's menu, or in Edit structure: an outline where rows drag, nest and rename in place.
+   Every structural change can be undone during the visit. The same six statements are on the Home page. */
 const VISION=[
   {n:'01',k:'1',t:'Classes',s:'Every class at Artium should feel like an ideal learning experience.',h:'an ideal learning experience'},
   {n:'02',k:'2',t:'Renewals',s:'Membership renewal should become a natural outcome of an exceptional learner journey.',h:'a natural outcome'},
@@ -222,12 +254,14 @@ const VISION=[
   {n:'04',k:'4',t:'Teachers',s:'Artium should become the institution where the best music teachers aspire to teach and build long-term careers.',h:'the best music teachers'},
   {n:'05',k:'5',t:'Parents',s:'Parents should regard Artium as the most trusted destination for foundational music education.',h:'the most trusted destination'},
   {n:'06',k:'6',t:'Operations',s:'Our sales and administration teams should operate with exceptional speed, clarity, and minimal friction.',h:'exceptional speed, clarity, and minimal friction'}];
-let DATA=null,D=[],FA=[],FAB={},CAN_EDIT=false,GOALS={},STAFF=[],CENTRES=['Alwarpet','Thoraipakkam','Borewell Road'],DEPT={},MENU='',BUSY=false,ANIM=true;
+const MAXD=5;
+let DATA=null,D=[],FA=[],FAB={},CAN_EDIT=false,GOALS={},STAFF=[],CENTRES=['Alwarpet','Thoraipakkam','Borewell Road'],DEPT={},MENU='',BUSY=false,ANIM=true,STRUCT=false,RENAMING='',UNDO=[],FOCUSROW='';
 let sel=(()=>{try{return localStorage.getItem('artium_vision')||'1';}catch(e){return'1';}})();
+const CLOSED=new Set((()=>{try{return JSON.parse(localStorage.getItem('artium_vision_closed')||'[]');}catch(e){return[];}})());
+const saveClosed=()=>{try{localStorage.setItem('artium_vision_closed',JSON.stringify([...CLOSED]));}catch(e){}};
 const openIts=new Set();
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SEP=' › ';
 const pctOf=x=>Math.max(0,Math.min(100,Math.round(+x.pct||0)));
 const avg=a=>a.length?Math.round(a.reduce((s,x)=>s+pctOf(x),0)/a.length):0;
 /* Stage names by %, used everywhere a status is shown (the same names are used on the Goals and Home pages) */
@@ -238,17 +272,26 @@ const plural=(n,w,ws)=>n+' '+(n===1?w:(ws||w+'s'));
 const VOF=k=>VISION.find(v=>v.k===k);
 const hiLite=(v,tag)=>esc(v.s).replace(esc(v.h),`<${tag}>${esc(v.h)}</${tag}>`);
 
-/* Departments (for the owner label and the editor), focus areas, and each initiative's place */
+/* ── The tree ── */
 function build(){
   DEPT={};(DATA.departments||[]).forEach(d=>DEPT[d.k]=d.n);
   D=(DATA.departments||[]).map(d=>({k:d.k,n:d.n,items:DATA.initiatives.filter(x=>x.k===d.k)}));
-  FA=(DATA.focusAreas||[]).slice();FAB={};FA.forEach(f=>FAB[f.id]=f);
+  FA=(DATA.focusAreas||[]).map(f=>Object.assign({},f,{p:f.p||''}));FAB={};FA.forEach(f=>FAB[f.id]=f);
+  FA.forEach(f=>{if(f.p&&!FAB[f.p])f.p='';});
   DATA.initiatives.forEach((x,i)=>{x._i=i;if(!FAB[x.fa])x.fa='';});
 }
-const areasOf=k=>FA.filter(f=>f.v===k).sort((a,b)=>a.ord-b.ord||a.n.localeCompare(b.n));
+const kidsOf=(p,v)=>FA.filter(f=>f.p===p&&(p||f.v===v)).sort((a,b)=>a.ord-b.ord||a.n.localeCompare(b.n));
+const rootsOf=v=>kidsOf('',v);
+const depthOf=id=>{let d=0,x=FAB[id],g=0;while(x&&g++<20){d++;x=FAB[x.p];}return d;};
+const subIds=id=>[id].concat(...kidsOf(id).map(k=>subIds(k.id)));
+const heightOf=id=>1+Math.max(0,...kidsOf(id).map(k=>heightOf(k.id)));
 const itemsIn=id=>DATA.initiatives.filter(x=>x.fa===id).sort((a,b)=>(a.ord||1e9)-(b.ord||1e9)||a._i-b._i);
+const itemsUnder=id=>{const S=new Set(subIds(id));return DATA.initiatives.filter(x=>S.has(x.fa));};
 const itemsOf=k=>DATA.initiatives.filter(x=>x.fa&&FAB[x.fa].v===k);
 const unmapped=()=>DATA.initiatives.filter(x=>!x.fa);
+const crumb=id=>{const a=[];let x=FAB[id],g=0;while(x&&g++<20){a.unshift(x.n);x=FAB[x.p];}return a.join(' › ');};
+const flatTree=v=>{const out=[];const walk=(p,d)=>kidsOf(p,v).forEach(f=>{out.push({f,d});walk(f.id,d+1);});walk('',1);return out;};
+const snapshot=()=>({areas:FA.map(f=>({id:f.id,v:f.v,n:f.n,p:f.p,ord:f.ord})),places:DATA.initiatives.map(x=>({id:x.id,fa:x.fa,ord:x.ord||0}))});
 
 function ring(p,s,w,fs){
   const r=(s-w)/2,C=2*Math.PI*r,id='rg'+Math.random().toString(36).slice(2,7);
@@ -267,6 +310,7 @@ function renderGrid(){
   $('um').innerHTML=U.length?`<div class="card um"><span>${plural(U.length,'initiative is','initiatives are')} not mapped to a focus area yet.</span><button type="button" data-um="1">${sel==='0'?'Hide them':'Show them'}</button></div>`:'';
 }
 
+/* ── Reading view ── */
 const LINES=x=>(x.dsx||(x.ds||[]).map(t=>({t,g:''}))).map(l=>({t:l.t,g:l.g||'',goal:l.g&&GOALS[l.g]||null}));
 const list=a=>a&&a.length?`<ul>${a.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<p class="none">Nothing written yet.</p>';
 function item(x,i,n){
@@ -279,51 +323,91 @@ function item(x,i,n){
     <div class="ib"><div class="three"><div class="col"><h4>Desired state</h4>${ds}</div><div class="col"><h4>Current state</h4>${list(x.cs)}</div><div class="col"><h4>Plan ahead</h4>${list(x.pa)}</div></div>
       ${x.at||CAN_EDIT?`<div class="foot">${x.at?`<span>Updated ${esc(x.at)}</span>`:''}${CAN_EDIT?`<div class="btns"><button type="button" class="edit" data-mv="${esc(x.id)}">Move</button><button type="button" class="edit" data-edit="${esc(x.id)}">Edit initiative</button></div>`:''}</div>`:''}</div></div>`;
 }
-function areaHead(f,i,n,cnt){
-  const open=MENU===f.id;
-  const menu=open?`<div class="menu" role="menu"><button type="button" role="menuitem" data-fren="${f.id}">Rename</button><button type="button" role="menuitem" data-fmv="${f.id}">Move to another statement</button><button type="button" role="menuitem" data-fup="${f.id}"${i===0?' disabled':''}>Move up</button><button type="button" role="menuitem" data-fdn="${f.id}"${i===n-1?' disabled':''}>Move down</button><hr><button type="button" role="menuitem" class="dg" data-fdel="${f.id}">Delete focus area</button></div>`:'';
-  return`<div class="gh">${esc(f.n)}<span class="cnt">${plural(cnt,'initiative')}</span>${CAN_EDIT?`<button type="button" class="mbtn" data-fmenu="${f.id}" aria-haspopup="menu" aria-expanded="${open}" aria-label="Focus area options for ${esc(f.n)}">⋯</button>${menu}`:''}</div>`;
+function node(f,d,i,n){
+  const open=!CLOSED.has(f.id),under=itemsUnder(f.id),own=itemsIn(f.id),kids=kidsOf(f.id),menuOpen=MENU===f.id;
+  const menu=menuOpen?`<div class="menu" role="menu"><button type="button" role="menuitem" data-fsub="${f.id}"${d>=MAXD?' disabled':''}>Add sub-focus area</button><button type="button" role="menuitem" data-fini="${f.id}">Add initiative here</button><button type="button" role="menuitem" data-fren="${f.id}">Rename</button><button type="button" role="menuitem" data-fmv="${f.id}">Move to…</button><button type="button" role="menuitem" data-fup="${f.id}"${i===0?' disabled':''}>Move up</button><button type="button" role="menuitem" data-fdn="${f.id}"${i===n-1?' disabled':''}>Move down</button><hr><button type="button" role="menuitem" class="dg" data-fdel="${f.id}">Delete focus area</button></div>`:'';
+  const head=`<div class="fh d${d}"><button type="button" class="chev" data-tog="${f.id}" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'} ${esc(f.n)}">${open?'▾':'▸'}</button><span class="tag">L${d}</span><span class="fn2">${esc(f.n)}</span><span class="cnt">${plural(under.length,'initiative')}</span>
+    <div class="rt">${ring(avg(under),34,4,9)}${CAN_EDIT?`<button type="button" class="mbtn" data-fmenu="${f.id}" aria-haspopup="menu" aria-expanded="${menuOpen}" aria-label="Options for ${esc(f.n)}">⋯</button>`:''}</div>${menu}</div>`;
+  if(!open)return head;
+  const body=own.map((x,j)=>item(x,j,own.length)).join('')+kids.map((k,j)=>node(k,d+1,j,kids.length)).join('');
+  return head+`<div class="kids">${body||'<p class="noit">No initiatives yet.</p>'}</div>`;
 }
-function autoSum(a,A){
-  const c=counts(a),F=A.filter(f=>itemsIn(f.id).length);let t=`${plural(a.length,'initiative')} across ${plural(A.length,'focus area')}: ${c.lv} complete, ${c.ip} in progress and ${c.ns} yet to start.`;
-  if(F.length>1){const s=F.slice().sort((x,y)=>avg(itemsIn(y.id))-avg(itemsIn(x.id)));const hi=avg(itemsIn(s[0].id)),lo=avg(itemsIn(s[s.length-1].id));if(hi!==lo)t+=` ${s[0].n} is furthest along at ${hi}%, and ${s[s.length-1].n} has the most left to do at ${lo}%.`;}
+function autoSum(a,R){
+  const c=counts(a),F=R.filter(f=>itemsUnder(f.id).length);let t=`${plural(a.length,'initiative')} across ${plural(R.length,'L1 focus area')}: ${c.lv} complete, ${c.ip} in progress and ${c.ns} yet to start.`;
+  if(F.length>1){const s=F.slice().sort((x,y)=>avg(itemsUnder(y.id))-avg(itemsUnder(x.id)));const hi=avg(itemsUnder(s[0].id)),lo=avg(itemsUnder(s[s.length-1].id));if(hi!==lo)t+=` ${s[0].n} is furthest along at ${hi}%, and ${s[s.length-1].n} has the most left to do at ${lo}%.`;}
   return t;
+}
+
+/* ── Edit structure: the outline ── */
+function outline(v){
+  const rows=[];
+  const walk=(p,d)=>kidsOf(p,v).forEach(f=>{
+    const open=!CLOSED.has(f.id),pad=10+(d-1)*30;
+    const name=RENAMING===f.id?`<input class="rn" id="rn-in" value="${esc(f.n)}" maxlength="90" aria-label="Focus area name">`:`<span class="on2">${esc(f.n)}</span>`;
+    rows.push(`<div class="or f" tabindex="0" draggable="${RENAMING===f.id?'false':'true'}" data-row="f:${f.id}" style="padding-left:${pad}px" aria-label="L${d} ${esc(f.n)}"><span class="h" aria-hidden="true">⋮⋮</span><button type="button" class="chev" data-tog="${f.id}" tabindex="-1" aria-label="${open?'Collapse':'Expand'}">${kidsOf(f.id).length||itemsIn(f.id).length?(open?'▾':'▸'):''}</button><span class="tag">L${d}</span>${name}<span class="cnt">${itemsUnder(f.id).length}</span>
+      <div class="ac"><button type="button" data-osub="${f.id}"${d>=MAXD?' disabled':''}>+ Sub-area</button><button type="button" data-fini="${f.id}">+ Initiative</button><button type="button" data-oren="${f.id}">Rename</button><button type="button" class="dg" data-fdel="${f.id}">Delete</button></div></div>`);
+    if(!open)return;
+    itemsIn(f.id).forEach(x=>rows.push(`<div class="or i" tabindex="0" draggable="true" data-row="i:${x.id}" style="padding-left:${10+d*30}px"><span class="h" aria-hidden="true">⋮⋮</span><span class="dt2 ${stOf(pctOf(x))}"></span>${esc(x.n)}<span class="pc2">${pctOf(x)}%</span></div>`));
+    walk(f.id,d+1);
+  });
+  walk('',1);
+  return rows.join('');
 }
 function render(){
   if(!DATA)return;
   if(sel==='0'&&!unmapped().length)sel='1';
   if(sel!=='0'&&!VOF(sel))sel='1';
+  if(sel==='0')STRUCT=false;
   renderGrid();
   let h;
+  const undoB=CAN_EDIT&&UNDO.length?`<button type="button" class="tbb" data-undo="1">Undo</button>`:'';
   if(sel==='0'){
     const a=unmapped();
     h=`<section class="card det${ANIM?' rise':''}"><div class="dh"><div class="dt"><span class="no">Not mapped</span><h2>These initiatives don't sit in a focus area yet.</h2><p class="auto">${CAN_EDIT?'Open each one and use Move to place it.':'They will move under a statement once they are placed.'}</p></div>${ring(avg(a),128,12,30)}</div>
       <div class="body" style="margin-top:18px">${a.map((x,i)=>item(x,i,a.length)).join('')}</div></section>`;
+  }else if(STRUCT){
+    const v=VOF(sel);
+    h=`<section class="card det${ANIM?' rise':''}" aria-label="Edit structure"><div class="dh" style="padding-bottom:18px"><div class="dt"><span class="no">${v.n}</span><span class="nm">${esc(v.t)}</span><h2 style="font-size:28px">Edit structure</h2>
+      <p class="auto">Drag any row to reorder it, or drop it on a focus area to nest it there. Initiatives drag the same way. Changes save as you make them.</p></div>
+      <div class="tb" style="margin:0"><button type="button" class="tbb" data-undo="1"${UNDO.length?'':' disabled'}>Undo</button><button type="button" class="tbb pri2" data-done="1">Done</button></div></div>
+      <div class="ol" id="ol" role="tree" aria-label="Structure of ${esc(v.t)}">${outline(sel)||'<p class="noit">No focus areas yet.</p>'}<button type="button" class="addl1" data-fadd="1">+ Add L1 focus area</button></div>
+      <div class="keys"><span><kbd>Enter</kbd>New focus area below</span><span><kbd>Tab</kbd>A level deeper</span><span><kbd>Shift Tab</kbd>A level higher</span><span><kbd>F2</kbd>Rename</span><span><kbd>Alt ↑ ↓</kbd>Move up or down</span><span><kbd>↑ ↓</kbd>Go to the row above or below</span></div></section>`;
   }else{
-    const v=VOF(sel),a=itemsOf(sel),A=areasOf(sel);
+    const v=VOF(sel),a=itemsOf(sel),R=rootsOf(sel);
     h=`<section class="card det${ANIM?' rise':''}" aria-label="${esc(v.t)}"><div class="dh"><div class="dt"><span class="no">${v.n}</span><span class="nm">${esc(v.t)}</span><h2>${hiLite(v,'em')}</h2>
-      <p class="auto">${a.length?esc(autoSum(a,A)):A.length?`${plural(A.length,'focus area')}, with no initiatives yet.`:'No focus area or initiative serves this statement yet.'}</p></div>${ring(avg(a),128,12,30)}</div>
-      <div class="body">${A.map((f,i)=>{const its=itemsIn(f.id);return areaHead(f,i,A.length,its.length)+(its.length?its.map((x,j)=>item(x,j,its.length)).join(''):`<p class="noit">No initiatives yet.</p>`);}).join('')}
-      ${!A.length?`<div class="empty"><b>Nothing here yet.</b>${CAN_EDIT?'Add a focus area, then add initiatives to it.':'Initiatives will appear here once they are added.'}</div>`:''}
-      ${CAN_EDIT?`<button type="button" class="addfa" data-fadd="1">+ Add focus area</button>`:''}</div></section>`;
+      <p class="auto">${a.length?esc(autoSum(a,R)):R.length?`${plural(R.length,'focus area')}, with no initiatives yet.`:'No focus area or initiative serves this statement yet.'}</p></div>${ring(avg(a),128,12,30)}</div>
+      ${R.length||CAN_EDIT?`<div class="tb">${R.length?`<button type="button" class="tbb" data-xall="1">Expand all</button><button type="button" class="tbb" data-call="1">Collapse all</button>`:''}<span class="sp"></span>${CAN_EDIT?`${undoB}<button type="button" class="tbb" data-fadd="1">+ Add focus area</button><button type="button" class="tbb pri2" data-struct="1">Edit structure</button>`:''}</div>`:''}
+      <div class="body">${R.map((f,i)=>node(f,1,i,R.length)).join('')}
+      ${!R.length?`<div class="empty"><b>Nothing here yet.</b>${CAN_EDIT?'Add a focus area, then add initiatives to it.':'Initiatives will appear here once they are added.'}</div>`:''}</div></section>`;
   }
   $('content').innerHTML=h;ANIM=false;
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.ring circle.v').forEach(c=>c.setAttribute('stroke-dasharray',c.dataset.to))));
   if(MENU){const m=document.querySelector('.menu button:not(:disabled)');if(m)m.focus();}
+  if(STRUCT){const r=$('rn-in');if(r){r.focus();r.select();}else if(FOCUSROW){const e=document.querySelector(`[data-row="${FOCUSROW}"]`);if(e)e.focus();}}
 }
-function pick(k){sel=k;MENU='';ANIM=true;try{if(k!=='0')localStorage.setItem('artium_vision',k);}catch(e){}render();}
+function pick(k){sel=k;MENU='';STRUCT=false;RENAMING='';ANIM=true;try{if(k!=='0')localStorage.setItem('artium_vision',k);}catch(e){}render();}
 
-/* Every change to focus areas and initiative order goes through one call; the reply is the fresh data */
+/* Every structural change goes through one call; the reply is the fresh data. A snapshot is kept first, for Undo. */
 function status(t,cls){$('updated').textContent=t;$('dot').className='dot'+(cls?' '+cls:'');}
-async function faOp(op,body){
+async function faOp(op,body,noUndo){
+  if(BUSY)throw new Error('One moment, still saving the last change.');
   BUSY=true;status('Saving…','loading');
+  const snap=noUndo?null:snapshot();
   try{const r=await ArtiumAuth.call('focusArea',Object.assign({op},body));if(r&&r.error)throw new Error(r.error==='not-allowed'?'Only editors can change this.':r.error);
+    if(snap){UNDO.push(snap);if(UNDO.length>30)UNDO.shift();}
     apply(r);status('Saved.');return r.result;}
   catch(e){status('Couldn\'t save: '+e.message,'error');throw e;}
   finally{BUSY=false;}
 }
+async function undo(){if(!UNDO.length||BUSY)return;const s=UNDO.pop();try{await faOp('restore',s,true);status('Undone.');}catch(e){UNDO.push(s);}}
 function apply(j){DATA=j;CAN_EDIT=!!j.canEdit;if(j.centres)CENTRES=j.centres;STAFF=j.staff||[];GOALS={};(j.goals||[]).forEach(g=>GOALS[g.id]=g);build();render();$('add-btn').hidden=!CAN_EDIT;}
+const without=(a,x)=>a.filter(y=>y!==x);
+function insertAt(ids,id,target,after){const a=without(ids,id),i=a.indexOf(target);a.splice(i<0?a.length:i+(after?1:0),0,id);return a;}
 function swap(ids,id,d){const i=ids.indexOf(id),j=i+d;if(i<0||j<0||j>=ids.length)return null;[ids[i],ids[j]]=[ids[j],ids[i]];return ids;}
+/* Can focus area id go under parent p? (not inside itself, and five levels at most) */
+const canNest=(id,p)=>!(p&&subIds(id).includes(p))&&(p?depthOf(p):0)+heightOf(id)<=MAXD;
+const nestMsg=(id,p)=>p&&subIds(id).includes(p)?'A focus area can\'t go inside itself.':'That would go deeper than five levels.';
+const sibIds=f=>kidsOf(f.p,f.v).map(z=>z.id);
 
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.pc');if(b)pick(b.dataset.v);});
 $('um').addEventListener('click',e=>{if(e.target.closest('[data-um]'))pick(sel==='0'?(localStorage.getItem('artium_vision')||'1'):'0');});
@@ -335,19 +419,93 @@ $('content').addEventListener('click',async e=>{
     GoalForm.open({init:{id:x.id,n:x.n,path:x.path,dept:DEPT[x.k]||''},line:l.t,lineCentres:CENTRES,staff:STAFF,onSaved:()=>load()});return;}
   if(d.edit){openEditor(d.edit);return;}
   if(d.open){const it=b.closest('.it'),o=!it.classList.contains('open');it.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.querySelector('.cv').textContent=o?'–':'+';o?openIts.add(d.open):openIts.delete(d.open);return;}
+  if(d.tog){CLOSED.has(d.tog)?CLOSED.delete(d.tog):CLOSED.add(d.tog);saveClosed();if(STRUCT)FOCUSROW='f:'+d.tog;render();if(!STRUCT){const c=document.querySelector(`[data-tog="${d.tog}"]`);if(c)c.focus();}return;}
+  if(d.xall){FA.filter(f=>f.v===sel).forEach(f=>CLOSED.delete(f.id));saveClosed();render();return;}
+  if(d.call){FA.filter(f=>f.v===sel).forEach(f=>CLOSED.add(f.id));saveClosed();render();return;}
+  if(d.struct){STRUCT=true;MENU='';ANIM=true;render();const r=document.querySelector('.or');if(r)r.focus();return;}
+  if(d.done){STRUCT=false;RENAMING='';ANIM=true;render();return;}
+  if(d.undo){undo();return;}
   if(BUSY)return;
   if(d.fmenu){MENU=MENU===d.fmenu?'':d.fmenu;render();if(!MENU)document.querySelector(`[data-fmenu="${d.fmenu}"]`).focus();return;}
-  const f=FAB[d.fren||d.fmv||d.fup||d.fdn||d.fdel];if(MENU){MENU='';if(!(d.fup||d.fdn))render();}
-  if(d.fadd){askName(null);return;}
+  const f=FAB[d.fren||d.fmv||d.fup||d.fdn||d.fdel||d.fsub||d.fini||d.osub||d.oren];if(MENU){MENU='';if(!(d.fup||d.fdn))render();}
+  if(d.fadd){askName(null,'');return;}
+  if(d.fsub){askName(null,f.id);return;}
+  if(d.fini){openEditor(null,f.id);return;}
   if(d.fren){askName(f);return;}
   if(d.fmv){askMoveArea(f);return;}
   if(d.fdel){askDelete(f);return;}
-  if(d.fup||d.fdn){const ids=swap(areasOf(f.v).map(z=>z.id),f.id,d.fup?-1:1);render();if(ids)try{await faOp('order',{ids});}catch(err){}return;}
+  if(d.oren){RENAMING=f.id;FOCUSROW='f:'+f.id;render();return;}
+  if(d.osub){newArea(f.id,f.v,null);return;}
+  if(d.fup||d.fdn){const ids=swap(sibIds(f),f.id,d.fup?-1:1);if(ids)try{await faOp('order',{ids});}catch(err){}return;}
   if(d.iup||d.idn){const x=DATA.initiatives.find(z=>z.id===(d.iup||d.idn)),ids=swap(itemsIn(x.fa).map(z=>z.id),x.id,d.iup?-1:1);if(ids)try{await faOp('orderInits',{ids});}catch(err){}return;}
   if(d.mv){askMoveInit(DATA.initiatives.find(z=>z.id===d.mv));return;}
 });
 $('content').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-open]')){e.preventDefault();e.target.click();}});
 document.addEventListener('click',e=>{if(MENU&&!e.target.closest('.menu,.mbtn')){MENU='';render();}});
+
+/* New focus area in the outline: added, then renamed in place */
+async function newArea(p,v,after){
+  try{const sibs=p?kidsOf(p).map(z=>z.id):rootsOf(v).map(z=>z.id);
+    const ids=after?insertAt(sibs,'__new',after,true):sibs.concat('__new');
+    const id=await faOp('save',{p,v,n:'New focus area',ids});if(p)CLOSED.delete(p);saveClosed();RENAMING=id;FOCUSROW='f:'+id;render();}catch(err){}
+}
+async function finishRename(commit){
+  const inp=$('rn-in'),id=RENAMING;if(!inp||!id)return;
+  const n=inp.value.trim();RENAMING='';FOCUSROW='f:'+id;
+  if(commit&&n&&n!==FAB[id].n){try{await faOp('save',{id,n});}catch(err){render();}}else render();
+}
+$('content').addEventListener('focusout',e=>{if(e.target.id==='rn-in'&&RENAMING)setTimeout(()=>{if(RENAMING&&document.activeElement!==$('rn-in'))finishRename(true);},0);});
+/* Outline keys */
+$('content').addEventListener('keydown',async e=>{
+  if(!STRUCT)return;
+  if(e.target.id==='rn-in'){if(e.key==='Enter'){e.preventDefault();finishRename(true);}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finishRename(false);}return;}
+  const row=e.target.closest('.or');if(!row||e.target!==row)return;
+  const [kind,id]=row.dataset.row.split(':');FOCUSROW=row.dataset.row;
+  const rows=[...document.querySelectorAll('.or')],i=rows.indexOf(row);
+  if(!e.altKey&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const n=rows[i+(e.key==='ArrowDown'?1:-1)];if(n)n.focus();return;}
+  if(BUSY)return;
+  if(kind==='i'){
+    if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const x=DATA.initiatives.find(z=>z.id===id),ids=swap(itemsIn(x.fa).map(z=>z.id),id,e.key==='ArrowUp'?-1:1);if(ids)try{await faOp('orderInits',{ids});}catch(err){}}
+    else if(e.key==='Enter'){e.preventDefault();openEditor(id);}
+    return;
+  }
+  const f=FAB[id];
+  if(e.key==='F2'){e.preventDefault();RENAMING=id;render();return;}
+  if(e.key==='Enter'){e.preventDefault();newArea(f.p,f.v,f.id);return;}
+  if(e.key==='Tab'&&!e.shiftKey){const s=sibIds(f),k=s.indexOf(id);if(k<1)return;e.preventDefault();const p=s[k-1];
+    if(!canNest(id,p)){status(nestMsg(id,p),'error');return;}try{await faOp('place',{id,p,ids:kidsOf(p).map(z=>z.id).concat(id)});CLOSED.delete(p);saveClosed();render();}catch(err){}return;}
+  if(e.key==='Tab'&&e.shiftKey){if(!f.p)return;e.preventDefault();const P=FAB[f.p];
+    try{await faOp('place',{id,p:P.p,v:P.v,ids:insertAt(sibIds(P),id,P.id,true)});}catch(err){}return;}
+  if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const ids=swap(sibIds(f),id,e.key==='ArrowUp'?-1:1);if(ids)try{await faOp('order',{ids});}catch(err){}return;}
+});
+/* Outline drag and drop */
+let DRAG=null;
+const clearDz=()=>document.querySelectorAll('.dz-in,.dz-b,.dz-a').forEach(r=>r.classList.remove('dz-in','dz-b','dz-a'));
+function dropOf(e){
+  const row=e.target.closest&&e.target.closest('.or');if(!row||!DRAG)return null;
+  const [kind,id]=row.dataset.row.split(':');if(kind===DRAG.kind&&id===DRAG.id)return null;
+  const r=row.getBoundingClientRect(),y=(e.clientY-r.top)/r.height;
+  if(DRAG.kind==='i'){if(kind==='f')return{row,zone:'in',kind,id};return{row,zone:y<.5?'b':'a',kind,id};}
+  if(kind==='i'){const x=DATA.initiatives.find(z=>z.id===id);return canNest(DRAG.id,x.fa)?{row:document.querySelector(`[data-row="f:${x.fa}"]`)||row,zone:'in',kind:'f',id:x.fa}:null;}
+  const zone=y<.28?'b':y>.72?'a':'in',t=FAB[id],p=zone==='in'?id:t.p;
+  return canNest(DRAG.id,p)?{row,zone,kind,id}:null;
+}
+$('content').addEventListener('dragstart',e=>{const row=e.target.closest&&e.target.closest('.or');if(!row||!STRUCT||BUSY){return;}const [kind,id]=row.dataset.row.split(':');DRAG={kind,id};row.classList.add('dragging');try{e.dataTransfer.setData('text/plain',row.dataset.row);e.dataTransfer.effectAllowed='move';}catch(err){}});
+$('content').addEventListener('dragend',e=>{DRAG=null;clearDz();document.querySelectorAll('.dragging').forEach(r=>r.classList.remove('dragging'));});
+$('content').addEventListener('dragover',e=>{if(!DRAG)return;const d=dropOf(e);clearDz();if(!d)return;e.preventDefault();d.row.classList.add('dz-'+d.zone);});
+$('content').addEventListener('drop',async e=>{if(!DRAG)return;e.preventDefault();const d=dropOf(e),g=DRAG;DRAG=null;clearDz();if(!d)return;
+  FOCUSROW=g.kind+':'+g.id;
+  try{
+    if(g.kind==='i'){
+      if(d.kind==='f'){await faOp('moveInit',{id:g.id,fa:d.id});CLOSED.delete(d.id);saveClosed();render();}
+      else{const t=DATA.initiatives.find(z=>z.id===d.id);await faOp('moveInit',{id:g.id,fa:t.fa,ids:insertAt(itemsIn(t.fa).map(z=>z.id),g.id,d.id,d.zone==='a')});}
+    }else{
+      const t=FAB[d.id];
+      if(d.zone==='in'){await faOp('place',{id:g.id,p:t.id,ids:without(kidsOf(t.id).map(z=>z.id),g.id).concat(g.id)});CLOSED.delete(t.id);saveClosed();render();}
+      else await faOp('place',{id:g.id,p:t.p,v:t.v,ids:insertAt(sibIds(t),g.id,t.id,d.zone==='a')});
+    }
+  }catch(err){}
+});
 
 /* ── Small dialogs ── */
 let DLG=null,dlgFocus=null;
@@ -361,36 +519,40 @@ $('dlg-ok').addEventListener('click',async()=>{if(!DLG||BUSY)return;const b=$('d
   try{const done=await DLG.run();if(done!==false)closeDlg();else b.disabled=false;}catch(err){dmsg(err.message,true);b.disabled=false;}});
 const statCards=(cur,attr)=>`<div class="opts sm" role="radiogroup" aria-label="Vision statement">${VISION.map(v=>`<button type="button" class="opt" role="radio" ${attr}="${v.k}" aria-checked="${v.k===cur}"><span class="no">${v.n}</span><b>${esc(v.t)}</b><small></small></button>`).join('')}</div>`;
 
-function askName(f){   // create (f empty) or rename
-  openDlg({title:f?'Rename focus area':'Add focus area',sub:f?`Under ${VOF(f.v).n} ${VOF(f.v).t}.`:`Under ${VOF(sel).n} ${VOF(sel).t}. It goes at the end.`,ok:f?'Rename':'Add focus area',
+function askName(f,p){   // rename f, or create under p (empty p: L1 of the open statement)
+  const where=f?crumb(f.id):p?`Under ${crumb(p)}, as L${depthOf(p)+1}.`:`Under ${VOF(sel).n} ${VOF(sel).t}, as L1. It goes at the end.`;
+  openDlg({title:f?'Rename focus area':p?'Add sub-focus area':'Add focus area',sub:f?`L${depthOf(f.id)}: ${where}.`:where,ok:f?'Rename':'Add focus area',
     draw(){$('dlg-body').innerHTML=`<label>Focus area name<input id="dlg-name" maxlength="90" value="${esc(f?f.n:'')}" placeholder="e.g. In-class experience"></label>`;},
     async run(){const n=$('dlg-name').value.trim();if(!n){dmsg('Give the focus area a name.',true);return false;}
-      await faOp('save',{id:f?f.id:'',v:f?f.v:sel,n});}});
+      if(f)await faOp('save',{id:f.id,n});else{await faOp('save',{p:p||'',v:sel,n});if(p){CLOSED.delete(p);saveClosed();render();}}}});
 }
 function askMoveArea(f){
-  let to=f.v;const cnt=itemsIn(f.id).length;
-  openDlg({title:'Move focus area',sub:`${f.n} moves with its ${plural(cnt,'initiative')}. It goes to the end of the statement you pick.`,ok:'Move focus area',
-    draw(){$('dlg-body').innerHTML=`<div class="msec" style="margin-top:4px">Vision statement</div>${statCards(to,'data-tv')}`;},
-    click(e){const b=e.target.closest('[data-tv]');if(b){to=b.dataset.tv;this.draw();$('dlg-body').querySelector(`[data-tv="${to}"]`).focus();}},
-    async run(){if(to===f.v){dmsg('It is already under this statement. Pick another.',true);return false;}await faOp('save',{id:f.id,v:to,n:f.n});pick(to);}});
+  let v=f.v,to=f.p;const cnt=itemsUnder(f.id).length,sub=subIds(f.id).length-1;
+  openDlg({title:'Move focus area',sub:`${f.n} moves with ${plural(sub,'sub-focus area')} and ${plural(cnt,'initiative')}. It goes to the end of where you put it.`,ok:'Move focus area',
+    draw(){const T=flatTree(v).filter(r=>canNest(f.id,r.f.id));if(to&&!T.some(r=>r.f.id===to))to='';
+      $('dlg-body').innerHTML=`<div class="msec" style="margin-top:4px">Vision statement</div>${statCards(v,'data-tv')}
+        <div class="msec">Put it under</div><div class="secsel" role="radiogroup" aria-label="Put it under"><button type="button" role="radio" data-tp="" aria-checked="${to===''}">The top of ${VOF(v).n} ${esc(VOF(v).t)}, as L1<small>${f.p===''&&f.v===v?'Now here':''}</small></button>
+        ${T.map(r=>`<button type="button" role="radio" class="dep" style="--d:${r.d}" data-tp="${r.f.id}" aria-checked="${r.f.id===to}"><span><span class="tag">L${r.d}</span> ${esc(r.f.n)}</span><small>${r.f.id===f.p?'Now here':''}</small></button>`).join('')}</div>`;},
+    click(e){const t=e.target.closest('[data-tv]'),g=e.target.closest('[data-tp]');if(t){v=t.dataset.tv;to='';this.draw();}else if(g){to=g.dataset.tp;this.draw();$('dlg-body').querySelector(`[data-tp="${to}"]`).focus();}},
+    async run(){if(to===f.p&&v===f.v){dmsg('It is already here. Pick another place.',true);return false;}await faOp('place',{id:f.id,p:to,v});if(to){CLOSED.delete(to);saveClosed();}pick(v);}});
 }
 function askDelete(f){
-  const its=itemsIn(f.id),others=FA.filter(z=>z.id!==f.id);
-  const opt=VISION.map(v=>{const A=areasOf(v.k).filter(z=>z.id!==f.id);return A.length?`<optgroup label="${v.n} ${esc(v.t)}">${A.map(z=>`<option value="${z.id}">${esc(z.n)}</option>`).join('')}</optgroup>`:'';}).join('');
-  openDlg({title:`Delete the ${f.n} focus area`,sub:its.length?`It still holds ${plural(its.length,'initiative')}. Choose where they go first.`:'It has no initiatives, so nothing else changes.',ok:'Delete focus area',danger:true,
+  const its=itemsIn(f.id),kids=kidsOf(f.id),others=FA.filter(z=>z.id!==f.id);
+  const opt=VISION.map(v=>{const T=flatTree(v.k).filter(r=>r.f.id!==f.id);return T.length?`<optgroup label="${v.n} ${esc(v.t)}">${T.map(r=>`<option value="${r.f.id}">${'  '.repeat(r.d-1)}${esc(r.f.n)}</option>`).join('')}</optgroup>`:'';}).join('');
+  openDlg({title:`Delete the ${f.n} focus area`,sub:its.length?`It holds ${plural(its.length,'initiative')} of its own. Choose where they go first.`:'It has no initiatives of its own.',ok:'Delete focus area',danger:true,
     draw(){$('dlg-body').innerHTML=(its.length?`<div class="radio">${others.length?`<label><input type="radio" name="dto" value="move" checked>Move them to another focus area<select id="dlg-to">${opt}</select></label>`:''}
       <label><input type="radio" name="dto" value="none"${others.length?'':' checked'}>Send them to "not mapped" and place them later</label></div>`:'')+
-      `<p class="warn">${its.length?'The initiatives are never deleted with the focus area. ':''}The focus area's name is kept in the "Deleted focus areas" tab of the sheet.</p>`;
-      const s=$('dlg-to');if(s){const near=areasOf(f.v).find(z=>z.id!==f.id);if(near)s.value=near.id;}},
+      `<p class="warn">${kids.length?`Its ${plural(kids.length,'sub-focus area')} move${kids.length===1?'s':''} up one level, into its place, with everything under them. `:''}${its.length?'The initiatives are never deleted with the focus area. ':''}Its name is kept in the "Deleted focus areas" tab of the sheet.</p>`;
+      const s=$('dlg-to');if(s){const near=f.p||(kids[0]&&kids[0].id)||(sibIds(f).find(z=>z!==f.id));if(near)s.value=near;}},
     async run(){const m=its.length?(document.querySelector('[name=dto]:checked')||{}).value:'none';await faOp('delete',{id:f.id,to:m==='move'?$('dlg-to').value:''});}});
 }
 function askMoveInit(x){
   let v=x.fa?FAB[x.fa].v:sel==='0'?'1':sel,to=x.fa||'';
   openDlg({title:'Move initiative',sub:`${x.n} moves with everything it holds: its three states, progress and goal links.`,ok:'Move initiative',
-    draw(){const A=areasOf(v);if(to!=='__new'&&!A.some(z=>z.id===to))to=A.length?(A.find(z=>z.id!==x.fa)||A[0]).id:'__new';
+    draw(){const T=flatTree(v);if(to!=='__new'&&!T.some(r=>r.f.id===to))to=T.length?(T.find(r=>r.f.id!==x.fa)||T[0]).f.id:'__new';
       $('dlg-body').innerHTML=`<div class="msec" style="margin-top:4px">Vision statement</div>${statCards(v,'data-tv')}
-        <div class="msec">Focus area in ${VOF(v).n} ${esc(VOF(v).t)}</div><div class="secsel" role="radiogroup" aria-label="Focus area">${A.map(z=>`<button type="button" role="radio" data-tf="${z.id}" aria-checked="${z.id===to}">${esc(z.n)}<small>${z.id===x.fa?'Now here':plural(itemsIn(z.id).length,'initiative')}</small></button>`).join('')}
-        <button type="button" role="radio" class="new" data-tf="__new" aria-checked="${to==='__new'}">+ New focus area</button></div>
+        <div class="msec">Focus area in ${VOF(v).n} ${esc(VOF(v).t)}</div><div class="secsel" role="radiogroup" aria-label="Focus area">${T.map(r=>`<button type="button" role="radio" class="dep" style="--d:${r.d-1}" data-tf="${r.f.id}" aria-checked="${r.f.id===to}"><span><span class="tag">L${r.d}</span> ${esc(r.f.n)}</span><small>${r.f.id===x.fa?'Now here':plural(itemsIn(r.f.id).length,'initiative')}</small></button>`).join('')}
+        <button type="button" role="radio" class="new" data-tf="__new" aria-checked="${to==='__new'}">+ New L1 focus area</button></div>
         ${to==='__new'?`<label style="margin-top:12px">New focus area name<input id="dlg-newfa" maxlength="90" placeholder="e.g. Practice habits"></label>`:''}`;
       const z=FAB[to];dmsg(to==='__new'?'It goes into the new focus area.':z?(z.id===x.fa?'This is where it is now.':`It goes to the end of ${z.n}.`):'');},
     click(e){const t=e.target.closest('[data-tv]'),g=e.target.closest('[data-tf]');if(t){v=t.dataset.tv;this.draw();}else if(g){to=g.dataset.tf;this.draw();const n=$('dlg-newfa');(n||$('dlg-body').querySelector(`[data-tf="${to}"]`)).focus();}},
@@ -408,15 +570,15 @@ async function load(){
   }catch(e){status('Error: '+e.message,'error');$('content').innerHTML='';}
 }
 
-/* ── Add / Edit initiative ── */
+/* ── Add / Edit initiative: one initiative at a time ── */
 let editing=null,REC=0,VSEL='';
 function fillVis(k){VSEL=k||'';
   $('ed-vis').innerHTML=VISION.map(v=>`<button type="button" class="opt" role="radio" data-ev="${v.k}" aria-checked="${v.k===VSEL}" tabindex="${v.k===VSEL||(!VSEL&&v.k==='1')?0:-1}"><span class="no">${v.n}</span><b>${esc(v.t)}</b><small>${esc(v.s)}</small></button>`).join('');}
-function edMsg(){const v=VOF(VSEL),fa=$('ed-fa').value,f=FAB[fa];msg(!v?'Choose the vision statement this initiative serves.':fa==='__new'?`Vision shows it under ${v.n} ${v.t}, in the new focus area, once saved.`:f?`Vision shows it under ${v.n} ${v.t}, in ${f.n}, once saved.`:'Choose its focus area.');}
+function edMsg(){const v=VOF(VSEL),fa=$('ed-fa').value,f=FAB[fa];msg(!v?'Choose the vision statement this initiative serves.':fa==='__new'?`Vision shows it under ${v.n} ${v.t}, in the new focus area, once saved.`:f?`Vision shows it under ${v.n} ${v.t}, in ${crumb(f.id)}, once saved.`:'Choose its focus area.');}
 function fillFas(cur){
-  const A=VSEL?areasOf(VSEL):[];
-  $('ed-fa').innerHTML=A.map(f=>`<option value="${f.id}"${f.id===cur?' selected':''}>${esc(f.n)}</option>`).join('')+(VSEL?'<option value="__new">+ New focus area</option>':'<option value="">Choose a statement first</option>');
-  if(VSEL&&!A.length)$('ed-fa').value='__new';
+  const T=VSEL?flatTree(VSEL):[];
+  $('ed-fa').innerHTML=T.map(r=>`<option value="${r.f.id}"${r.f.id===cur?' selected':''}>${'   '.repeat(r.d-1)}L${r.d}  ${esc(r.f.n)}</option>`).join('')+(VSEL?'<option value="__new">+ New L1 focus area</option>':'<option value="">Choose a statement first</option>');
+  if(VSEL&&!T.length)$('ed-fa').value='__new';
   faChanged();
 }
 function faChanged(){$('ed-newfa-l').hidden=$('ed-fa').value!=='__new';edMsg();}
@@ -424,11 +586,11 @@ $('ed-vis').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');i
 $('ed-vis').addEventListener('keydown',e=>{const i=VISION.findIndex(v=>v.k===VSEL),dir={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!dir)return;e.preventDefault();
   const n=VISION[((i<0?0:i)+dir+6)%6].k;fillVis(n);fillFas('');$('ed-vis').querySelector(`[data-ev="${n}"]`).focus();});
 let lastFocus=null;
-function openEditor(id){
+function openEditor(id,faPreset){
   lastFocus=document.activeElement;
   editing=id?DATA.initiatives.find(x=>x.id===id):null;
   const k0=(D.find(d=>d.items.length)||D[0]||{}).k;
-  const x=editing||{k:k0,n:'',pct:0,ds:[],cs:[],pa:[],fa:''};
+  const x=editing||{k:k0,n:'',pct:0,ds:[],cs:[],pa:[],fa:faPreset||''};
   $('ed-title').textContent=editing?'Edit initiative':'Add initiative';
   {const b=$('ed-del');b.hidden=!editing;b.classList.remove('sure');b.textContent='Delete initiative';b.disabled=false;}
   $('ed-dept').innerHTML=D.map(d=>`<option value="${esc(d.k)}"${d.k===x.k?' selected':''}>${esc(d.n)}</option>`).join('');
@@ -468,7 +630,7 @@ async function save(){
   const b=$('ed-save');b.disabled=true;msg('Saving…');
   try{
     if(fa==='__new')fa=await faOp('save',{v:VSEL,n:newName});
-    item.fa=fa;item.path=(FAB[fa]||{}).n||newName||(was&&was.path)||'Vision';
+    item.fa=fa;item.path=crumb(fa)||newName||(was&&was.path)||'Vision';
     const r=await ArtiumAuth.call('saveInitiative',{item});if(r&&r.error)throw new Error(r.error==='not-allowed'?'Only editors can change this.':r.error);
     sel=VSEL;try{localStorage.setItem('artium_vision',sel);}catch(e){}closeEditor();status('Saved, refreshing…','loading');await load();}
   catch(err){msg(err.message,true);}
