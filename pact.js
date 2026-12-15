@@ -374,11 +374,19 @@ function perfData(a,b,m){
   // a lead counts for the agent who holds it now (or held it when it was paid). "This month" = assigned to them in the period; "Overall" = every lead they hold.
   const H=S.asgH||{},rn={},gr=(k,nm)=>rn[k]=rn[k]||{k,nm,sub:st[k]?staffSub(k):'Renewal agent',asg:{},n:0,T:0,d:0,p:0,pm:0,rm:0,tg:false};
   const pEnd=cur?mEnd(m):B0,prevA=new Date(A0.getFullYear(),A0.getMonth()-1,1);
-  Object.keys(H).forEach(k=>{const x=lead.get(k);if(!x||!C.includes(x.centre))return;
-    const L=H[k].map(h=>Object.assign({},h,{d:dOf(h.on)})).filter(h=>h.d);if(!L.length)return;
+  /* Leads nobody was assigned (earlier months' due learners) are credited to whoever added them to the renewal pipeline, from the edit log. They count in Overall, never in This month or the target split. */
+  const OWNER_EM='omkar@artiumacademy.com',LA={},AD={};
+  ((P.data&&P.data.ev)||[]).forEach(e=>{if(e[3]==='r'&&e[4]==='add'&&e[10]&&e[5]&&e[5]!==OWNER_EM&&st[e[5]]){const d=fromYmd(e[0]);if(d&&d<=B0)(AD[String(e[10]).trim().toUpperCase()]=AD[String(e[10]).trim().toUpperCase()]||[]).push({email:e[5],d,agent:st[e[5]].n});}});
+  Object.keys(AD).forEach(sid=>{const ad=AD[sid].sort((p,q)=>p.d-q.d),last=ad[ad.length-1];
+    const cand=[...lead.entries()].filter(([k,x])=>x.id===sid&&!H[k]&&C.includes(x.centre));if(!cand.length)return;
+    const lim=new Date(last.d.getFullYear(),last.d.getMonth(),last.d.getDate()+45),ok_=cand.filter(([,x])=>x.end&&x.end<=lim),pick=(ok_.length?ok_:cand).sort((p,q)=>(q[1].end||0)-(p[1].end||0))[0];
+    LA[pick[0]]=[{agent:last.agent,email:last.email,d:last.d,log:1}];});
+  const HH=Object.assign({},H);Object.keys(LA).forEach(k=>{HH[k]=LA[k];});
+  Object.keys(HH).forEach(k=>{const x=lead.get(k);if(!x||!C.includes(x.centre))return;
+    const L=HH[k].map(h=>h.log?h:Object.assign({},h,{d:dOf(h.on)})).filter(h=>h.d);if(!L.length)return;
     const pd=paidOn(x);let eff=L[L.length-1];if(pd){const bb=L.filter(h=>h.d<=pd);if(bb.length)eff=bb[bb.length-1];}
     if(!eff.email||eff.d>B0)return;
-    const inM=eff.d>=A0,o=gr(eff.email,st[eff.email]&&st[eff.email].n||eff.agent||eff.email);
+    const inM=eff.d>=A0&&!eff.log,o=gr(eff.email,st[eff.email]&&st[eff.email].n||eff.agent||eff.email);
     if(inM){o.asg[x.centre]=(o.asg[x.centre]||0)+1;o.n++;}
     if(x.st==='paid'){if(pd&&pd>=A0&&pd<=B0&&pd>=eff.d)o.d++;}
     else if(x.st==='lost'){if(inM||(x.end&&x.end>=prevA&&x.end<=B0))o.rm++;}
@@ -415,7 +423,7 @@ function agentPerf(a,b,m){
   D.adm.forEach(o=>{o.why=o.k.startsWith('nocm:')?'':'Target from '+o.cs.join(' and ')+'.';});
   D.ren.forEach(o=>{o.why=`${N(o.n)} lead${o.n===1?'':'s'} assigned in the period.`;});
   const ra=D.ren.reduce((s,o)=>s+o.n,0);D.ren.forEach(o=>{if(ra)o.why=o.why.replace(/\.$/,`, ${Math.round(o.n/ra*100)}% of all.`);});
-  const card=(pipe,body)=>`<div class="mt-card pa-card"><div class="pa-ph"><h3>${pipe==='a'?'Admissions':'Renewals'}</h3><span class="pa-size">${pipe==='a'?'Each centre’s fresh sales target goes to its owner in full.':'Each centre’s renewal target is split in the ratio of leads assigned to each agent in the period. Done, Overall pipeline and the rest count every lead the agent holds.'}</span></div>${body}</div>`;
+  const card=(pipe,body)=>`<div class="mt-card pa-card"><div class="pa-ph"><h3>${pipe==='a'?'Admissions':'Renewals'}</h3><span class="pa-size">${pipe==='a'?'Each centre’s fresh sales target goes to its owner in full.':'Each centre’s renewal target is split in the ratio of leads assigned to each agent in the period. Done, Overall pipeline and the rest count every lead the agent holds, and leads nobody was assigned are credited to whoever added them to the pipeline.'}</span></div>${body}</div>`;
   const aB=D.adm.length?tbl(D.adm,'a',sA.T):'<div class="pa-empty">No centres in view.</div>';
   const rB=D.asgLoading?'<div class="pa-empty">Loading the renewal assignments…</div>':!D.asgOk?'<div class="pa-empty">Renewal assignments are not available to you.</div>':D.ren.length?tbl(D.ren,'r',sR.T):'<div class="pa-empty">No renewal leads were assigned in this period.</div>';
   const open=P.fold.agtx;
