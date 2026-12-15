@@ -39,7 +39,7 @@ const RR=v=>TD_GONE?v/TD_GONE*TD_ALL:0;
 
 const S={c:'All',rows:null,cs:[],tr:undefined,adm:undefined,oth:undefined,tm:undefined,asg:undefined,td:undefined,ro:undefined,ck:undefined,ex:undefined,started:false,at:null,
   dlg:{c:'All',k:'All'}};
-try{const v=localStorage.getItem('artium_meter_centre');if(v)S.c=v;}catch(e){}
+try{const v=localStorage.getItem('artium_meter_centre');if(v)S.c=v;S.view=localStorage.getItem('artium_meter_view')==='p'?'p':'m';}catch(e){}
 
 /* ── Receipts → one object per row, with renewal state as on the Renewals page ── */
 function receipts(res){
@@ -88,10 +88,12 @@ function admPipe(j){
   try{if(window.AdmVisit)AdmVisit.match(out,F);}catch(e){}
   const a=new Date(T0.getFullYear(),T0.getMonth(),1),b=new Date(T0.getFullYear(),T0.getMonth()+1,0),from=new Date(a.getFullYear(),a.getMonth()-1,1);
   const inP=d=>d&&d>=a&&d<=b;
-  return out.filter(x=>{if(x.fs.length)x.conv=true;
+  const keep=out.filter(x=>{if(x.fs.length)x.conv=true;
     const st=x.conv?'paid':LOST.test(x.status)||x.no?'lost':'open';
     const recent=x.date>=from&&x.date<=b,inPer=x.date<=b&&(recent||(!!x.ed&&inP(x.ed)));
-    return st==='open'&&x.yes&&x.ed&&x.ea>0&&inP(x.ed)&&inPer;}).map(x=>x.centre);
+    return st==='open'&&x.yes&&x.ed&&x.ea>0&&inP(x.ed)&&inPer;});
+  S.admAll=out;S.admOpen=keep;   // for Pipeline Activity (pact.js): every visitor, with the fresh sales matched to them, and the open pipeline
+  return keep.map(x=>x.centre);
 }
 
 /* ── Figures ── */
@@ -142,6 +144,11 @@ const V=(k,v)=>ld(k)?'<span class="mt-ld">…</span>':S[k]===null?'–':v;
 const kv=(lab,val,hint,big)=>`<div class="mt-kv${big?' b':''}"><div class="mt-lab">${lab}</div><div class="mt-val">${val}</div>${hint?`<div class="mt-hint">${hint}</div>`:''}</div>`;
 function paint(){
   const el=document.getElementById('mtr');if(!el)return;
+  // Meter has two views for those who have Pipeline Activity (pact.js): the business in 30 seconds, and Pipeline Activity
+  const canP=!!(window.PAct&&window.ArtiumAuth&&(ArtiumAuth.pages||[]).includes('pact'));
+  const vw=canP&&S.view==='p'?'p':'m';
+  const sw=canP?`<div class="mt-seg pa-sw" role="group" aria-label="Meter view"><button type="button" data-mtv="m" aria-pressed="${vw==='m'}">The business in 30 seconds</button><button type="button" data-mtv="p" aria-pressed="${vw==='p'}">Pipeline Activity</button></div>`:'';
+  if(vw==='p'){el.innerHTML=`<div class="mt-wrap"><div class="mt-head"><h1>Pipeline Activity<em>.</em></h1><p class="mt-sub">Are we moving the pipelines, and are we on our way to 120% of target?</p>${sw}</div>${PAct.html()}</div>`;return;}
   if(!S.rows){el.innerHTML=`<div class="mt-wrap"><div class="mt-empty">Loading the numbers…</div></div>`;return;}
   const F=figures(),has=!!S.rows;
   const tog=(S.cs.length>1?['All'].concat(S.cs):S.cs).map(c=>`<button type="button" data-mtc="${esc(c)}" aria-pressed="${c===S.c||(S.cs.length===1)}">${c==='All'?'All centres':esc(c)}</button>`).join('');
@@ -157,7 +164,7 @@ function paint(){
   el.innerHTML=`<div class="mt-wrap">
   <div class="mt-head"><h1>Meter. <em>The business, in 30 seconds.</em></h1>
     <p class="mt-sub">${MFULL[T0.getMonth()]} ${T0.getFullYear()}, up to today. Today’s figures are for ${T0.getDate()} ${MFULL[T0.getMonth()]} only. Updated ${t.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}.</p>
-    <div class="mt-seg" role="group" aria-label="Centre">${tog}</div></div>
+    ${sw}<div class="mt-seg" role="group" aria-label="Centre">${tog}</div></div>
 
   <section class="mt-sec first"><div class="mt-sh"><span class="n">01</span><h2>Today</h2><p>How has today gone so far?</p></div>
     <div class="mt-today">${today.map(x=>`<div class="mt-card"><div class="mt-lab">${x[0]}</div><div class="mt-val">${x[1]}</div></div>`).join('')}
@@ -214,6 +221,7 @@ function dlgHtml(){
 }
 
 document.addEventListener('click',e=>{
+  const v=e.target.closest('[data-mtv]');if(v){S.view=v.dataset.mtv;try{localStorage.setItem('artium_meter_view',S.view);}catch(x){}paint();return;}
   const c=e.target.closest('[data-mtc]');if(c){S.c=c.dataset.mtc;try{localStorage.setItem('artium_meter_centre',S.c);}catch(x){}paint();return;}
   if(e.target.closest('#mt-pay')){S.open=true;S.dlg.c=S.c;paint();const x=document.querySelector('.mt-x');if(x)x.focus();return;}
   const d=e.target.closest('[data-mtd]');if(d){const i=d.dataset.mtd.indexOf('|');S.dlg[d.dataset.mtd.slice(0,i)]=d.dataset.mtd.slice(i+1);paint();return;}
@@ -224,6 +232,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.open){S.open=fals
 /* Start loading when Meter is shown (now or later) */
 const watch=()=>{if(document.body.classList.contains('v-met'))start();};
 new MutationObserver(watch).observe(document.body,{attributes:true,attributeFilter:['class']});watch();
-window.Meter={receipts};
+window.Meter={receipts,paint,S};
 if(window.MTR_RES)receipts(window.MTR_RES);else paint();
 })();
