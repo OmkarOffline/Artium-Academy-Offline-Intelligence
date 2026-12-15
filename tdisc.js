@@ -18,7 +18,8 @@ const AGES=['0 to 5','6 to 12','13 to 21','22 to 30','31 to 40','40+'];
 const MIN_ISO=s=>{const d=fromIso(s);return d?d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear():'';};
 const shortD=s=>{const d=fromIso(s);return d?d.getDate()+' '+MON[d.getMonth()]:'';};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const S={j:null,err:'',loading:false,busy:false,sel:null,draft:null,openDates:true,cen:null,msg:'',info:false,
+const S={j:null,err:'',loading:false,busy:false,sel:null,draft:null,openDates:true,cen:null,msg:'',info:false,all:true,   // all: "All" teachers on Recommend Learners
+
   add:null,          // {list,q,pick,why,disc} the learner being added
   pm:null,           // the parent message window
   tw:null};          // the "Make a task" window
@@ -216,7 +217,7 @@ async function load(){
   S.loading=true;S.err='';
   try{const j=await ArtiumAuth.call('tdisc',{});if(j&&j.error)throw new Error(j.error);S.j=j;}
   catch(e){S.err=/not-allowed/.test(e.message)?'You don’t have access to this page.':'Error: '+e.message+'.';}
-  S.loading=false;if(Q==='disc'||Q==='rec')render();
+  S.loading=false;if(Q==='disc'||Q==='rec')render();else if(Q==='active'&&typeof window.render==='function')window.render();
 }
 async function act(action,body){
   if(S.busy)return null;S.busy=true;
@@ -237,6 +238,8 @@ function learners(tname){
   return out.sort((a,b)=>(b.active-a.active)||a.name.localeCompare(b.name));
 }
 const recsOf=tname=>(J().recs||[]).filter(r=>tn(r.teacher)===tn(tname));
+const centreRecs=()=>(J().recs||[]).filter(r=>r.centre===S.cen);   // "All": every recommendation at the chosen centre
+const N0=v=>Number(v||0).toLocaleString('en-IN');
 const discsOf=tname=>(J().discs||[]).filter(d=>tn(d.teacher)===tn(tname)).sort((a,b)=>b.date.localeCompare(a.date)||String(b.at||'').localeCompare(String(a.at||'')));
 const after=(a,b)=>{if(!a||!b)return'';let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;
   if(m<1){const d=Math.max(0,Math.round((b-a)/864e5));return d+(d===1?' day':' days');}const y=Math.floor(m/12),mm=m%12;
@@ -268,7 +271,7 @@ function metrics(tname){
 }
 
 /* ── Teacher picker (Centre Managers and the site owner) ── */
-function pickerBar(extra){
+function pickerBar(extra,withAll){
   if(!PICK)return extra?`<div class="td-bar"><div class="td-sp"></div>${extra}</div>`:'';
   const cs=CENTRES.map(c=>c.name).filter(c=>!ACS||ACS.includes(c));
   const pool=TEACH.filter(t=>t.onTeam).length?TEACH.filter(t=>t.onTeam):TEACH;
@@ -276,7 +279,7 @@ function pickerBar(extra){
   const here=pool.filter(t=>(t.centres||[]).includes(S.cen));
   const city=c=>(CENTRES.find(x=>x.name===c)||{}).city||'';
   return`<div class="td-bar"><div class="td-seg">${cs.map(c=>`<button type="button" class="td-ct${c===S.cen?' on':''}" data-tdcen="${esc(c)}"><small>${esc(city(c))}</small><span>${esc(c)}</span></button>`).join('')}</div>
-    <div class="td-dd"><label for="tdt">Teacher</label><select id="tdt">${here.length?'':'<option>No teachers at this centre</option>'}${here.map(t=>`<option value="${esc(t.name)}"${ME&&tn(t.name)===tn(ME.name)?' selected':''}>${esc(t.name)}${t.course?' · '+esc(t.course):''}</option>`).join('')}</select></div>
+    <div class="td-dd"><label for="tdt">Teacher</label><select id="tdt">${withAll?`<option value="__all"${S.all?' selected':''}>All · ${N0(centreRecs().length)} recommended</option>`:''}${here.length?'':'<option>No teachers at this centre</option>'}${here.map(t=>`<option value="${esc(t.name)}"${!(withAll&&S.all)&&ME&&tn(t.name)===tn(ME.name)?' selected':''}>${esc(t.name)}${t.course?' · '+esc(t.course):''}</option>`).join('')}</select></div>
     <div class="td-sp"></div>${extra||''}</div>`;
 }
 function syncTeacher(){   // keep the chosen teacher inside the chosen centre
@@ -415,12 +418,12 @@ function renderRec(out){
   syncTeacher();
   if(!S.add||S.add.where!=='rec')S.add={where:'rec',list:'tal',q:'',pick:null,why:''};
   const ed=J().kind!=='teacher',canAdd=!PICK||J().canEdit;
-  const R=recsOf(ME.name);
-  let h=pickerBar('')+`<div class="td-sheet">`+(canAdd?`<div class="td-add">${addForm(false)}</div>`:'');
+  const ALLV=PICK&&S.all,R=ALLV?centreRecs():recsOf(ME.name);
+  let h=pickerBar('',true)+`<div class="td-sheet">`+(canAdd?(ALLV?`<div class="td-add"><div class="td-sh"><div class="td-sn">+</div><div><h3>Recommend a learner.</h3><p>Choose a teacher above to recommend one of their learners.</p></div></div></div>`:`<div class="td-add">${addForm(false)}</div>`):'');
   h+=LISTS.map(([k,t,ds])=>{const pos=k==='tal'||k==='ris',L=R.filter(r=>r.list===k).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
     return`<div class="td-lsec L-${k}"><div class="td-lsh"><span class="td-lic">${ic(k)}</span><h3>${t}</h3><em>${L.length}</em><p>${PICK?ds:ds.replace('the teacher’s','your')}</p></div>
-    ${L.length?`<div style="overflow-x:auto"><table class="td-lt"><thead><tr><th style="width:20%">Learner</th><th style="width:10%">Course</th><th style="width:10%">Level</th><th style="width:9%">Age group</th><th style="width:12%">Recommended on</th><th style="width:21%">Why</th><th style="width:11%">${pos?'Parent informed':''}</th><th style="width:7%"></th></tr></thead><tbody>
-    ${L.map(r=>{const at=new Date(r.at),j=fromIso(r.joined);return`<tr><td><b>${esc(r.name)}</b><small>${esc(r.centre)}</small></td><td>${esc(r.course)||'–'}</td><td>${esc(r.level)||'–'}</td><td>${esc(r.age)||'–'}</td>
+    ${L.length?`<div style="overflow-x:auto"><table class="td-lt"><thead><tr><th style="width:${ALLV?16:20}%">Learner</th>${ALLV?'<th style="width:13%">Teacher</th>':''}<th style="width:10%">Course</th><th style="width:10%">Level</th><th style="width:9%">Age group</th><th style="width:12%">Recommended on</th><th style="width:21%">Why</th><th style="width:11%">${pos?'Parent informed':''}</th><th style="width:7%"></th></tr></thead><tbody>
+    ${L.map(r=>{const at=new Date(r.at),j=fromIso(r.joined);return`<tr><td><b>${esc(r.name)}</b><small>${esc(r.centre)}</small></td>${ALLV?`<td>${esc(r.teacher)}</td>`:''}<td>${esc(r.course)||'–'}</td><td>${esc(r.level)||'–'}</td><td>${esc(r.age)||'–'}</td>
       <td>${isNaN(at)?'–':esc(fmtD(at))}${j&&!isNaN(at)?`<small>${esc(after(j,at))} after joining</small>`:''}</td><td class="q">${r.why?'“'+esc(r.why)+'”':'<span style="color:var(--ink4);font-style:normal">–</span>'}</td>
       <td>${pos?(r.informed?`<span style="font:600 12.5px var(--f);color:var(--v)">Informed on ${esc(shortD(r.informed))}.</span>`:ed&&J().canEdit?`<button type="button" class="td-pmb" data-tdpm="${esc(r.id)}">Parent message</button>`:'<span style="font:600 12.5px var(--f);color:var(--ink4)">Not yet.</span>'):''}</td>
       <td>${canAdd?`<button type="button" class="td-rm" data-tdrmrec="${esc(r.id)}">Remove</button>`:''}</td></tr>`;}).join('')}</tbody></table></div>`:`<div class="td-empty">Nobody on this list yet.</div>`}</div>`;}).join('');
@@ -515,7 +518,7 @@ document.addEventListener('click',async e=>{
   if(Q!=='disc'&&Q!=='rec')return;
   if(e.target.closest('#td-pm,#td-tw'))return;
   const t=e.target;
-  const c=t.closest('[data-tdcen]');if(c){S.cen=c.dataset.tdcen;S.sel=null;S.draft=null;S.add=null;S.msg='';syncTeacher();render();return;}
+  const c=t.closest('[data-tdcen]');if(c){S.cen=c.dataset.tdcen;S.all=true;S.sel=null;S.draft=null;S.add=null;S.msg='';syncTeacher();render();return;}
   if(t.closest('[data-tdnew]')){newDraft();S.openDates=false;render();return;}
   if(t.closest('[data-tddates]')){S.openDates=!S.openDates;render();return;}
   const pk=t.closest('[data-tdpick]');if(pk){S.sel=pk.dataset.tdpick;S.draft=null;S.add=null;S.msg='';render();return;}
@@ -546,7 +549,7 @@ document.addEventListener('click',async e=>{
 function keepWhy(){const w=document.getElementById('tdwhy');if(w&&S.add)S.add.why=w.value;}
 document.addEventListener('change',e=>{
   if(Q!=='disc'&&Q!=='rec')return;const t=e.target;
-  if(t.id==='tdt'){const x=TEACH.find(y=>y.name===t.value);if(x){ME=x;store('artium_tc_as',x.name);}S.sel=null;S.draft=null;S.add=null;S.msg='';render();return;}
+  if(t.id==='tdt'){if(t.value==='__all'){S.all=true;}else{S.all=false;const x=TEACH.find(y=>y.name===t.value);if(x){ME=x;store('artium_tc_as',x.name);}}S.sel=null;S.draft=null;S.add=null;S.msg='';render();return;}
   if(t.id==='tddate'&&S.draft){S.draft.date=t.value||S.draft.date;}
 });
 document.addEventListener('input',e=>{
@@ -567,5 +570,14 @@ function render(){const out=document.getElementById('out');if(!out)return;
   if(Q==='disc')renderDisc(out);else renderRec(out);
   window.scrollTo(0,sy);}
 if(['disc','rec'].some(canSub))load();
-window.TD={load,render:()=>{if(typeof Q!=='undefined'&&(Q==='disc'||Q==='rec'))render();},needs:()=>!S.j&&!S.loading};
+// for Teachers → Active Learners: each learner's list, and recommending several learners at once
+const recOf=sid=>(S.j&&S.j.recs||[]).find(r=>r.sid===sid)||null;
+const canRec=()=>!!S.j&&(!PICK||!!S.j.canEdit);
+async function saveMany(sids,list,why){
+  const want=new Set(sids),items=learners(ME.name).filter(x=>want.has(x.sid)&&!recOf(x.sid));
+  if(!items.length)return{n:0};
+  try{const j=await ArtiumAuth.call('recSaveMany',{items,list,why:String(why||'').slice(0,400),teacher:ME.name});if(j&&j.error)throw new Error(j.error);if(j&&j.recs)S.j=j;return{n:j&&j.saved!=null?j.saved:items.length};}
+  catch(e){return{err:/not-allowed/.test(e.message)?'You can’t recommend these learners.':/unknown|bad-request/i.test(e.message)?'This needs the latest Code.gs. Paste it into the data service and deploy it.':e.message};}
+}
+window.TD={load,LISTS,recOf,canRec,saveMany,ic,render:()=>{if(typeof Q!=='undefined'&&(Q==='disc'||Q==='rec'))render();},needs:()=>!S.j&&!S.loading};
 })();
