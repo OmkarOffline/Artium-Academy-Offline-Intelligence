@@ -81,6 +81,25 @@
 .pa-grid tr.pace .lh{color:#F5B49B;font-weight:600}
 .pa-grid .t{font-weight:800;color:#F4F1FB;text-align:right!important;width:64px;padding-left:8px}
 .pa-grid tr.fold td{padding:6px 0}
+.pa-add{margin-top:16px;border-top:1px solid rgba(244,241,251,.12);padding-top:14px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.pa-add .pa-l{font-size:13.5px;color:#DAD4EE}.pa-add b{font:800 20px 'Onest',sans-serif;color:#F4F1FB}.pa-add .pa-h{font-size:12.5px;color:#A9A2C6;margin:0}
+.pa-key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.pa-key>div{border:1px solid rgba(244,241,251,.12);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
+.pa-key i{width:18px;height:0;border-top:2px dashed rgba(244,241,251,.6)}.pa-key .tg i{border-top:2px solid #B9A4FF}.pa-key .st i{border-top:2px dashed #F5906F}
+.pa-key span{font-size:12.5px;color:#A9A2C6}.pa-key b{grid-column:1/-1;font:800 22px 'Onest',sans-serif;color:#F4F1FB;margin-top:4px}.pa-key b small{font-size:12.5px;font-weight:600;color:#A9A2C6}
+.pa-key .tg b{color:#D7CBFF}.pa-key .st b{color:#F5906F}
+.pa-pace.big{height:190px;margin-top:4px}
+.pa-rl em{position:absolute;right:0;bottom:3px;font:600 12px 'Onest',sans-serif;font-style:normal;background:#1B1631;padding:2px 8px;border-radius:6px;white-space:nowrap}.pa-rl em b{font-weight:800}
+.pa-rl.av em{color:#DAD4EE;top:3px;bottom:auto}.pa-rl.tg em{color:#D7CBFF}.pa-rl.st em{color:#F5906F}
+.pa-rl{position:absolute;left:0;right:0;pointer-events:none;z-index:2}.pa-rl.av{border-top:1px dashed rgba(244,241,251,.55)}.pa-rl.tg{border-top:2px solid #B9A4FF}.pa-rl.st{border-top:2px dashed #F5906F}
+.pa-sf{all:unset;cursor:pointer;margin-left:auto;font:600 13px 'Onest',sans-serif;color:#B9A4FF;border:1px solid rgba(185,164,255,.3);border-radius:99px;padding:6px 14px}
+.pa-mvs{display:flex;gap:40px;font-size:14px;color:#DAD4EE}.pa-mvs b{color:#F4F1FB}
+.pa-perf tr.mu td b{color:#A9A2C6}.pa-perf td{vertical-align:middle}.pa-perf td b{font-size:16px;font-weight:700}.pa-perf td b.em{color:#F5906F}
+.pa-perf th.r,.pa-perf td.r{text-align:right;padding-right:18px}
+.pa-perf tr.tot td{border-top:1px solid rgba(244,241,251,.2);background:rgba(244,241,251,.03)}
+.pa-track.sm{height:12px;margin:6px 0 6px}.pa-track.sm .pa-mk{top:-4px;bottom:-4px}
+.pa-track.sm.r .d{background:linear-gradient(90deg,#DD30B1,#F3A6DE)}.pa-track.sm.r .p{background:repeating-linear-gradient(135deg,rgba(243,166,222,.55) 0 6px,rgba(243,166,222,.2) 6px 12px)}
+.pa-perf td.bar small{white-space:normal}
 .pa-note{font-size:12.5px;color:#8E87AE;margin-top:14px}.pa-empty{padding:28px 0;color:#A9A2C6;font-size:15px}
 .pa-pw{position:fixed;inset:0;z-index:60;background:rgba(10,7,24,.45)}
 .pa-pop{position:fixed;z-index:61;max-height:calc(100vh - 24px);overflow:auto;background:#1B1535;border:1px solid rgba(244,241,251,.16);border-radius:22px;box-shadow:0 40px 80px -30px #000;padding:20px;display:grid;grid-template-columns:170px 290px 300px;gap:22px;color:#F4F1FB;font-family:'Onest',sans-serif}
@@ -164,7 +183,7 @@ function stand(m,pipe){
   const pn=pipeNow();o.pipe=pipe==='a'?pn.a:pn.r;o.pamt=pipe==='a'?pn.aa:pn.ra;
   const left=tdays(T0,mEnd(m)).length,gone=tdays(mStart(m),addD(T0,-1)).length;o.left=left;o.gone=gone;
   if(T!=null){o.S=Math.ceil(T*1.2);const before=done-doneT,reach=done+(o.pipe||0);o.reach=reach;
-    o.need=left?Math.max(0,o.S-before)/left:0;o.pace=gone?before/gone:0;
+    o.need=left?Math.max(0,o.S-before)/left:0;o.needT=left?Math.max(0,T-before)/left:0;o.pace=gone?before/gone:0;
     const adds=ev(a,ymd(addD(T0,-1))).filter(e=>e[3]===pipe&&e[4]==='add').length;
     o.addNeed=left?Math.max(0,o.S-reach)/left:0;o.addPace=gone?adds/gone:0;o.addsT=ev(TK,TK).filter(e=>e[3]===pipe&&e[4]==='add').length;}
   return o;
@@ -188,7 +207,7 @@ function standCard(m,pipe){
     <div class="pa-note" style="margin-top:0">${mon} is closed.</div></div>`;}
   const pp=o.pipe==null?0:o.pipe,sc=Math.max(S,o.done+pp)*1.04;
   const pv=o.pipe==null?'–':N(o.pipe),reach=o.pipe==null?null:o.done+o.pipe;
-  return`<div class="mt-card pa-card"><div class="pa-ph"><h3>${nm}</h3><span class="pa-size">Target for ${mon} <b>${N(o.T)}</b>. Aim for 120%: <b>${N(S)}</b>.</span></div>
+  return`<div class="mt-card pa-card"><div class="pa-ph"><h3>${nm}</h3></div>
   <div class="pa-big">${N(o.done)} <span>${unit} done of ${N(o.T)}.</span></div>
   <div class="pa-track"><i class="d" style="width:${o.done/sc*100}%"></i><i class="p" style="width:${pp/sc*100}%"></i>
     <div class="pa-mk" style="left:${o.T/sc*100}%"><em>Target ${N(o.T)}</em></div><div class="pa-mk s" style="left:${S/sc*100}%"><em>120% ${N(S)}</em></div></div>
@@ -197,18 +216,17 @@ function standCard(m,pipe){
     <div><div class="pa-l">Done and pipeline</div><div class="pa-v">${reach==null?'–':N(reach)}</div><div class="pa-h">If the pipeline lands.</div></div>
     <div class="em"><div class="pa-l">Away from target</div><div class="pa-v">${reach==null?'–':N(Math.max(0,o.T-reach))}</div><div class="pa-h">After the pipeline.</div></div>
     <div class="em"><div class="pa-l">Away from 120%</div><div class="pa-v">${reach==null?'–':N(Math.max(0,S-reach))}</div><div class="pa-h">After the pipeline.</div></div></div>
-  ${o.left?`<div class="pa-need"><div><div class="pa-l">To reach 120%, ${unit} needed each day for the ${o.left} teaching day${o.left===1?'':'s'} left</div><div class="pa-v">${F1(o.need)} <small>a day.</small></div><div class="pa-h">${o.gone?cmp(o.need,o.pace):'The month starts today.'}</div></div>
-    <div><div class="pa-l">New additions to the pipeline needed each day</div><div class="pa-v">${F1(o.addNeed)} <small>a day.</small></div><div class="pa-h">${o.gone?cmp(o.addNeed,o.addPace):'The month starts today.'}</div></div></div>`:`<div class="pa-note">No teaching days are left this month.</div>`}</div>`;
+  ${o.left?`<div class="pa-add"><span class="pa-l">New additions to the pipeline needed</span><b>${F1(o.addNeed)} a day</b><span class="pa-h">${o.gone?cmp(o.addNeed,o.addPace):'The month starts today.'}</span></div>`:`<div class="pa-note">No teaching days are left this month.</div>`}</div>`;
 }
 function paceCard(m,pipe){
   const o=stand(m,pipe),a=mStart(m),b=mEnd(m),sl=sales(ymd(a),ymd(b)).filter(x=>x.tab===(pipe==='a'?'fs':'rn')),per={};sl.forEach(x=>{per[x.k]=(per[x.k]||0)+1;});
   const D=days(a,b),vals=D.map(d=>per[ymd(d)]||0),gone=o.cur?o.gone+(isOff(T0)?0:1):tdays(a,b).length,avg=gone?vals.filter((v,i)=>ymd(D[i])<=TK).reduce((s,v)=>s+v,0)/gone:0;
-  const need=o.cur&&o.need!=null?o.need:null,mx=Math.max(1,need?need*1.35:0,...vals),H=118;
-  return`<div class="mt-card pa-card"><div class="pa-ph"><h3>${pipe==='a'?'Fresh sales':'Renewals'} each day</h3><span class="pa-size">${need!=null?`Needed for 120% from today: <b>${F1(need)} a day</b>. So far: <b>${F1(avg)} a day</b>.`:`${MFULL[m.getMonth()]}: ${N(sl.length)} in all, <b>${F1(avg)} a day</b>.`}</span></div>
-  <div class="pa-pace ${pipe==='r'?'y':''}">${need!=null?`<div class="pa-nl" style="bottom:${need/mx*H+28}px"><em>Needed ${F1(need)} a day</em></div>`:''}
-    <div class="pa-al" style="bottom:${avg/mx*H+28}px"></div>
-    ${D.map((d,i)=>{const k=ymd(d),fut=k>TK,off=isOff(d);return`<button type="button" class="c ${off&&!vals[i]?'off':''} ${fut?'fut':''}" data-paday="${k}" title="${DSH[d.getDay()]} ${dLab(d)}: ${off?'Monday, centres closed':fut?'still to come':vals[i]}"><i style="height:${off&&!vals[i]?3:fut?(need?need/mx*H:3):Math.max(3,vals[i]/mx*H)}px"></i><span>${d.getDate()}</span></button>`;}).join('')}
-  </div><div class="pa-lg"><span>Each bar is one day; click one to open it. The thin dashed line is the average so far${need!=null?', the ember line what is needed from today, and the dashed outlines the days still to come at that pace':''}.</span></div></div>`;
+  const need=o.cur&&o.need!=null?o.need:null,needT=o.cur&&o.needT!=null?o.needT:null,mx=Math.max(1,need?need*1.12:0,...vals),H=150;
+  const ln=(v,c,t)=>`<div class="pa-rl ${c}" style="bottom:${v/mx*H+28}px"><em>${t} <b>${F1(v)} a day</b></em></div>`;
+  return`<div class="mt-card pa-card"><div class="pa-ph"><h3>${pipe==='a'?'Fresh sales':'Renewals'} each day</h3>${need==null?`<span class="pa-size">${MFULL[m.getMonth()]}: ${N(sl.length)} in all, <b>${F1(avg)} a day</b>.</span>`:''}</div>
+  <div class="pa-pace big ${pipe==='r'?'y':''}">${need!=null?ln(need,'st','To reach 120%')+ln(needT,'tg','To reach target'):''}${ln(avg,'av','Average so far')}
+    ${D.map((d,i)=>{const k=ymd(d),fut=k>TK,off=isOff(d);return`<button type="button" class="c ${off&&!vals[i]?'off':''} ${fut?'fut':''}" data-paday="${k}"><i style="height:${off&&!vals[i]?3:fut?(need?need/mx*H:3):Math.max(3,vals[i]/mx*H)}px"></i><span>${d.getDate()}</span></button>`;}).join('')}
+  </div><div class="pa-lg"><span>Each bar is one day; click one to open it. Both needed lines are worked out from today: what is left, divided by the ${o.left||0} teaching days left. Dashed outlines are the days still to come at the 120% pace.</span></div></div>`;
 }
 function moveCard(pipe,a,b,label){
   const E=ev(a,b).filter(e=>e[3]===pipe),add=E.filter(e=>e[4]==='add').length,rem=E.filter(e=>e[4]==='rem').length,cv=sales(a,b).filter(x=>x.tab===(pipe==='a'?'fs':'rn')).length;
@@ -321,11 +339,80 @@ function html(){
   else if(P.view==='sum'){const a=ymd(P.from),b=ymd(P.to),m=P.to,cur=sameM(m,T0);
     body=sec('01','Where we stand',cur?`${MFULL[m.getMonth()]}, as of now. Fresh sales and renewals done today count as done.`:`${MFULL[m.getMonth()]} ${m.getFullYear()}.`,`<div class="pa-two">${standCard(m,'a')}${standCard(m,'r')}</div>`)+
       sec('02','Daily pace',cur?'What came in each day against what is now needed each day.':'What came in each day.',`<div class="pa-two">${paceCard(m,'a')}${paceCard(m,'r')}</div>`)+
-      sec('03','Pipeline movement',esc(per())+'.',`<div class="pa-two">${moveCard('a',a,b,'in this period')}${moveCard('r',a,b,'in this period')}</div>`)+
-      sec('04','By agent',esc(per())+', pipeline by pipeline.',agentTable(a,b));}
+      (P.fold.mvs?`<section class="mt-sec"><div class="mt-sh"><span class="n">03</span><h2>Pipeline movement</h2><p>${esc(per())}.</p><button type="button" class="pa-sf" data-pafold="mvs">Show ▸</button></div><div class="mt-card pa-card pa-mvs"><span><b>Admissions:</b> ${mvLine('a',a,b)}</span><span><b>Renewals:</b> ${mvLine('r',a,b)}</span></div></section>`:
+      `<section class="mt-sec"><div class="mt-sh"><span class="n">03</span><h2>Pipeline movement</h2><p>${esc(per())}. Added, removed and field changes.</p><button type="button" class="pa-sf" data-pafold="mvs">Hide ▾</button></div><div class="pa-two">${moveCard('a',a,b,'in this period')}${moveCard('r',a,b,'in this period')}</div></section>`)+
+      sec('04','Agent-wise performance',esc(per())+'. What each agent has done, what is in their pipeline, and how far they are from their target.',agentPerf(a,b,m));}
   else body=sec('01','Day by day',esc(per())+'. Click a day to open it.',grid(ymd(P.from),ymd(P.to)));
   const fromN=P.data&&P.data.from?fromYmd(+P.data.from.replace(/-/g,'')):null;
   return`<div class="pa-wrap">${bar}${body}<p class="mt-foot">Targets come from the Targets page; 120% of target is rounded up. Converted and Renewed come from the Fresh Sales and Renewals tabs. Added and removed come from edits made on ORBIT${fromN?`, logged since ${dLabY(fromN)}`:''}; edits typed straight into the sheets are not seen.</p></div>${pop()}`;
+}
+// one line per pipeline for the folded Pipeline movement section
+function mvLine(pipe,a,b){const E=ev(a,b).filter(e=>e[3]===pipe),add=E.filter(e=>e[4]==='add').length,rem=E.filter(e=>e[4]==='rem').length,cv=sales(a,b).filter(x=>x.tab===(pipe==='a'?'fs':'rn')).length;
+  return`${N(add)} added, ${N(rem)} removed, ${N(cv)} ${pipe==='a'?'converted':'renewed'}.`;}
+const dOf=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):null;};
+// split a whole number in the given ratio, so the parts add up to the whole
+function splitBy(total,w){const sw=w.reduce((s,x)=>s+x,0);if(!sw)return w.map(()=>0);const raw=w.map(x=>total*x/sw),f=raw.map(Math.floor);let left=total-f.reduce((s,x)=>s+x,0);
+  raw.map((x,i)=>[x-f[i],i]).sort((p,q)=>q[0]-p[0]).forEach(([,i])=>{if(left>0){f[i]++;left--;}});return f;}
+// Agent-wise performance for the Summary: Admissions by Centre Manager, Renewals by renewal agent
+function perfData(a,b,m){
+  const S=M(),cur=sameM(m,T0),tg=P.data&&P.data.targets&&P.data.targets[isoD(m).slice(0,7)]||{},st=P.data&&P.data.staff||{},C=cs().filter(mine);
+  const A0=new Date(+String(a).slice(0,4),+String(a).slice(4,6)-1,+String(a).slice(6)),B0=new Date(+String(b).slice(0,4),+String(b).slice(4,6)-1,+String(b).slice(6));
+  /* Admissions: each centre's fresh sales target goes to its Centre Manager */
+  const CM={};Object.keys(st).forEach(e=>{if(!/centre (manager|head)|center (manager|head)/i.test(st[e].r||''))return;
+    String(st[e].c||'').split(/\s*[,&\/]\s*|\s+and\s+/).map(x=>x.trim()).filter(Boolean).forEach(c=>{if(C.includes(c))(CM[c]=CM[c]||[]).push(e);});});
+  const fs=sales(a,b).filter(x=>x.tab==='fs'),rem=ev(a,b).filter(e=>e[3]==='a'&&e[4]==='rem'),open=cur&&S.admOpen?S.admOpen:null;
+  const ad={};const ga=(k,nm,sub)=>ad[k]=ad[k]||{k,nm,sub,T:0,d:0,p:0,rm:0,cs:[],tg:false};
+  C.forEach(c=>{const L=CM[c]&&CM[c].length?CM[c]:['nocm:'+c],n=L.length,T=tg[c]&&tg[c].conv!=null?tg[c].conv:null;
+    const d=fs.filter(x=>x.centre===c).length,p=open?open.filter(x=>x.centre===c).length:0,rm=rem.filter(e=>e[2]===c).length;
+    const sp=v=>splitBy(v,L.map(()=>1));const sT=T==null?null:sp(T),sd=sp(d),sp_=sp(p),sr=sp(rm);
+    L.forEach((k,i)=>{const o=k.startsWith('nocm:')?ga(k,c,'No Centre Manager is listed for this centre.'):ga(k,staffName(k),staffSub(k));
+      if(sT){o.T+=sT[i];o.tg=true;}o.d+=sd[i];o.p+=sp_[i];o.rm+=sr[i];o.cs.push(n>1?c+' (shared)':c);});});
+  /* Renewals: each centre's renewal target is split in the ratio of leads assigned to each agent in the period, as on Renewals → Agent-wise performance */
+  const rows=S.rows||[],lead=new Map();rows.forEach(x=>{if(x.id&&x.end)lead.set(x.id+'|'+isoD(x.end),x);});
+  const paidOn=x=>{if(x.st!=='paid')return null;const l=rows.filter(t=>t.id===x.id&&t.tab==='rn'&&t.date>x.date).sort((p,q)=>p.date-q.date)[0];return l?l.date:null;};
+  const H=S.asgH||{},rn={},gr=(k,nm)=>rn[k]=rn[k]||{k,nm,sub:st[k]?staffSub(k):'Renewal agent',asg:{},n:0,T:0,d:0,p:0,rm:0,tg:false};
+  Object.keys(H).forEach(k=>{const x=lead.get(k);if(!x||!C.includes(x.centre))return;
+    const L=H[k].map(h=>Object.assign({},h,{d:dOf(h.on)})).filter(h=>h.d);if(!L.length)return;
+    const pd=paidOn(x);let eff=L[L.length-1];if(pd){const bb=L.filter(h=>h.d<=pd);if(bb.length)eff=bb[bb.length-1];}
+    if(!eff.email||eff.d<A0||eff.d>B0)return;
+    const o=gr(eff.email,st[eff.email]&&st[eff.email].n||eff.agent||eff.email);o.asg[x.centre]=(o.asg[x.centre]||0)+1;o.n++;
+    if(pd&&pd>=eff.d&&pd<=B0)o.d++;else if(x.st==='lost')o.rm++;else if(x.ncd&&x.exp>0&&x.ncd>=A0&&x.ncd<=(cur?mEnd(m):B0)&&x.st!=='paid')o.p++;});
+  const RL=Object.values(rn);
+  C.forEach(c=>{const T=tg[c]&&tg[c].renewed!=null?tg[c].renewed:null;if(T==null)return;const W=RL.map(o=>o.asg[c]||0);if(!W.some(Boolean))return;
+    splitBy(T,W).forEach((v,i)=>{if(W[i]){RL[i].T+=v;RL[i].tg=true;}});});
+  const all=x=>x.reduce((s,o)=>[s[0]+o.T,s[1]+o.d,s[2]+o.p,s[3]+o.rm],[0,0,0,0]);
+  return{cur,adm:Object.values(ad).sort((x,y)=>y.T-x.T||x.nm.localeCompare(y.nm)),ren:RL.sort((x,y)=>y.n-x.n||x.nm.localeCompare(y.nm)),asgOk:S.asgH!==undefined&&S.asgH!==null,asgLoading:S.asgH===undefined};
+}
+function agentPerf(a,b,m){
+  const D=perfData(a,b,m),cur=D.cur,_u=0,sA=stand(m,'a'),sR=stand(m,'r'),pn=cur?pipeNow():null;
+  const tbl=(L,pipe,whole)=>{
+    const pv=pipe==='a'?(cur&&M().admOpen?null:'–'):null;
+    const row=(o,isT)=>{const T=o.tg||isT&&o.T?o.T:null,S=T!=null?Math.ceil(T*1.2):null,d=o.d,p=o.p,rm=o.rm;
+      const noP=pipe==='a'&&pv==='–';const sc=Math.max(S||0,d+p,1)*1.04,away=T!=null?Math.max(0,T-d-p):null,base=d+p+rm,cv=base&&!o.mu?Math.round(d/base*100):null;
+      const why=isT?'Done, then pipeline. Target and 120% marked.':o.why||'';
+      return`<tr class="${isT?'tot':''}${o.mu?' mu':''}"><td><b>${esc(o.nm)}</b>${o.sub?`<small>${esc(o.sub)}${/\.$/.test(o.sub)?'':'.'}</small>`:''}</td>
+      <td class="r">${T!=null?`<b>${N(T)}</b><small>120%: ${N(S)}.</small>`:'<b>–</b><small>No target.</small>'}</td>
+      <td class="r"><b>${N(d)}</b><small>${T?Math.round(d/T*100)+'% of target.':pipe==='a'?'Fresh sales.':'Renewals.'}</small></td>
+      <td class="r"><b>${noP?'–':N(p)}</b><small>${noP?(cur?'Not available to you.':'Month is closed.'):(pipe==='a'?'Fresh sales':'Renewals')+' expected.'}</small></td>
+      <td class="bar">${T!=null?`<div class="pa-track sm ${pipe}"><i class="d" style="width:${d/sc*100}%"></i><i class="p" style="width:${(noP?0:p)/sc*100}%"></i><div class="pa-mk" style="left:${T/sc*100}%"></div><div class="pa-mk s" style="left:${S/sc*100}%"></div></div>`:''}<small>${esc(why)}</small></td>
+      <td class="r">${away!=null?`<b class="${away?'em':''}">${N(away)}</b><small>${noP?'Short of target.':N(Math.max(0,T-d))+' before the pipeline.'}</small>`:'<b>–</b>'}</td>
+      <td class="r">${cv!=null?`<b>${cv}%</b><small>${N(d)} of ${N(base)}; ${N(rm)} removed.</small>`:(o.mu?'<b>–</b>':'<b>–</b><small>Nothing entered yet.</small>')}</td></tr>`;};
+    const t=L.reduce((s,o)=>{s.T+=o.tg?o.T:0;s.d+=o.d;s.p+=o.p;s.rm+=o.rm;return s;},{nm:'All agents',sub:per()+'.',T:0,d:0,p:0,rm:0,tg:true});
+    const ex=[];
+    if(pipe==='r'){const dn=(sR.done||0)-t.d,pp=pn?Math.max(0,(pn.r||0)-t.p):0;if(dn>0||pp>0)ex.push({nm:'Not assigned',sub:'Renewals with no agent assigned in this period.',T:0,d:Math.max(0,dn),p:pp,rm:0,tg:false,mu:1,why:'Not counted against any agent.'});}
+    const tot=Object.assign({},t);ex.forEach(o=>{tot.d+=o.d;tot.p+=o.p;});if(whole!=null)tot.T=whole;
+    return`<table class="pa-tbl pa-perf"><thead><tr><th>Agent</th><th class="r">Target</th><th class="r">Done</th><th class="r">In pipeline</th><th style="width:24%">Progress towards target</th><th class="r">Away from target</th><th class="r">Pipeline conversion</th></tr></thead><tbody>
+    ${L.map(o=>row(o)).join('')}${ex.map(o=>row(o)).join('')}${row(tot,true)}</tbody></table>`;};
+  D.adm.forEach(o=>{o.why=o.k.startsWith('nocm:')?'':'Target from '+o.cs.join(' and ')+'.';});
+  D.ren.forEach(o=>{const cc=Object.keys(o.asg);o.why=`${N(o.n)} lead${o.n===1?'':'s'} assigned.`;});
+  const ra=D.ren.reduce((s,o)=>s+o.n,0);D.ren.forEach(o=>{if(ra)o.why=o.why.replace(/\.$/,`, ${Math.round(o.n/ra*100)}% of all.`);});
+  const card=(pipe,body)=>`<div class="mt-card pa-card"><div class="pa-ph"><h3>${pipe==='a'?'Admissions':'Renewals'}</h3><span class="pa-size">${pipe==='a'?'Centre Managers only. Each centre’s fresh sales target goes to its Centre Manager.':'Each centre’s renewal target is split in the ratio of leads assigned to each agent, as on Renewals → Agent-wise performance.'}</span></div>${body}</div>`;
+  const aB=D.adm.length?tbl(D.adm,'a',sA.T):'<div class="pa-empty">No centres in view.</div>';
+  const rB=D.asgLoading?'<div class="pa-empty">Loading the renewal assignments…</div>':!D.asgOk?'<div class="pa-empty">Renewal assignments are not available to you.</div>':D.ren.length?tbl(D.ren,'r',sR.T):'<div class="pa-empty">No renewal leads were assigned in this period.</div>';
+  const open=P.fold.agtx;
+  return card('a',aB)+`<div style="height:18px"></div>`+card('r',rB)+
+  `<button type="button" class="pa-tg box" data-pafold="agtx" aria-expanded="${!!open}"><span>${open?'Hide':'Show'} pipeline activity by agent: added, removed, records updated and notes ${open?'▾':'▸'}</span><small>${open?'':'Hidden by default.'}</small></button>${open?`<div style="height:14px"></div>${agentTable(a,b)}`:''}
+  <p class="pa-note">Away from target counts the pipeline as if it lands. Pipeline conversion is converted ÷ everyone who entered the pipeline in this period: converted, still in the pipeline and removed. The pipeline carried in from before the period counts as having entered. For renewals, a lead counts in the month it was assigned, whatever month its package expired; removed means Will not renew.${sameM(P.from,P.to)&&P.from.getDate()===1?'':' Targets are for the whole of '+MFULL[m.getMonth()]+'.'}</p>`;
 }
 function setPeriod(a,b){P.from=a;P.to=b>T0?T0:b;P.pop=null;repaint();}
 document.addEventListener('click',e=>{

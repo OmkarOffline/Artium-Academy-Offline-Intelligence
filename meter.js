@@ -69,7 +69,7 @@ function start(){
   set('oth',call('mom').then(j=>{const o={};CEN.forEach(c=>{const m=((j.mom||{})[c]||{}).months||{};const x=m[YM]||{};o[c]={ex:x.ex||[0,0],ins:x['in']||[0,0]};});return o;})
     .catch(()=>call('riyazRail').then(j=>{const o={};Object.keys(j.c||{}).forEach(c=>{o[c]={ex:j.c[c].ex||[0,0],ins:j.c[c].ins||[0,0]};});return o;})));
   set('tm',call('tmarks').then(j=>j.cur||{}));
-  set('asg',call('assignments').then(j=>j.cur||{}));
+  set('asg',call('assignments').then(j=>{S.asgH=j.hist||{};return j.cur||{};}).catch(e=>{S.asgH=null;throw e;}));   // hist: for Pipeline Activity's agent targets
   set('td',call('tdisc'));
   set('ro',ArtiumAuth.roster());
   set('ck',call('checkinsData').then(j=>j.done||{}));
