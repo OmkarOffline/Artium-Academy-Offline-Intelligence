@@ -9,8 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="auth.js"></script>
-<script src="rowedit.js?v=20261209b"></script>
+<script src="rowedit.js?v=20261217a"></script>
 <script src="admvisit.js?v=20261209a"></script>
+<script src="boardkit.js?v=20261217a"></script>
 <script src="wheel.js?v=20261211a"></script>
 <style>
 
@@ -951,12 +952,17 @@ function vcard(x){
   const late=x.ncd&&x.ncd<TODAY&&x.bs!=='Converted';
   const dr=canMove(x)&&x.bs!=='Converted'&&!noCol(x.centre);
   return`<div class="vc${DRAG===vkey(x)?' dragging':''}" data-card="${esc(vkey(x))}"${dr?` draggable="true" data-drag="${esc(vkey(x))}"`:''} tabindex="0"><i class="gr"></i>${x.ncd?`<span class="nd${late?' late':''}">${fmtS(x.ncd)}</span>`:''}<b>${esc(x.name)||'—'}</b><span class="ph">${esc(tel(x.phone))||'No mobile number'}</span>
-    <div class="tg2">${x.age?`<span>${esc(x.age)}</span>`:''}${x.course?`<span>${esc(x.course)}</span>`:''}</div><span class="tc">Teacher <em>${esc(x.teacher)||'—'}</em></span></div>`;
+    <div class="tg2">${[x.age,x.course,lvlOf(x),genOf(x)].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</div><span class="tc">Teacher <em>${esc(tchOf(x))||'—'}</em></span></div>`;
 }
+/* The board's filters: Course name, Course level, Teacher name, Age group and Gender (boardkit.js). Teacher is the final teacher once the
+   learner has joined (where the sheet keeps one), otherwise the demo teacher. Course level and gender show where the sheet records them. */
+const tchOf=x=>(x.r&&cell(x.r,27))||x.teacher||'',lvlOf=x=>x.r?cell(x.r,28):'',genOf=x=>x.r?cell(x.r,19):'';
+const BF=window.BoardKit?BoardKit.filters({key:'artium_ad_bf',defs:[['course','Course name','All courses'],['level','Course level','All levels'],['teacher','Teacher name','All teachers'],['age','Age group','All age groups'],['gender','Gender','All genders']],
+  val:(x,k)=>k==='course'?x.course:k==='level'?lvlOf(x):k==='teacher'?tchOf(x):k==='age'?x.age:genOf(x),onChange:()=>{const y=window.scrollY;render();window.scrollTo(0,y);}}):{ok:()=>true,active:()=>false,html:()=>''};
 function renderBoard(){
   const out=document.getElementById('out');
   if(!loaded){out.innerHTML='<div class="sec"><div class="empty">Loading…</div></div>';return;}
-  const P=period(),mine=mineF(),VP=V.filter(x=>mine(x)&&inP(x.date,P)),by=s=>VP.filter(x=>x.bs===s);
+  const P=period(),mine=mineF(),VP0=V.filter(x=>mine(x)&&inP(x.date,P)),VP=VP0.filter(BF.ok),fon=BF.active(),by=s=>VP.filter(x=>x.bs===s),by0=s=>VP0.filter(x=>x.bs===s);
   const warn=CENTRES.filter(c=>(!sel()||c.name===sel())&&noCol(c.name)).map(c=>c.name);
   const wtxt=warn.length?`<div class="warn"><b>${warn.join(' and ')}</b> ${warn.length>1?'have':'has'} no status column in the centre visit sheet yet, so visitors there can be seen but not moved. Add a column headed “Follow-up Status” to that sheet.</div>`:'';
   const canReg=window.RowEdit&&RowEdit.centres&&RowEdit.centres().some(c=>LK[c]);
@@ -965,11 +971,12 @@ function renderBoard(){
     let lst='';
     if(open){const it=L.slice().sort((a,b)=>(a.ncd?0:1)-(b.ncd?0:1)||(a.ncd&&b.ncd?a.ncd-b.ncd:0)||b.date-a.date||String(a.name).localeCompare(String(b.name)));
       lst=`<div class="dl" data-dl="${esc(s[0])}"><div class="dl-h"><span>${n(L.length)} visitor${L.length===1?'':'s'}</span><span>Next call first</span></div>${it.length?it.slice(0,BSHOW).map(vcard).join('')+(it.length>BSHOW?`<button type="button" class="more" id="bmore">Show ${Math.min(30,it.length-BSHOW)} more</button>`:''):'<div class="emp">Nobody here.</div>'}</div>`;}
-    return`<div><button type="button" class="bk c${s[1]}${open?' open':''}${won?' lock':''}" data-bs="${esc(s[0])}" data-box="${won?'':'1'}"><div class="t">${esc(SNAME(s[0]))}${won?LOCK:CHEV}</div><span class="vv">${n(L.length)}</span><span class="d">${esc(s[2])}</span></button>${lst}</div>`;};
-  out.innerHTML=`${rbar}${wtxt}<section class="sec" style="position:relative"><div class="qh" style="margin-bottom:10px"><span class="no">01</span><h2>${n(VP.length)} centre visit${VP.length===1?'':'s'} in ${esc(mode==='month'?MONTH_FULL[viewM]:P.label)}</h2><button type="button" class="ib" data-info="b" aria-expanded="${!!INFO.b}" aria-label="About this section">i</button></div>${info('b')}
+    return`<div><button type="button" class="bk c${s[1]}${open?' open':''}${won?' lock':''}${L.length?'':' zero'}" data-bs="${esc(s[0])}" data-box="${won?'':'1'}"><div class="t">${esc(SNAME(s[0]))}${won?LOCK:CHEV}</div><span class="vv">${n(L.length)}${fon?`<small>of ${n(by0(s[0]).length)}</small>`:''}</span><span class="d">${esc(s[2])}</span></button>${lst}</div>`;};
+  out.innerHTML=`${rbar}${wtxt}${BF.html(VP0,'visitor')}<section class="sec" style="position:relative"><div class="qh" style="margin-bottom:10px"><span class="no">01</span><h2>${fon?n(VP.length)+' of ':''}${n(VP0.length)} centre visit${VP0.length===1?'':'s'} in ${esc(mode==='month'?MONTH_FULL[viewM]+' '+viewY:P.label)}</h2><button type="button" class="ib" data-info="b" aria-expanded="${!!INFO.b}" aria-label="About this section">i</button></div>${info('b')}
     <div class="bfoot">Click a box to see its visitors. Drag a visitor to another box to change their status. On a phone, open a visitor and use Move to.</div>
     ${GROUPS.map((g,i)=>{const ss=STS.filter(s=>s[1]===g[0]),tot=ss.reduce((t,s)=>t+by(s[0]).length,0);
-      return`<div class="brow${i?'':' first'}"><div class="bl"><b>${g[1]}</b><span>${g[2]}</span><i class="cn">${n(tot)} visitor${tot===1?'':'s'}</i></div><div class="bg5">${ss.map(box).join('')}</div></div>`;}).join('')}</section>`;
+      return`<div class="brow${i?'':' first'}"><div class="bl"><b>${g[1]}</b><span>${g[2]}</span><i class="cn">${n(tot)} visitor${tot===1?'':'s'}</i></div><div class="bg5">${ss.map(box).join('')}</div></div>`;}).join('')}</section>
+    <p class="bf-note">Teacher is the final teacher once the learner has joined, otherwise the demo teacher. Course level and gender show only where the sheet records them.</p>`;
 }
 
 /* ── Moving a visitor: what each status needs ── */
@@ -1105,7 +1112,8 @@ function render(){
   if(Q&&!canSub(Q))Q='';
   const inSub=!!Q;
   land.hidden=inSub;sum.hidden=!inSub;back.hidden=!inSub;
-  document.getElementById('h1').textContent=HEAD[Q][0];document.getElementById('eyebrow').hidden=!inSub;document.getElementById('sub').textContent=HEAD[Q][1];
+  if(window.BoardKit)BoardKit.dark(Q==='board');
+  if(Q==='board')document.getElementById('h1').innerHTML='Centre Visits <em>Board.</em>';else document.getElementById('h1').textContent=HEAD[Q][0];document.getElementById('eyebrow').hidden=!inSub;document.getElementById('sub').textContent=HEAD[Q][1];
   document.body.classList.toggle('nowheel',!(Q==='summary'||Q==='board'||Q==='wow'));
   if(!inSub){land.innerHTML=landing();drawCard();drawMove();return;}
   document.querySelectorAll('.ct').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===selCentre));

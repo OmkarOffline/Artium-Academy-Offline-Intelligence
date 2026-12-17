@@ -9,7 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="auth.js"></script>
-<script src="rowedit.js?v=20261209b"></script>
+<script src="rowedit.js?v=20261217a"></script>
+<script src="boardkit.js?v=20261217a"></script>
 <script src="wheel.js?v=20261211a"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -519,7 +520,7 @@ function build(){
 /* ── State ── */
 let selCentre=(()=>{const v=store('artium_rn_centre');return CENTRES.some(c=>c.name===v)?v:'All';})();
 let mode='month',viewY=NOW.getFullYear(),viewM=NOW.getMonth(),rFrom=null,rTo=null;
-const SUBS=[['summary','rsummary'],['pipeline','pipeline'],['wow','rwow'],['agents','agents'],['cohort','rcohort'],['rce','rce'],['tpc','pipeline'],['ext','pipeline'],['pc','rpc']];
+const SUBS=[['summary','rsummary'],['pipeline','pipeline'],['wow','rwow'],['agents','agents'],['cohort','rcohort'],['rce','rce'],['tpc','pipeline'],['ext','pipeline'],['board','pipeline'],['pc','rpc']];
 const canSub=q=>{const s=SUBS.find(x=>x[0]===q);try{return!!s&&q!=='pc'&&(window.ArtiumAuth.pages||[]).includes(s[1]);}catch(e){return false;}};
 let Q=(()=>{let v=null;try{v=sessionStorage.getItem('artium_rn_open');sessionStorage.removeItem('artium_rn_open');}catch(e){}v=v||store('artium_rn_q');return canSub(v)?v:'';})();
 let LIST='due',LQ='',SHOW=50,INFO={};
@@ -640,13 +641,15 @@ function renderSummary(){
     <div class="sc3">${rd('rd1','Yet to commit in '+prevLabel,K.r4)}${rd('rd2','Rolled over to '+inW,K.r1)}${rd('rd3','In pipeline in '+prevLabel+', did not renew',K.r3)}</div></section>
   ${listView(K)}`;
 }
-const HEAD={'':['Renewals','Everything about renewals, in one place.'],summary:['Renewal Summary','How are this month’s renewals going?'],pipeline:['Renewal Pipeline','Projected renewal performance.'],wow:['W-o-W Renewal Performance Analysis','Renewal performance week by week.'],cohort:['Monthly Cohort Analysis','How each month’s renewal cohort is doing.'],rce:['Renewal Collection Efficiency','Collected against due, month by month.'],agents:['Agent Performance Analysis','How each agent’s leads are turning into renewals.'],tpc:['Teacher Probability & Conversion','How well each teacher’s marks match what happened, and who to follow up.'],ext:['Extension Management','Are extensions helping learners finish and renew?']};
+const HEAD={'':['Renewals','Everything about renewals, in one place.'],board:['Renewal Board','Every learner due, by their renewal status.'],summary:['Renewal Summary','How are this month’s renewals going?'],pipeline:['Renewal Pipeline','Projected renewal performance.'],wow:['W-o-W Renewal Performance Analysis','Renewal performance week by week.'],cohort:['Monthly Cohort Analysis','How each month’s renewal cohort is doing.'],rce:['Renewal Collection Efficiency','Collected against due, month by month.'],agents:['Agent Performance Analysis','How each agent’s leads are turning into renewals.'],tpc:['Teacher Probability & Conversion','How well each teacher’s marks match what happened, and who to follow up.'],ext:['Extension Management','Are extensions helping learners finish and renew?']};
 function render(){
   const land=document.getElementById('land'),sum=document.getElementById('sum'),back=document.getElementById('back');
   if(Q&&!canSub(Q))Q='';
   const inSum=!!Q;if(Q==='cohort'||Q==='rce')cUse(Q);
   land.hidden=inSum;sum.hidden=!inSum;back.hidden=!inSum;
-  document.getElementById('h1').textContent=HEAD[Q][0];
+  if(window.BoardKit)BoardKit.dark(Q==='board');
+  if(Q!=='board'&&(RBCARD||RBMV)){RBCARD=null;RBMV=null;rbDlg().innerHTML='';}
+  if(Q==='board')document.getElementById('h1').innerHTML='Renewal <em>Board.</em>';else document.getElementById('h1').textContent=HEAD[Q][0];
   document.getElementById('eyebrow').hidden=!inSum;
   document.getElementById('sub').textContent=HEAD[Q][1];
   document.body.classList.toggle('nowheel',Q!=='pipeline'&&Q!=='wow');
@@ -657,7 +660,7 @@ function render(){
   document.getElementById('mlabel').textContent=MONTH_FULL[viewM]+' '+viewY;
   if(mode==='range'){const P=period();document.getElementById('from').value=iso(P.a);document.getElementById('to').value=iso(P.b);}
   const keep=document.activeElement&&document.activeElement.id==='lq'?document.activeElement.selectionStart:null;
-  if(Q==='pipeline')renderPipe();else if(Q==='wow')renderWow();else if(Q==='agents')renderAgents();else if(Q==='tpc')renderTpc();else if(Q==='ext')renderExt();else if(Q==='cohort')renderCohort();else if(Q==='rce'){if(EV==='summary')renderRceSum();else renderCohort();}else renderSummary();
+  if(Q==='pipeline')renderPipe();else if(Q==='board'){renderRBoard();if(RBCARD&&!RBMV)drawRCard();}else if(Q==='wow')renderWow();else if(Q==='agents')renderAgents();else if(Q==='tpc')renderTpc();else if(Q==='ext')renderExt();else if(Q==='cohort')renderCohort();else if(Q==='rce'){if(EV==='summary')renderRceSum();else renderCohort();}else renderSummary();
   drawBar();
   if(window.ArtiumWheel&&(Q==='pipeline'||Q==='wow'))ArtiumWheel.refresh();
   if(keep!=null){const e=document.getElementById('lq');if(e){e.focus();e.setSelectionRange(keep,keep);}}
@@ -683,11 +686,137 @@ function landing(){
   if(has('agents'))list.push(no=>card('agents',no,'Agent','Performance Analysis','',tiles[3][2]));
   if(has('pipeline'))list.push(no=>card('tpc',no,'Teacher Probability','& Conversion','','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>'));
   if(has('pipeline'))list.push(no=>card('ext',no,'Extension','Management','','<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M9 15h6M13 13l2 2-2 2"/>'));
+  if(has('pipeline'))list.push(no=>card('board',no,'Renewal','Board','','<rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="12" rx="1.5"/><rect x="17" y="3" width="4" height="8" rx="1.5"/>'));
   if(has('rpc'))list.push(no=>`<div class="pc soon"><div class="ti"><svg viewBox="0 0 24 24" style="stroke:#B7B0CC">${tiles[1][3]}</svg></div><div class="qq">Package Completion.</div>
     <div class="sn">Coming soon.${has('pipeline')?' <button type="button" data-oldpc>Open the old view</button>':''}</div></div>`);
   if(!list.length)return'<div class="sec"><div class="empty">You don’t have access to any renewal pages yet.</div></div>';
   return`<div class="cards">${list.map((f,i)=>f(String(i+1).padStart(2,'0'))).join('')}</div>`;
 }
+
+/* ══ Renewal Board sub-page ══
+   Every learner whose original package expiry date falls in the period, in one box per Renewal Status option of the centre sheets
+   (read from each sheet's dropdown, plus any other status found in the rows). Renewed is locked: it fills in from the Renewals tab.
+   Drag a learner to another box to change their Renewal Status (own centre only). Will Join Later and May Resume Later ask for the promised
+   payment date and the expected amount, so the learner goes into the pipeline for that month; Will Not Renew asks for the reason.
+   Same layout, cards and filters as the Centre Visits Board (boardkit.js). */
+const RB_ORDER=['','Due','Not Yet Due','Will Join Later','Extended','Paused','May Resume Later','Renewed','Will Not Renew','Dormant','Inactive','Course Completed','Refund','Transfer to Other centre','Transfer to Online'];
+const RB_DESC={'':'Nothing logged in the sheet.','Due':'Package ending, to be followed up.','Not Yet Due':'Package still running.','Will Join Later':'Has promised a date.','Extended':'Package extended.','Paused':'Classes paused for now.',
+  'May Resume Later':'Might come back, with a date.','Renewed':'Renewal done.','Will Not Renew':'With the reason.','Dormant':'No contact for long.','Inactive':'Not attending classes.','Course Completed':'Finished the course.',
+  'Refund':'Fees refunded.','Transfer to Other centre':'Moved to another centre.','Transfer to Online':'Moved to online classes.'};
+const RB_GROUPS=[['open','Open.','Due, nothing decided yet.'],['hold','On hold.','Staying, but not paying yet.'],['won','Won.','Fills in from the Renewals tab.'],['x','Closed.','Not renewing at this centre.']];
+const rbGrp=s=>!s||/^(due|not yet due)$/i.test(s)?'open':/^renewed$/i.test(s)?'won':/will not|won'?t|dormant|inactive|complet|refund|transfer|discontinu/i.test(s)?'x':/later|extend|pause|resume/i.test(s)?'hold':'open';
+const RB_CHEV='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',RB_LOCK='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+let RBOPEN=store('artium_rn_bopen')||'Due',RBSHOW=30,RBDRAG=null,RBCARD=null,RBMV=null,RBMAP=new Map(),RBOPTS=[];
+const rbKey=x=>x.centre+'|'+x.tab+'|'+(x.r&&x.r[40]);
+const rbFmt=d=>d?String(d.getDate()).padStart(2,'0')+' '+MON[d.getMonth()]:'';
+const rbTel=p=>p&&p.length===10?p.slice(0,5)+' '+p.slice(5):(p||'');
+const rbPill=s=>`<span class="st s-${rbGrp(s)}">${esc(s||'No status yet')}</span>`;
+// the box a learner sits in: Renewed once paid, otherwise the Renewal Status as written in the sheet (matched to the dropdown's spelling)
+function rbSt(x){if(x.st==='paid')return'Renewed';const s=String(x.status||'').trim();if(!s)return'';const m=RBOPTS.find(o=>o.toLowerCase()===s.toLowerCase());return m||s;}
+const RBF=window.BoardKit?BoardKit.filters({key:'artium_rn_bf',defs:[['course','Course name','All courses'],['level','Course level','All levels'],['teacher','Teacher name','All teachers'],['age','Age group','All age groups'],['gender','Gender','All genders']],
+  val:(x,k)=>x[k],onChange:()=>{const y=window.scrollY;render();window.scrollTo(0,y);}}):{ok:()=>true,active:()=>false,html:()=>''};
+const rbCan=x=>!!(window.RowEdit&&RowEdit.canEdit(x.centre)&&x.r&&x.r[40]);
+function rbCard(x){
+  const late=x.ncd&&x.ncd<TODAY,dr=rbCan(x)&&x.st!=='paid';
+  return`<div class="vc${RBDRAG===rbKey(x)?' dragging':''}" data-rcard="${esc(rbKey(x))}"${dr?` draggable="true" data-rdrag="${esc(rbKey(x))}"`:''} tabindex="0"><i class="gr"></i>${x.ncd?`<span class="nd${late?' late':''}" title="Promised payment date">${rbFmt(x.ncd)}</span>`:''}<b>${esc(x.name)||'—'}</b><span class="ph">${esc(rbTel(x.phone))||'No mobile number'}</span>
+    <div class="tg2">${[x.age,x.course,x.level,x.gender].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</div><span class="tc">Package expires <em>${esc(rbFmt(x.end))}</em></span><span class="tc">Teacher <em>${esc(x.teacher)||'—'}</em></span></div>`;
+}
+function renderRBoard(){
+  const out=document.getElementById('out');
+  if(!loaded){out.innerHTML='<div class="sec"><div class="empty">Loading…</div></div>';return;}
+  const P=period(),sel=selCentre==='All'?null:selCentre,mine=x=>!sel||x.centre===sel;
+  const C0=DUE.filter(x=>mine(x)&&inP(x.end,P)).sort((a,b)=>(a.ncd?0:1)-(b.ncd?0:1)||(a.ncd&&b.ncd?a.ncd-b.ncd:0)||a.end-b.end||String(a.name).localeCompare(String(b.name)));
+  RBMAP=new Map(C0.map(x=>[rbKey(x),x]));
+  // the boxes: every option in the dropdowns of the centres in view, and any status the rows hold
+  const o=new Set(['','Renewed']);
+  (sel?[sel]:CENTRES.map(c=>c.name)).forEach(c=>['fs','rn'].forEach(tab=>{const L=window.RowEdit&&RowEdit.opts?RowEdit.opts({centre:c,tab},'status'):null;(L||[]).forEach(v=>{v=String(v).trim();if(v)o.add(v);});}));
+  RBOPTS=[...o].filter(Boolean);
+  C0.forEach(x=>o.add(rbSt(x)));
+  if(o.size<=2)['Due','Not Yet Due','Will Join Later','May Resume Later','Will Not Renew'].forEach(v=>o.add(v));
+  const rk=s=>{const i=RB_ORDER.findIndex(v=>v.toLowerCase()===s.toLowerCase());return i<0?99:i;};
+  const ALLS=[...o].sort((a,b)=>rk(a)-rk(b)||a.localeCompare(b));
+  const C=C0.filter(RBF.ok),fon=RBF.active(),by=s=>C.filter(x=>rbSt(x)===s),by0=s=>C0.filter(x=>rbSt(x)===s);
+  const box=s=>{const L=by(s),won=s==='Renewed',open=RBOPEN===s&&!won,g=rbGrp(s);
+    let lst='';
+    if(open)lst=`<div class="dl"><div class="dl-h"><span>${n(L.length)} learner${L.length===1?'':'s'}</span><span>Payment date first</span></div>${L.length?L.slice(0,RBSHOW).map(rbCard).join('')+(L.length>RBSHOW?`<button type="button" class="more" id="rbmore">Show ${Math.min(30,L.length-RBSHOW)} more</button>`:''):'<div class="emp">Nobody here.</div>'}</div>`;
+    return`<div><button type="button" class="bk c${g}${open?' open':''}${won?' lock':''}${L.length?'':' zero'}" data-rbs="${esc(s)}" data-rbox="${won?'':'1'}"><div class="t">${esc(s||'No status yet')}${won?RB_LOCK:RB_CHEV}</div><span class="vv">${n(L.length)}${fon?`<small>of ${n(by0(s).length)}</small>`:''}</span><span class="d">${esc(RB_DESC[s]!=null?RB_DESC[s]:'')}</span></button>${lst}</div>`;};
+  const label=mode==='month'?MONTH_FULL[viewM]+' '+viewY:P.label;
+  out.innerHTML=`${RBF.html(C0,'learner')}<section class="sec"><div class="qh" style="margin-bottom:10px"><span class="no">01</span><h2>${fon?n(C.length)+' of ':''}${n(C0.length)} learner${C0.length===1?'':'s'} due in ${esc(label)}</h2></div>
+    <div class="bfoot">Click a box to see its learners. Drag a learner to another box to change their Renewal Status. On a phone, open a learner and use Move to.</div>
+    ${RB_GROUPS.map((g,i)=>{const ss=ALLS.filter(s=>rbGrp(s)===g[0]);if(!ss.length)return'';const tot=ss.reduce((t,s)=>t+by(s).length,0);
+      return`<div class="brow${i?'':' first'}"><div class="bl"><b>${g[1]}</b><span>${g[2]}</span><i class="cn">${n(tot)} learner${tot===1?'':'s'}</i></div><div class="bg5">${ss.map(box).join('')}</div></div>`;}).join('')}</section>
+    <p class="bf-note">The boxes are the options in each centre’s Renewal Status dropdown. Learners whose original package expiry date falls in the period are shown. The date on a card is the promised payment date.</p>`;
+}
+function rbDlg(){let d=document.getElementById('rbdlg');if(!d){d=document.createElement('div');d.id='rbdlg';document.body.appendChild(d);}return d;}
+function drawRCard(){
+  const box=rbDlg(),x=RBCARD&&RBMAP.get(RBCARD);
+  if(!x||RBMV){if(!RBMV)box.innerHTML='';if(!x)RBCARD=null;return;}
+  const tl=(l,v)=>`<div class="rbt${v?'':' no'}"><small>${l}</small><b${v?` title="${esc(v)}"`:''}>${v?esc(v):'Not recorded.'}</b></div>`;
+  const st=rbSt(x),opts=window.RowEdit&&RowEdit.opts?(RowEdit.opts(x,'status')||RBOPTS):RBOPTS,mv=rbCan(x)&&x.st!=='paid'?opts.filter(s=>s&&!/^renewed$/i.test(s)&&s!==st):[];
+  box.innerHTML=`<div class="veil" data-rbveil><div class="dlx" role="dialog" aria-label="Learner"><button type="button" class="rbx" data-rbcx aria-label="Close">✕</button>
+    <div class="kk">${esc(x.centre)} · ${esc(x.id||'No Student ID')} · ${x.tab==='rn'?'Renewals':'Fresh Sales'}</div><h3>${esc(x.name)||'Learner'}.</h3>
+    <div class="rbc">${rbPill(st)}${x.phone?`<span>${esc(rbTel(x.phone))}</span>`:''}<span>Package expires ${esc(fmtD(x.end))}</span>${x.course?`<span>${esc(x.course)}</span>`:''}</div>
+    <div class="rbh4">The learner</div><div class="rbg">${tl('Course',x.course)+tl('Course level',x.level)+tl('Teacher',x.teacher)+tl('Age group',x.age)+tl('Gender',x.gender)+tl('Package',x.pack)+tl('First joined',x.first?fmtD(x.first):'')+tl('Mobile number',rbTel(x.phone))}</div>
+    <div class="rbh4">The renewal</div><div class="rbg">${tl('Renewal Status',x.status)+tl('Promised payment date',x.ncd?fmtD(x.ncd):'')+tl('Expected collections',x.exp>0?inr(x.exp):'')+tl('Original package expiry',fmtD(x.end))+tl('Extension',x.ext?x.ext+' days':'')+tl('New package expiry',x.newEnd?fmtD(x.newEnd):'')+tl('Compensations due',x.comp?String(x.comp):'')+tl('Reason for discontinuing',x.reason)}</div>
+    <div class="rbh4">Latest discussion</div><div class="rbn${x.desc?'':' no'}">${x.desc?esc(x.desc):'No discussion yet.'}</div>
+    <div class="rbf">${window.RowEdit?RowEdit.actions(x):''}${mv.length?`<span class="mvg"><span class="lab">Move to</span><select id="rbsel" aria-label="Move to"><option value="" selected disabled>Choose a status</option>${mv.map(s=>`<option>${esc(s)}</option>`).join('')}</select><button type="button" class="vcgo bx" data-rbgo>Move</button></span>`:''}</div></div></div>`;
+}
+function openRMove(k,to){
+  const x=RBMAP.get(k);if(!x)return;
+  if(/^renewed$/i.test(to)){toast('Renewed fills in from the Renewals tab, so a learner can’t be moved there.');return;}
+  if(!to){toast('A learner can’t be moved back to no status.');return;}
+  if(to===rbSt(x))return;
+  if(!rbCan(x)){toast('You can only change learners of your own centre.');return;}
+  if(x.st==='paid'){toast('This learner has already renewed.');return;}
+  RBMV={k,to,vals:{pay:x.ncd?iso(x.ncd):'',coll:x.exp>0?String(Math.round(x.exp)):'',reason:x.reason||''},err:'',busy:false};drawRMove();
+}
+function drawRMove(){
+  const box=rbDlg();if(!RBMV){box.innerHTML='';if(RBCARD)drawRCard();return;}
+  const x=RBMAP.get(RBMV.k);if(!x){RBMV=null;return drawRMove();}
+  const to=RBMV.to,v=RBMV.vals,pay=window.RowEdit&&RowEdit.needPay(to),why=window.RowEdit&&RowEdit.needWhy(to);
+  const o=window.RowEdit&&RowEdit.opts(x,'status'),pr=o&&!o.some(s=>s===to)?'“'+to+'” is not in the Renewal Status dropdown of the '+x.centre+' '+(x.tab==='rn'?'Renewals':'Fresh Sales')+' tab yet. Add it to the dropdown in the sheet first.':'';
+  const ro=(window.RowEdit&&RowEdit.opts(x,'reason'))||[];
+  box.innerHTML=`<div class="veil" data-rbveil><div class="dlx sm" role="dialog" aria-label="Move a learner"><div class="kk">Move a learner</div><h3>${esc(x.name)||'This learner'}.</h3>
+    <div class="mv">${rbPill(rbSt(x))}<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>${rbPill(to)}</div>
+    ${pay?`<div class="fl"><label for="rm-pay">Promised payment date</label><input type="date" id="rm-pay" value="${esc(v.pay)}"><small>Saved as the Expected Payment Date. The learner shows in the pipeline of that month.</small></div>
+      <div class="fl"><label for="rm-coll">Expected amount (₹)</label><input type="number" min="0" step="1" id="rm-coll" value="${esc(v.coll)}" placeholder="₹"><small>Saved as Expected Collections.</small></div>`:''}
+    ${why?`<div class="fl"><label for="rm-reason">Reason for discontinuing</label>${ro.length?`<select id="rm-reason"><option value="">Choose a reason</option>${ro.map(r=>`<option${r===v.reason?' selected':''}>${esc(r)}</option>`).join('')}</select>`:`<input type="text" id="rm-reason" value="${esc(v.reason)}" autocomplete="off">`}<small>Saved in Reasons for Discontinuing in the sheet.</small></div>`:''}
+    <div class="fl"><label for="rm-note">Note (optional)</label><textarea id="rm-note" placeholder="Anything worth remembering from the call.">${esc(v.note||'')}</textarea><small>Goes on top of Latest Discussion in the sheet, with today’s date.</small></div>
+    ${pr?`<div class="er">${esc(pr)}</div>`:''}${RBMV.err?`<div class="er">${esc(RBMV.err)}</div>`:''}
+    <div class="acts"><button type="button" class="bx" data-rmx>Cancel</button><button type="button" class="bs" data-rms${RBMV.busy||pr?' disabled':''}>${RBMV.busy?'Saving…':'Move to '+esc(to)}</button></div></div></div>`;
+  if(!RBMV.busy&&!RBMV.focused){RBMV.focused=1;const f=box.querySelector('input,select');if(f)f.focus();}
+}
+function readRMove(){['pay','coll','reason','note'].forEach(f=>{const e=document.getElementById('rm-'+f);if(e)RBMV.vals[f]=String(e.value||'').trim();});return RBMV.vals;}
+async function saveRMove(){
+  const x=RBMAP.get(RBMV.k),v=readRMove(),to=RBMV.to;
+  const pay=RowEdit.needPay(to),why=RowEdit.needWhy(to);
+  if(pay&&!v.pay){RBMV.err='Please fill in the promised payment date.';return drawRMove();}
+  if(pay&&!(+v.coll>0)){RBMV.err='Please fill in the expected amount.';return drawRMove();}
+  if(why&&!v.reason){RBMV.err='Please choose the reason for discontinuing.';return drawRMove();}
+  const vals={status:to};if(pay){vals.pay=v.pay;vals.coll=String(Math.round(+v.coll));}if(why)vals.reason=v.reason;if(v.note)vals.desc=v.note;
+  RBMV.busy=true;RBMV.err='';drawRMove();
+  try{await RowEdit.quickSave(x,vals);RBMV=null;RBCARD=null;build();RBOPEN=to;store('artium_rn_bopen',to);rbDlg().innerHTML='';render();}
+  catch(e){if(RBMV){RBMV.busy=false;RBMV.err=e.message||String(e);drawRMove();}}
+}
+document.addEventListener('click',e=>{
+  if(Q!=='board')return;const t=e.target;
+  if(t.closest('[data-rmx]')){RBMV=null;drawRMove();return;}
+  if(t.closest('[data-rms]')){if(RBMV&&!RBMV.busy)saveRMove();return;}
+  if(t.closest('[data-rbcx]')){RBCARD=null;drawRCard();return;}
+  if(t.closest('[data-rbgo]')){const to=(document.getElementById('rbsel')||{}).value;if(!to){toast('Choose a status first.');return;}openRMove(RBCARD,to);return;}
+  const vl=t.closest('[data-rbveil]');if(vl&&t===vl){if(RBMV){if(!RBMV.busy){RBMV=null;drawRMove();}}else{RBCARD=null;drawRCard();}return;}
+  if(t.closest('#rbdlg'))return;
+  if(t.id==='rbmore'){RBSHOW+=30;render();return;}
+  const cd=t.closest('[data-rcard]');if(cd){if(RBMAP.has(cd.dataset.rcard)){RBCARD=cd.dataset.rcard;drawRCard();}return;}
+  const bx=t.closest('[data-rbs]');if(bx){if(bx.dataset.rbox){RBOPEN=RBOPEN===bx.dataset.rbs?null:bx.dataset.rbs;store('artium_rn_bopen',RBOPEN||'');RBSHOW=30;const y=window.scrollY;render();window.scrollTo(0,y);}return;}
+});
+document.addEventListener('keydown',e=>{if(Q!=='board')return;
+  if(e.key==='Escape'){if(RBMV&&!RBMV.busy){RBMV=null;drawRMove();}else if(RBCARD&&!document.getElementById('re-bg')&&!document.querySelector('.pk-bg')){RBCARD=null;drawRCard();}}
+  if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.rcard){e.preventDefault();RBCARD=e.target.dataset.rcard;drawRCard();}});
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('[data-rdrag]');if(!c)return;RBDRAG=c.dataset.rdrag;try{e.dataTransfer.setData('text/plain',RBDRAG);e.dataTransfer.effectAllowed='move';}catch(x){}setTimeout(()=>c.classList.add('dragging'),0);});
+document.addEventListener('dragend',()=>{RBDRAG=null;document.querySelectorAll('.dragging,.bk.drop').forEach(c=>c.classList.remove('dragging','drop'));});
+document.addEventListener('dragover',e=>{const b=e.target.closest&&e.target.closest('[data-rbs]');if(!RBDRAG||!b)return;e.preventDefault();document.querySelectorAll('.bk.drop').forEach(c=>{if(c!==b)c.classList.remove('drop');});b.classList.add('drop');});
+document.addEventListener('drop',e=>{const b=e.target.closest&&e.target.closest('[data-rbs]');if(!RBDRAG||!b)return;e.preventDefault();const k=RBDRAG;RBDRAG=null;document.querySelectorAll('.bk.drop,.dragging').forEach(c=>c.classList.remove('drop','dragging'));openRMove(k,b.dataset.rbs);});
 
 /* ══ Renewal Pipeline sub-page ══
    Commitments: a promised payment (Next call date + Expected collections) dated in the period, not paid yet, whatever month the package was due

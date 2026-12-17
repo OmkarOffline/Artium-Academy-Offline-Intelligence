@@ -73,6 +73,7 @@ window.ArtiumBatch = (function () {
       link: x => { const L = LINKS && LINKS[x.centre]; return L ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(L.id)}/edit#gid=${L.gids[TABN(x.tab)]}&range=A${x.r[40]}` : ''; },
       fields: x => [['desc', 'note', 32, 'Latest discussion'], ['pay', 'date', 33, 'Expected payment date'], ['coll', 'money', 34, 'Expected collections'],
         ['status', 'select', 25, 'Renewal status', (() => { const L = LINKS && LINKS[x.centre], o = (L && L.status && L.status[TABN(x.tab)]) || STATUS, c = cell(x.r, 25); return c && !o.includes(c) ? [c].concat(o) : o; })()],
+        ['reason', 'lreason', 28, 'Reason for discontinuing', lopts(x, 'reason')],
         ['renDate', 'date', 26, 'Actual renewal date'], ['done', 'date', 39, 'Actual package completion date'], ['comp', 'int', 38, 'No. of compensations due'], ['ext', 'int', 37, 'Extension · no. of days']]
     },
     visit: {
@@ -102,6 +103,12 @@ window.ArtiumBatch = (function () {
   };
   const FU_STATUS = ['Considering', 'Payment Link Shared', 'Batch Assignment Pending', 'No Response Yet', 'Another Trial Requested', 'Trial Pending - Teacher Unavailable', 'Trial Pending - Learner Unavailable', 'Learner Unsure', 'Will Join Later', 'Not Interested', 'Unsuitable Request', 'Admission Restricted', 'Suggested to Other Centre', 'EFAC'];
   const kind = x => K[x.kind === 'visit' ? 'visit' : 'learner'];
+  // a learner row's dropdown options from the sheet (Renewal Status, Reasons for Discontinuing), or null when not known
+  function lopts(x, k) { const L = LINKS && LINKS[x.centre], o = L && L[k] && L[k][TABN(x.tab)]; return o && o.length ? o : null; }
+  /* Will Join Later and May Resume Later need a promised payment date and an expected amount, so the learner goes into the pipeline for that month.
+     Will Not Renew shows the Reason for Discontinuing. The data service checks the same rule. */
+  const NEEDPAY = s => /^(will join later|may resume later)$/i.test(String(s || '').trim());
+  const NEEDWHY = s => /^will not renew$/i.test(String(s || '').trim());
   const key = x => [x.kind || 'l', x.centre, x.tab || '', kind(x).row(x.r), kind(x).title(x.r)].join('|');
   const num = s => String(s || '').replace(/[,\s₹]/g, '');
   const shown = (t, v) => t === 'date' ? iso(v) : t === 'int' ? (/^\d+$/.test(v) ? v : '') : t === 'money' ? (/^\d+(\.\d+)?$/.test(num(v)) ? String(Math.round(+num(v))) : '') : v;
@@ -164,6 +171,9 @@ window.ArtiumBatch = (function () {
       if (t === 'batch') return `<div class="re-f w"><span class="re-l">${lab}</span>${window.ArtiumBatch.html('re-batch', keep[f] != null ? keep[f] : cell(r, i))}<small>${where(f)}: ${now(i)}</small></div>`;
       if (t === 'reason') { const st = keep.status != null ? keep.status : cell(r, 9), ls = REASONS[st], sel = keep.reason != null ? keep.reason : cell(r, i);
         return `<div class="re-f w2" id="re-rw"${ls ? '' : ' hidden'}><span class="re-l">${lab} <i>· required</i></span><select id="re-reason"><option value="">Choose a reason</option>${(ls || []).map(v => `<option${v === sel ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select><small>${where(f)}: ${now(i)}</small></div>`; }
+      if (t === 'lreason') { const st = keep.status != null ? keep.status : cell(r, 25), sel = keep[f] != null ? keep[f] : cell(r, i), ls = o || [];
+        const ctl = ls.length ? `<select id="re-${f}"><option value="">Choose a reason</option>${(sel && !ls.includes(sel) ? [sel] : []).concat(ls).map(v => `<option${v === sel ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>` : `<input type="text" id="re-${f}" value="${esc(sel)}">`;
+        return `<label class="re-f w2" id="re-lrw"${NEEDWHY(st) || cell(r, i) ? '' : ' hidden'}><span class="re-l">${lab}</span>${ctl}<small>${where(f)}: ${now(i)}</small></label>`; }
       if (t === 'note') return `<div class="re-f w"><span class="re-l">${lab} · add a note</span><div class="re-n"><span>${today()}:</span><textarea id="re-${f}" rows="2" placeholder="What was discussed?">${esc(keep[f] || '')}</textarea></div>
         <small>Goes on top with today's date, then a line break, then what's already there:</small><div class="re-p">${cell(r, i) ? esc(cell(r, i)) : '<em>Nothing yet</em>'}</div></div>`;
       const field = t === 'select' ? `<select id="re-${f}">${cell(r, i) ? '' : '<option value="">Not set</option>'}${o.map(v => `<option${v === val ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`
@@ -191,10 +201,13 @@ window.ArtiumBatch = (function () {
     F.forEach(([f, t, i, lab]) => { LAB[f] = lab; let v;
       if (t === 'batch') { const b = window.ArtiumBatch.read('re-batch'); if (b.err) { bad = b.err; return; } v = b.v; }
       else if (t === 'reason') { const el = document.getElementById('re-reason'), w = document.getElementById('re-rw'); v = el && w && !w.hidden ? String(el.value || '').trim() : ''; }
+      else if (t === 'lreason') { const el = document.getElementById('re-' + f), w = document.getElementById('re-lrw'); v = el && w && !w.hidden ? String(el.value || '').trim() : shown(t, cell(r, i)); }
       else { const el = document.getElementById('re-' + f); v = el ? String(el.value || '').trim() : ''; }
       form[f] = v;
       if (t === 'note' ? v : v !== shown(t, cell(r, i))) { changes[f] = t === 'money' ? num(v) : v; before[f] = cell(r, i); } });
-    if (!bad && form.status != null && 'reason' in form) { const ls = REASONS[form.status]; if (ls && !ls.includes(form.reason)) bad = 'Please choose a reason for ' + form.status + '.'; }
+    if (!bad && form.status != null && 'reason' in form && x.kind === 'visit') { const ls = REASONS[form.status]; if (ls && !ls.includes(form.reason)) bad = 'Please choose a reason for ' + form.status + '.'; }
+    if (!bad && x.kind !== 'visit' && NEEDPAY(form.status) && ('status' in changes || 'pay' in changes || 'coll' in changes) && (!form.pay || !form.coll))
+      bad = form.status + ' needs the expected payment date and expected collections, so the learner goes into the pipeline for that month.';
     OPEN.form = form;
     if (bad) { OPEN.err = bad; draw(); return; }
     if (!Object.keys(changes).length) { OPEN.err = 'Nothing has changed yet.'; draw(); return; }
@@ -231,6 +244,7 @@ window.ArtiumBatch = (function () {
   }, true);
   document.addEventListener('change', e => {   // the Reason field follows the follow-up status
     if (!OPEN || e.target.id !== 're-status') return;
+    const lw = document.getElementById('re-lrw'); if (lw) { if (NEEDWHY(e.target.value)) lw.hidden = false; return; }
     const w = document.getElementById('re-rw'), s = document.getElementById('re-reason'); if (!w || !s) return;
     const ls = REASONS[e.target.value]; w.hidden = !ls; s.innerHTML = '<option value="">Choose a reason</option>' + (ls || []).map(v => `<option>${esc(v)}</option>`).join('');
   });
@@ -252,6 +266,8 @@ window.ArtiumBatch = (function () {
     pkgButton(x) { if (!x || !x.r || !CAN.includes(x.centre)) return ''; const k = key(x); REG[k] = x; return `<button type="button" class="re-pk" data-pkg="${esc(k)}">Create package</button><button type="button" class="re-fu" data-fu="${esc(k)}">Follow-up message</button>`; },
     _reg: k => REG[k],
     reasons: REASONS,
+    // a learner row's Renewal Status or Reasons for Discontinuing options from the sheet (null until known), and the two status rules
+    opts: (x, k) => lopts(x, k), needPay: NEEDPAY, needWhy: NEEDWHY,
     // can this person edit rows of that centre?
     canEdit: c => CAN.includes(c),
     // the Centre Visits details of a centre (dropdown options, which columns exist), and the centres this person can edit

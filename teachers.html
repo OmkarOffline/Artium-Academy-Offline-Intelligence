@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="auth.js"></script>
-<script src="rowedit.js?v=20261209b"></script>
+<script src="rowedit.js?v=20261217a"></script>
 <script src="cardnav.js"></script>
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -692,6 +692,8 @@ async function saveNote(){
   const changes={},before={};
   Object.keys(form).forEach(f=>{if(f==='desc'?form.desc:form[f]!==cur[f]){changes[f]=form[f];before[f]=cell(rr,FIELD[f]);}});
   NOTE.t=form.desc;
+  // Will Join Later and May Resume Later need a promised payment date and amount, so the learner goes into the pipeline for that month (the data service checks this too)
+  if(/^(will join later|may resume later)$/i.test(form.status)&&('status' in changes||'pay' in changes||'coll' in changes)&&(!form.pay||!(+form.coll>0))){NOTE.err=form.status+' needs the expected payment date and expected collections, so the learner goes into the pipeline for that month.';plRender(NOTE.tb);return;}
   if(!Object.keys(changes).length){NOTE.err='Nothing has changed yet.';plRender(NOTE.tb);return;}
   NOTE.busy=true;NOTE.err='';plRender(NOTE.tb);
   try{
