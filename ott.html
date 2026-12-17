@@ -216,13 +216,35 @@ select.inp.set{border-color:rgba(185,164,255,.6);background-color:rgba(185,164,2
   .wrap.ls td{border:0;padding:0!important;background:none!important;white-space:normal;font-size:13.5px}
   .wrap.ls td.n{grid-column:1/-1;font-size:16px}.wrap.ls td.id{grid-column:1/-1;margin-top:-6px}
   .wrap.ls td[data-l]:before{content:attr(data-l);display:block;font:500 11.5px var(--f);color:var(--li);margin-bottom:2px}.wrap.ls td.id:before{display:none}}
+/* first time renewal */
+.mp{display:inline-flex;align-items:center;gap:6px;background:var(--well);border:1px solid var(--hl);border-radius:15px;padding:4px;height:48px}
+.mp button{width:38px;height:38px;border:0;border-radius:11px;background:none;color:var(--mu);font:600 18px var(--f)}
+.mp button:hover{color:var(--tx);background:rgba(244,241,251,.08)}
+.mp b{font:700 15px var(--f);color:var(--tx);min-width:140px;text-align:center}
+.fgrid.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.fst{display:inline-flex;align-items:center;gap:7px;font:600 12.5px var(--f);padding:4px 11px;border-radius:99px;white-space:nowrap}
+.fst i{width:7px;height:7px;border-radius:50%}
+.fst.ren{background:rgba(63,203,139,.13);color:#7FE0B2}.fst.ren i{background:#3FCB8B}
+.fst.pipe{background:rgba(185,164,255,.16);color:var(--li)}.fst.pipe i{background:var(--li)}
+.fst.roll{background:rgba(245,144,111,.14);color:#F8B39B}.fst.roll i{background:var(--em)}
+.fst.ytc{background:rgba(244,241,251,.07);color:var(--mu)}.fst.ytc i{background:var(--mu2)}
+.fst.wnr{background:rgba(240,68,56,.12);color:#FFB4AE}.fst.wnr i{background:#F04438}
+.nb{font:500 13px var(--f);color:var(--mu);display:flex;align-items:center;gap:8px}
+.nb svg{width:16px;height:16px;stroke:var(--li);fill:none;stroke-width:2}
+.wrap.ft th{padding:16px 7px 12px}.wrap.ft td{padding:13px 7px;font-size:13.5px}
+.wrap.ft td.n{white-space:normal;min-width:108px;font-size:14.5px}
+.wrap.ft td.ext{color:var(--em)}.wrap.ft td.wr{white-space:normal;min-width:56px}
+.wrap.ft td.ds{white-space:normal;min-width:140px;max-width:240px;color:var(--ink2);font-size:13px;line-height:1.45}
+.wrap.ft td.ds span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:1100px){.fgrid.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.fgrid.six{grid-template-columns:1fr 1fr}.wrap.ft td.ds{max-width:none;grid-column:1/-1}.wrap.ft td.n{grid-column:1/-1}}
 </style>
 </head>
 <body>
 <div class="clouds"><i class="k1"></i><i class="k2"></i><i class="k3"></i></div>
 <div class="hero"><div><div class="eyebrow">Offline Teacher Training</div><h1 id="title">Diagnostics<em>.</em></h1></div>
   <div class="upd"><span class="dot loading" id="dot"></span><span id="updated">Loading…</span></div></div>
-<div class="page"><div class="tabs" id="tabs"><button data-tab="diag" class="on">Diagnostics</button><button data-tab="sheet">Score sheet</button><button data-tab="list">Student List</button></div><div id="out"></div></div>
+<div class="page"><div class="tabs" id="tabs"><button data-tab="diag" class="on">Diagnostics</button><button data-tab="sheet">Score sheet</button><button data-tab="list">Student List</button><button data-tab="ftr">First Time Renewal</button></div><div id="out"></div></div>
 <div id="dlg"></div>
 <script>
 /* ══ Offline Teacher Training ══
@@ -230,7 +252,8 @@ select.inp.set{border-color:rgba(185,164,255,.6);background-color:rgba(185,164,2
    A learner's first session is the input profile; later ones are Session 2, 3, …. Lowering a rating asks for a reason.
    Score sheet: every assessed learner, their latest session, and their progress since the input profile.
    Student List: every learner of the project's teachers, Active or Inactive, with filters for teacher, course, level, age group and gender.
-   Data: the data service's ott and ottSave actions (Code.gs). No phone numbers or emails reach this page. */
+   First Time Renewal: learners whose first package expires in the month picked, with their renewal outcome, as on the Renewals page.
+   Data: the data service's ott and ottSave actions (Code.gs). No emails reach this page; mobile numbers only for Anant Vaidyanathan and the site owner. */
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MONTH_FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const fromIso=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):null;};
@@ -380,7 +403,7 @@ function drawList(){
   if(!R.length)return h+`<div class="sec msg">No learner matches these filters.</div>`;
   const dt=v=>v?esc(fmtD(v)):'—';
   h+=`<div class="wrap ls"><table><thead><tr>${LCOL.map(([k,t])=>`<th data-lsort="${k}" class="${LS.k===k?'s':''}">${t}${LS.k===k?(LS.d>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>`;
-  R.forEach(x=>{h+=`<tr class="${x.act?'':'off'}"><td class="n">${esc(x.name)}${LF.s==='all'&&!x.act?'<span class="ina">Inactive</span>':''}</td><td class="id" data-l="Learner ID">${esc(x.sid)}</td><td data-l="Teacher">${esc(x.teacher)}</td><td data-l="Age group">${esc(x.age||'—')}</td><td data-l="Course">${esc(x.course||'—')}</td><td data-l="Course level">${esc(x.level||'—')}</td><td data-l="Admission">${dt(x.adm)}</td><td data-l="Previous renewal" class="${x.ren?'':'dim'}">${dt(x.ren)}</td><td data-l="Membership expiry">${dt(x.exp)}</td></tr>`;});
+  R.forEach(x=>{h+=`<tr class="${x.act?'':'off'}"><td class="n">${esc(x.name)}${LF.s==='all'&&!x.act?'<span class="ina">Inactive</span>':''}</td><td class="id" data-l="Learner ID">${esc(x.sid)}</td><td data-l="Teacher">${esc(x.teacher)}</td><td data-l="Age group">${esc(x.age||'—')}</td><td data-l="Course">${esc(x.course||'—')}</td><td data-l="Course level" class="wr">${esc(x.level||'—')}</td><td data-l="Admission">${dt(x.adm)}</td><td data-l="Previous renewal" class="${x.ren?'':'dim'}">${dt(x.ren)}</td><td data-l="Membership expiry">${dt(x.exp)}</td></tr>`;});
   return h+'</tbody></table></div>';
 }
 
@@ -534,14 +557,59 @@ function detail(s,box){
   return box?`<div class="ibx" style="margin:16px 0 6px">${h}</div>`:h;
 }
 
+/* ── First Time Renewal: learners whose first package (a Fresh Sales membership) expires in the month picked ──
+   The same cohort and outcomes as the Renewals page: the original package expiry decides the month.
+   Renewed: a later Renewals membership, or Renewal Status "Renewed". Will not renew: the Renewal Status says so.
+   Rolling over: still open, with an extension that runs past the month. In pipeline: a promised payment date in the month with an expected amount.
+   Yet to commit: everyone else. Mobile numbers reach this page only for Anant Vaidyanathan and the site owner (the data service removes them for others). */
+const FT0=new Date();let FM={y:FT0.getFullYear(),m:FT0.getMonth()},FF={q:'',t:'',c:'',l:'',a:'',g:'',s:'all'},FS={k:'exp',d:1};
+const FST=[['ren','Renewed'],['roll','Rolling over'],['pipe','In pipeline'],['ytc','Yet to commit'],['wnr','Will not renew']];
+const FFIL=[['t','teacher','Teacher','All teachers'],['c','course','Course','All courses'],['l','level','Course level','All levels'],['a','age','Age group','All age groups'],['g','gender','Gender','All']];
+const ftPhone=v=>v?v.slice(0,5)+' '+v.slice(5):'';
+function ftRows(){
+  const a=iso(new Date(FM.y,FM.m,1)),b=iso(new Date(FM.y,FM.m+1,0));
+  return ((D.ftr||{}).rows||[]).filter(x=>x.exp>=a&&x.exp<=b).map(x=>{
+    let st=x.st==='paid'?'ren':x.st==='lost'?'wnr':'';
+    if(!st){const ne=x.ne||x.exp;if((x.ext>0||(x.ne&&x.ne>x.exp))&&ne>b)st='roll';else if(x.pp&&x.ncd>=a&&x.ncd<=b)st='pipe';else st='ytc';}
+    return Object.assign({},x,{fs:st,stn:FST.find(s=>s[0]===st)[1]});});
+}
+function drawFtr(){
+  const ph=!!(D.ftr||{}).phone,mn=MONTH_FULL[FM.m]+' '+FM.y,all=ftRows(),q=FF.q.trim().toLowerCase();
+  const val=(x,f)=>f==='gender'?genderOf(x.gender):x[f]||'';
+  const opts=f=>[...new Set(all.map(x=>val(x,f)).filter(Boolean))].sort(f==='age'?(p,r)=>ageKey(p)-ageKey(r):f==='teacher'?(p,r)=>D.teachers.indexOf(p)-D.teachers.indexOf(r)||p.localeCompare(r):(p,r)=>p.localeCompare(r));
+  const F1=all.filter(x=>(!q||x.name.toLowerCase().includes(q)||x.sid.toLowerCase().includes(q))&&FFIL.every(([k,f])=>!FF[k]||val(x,f)===FF[k]));
+  const R=F1.filter(x=>FF.s==='all'||x.fs===FF.s).sort((x,y)=>{const k=FS.k,u=k==='fs'?FST.findIndex(s=>s[0]===x.fs):x[k],v=k==='fs'?FST.findIndex(s=>s[0]===y.fs):y[k];
+    const eu=u===''||u==null||u===0,ev=v===''||v==null||v===0;if(eu!==ev)return eu?1:-1;
+    return (k==='age'?ageKey(u)-ageKey(v):typeof u==='number'?u-v:String(u).localeCompare(String(v)))*FS.d||x.name.localeCompare(y.name);});
+  const tl=D.teachers.map(first).join(', ').replace(/, ([^,]*)$/,' and $1');
+  const lock='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  let h=`<div class="sec"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:16px;align-items:flex-end"><div><div class="lbl">Package expiring in</div><div class="mp"><button data-fm="-1" aria-label="Previous month">‹</button><b>${esc(mn)}</b><button data-fm="1" aria-label="Next month">›</button></div></div>
+    <div class="nb">${ph?lock:''}Mobile numbers are visible to Anant Vaidyanathan only.</div></div>
+    <div class="srch" style="margin-top:20px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="inp" id="fq" placeholder="Search by name or Learner ID" autocomplete="off" value="${esc(FF.q)}"></div>
+    <div class="fgrid six">${FFIL.map(([k,f,lab,any])=>`<label><div class="lbl">${lab}</div><select class="inp${FF[k]?' set':''}" data-ff="${k}"><option value="">${any}</option>${opts(f).map(o=>`<option${o===FF[k]?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`).join('')}
+      <label><div class="lbl">Status</div><select class="inp${FF.s!=='all'?' set':''}" data-ff="s"><option value="all">All statuses</option>${FST.map(([k,l])=>`<option value="${k}"${FF.s===k?' selected':''}>${l}</option>`).join('')}</select></label></div>
+    <div class="fch">${FFIL.some(([k])=>FF[k])?FFIL.filter(([k])=>FF[k]).map(([k])=>`<button class="fchip" data-fx="${k}">${esc(FF[k])} <b>✕</b></button>`).join('')+'<button class="lk" data-fclear>Clear all filters</button>':`No filters applied. First-time renewals of ${esc(tl)}’s learners, due in ${esc(mn)}.`}</div></div>
+   <div class="lbar"><div class="seg"><button data-fs="all" class="${FF.s==='all'?'on':''}">All<small>${F1.length}</small></button>${FST.map(([k,l])=>`<button data-fs="${k}" class="${FF.s===k?'on':''}">${l}<small>${F1.filter(x=>x.fs===k).length}</small></button>`).join('')}</div>
+    <div class="cnt">Showing <b>${R.length}</b> ${R.length===1?'learner':'learners'}.</div><div class="sortn">Click a column heading to sort.</div></div>`;
+  if((D.ftr||{}).error)return h+`<div class="sec msg">Error: ${esc(D.ftr.error)}.</div>`;
+  if(!R.length)return h+`<div class="sec msg">${all.length?'No learner matches these filters.':'No first-time renewals are due in '+esc(mn)+'.'}</div>`;
+  const dt=v=>v?esc(fmtD(v)):'<span style="color:var(--mu2)">—</span>',dash='<span style="color:var(--mu2)">—</span>';
+  const C=[['name','Learner name'],...(ph?[['phone','Mobile number']]:[]),['adm','Date of admission'],['age','Age group'],['course','Course name'],['level','Course level'],['teacher','Teacher name'],['months','Package bought'],['exp','Expiry date'],['comp','Compen&shy;sations'],['ext','Extension'],['ne','New expiry'],['desc','Latest discussion'],['fs','Status']];
+  h+=`<div class="wrap ls ft"><table><thead><tr>${C.map(([k,t])=>`<th data-fsort="${k}" class="${FS.k===k?'s':''}">${t}${FS.k===k?(FS.d>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>`;
+  R.forEach(x=>{h+=`<tr><td class="n">${esc(x.name)}</td>${ph?`<td data-l="Mobile number">${x.phone?esc(ftPhone(x.phone)):dash}</td>`:''}<td data-l="Date of admission">${dt(x.adm)}</td><td data-l="Age group">${esc(x.age)||dash}</td><td data-l="Course name" class="wr">${esc(x.course)||dash}</td><td data-l="Course level" class="wr">${esc(x.level)||dash}</td><td data-l="Teacher name">${esc(x.teacher)}</td>
+    <td data-l="Package bought">${x.months?x.months+(x.months===1?' month':' months'):dash}</td><td data-l="Expiry date">${dt(x.exp)}</td><td data-l="Compensations">${x.comp?x.comp:dash}</td><td data-l="Extension" class="${x.ext?'ext':''}">${x.ext?x.ext+(x.ext===1?' day':' days'):dash}</td><td data-l="New expiry">${x.ne&&x.ne!==x.exp?dt(x.ne):dash}</td>
+    <td data-l="Latest discussion" class="ds">${x.desc?`<span title="${esc(x.desc)}">${esc(x.desc)}</span>`:dash}</td><td data-l="Status"><span class="fst ${x.fs}"><i></i>${x.stn}</span></td></tr>`;});
+  return h+'</tbody></table></div>';
+}
+
 /* ── Drawing and events ── */
 function draw(){
-  document.getElementById('title').innerHTML=(TAB==='diag'?'Diagnostics':TAB==='sheet'?'Score sheet':'Student List')+'<em>.</em>';
+  document.getElementById('title').innerHTML=(TAB==='diag'?'Diagnostics':TAB==='sheet'?'Score sheet':TAB==='ftr'?'First Time Renewal':'Student List')+'<em>.</em>';
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));
   const out=document.getElementById('out');
   if(ERR){out.innerHTML=`<div class="sec msg">${esc(ERR)}</div>`;return;}
   if(!D){out.innerHTML='<div class="sec msg">Loading the project’s learners…</div>';return;}
-  out.innerHTML=TAB==='diag'?drawDiag():TAB==='sheet'?drawSheet():drawList();
+  out.innerHTML=TAB==='diag'?drawDiag():TAB==='sheet'?drawSheet():TAB==='ftr'?drawFtr():drawList();
   drawDlg();
 }
 function keepFocus(id,fn){const el=document.getElementById(id),pos=el?el.selectionStart:null;fn();const n=document.getElementById(id);if(n){n.focus();if(pos!=null)n.setSelectionRange(pos,pos);}}
@@ -549,6 +617,7 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='q'){Q=t.value;OK='';keepFocus('q',draw);return;}
   if(t.id==='sq'){SQ=t.value;keepFocus('sq',draw);return;}
   if(t.id==='lq'){LF.q=t.value;keepFocus('lq',draw);return;}
+  if(t.id==='fq'){FF.q=t.value;keepFocus('fq',draw);return;}
   if(t.id==='why'&&DLG){DLG.why=t.value;return;}
   if(!F)return;
   if(t.dataset.rte){if(e.inputType==='insertText'&&e.data===' ')autoList(t);F[t.dataset.rte]=fromEd(t);return;}
@@ -557,7 +626,7 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.tx){F.text[t.dataset.tx]=t.value;return;}
   if(t.dataset.cm){const k=t.dataset.cm;if(k==='range')F.range.c=t.value;else(F.r[k]=F.r[k]||{}).c=t.value;}
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.lf){LF[t.dataset.lf]=t.value;draw();return;}if(!F)return;
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.lf){LF[t.dataset.lf]=t.value;draw();return;}if(t.dataset.ff){FF[t.dataset.ff]=t.value;draw();return;}if(!F)return;
   if(t.dataset.in==='date'){F.date=t.value;return;}
   if(t.dataset.rg){F.range[t.dataset.rg]=t.value;const g=F.range,lr=lastRange(sessionsOf(SEL));
     if(g.lo!==''&&g.hi!==''&&+g.hi>+g.lo){const o=Math.round((g.hi-g.lo)/12*100)/100;
@@ -569,6 +638,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-ov]
   const d=t.dataset;
   if(d.tab){TAB=d.tab;OK='';draw();return;}
   if(d.ls){LF.s=d.ls;draw();return;}
+  if(d.fs){FF.s=d.fs;draw();return;}
+  if(d.fx){FF[d.fx]='';draw();return;}
+  if(d.fclear!==undefined){FFIL.forEach(([k])=>FF[k]='');draw();return;}
+  if(d.fm){const n=new Date(FM.y,FM.m+(+d.fm),1);FM={y:n.getFullYear(),m:n.getMonth()};draw();return;}
   if(d.lx){LF[d.lx]='';draw();return;}
   if(d.lclear!==undefined){LFIL.forEach(([k])=>LF[k]='');draw();return;}
   if(d.info){INFO[d.info]=!INFO[d.info];DLG&&DLG.kind==='prog'?drawDlg():draw();return;}
@@ -598,7 +671,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-ov]
   if(d.area){DLG.open[d.area]=!DLG.open[d.area];drawDlg();return;}
   if(d.sinfo){DLG.info=DLG.info===d.sinfo?'':d.sinfo;drawDlg();return;}
 });
-document.addEventListener('click',e=>{const th=e.target.closest('[data-lsort]');if(!th)return;const k=th.dataset.lsort;LS=LS.k===k?{k,d:-LS.d}:{k,d:1};draw();});
+document.addEventListener('click',e=>{const tf=e.target.closest('[data-fsort]');if(tf){const k=tf.dataset.fsort;FS=FS.k===k?{k,d:-FS.d}:{k,d:1};draw();return;}const th=e.target.closest('[data-lsort]');if(!th)return;const k=th.dataset.lsort;LS=LS.k===k?{k,d:-LS.d}:{k,d:1};draw();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DLG&&DLG.kind!=='lower'){DLG=null;drawDlg();}});
 function hasInput(){return F&&(F.songs.some(g=>g.name||g.how||g.diff)||F.overall||F.rx||Object.values(F.r).some(x=>x.v!=null||x.c)||F.range.lo!==''||Object.values(F.text).some(Boolean));}
 async function save(){
