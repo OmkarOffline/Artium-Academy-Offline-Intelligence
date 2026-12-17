@@ -132,6 +132,8 @@ h1{font:800 50px/1.06 var(--f);letter-spacing:-1.6px;padding-bottom:4px;backgrou
 .calc2 .fin{font:800 17px var(--f);color:var(--ink);border-top:1.5px solid var(--ink);border-bottom:4px double var(--ink)}
 .calc2 .fin.nm{font-size:20px}
 .calc2 .op.fin{color:var(--ink)}
+.calc2 .ytl{padding:6px 0 0;font:500 13.5px var(--f);color:var(--ink3)}
+.calc2 .nm.ytl{font:600 14px var(--f)}
 .lk2{border:0;background:none;color:var(--v);font:inherit;font-weight:800;border-radius:6px;padding:1px 6px;margin-right:-6px}
 .lk2:hover,.lk2.cur{background:#F1EAFE}
 .rd .rows{margin-top:14px;display:flex;flex-direction:column;gap:9px}
@@ -158,6 +160,7 @@ td.ds{white-space:normal;width:250px;min-width:220px;line-height:1.45}
 .mut{color:#C9C3DC}
 .pl{display:inline-block;border-radius:999px;padding:3px 10px;font:700 11.5px var(--f)}
 .p-ok{background:#E3F7EE;color:#137A4F}.p-rd{background:#FCE2E5;color:#9A2F3A}.p-vi{background:#F1EAFE;color:var(--v)}.p-bl{background:#EAF0FF;color:#2F4DB8}.p-gy{background:#EFEAF9;color:#6A6488}
+.p-mg{background:#FCE8F6;color:#A3247F}
 .sub2{display:block;font:500 11.5px var(--f);color:var(--ink4);margin-top:4px}
 .empty{padding:40px;text-align:center;color:var(--ink4);font:500 14px var(--f)}
 .more{display:block;margin:12px auto 16px;border:0;background:#F1EAFE;color:var(--v);border-radius:10px;padding:8px 14px;font:600 13px var(--f)}
@@ -532,6 +535,11 @@ function period(){
 
 /* ── The numbers ── */
 const isExt=x=>x.ext>0||(x.newEnd&&x.end&&x.newEnd>x.end);
+/* Other reasons stated: the learner has already told us why they are not renewing now (Will Join Later, May Resume Later, a transfer to online or to another centre, Dormant, Paused).
+   They count here only when they have no promised payment date in the period with an expected amount; with one, they are In pipeline.
+   Yet to commit: everyone else who is not renewed, has not said Will not renew and is not rolling over, so the status is Due (or blank, Not Yet Due, late)
+   and the promised date or the expected amount is missing. A learner promised for another month also stays here, and the summary counts them separately. */
+const OTH_RE=/join later|resume later|transfer|dormant|pause/i,isOth=x=>OTH_RE.test(String(x.status||''));
 const endNow=x=>x.newEnd||(x.ext>0?addDays(x.end,Math.round(x.ext)):x.end);
 const dueRec=x=>{const p=x.prev&&DUEOF.get(x.prev.r);return p||DUEOF.get(x.r)||x;};   // a renewal's learner row: the package that was renewed
 let CALC=null;
@@ -542,11 +550,11 @@ function compute(){
   const NM=MONTH_FULL[(P.b.getMonth()+1)%12];
   const PP={a:new Date(P.a.getFullYear(),P.a.getMonth()-1,1),b:new Date(P.a.getFullYear(),P.a.getMonth(),0)};
   const LM=MONTH_FULL[PP.a.getMonth()];
-  // Section 2: the cohort, each learner once: will not renew, rolling over, renewed, in pipeline, yet to commit
+  // Section 2: the cohort, each learner once: will not renew, rolling over, renewed, in pipeline, other reasons stated, yet to commit
   const C=DUE.filter(x=>mine(x)&&inP(x.end,P));
   const wnr=C.filter(x=>x.st==='lost'),ren=C.filter(x=>x.st==='paid'),open=C.filter(x=>x.st!=='paid'&&x.st!=='lost');
   const roll=open.filter(x=>isExt(x)&&endNow(x)>P.b),rest=open.filter(x=>!roll.includes(x));
-  const pipe=rest.filter(x=>x.ncd&&x.exp>0&&inP(x.ncd,P)),ytc=rest.filter(x=>!pipe.includes(x));
+  const pipe=rest.filter(x=>x.ncd&&x.exp>0&&inP(x.ncd,P)),rest2=rest.filter(x=>!pipe.includes(x)),oth=rest2.filter(isOth),ytc=rest2.filter(x=>!isOth(x)),ytcLater=ytc.filter(x=>x.ncd&&x.exp>0);
   // Section 1 and 3: every renewal paid in the period, whenever it was due
   const rnl=ALL.filter(x=>mine(x)&&x.tab==='rn'&&inP(x.date,P));
   const fromCoh=rnl.filter(x=>x.prevEnd&&inP(x.prevEnd,P)),fromOld=rnl.filter(x=>!(x.prevEnd&&inP(x.prevEnd,P)));
@@ -560,17 +568,17 @@ function compute(){
   const L=DUE.filter(x=>mine(x)&&inP(x.end,PP));
   const o=L.filter(x=>x.st!=='lost'&&!(x.st==='paid'&&(!paidOn(x)||paidOn(x)<=PP.b)));
   const r1=o.filter(x=>isExt(x)&&endNow(x)>PP.b),r2=o.filter(x=>!r1.includes(x));
-  const r3=r2.filter(x=>x.ncd&&x.exp>0&&inP(x.ncd,PP)),r4=r2.filter(x=>!r3.includes(x));
+  const r3=r2.filter(x=>x.ncd&&x.exp>0&&inP(x.ncd,PP)),r2b=r2.filter(x=>!r3.includes(x)),r5=r2b.filter(isOth),r4=r2b.filter(x=>!isOth(x));
   const renNow=x=>x.st==='paid'&&inP(paidOn(x),P);
-  const lists={due:C,wnr,roll,pipe,ytc,ren:rnl.map(dueRec),rd1:r4,rd2:r1,rd3:r3};
+  const lists={due:C,wnr,roll,pipe,oth,ytc,ytl:ytcLater,ren:rnl.map(dueRec),rd1:r4,rd2:r1,rd3:r3,rd4:r5};
   mrows.forEach(r=>lists[r.key]=r.L.map(dueRec));
-  return{P,MN,NM,LM,monthMode,C,wnr,ren,roll,pipe,ytc,rnl,fromCoh,fromOld,coll,mrows,r1,r3,r4,renNow,lists};
+  return{P,MN,NM,LM,monthMode,C,wnr,ren,roll,pipe,oth,ytc,ytcLater,rnl,fromCoh,fromOld,coll,mrows,r1,r3,r4,r5,renNow,lists};
 }
-const bucketOf=(x)=>x.st==='paid'?'ren':x.st==='lost'?'wnr':(x.ext>0||/extend|pause/i.test(x.status))?'ext':(x.ncd&&x.exp>0)?'pipe':'ytc';
-const OC={ren:['Renewed','ok'],pipe:['In pipeline','vi'],wnr:['Will not renew','rd'],ext:['Extended','bl'],ytc:['Yet to commit','gy']};
+const bucketOf=(x)=>x.st==='paid'?'ren':x.st==='lost'?'wnr':(x.ext>0||/extend/i.test(x.status))?'ext':(x.ncd&&x.exp>0)?'pipe':isOth(x)?'oth':'ytc';
+const OC={ren:['Renewed','ok'],pipe:['In pipeline','vi'],wnr:['Will not renew','rd'],ext:['Extended','bl'],oth:['Other reasons stated','mg'],ytc:['Yet to commit','gy']};
 const sheetSt=x=>{const s=String(x.status||'').trim();return s&&!/^(due|not yet due|renewed)$/i.test(s)?s:'';};
 const pill=(t,c)=>`<span class="pl p-${c}">${t}</span>`;
-const stat=x=>{const oc=bucketOf(x),s=sheetSt(x);return`<td>${oc!=='ren'&&s?pill(esc(s),oc==='wnr'?'rd':oc==='pipe'?'vi':'bl')+`<small class="sub2">(${OC[oc][0]})</small>`:pill(oc==='ext'&&/pause/i.test(x.status)?'Paused':OC[oc][0],OC[oc][1])}</td>`;};
+const stat=x=>{const oc=bucketOf(x),s=sheetSt(x);return`<td>${oc!=='ren'&&s?pill(esc(s),OC[oc][1])+`<small class="sub2">(${OC[oc][0]})</small>`:pill(oc==='ext'&&/pause/i.test(x.status)?'Paused':OC[oc][0],OC[oc][1])}</td>`;};
 const tdc=(v,c='')=>`<td class="${c}">${v||'<span class="mut">—</span>'}</td>`;
 
 /* ── Drawing ── */
@@ -579,9 +587,9 @@ const INFOCARDS={
   s1:[['Total renewals due','Learners whose original package expiry date falls in the month or period you picked.'],['Renewed','Every renewal paid in the period, split into learners due in the period and learners due in earlier months.'],
     ['Renewal collection efficiency','Renewals paid in the period (whenever they were due) ÷ renewals due in the period.'],['Collections and ATV','Collections are the fees paid on those renewals. ATV is collections ÷ renewed.']],
   s2:[['The cohort','Learners whose original package expiry date falls in the period. Extending a package does not move a learner into another month’s cohort.'],['Rolling over','Extended, not renewed yet, with the new package expiry date after the end of the period.'],
-    ['In pipeline','Not renewed, with a promised payment date in the period and an expected amount, as on the Renewal Pipeline page.'],['Yet to commit','Everyone left once the other groups are taken out. Each learner sits in one line only.']],
+    ['In pipeline','Not renewed, with a promised payment date in the period and an expected amount, as on the Renewal Pipeline page.'],['Other reasons stated','Not in the pipeline, and the Renewal Status already gives the reason: Will Join Later, May Resume Later, Transfer to Online, Transfer to Other Centre, Dormant or Paused.'],['Yet to commit','Status still Due, with the promised payment date or the expected amount missing. These are the learners who still need a follow-up. Each learner sits in one line only.']],
   s3:[['How it is counted','Renewals paid in the period, grouped by the month the learner’s earlier package was due. Months with no renewals are left out.']],
-  s4:[['Last month’s leftovers','Learners due last month who had not renewed by its last day and did not say Will not renew, in three groups: rolled over, in pipeline and yet to commit.'],
+  s4:[['Last month’s leftovers','Learners due last month who had not renewed by its last day and did not say Will not renew, in four groups: rolled over, in pipeline, other reasons stated and yet to commit.'],
     ['Renewed','How many of each group have renewed in the period. This is live, so it keeps changing as renewals come in.']],
   t2:[['Overall Renewal %','Renewed ÷ Renewals due. It counts every learner, marked or not, so it shows how the teacher is doing on renewals.'],
     ['Probability marked Renewal %','Renewed ÷ learners marked at the chosen level. It shows how often the teacher’s call came true. Learners who renewed before they were marked count only in Overall.']]
@@ -591,8 +599,8 @@ const sech=(no,t,k)=>`<div class="qh"><span class="no">${no}</span><h2>${t}</h2>
 const lk=(key,v)=>`<button type="button" class="lk2${LIST===key?' cur':''}" data-list="${key}">${v}</button>`;
 const crow=(op,lb,num,cls='')=>`<div class="op ${cls}">${op}</div><div class="lb ${cls}">${lb}</div><div class="nm ${cls}">${num}</div>`;
 function listTitle(K){
-  const T={due:'Total renewals due',wnr:'Will not renew',roll:'Rolling over to '+K.NM,pipe:'In pipeline',ytc:'Yet to commit',ren:'Renewed',
-    rd1:'Yet to commit in '+K.LM,rd2:'Rolled over to '+K.MN,rd3:'In pipeline in '+K.LM+', did not renew'};
+  const T={due:'Total renewals due',wnr:'Will not renew',roll:'Rolling over to '+K.NM,pipe:'In pipeline',oth:'Other reasons stated',ytc:'Yet to commit',ytl:'Yet to commit, promised for another month',ren:'Renewed',
+    rd1:'Yet to commit in '+K.LM,rd2:'Rolled over to '+K.MN,rd3:'In pipeline in '+K.LM+', did not renew',rd4:'Other reasons stated in '+K.LM};
   if(T[LIST])return T[LIST];
   const r=K.mrows.find(x=>x.key===LIST);return r?'Renewed from '+r.label+'’s cohort':'Total renewals due';
 }
@@ -605,10 +613,10 @@ function listView(K){
   const rows=L.slice(0,SHOW).map(x=>{const nxt=x.newEnd||(x.ext>0?endNow(x):null);
     return`<tr><td>${fmtD(x.first)}</td><td class="who"><button type="button" class="nmb" data-st="${esc(x.id)}" data-nm="${esc(x.name)}" data-c="${esc(x.centre)}" data-co="${esc(x.course)}">${esc(x.name)||'—'}</button><small>${esc(x.id)} · ${esc(x.centre)}</small>${window.RowEdit?RowEdit.actions(x):''}</td>
       ${stat(x)}<td class="ds">${esc(x.desc)||'<span class="mut">—</span>'}</td>${tdc(x.phone?x.phone.slice(0,5)+' '+x.phone.slice(5):'')}${tdc(esc(x.age))}${tdc(esc(x.course))}${tdc(esc(x.level))}${tdc(esc(x.teacher))}
-      ${tdc(fmtD(x.end))}${tdc(x.ext?Math.round(x.ext)+' day'+(Math.round(x.ext)===1?'':'s'):'')}${tdc(x.comp?n(x.comp):'')}${tdc(nxt?fmtD(nxt):'')}</tr>`;}).join('');
+      ${tdc(fmtD(x.end))}${tdc(x.ext?Math.round(x.ext)+' day'+(Math.round(x.ext)===1?'':'s'):'')}${tdc(x.comp?n(x.comp):'')}${tdc(nxt?fmtD(nxt):'')}${tdc(x.ncd?fmtD(x.ncd):'')}${tdc(x.exp>0?inr(x.exp):'','c')}</tr>`;}).join('');
   return`<section class="sec lst" id="lst"><div class="lh"><h3>${esc(listTitle(K))} <span>· ${esc(K.P.label)} · ${n(total)} learner${total===1?'':'s'}</span></h3>
     <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input id="lq" value="${esc(LQ)}" placeholder="Search by name, mobile number or Student ID" autocomplete="off" spellcheck="false"></div></div>
-    ${L.length?`<div class="tw"><table><thead><tr><th>Date of admission</th><th>Learner name</th><th>Status</th><th>Latest update</th><th>Mobile number</th><th>Age group</th><th>Course name</th><th>Course level</th><th>Teacher name</th><th>Original package expiry date</th><th>Extension</th><th>No. of compensations</th><th>New package expiry date</th></tr></thead><tbody>${rows}</tbody></table></div>${L.length>SHOW?`<button type="button" class="more" id="more">Show ${Math.min(50,L.length-SHOW)} more</button>`:''}`:`<div class="empty">${q?'Nobody matches that.':'There is nobody in this list.'}</div>`}
+    ${L.length?`<div class="tw"><table><thead><tr><th>Date of admission</th><th>Learner name</th><th>Status</th><th>Latest update</th><th>Mobile number</th><th>Age group</th><th>Course name</th><th>Course level</th><th>Teacher name</th><th>Original package expiry date</th><th>Extension</th><th>No. of compensations</th><th>New package expiry date</th><th>Expected payment date</th><th>Expected collections</th></tr></thead><tbody>${rows}</tbody></table></div>${L.length>SHOW?`<button type="button" class="more" id="more">Show ${Math.min(50,L.length-SHOW)} more</button>`:''}`:`<div class="empty">${q?'Nobody matches that.':'There is nobody in this list.'}</div>`}
     <div class="foot"><span>Click a learner’s name to see everything about them.</span><span>Scroll sideways for more columns. →</span></div></section>`;
 }
 function renderSummary(){
@@ -633,12 +641,12 @@ function renderSummary(){
   <section class="sec">${sech('02','Renewal outreach summary','s2')}
     <div class="calc2">${crow('','Total renewals due',n(due),'res')}${crow('−','Will not renew',lk('wnr',n(K.wnr.length)))}${crow('=','Yet to renew · part 1',n(p1),'res rl')}
       ${crow('−','Rolling over to '+NM,lk('roll',n(K.roll.length)))}${crow('=','Yet to renew · part 2',n(p2),'res rl')}${crow('−','Renewed',n(K.ren.length))}${crow('=','Yet to renew · part 3',n(p3),'res rl')}
-      ${crow('−','In pipeline',lk('pipe',n(K.pipe.length)))}${crow('=','Yet to commit',lk('ytc',n(K.ytc.length)),'fin')}</div></section>
+      ${crow('−','In pipeline',lk('pipe',n(K.pipe.length)))}${crow('−','Other reasons stated',lk('oth',n(K.oth.length)))}${crow('=','Yet to commit',lk('ytc',n(K.ytc.length)),'fin')}${K.ytcLater.length?`<div class="op"></div><div class="lb ytl">of which promised for another month</div><div class="nm ytl">${lk('ytl',n(K.ytcLater.length))}</div>`:''}</div></section>
   <section class="sec">${sech('03','Renewed cohort breakdown','s3')}
     <div class="calc2">${crow('',esc(monthMode?MN:'Due in the period'),n(K.fromCoh.length))}${K.mrows.map(r=>crow('',esc(r.label),lk(r.key,n(r.L.length)))).join('')}${crow('=','Total renewals achieved'+(monthMode?' in '+MN:''),n(K.rnl.length),'fin')}</div></section>
   </div>
   <section class="sec">${sech('04','In the Radar','s4')}
-    <div class="sc3">${rd('rd1','Yet to commit in '+prevLabel,K.r4)}${rd('rd2','Rolled over to '+inW,K.r1)}${rd('rd3','In pipeline in '+prevLabel+', did not renew',K.r3)}</div></section>
+    <div class="sc4">${rd('rd1','Yet to commit in '+prevLabel,K.r4)}${rd('rd4','Other reasons stated in '+prevLabel,K.r5)}${rd('rd2','Rolled over to '+inW,K.r1)}${rd('rd3','In pipeline in '+prevLabel+', did not renew',K.r3)}</div></section>
   ${listView(K)}`;
 }
 const HEAD={'':['Renewals','Everything about renewals, in one place.'],board:['Renewal Board','Every learner due, by their renewal status.'],summary:['Renewal Summary','How are this month’s renewals going?'],pipeline:['Renewal Pipeline','Projected renewal performance.'],wow:['W-o-W Renewal Performance Analysis','Renewal performance week by week.'],cohort:['Monthly Cohort Analysis','How each month’s renewal cohort is doing.'],rce:['Renewal Collection Efficiency','Collected against due, month by month.'],agents:['Agent Performance Analysis','How each agent’s leads are turning into renewals.'],tpc:['Teacher Probability & Conversion','How well each teacher’s marks match what happened, and who to follow up.'],ext:['Extension Management','Are extensions helping learners finish and renew?']};
@@ -844,8 +852,8 @@ function computePipe(){
   const rnl=ALL.filter(x=>F(x)&&x.tab==='rn'&&inP(x.date,P)),col=rnl.reduce((s,x)=>s+x.paid,0);
   // the cohort: the original package expiry date in the period; each learner in one outcome, as on the Renewal Summary
   const C=DUE.filter(x=>F(x)&&inP(x.end,P)).sort((a,b)=>a.end-b.end||String(a.name).localeCompare(String(b.name)));
-  const cat=x=>x.st==='paid'?'ren':x.st==='lost'?'wnr':isExt(x)&&endNow(x)>P.b?'spill':x.ncd&&x.exp>0&&inP(x.ncd,P)?'pipe':'ytc';
-  const same=x=>{const c=cat(x);return(c==='pipe'||c==='ytc')&&isExt(x);};
+  const cat=x=>x.st==='paid'?'ren':x.st==='lost'?'wnr':isExt(x)&&endNow(x)>P.b?'spill':x.ncd&&x.exp>0&&inP(x.ncd,P)?'pipe':isOth(x)?'oth':'ytc';
+  const same=x=>{const c=cat(x);return(c==='pipe'||c==='oth'||c==='ytc')&&isExt(x);};
   // Focus lists. Affordability Issues and Personal Reasons: any month up to the end of the period, the learner's latest package, not renewed.
   const latest=new Map();DUE.forEach(x=>{if(!F(x)||!x.end||x.end>P.b)return;const k=x.id||x.r;const o=latest.get(k);if(!o||x.date>o.date)latest.set(k,x);});
   const LA=[...latest.values()].filter(x=>x.st!=='paid').sort((a,b)=>b.end-a.end);
@@ -858,8 +866,8 @@ function computePipe(){
   return{P,MN,monthMode,F,mine,pipe,late,expAmt,lateAmt,rnl,col,C,cat,same,aff,per,FF,rn1,rnN};
 }
 const LTO=K=>[['all','All renewals',K.C.length],['ft','First-time renewals',K.C.filter(x=>x.tab==='fs').length],['rr','Repeated renewals',K.C.filter(x=>x.tab==='rn').length],['pipe','Pipeline',K.pipe.length,'Promised date in '+K.MN]];
-const STF={all:()=>true,ren:(x,K)=>K.cat(x)==='ren',ytr:(x,K)=>/pipe|ytc/.test(K.cat(x)),wnr:(x,K)=>K.cat(x)==='wnr',exts:(x,K)=>K.same(x),spill:(x,K)=>K.cat(x)==='spill',ytc:(x,K)=>K.cat(x)==='ytc'};
-const STN=[['all','All due'],['ren','Renewed'],['ytr','Yet to renew','In pipeline + Yet to Commit'],['wnr','Will not renew'],['exts','Extended – Same month'],['spill','Extended – Spilling over'],['ytc','Yet to Commit']];
+const STF={all:()=>true,ren:(x,K)=>K.cat(x)==='ren',ytr:(x,K)=>/pipe|oth|ytc/.test(K.cat(x)),oth:(x,K)=>K.cat(x)==='oth',wnr:(x,K)=>K.cat(x)==='wnr',exts:(x,K)=>K.same(x),spill:(x,K)=>K.cat(x)==='spill',ytc:(x,K)=>K.cat(x)==='ytc'};
+const STN=[['all','All due'],['ren','Renewed'],['ytr','Yet to renew','In pipeline + Other reasons stated + Yet to commit'],['wnr','Will not renew'],['exts','Extended – Same month'],['spill','Extended – Spilling over'],['oth','Other reasons stated'],['ytc','Yet to commit']];
 const FON=[['none','None','The list as chosen'],['aff','Affordability Issues','Any month, not renewed'],['per','Personal Reasons','Any month, not renewed'],['one','1-Month Renewers','Due in the period'],['freq','Frequent renewers','Due in the period'],['hv','High-value learners','Due in the period']];
 const isAP=()=>FO==='aff'||FO==='per';
 function ltBase(K,lt){return lt==='ft'?K.C.filter(x=>x.tab==='fs'):lt==='rr'?K.C.filter(x=>x.tab==='rn'):K.C;}
@@ -872,8 +880,8 @@ function pipeList(K){
   const parts=[LTO(K).find(o=>o[0]===LT)[1],STN.find(o=>o[0]===ST)[1]].concat(K.FF[FO]?[FON.find(o=>o[0]===FO)[1]]:[]);
   return{L,t:parts.join(' · '),kind:'due'};
 }
-const CAT={ren:['Renewed','ok'],wnr:['Will not renew','rd'],spill:['Extended – Spilling over','bl'],pipe:['In pipeline','vi'],ytc:['Yet to Commit','gy'],ext:['Extended or paused','bl']};
-function nowCat(x){if(x.st==='paid')return'ren';if(x.st==='lost')return'wnr';if(x.ext>0||/extend|pause/i.test(x.status))return'ext';if(x.ncd&&x.exp>0)return'pipe';return'ytc';}
+const CAT={ren:['Renewed','ok'],wnr:['Will not renew','rd'],spill:['Extended – Spilling over','bl'],pipe:['In pipeline','vi'],oth:['Other reasons stated','mg'],ytc:['Yet to commit','gy'],ext:['Extended','bl'],roll:['Rolling over','bl']};
+function nowCat(x){if(x.st==='paid')return'ren';if(x.st==='lost')return'wnr';if(x.ext>0||/extend/i.test(x.status))return'ext';if(x.ncd&&x.exp>0)return'pipe';if(isOth(x))return'oth';return'ytc';}
 function statusCell(x,c,same){
   const lab=CAT[c],s0=sheetSt(x),s=s0&&!(c==='wnr'&&/will not renew|won'?t renew/i.test(s0))&&lab[0].toLowerCase().indexOf(s0.toLowerCase())!==0?s0:'';let h=c!=='ren'&&s?pill(esc(s),lab[1])+`<small class="sub2">(${lab[0]})</small>`:pill(c==='ext'&&/pause/i.test(x.status)?'Paused':lab[0],lab[1]);
   if(same)h+=`<small class="sub2">(Extended – Same month)</small>`;
@@ -1016,9 +1024,9 @@ function wowParts(){
   const len=a=>a.map(l=>l.length),pcs=(a,b)=>a.map((l,i)=>pc(l.length,b[i].length));
   const MN=monthMode?MONTH_FULL[P.a.getMonth()]:'this period',NM=monthMode?MONTH_FULL[(P.a.getMonth()+1)%12]:'after this period';
   const C=DUE.filter(x=>mine(x)&&inP(x.end,P));
-  const cat=x=>x.st==='paid'?'ren':x.st==='lost'?'wnr':isExt(x)&&endNow(x)>P.b?'roll':x.ncd&&x.exp>0&&inP(x.ncd,P)?'pipe':'ytc';
+  const cat=x=>x.st==='paid'?'ren':x.st==='lost'?'wnr':isExt(x)&&endNow(x)>P.b?'roll':x.ncd&&x.exp>0&&inP(x.ncd,P)?'pipe':isOth(x)?'oth':'ytc';
   const bE=f=>byW(C.filter(f),x=>x.end);
-  const aDue=bE(()=>true),aX=bE(x=>cat(x)==='roll'),aW=bE(x=>cat(x)==='wnr'),aExp=bE(x=>!/roll|wnr/.test(cat(x))),aR=bE(x=>cat(x)==='ren'),aY=bE(x=>/pipe|ytc/.test(cat(x))),aP=bE(x=>cat(x)==='pipe'),aC=bE(x=>cat(x)==='ytc');
+  const aDue=bE(()=>true),aX=bE(x=>cat(x)==='roll'),aW=bE(x=>cat(x)==='wnr'),aExp=bE(x=>!/roll|wnr/.test(cat(x))),aR=bE(x=>cat(x)==='ren'),aY=bE(x=>/pipe|oth|ytc/.test(cat(x))),aP=bE(x=>cat(x)==='pipe'),aO=bE(x=>cat(x)==='oth'),aC=bE(x=>cat(x)==='ytc');
   const aXin=bE(x=>isExt(x)&&endNow(x)<=P.b);
   // commitments: promised in the period, not paid yet, by the week of the promised date
   const pipe=ITEMS.filter(x=>mine(x)&&inP(x.ncd,P)&&x.st!=='paid'&&x.st!=='lost'),bN=f=>byW(pipe.filter(f),x=>x.ncd);
@@ -1029,18 +1037,18 @@ function wowParts(){
   const rCur=bR(x=>x.prevEnd&&inP(x.prevEnd,P)),rPrev=bR(x=>x.prevEnd&&x.prevEnd<P.a),rAdv=bR(x=>x.prevEnd&&x.prevEnd>P.b),rUnk=bR(x=>!x.prevEnd),rAll=bR(()=>true);
   const effA=rAll.map((l,i)=>pc(l.length,aDue[i].length));
   const A=[{l:'Memberships expiring in '+MN,L:aDue,cls:'key'},{op:'−',l:'Extended – rolling over to '+NM,L:aX,lk:1},{op:'−',l:'Will not renew',L:aW,lk:1},{op:'=',l:'Expected to renew in '+MN,L:aExp,cls:'res'},
-    {op:'−',l:'Renewed',L:aR},{op:'=',l:'Yet to renew',L:aY,cls:'res',lk:1},{op:'−',l:'Pipeline – due in '+MN,L:aP,lk:1},{op:'=',l:'Yet to commit',L:aC,cls:'fin',lk:1},
+    {op:'−',l:'Renewed',L:aR},{op:'=',l:'Yet to renew',L:aY,cls:'res',lk:1},{op:'−',l:'Pipeline – due in '+MN,L:aP,lk:1},{op:'−',l:'Other reasons stated',L:aO,lk:1},{op:'=',l:'Yet to commit',L:aC,cls:'fin',lk:1},
     {h:'Commitments · by the week of the promised payment'},{l:'Due in '+MN,L:cCur,lk:1},{op:'+',l:'Due in previous months',L:cPrev,lk:1},{op:'+',l:'Due in later months (pre-renewals)',L:cFut,lk:1,opt:1},{op:'+',l:'Package expiry not recorded',L:cNone,lk:1,opt:1},
     {op:'=',l:'Total commitments',L:cAll,cls:'res',lk:1},{l:'Expected collections',v:amt(cAll)},{l:'ATV – commitments',v:atv(cAll),cls:'acc'},
     {h:'Renewal collection efficiency · by the week of payment'},{l:'Renewed – '+(monthMode?MN+' cohort':'this period’s cohort'),L:rCur},{op:'+',l:'Renewed – previous months’ cohorts',L:rPrev,lk:1},{op:'+',l:'Renewed – in advance',L:rAdv,lk:1,opt:1},{op:'+',l:'Renewed – earlier entry not found',L:rUnk,lk:1,opt:1},
     {op:'=',l:'Renewed – total',L:rAll,cls:'res'},{op:'÷',l:'Renewals due in '+MN,L:aDue},{op:'=',l:'Renewal collection efficiency',v:effA,cls:'fin acc'},
     {h:'For information'},{l:'Extensions – still expiring in '+MN,L:aXin,cls:'note',sm:'Already counted above: their extension ends within '+MN+'.'}];
   // B and C: first-time and repeated renewals of the cohort, by the week the package expires (outcomes in the old page's order)
-  const oc=x=>x.st==='paid'?'ren':x.ncd&&x.exp>0&&inP(x.ncd,P)?'pipe':x.st==='lost'?'wnr':x.ext>0?'ext':'ytc';
+  const oc=x=>x.st==='paid'?'ren':x.ncd&&x.exp>0&&inP(x.ncd,P)?'pipe':x.st==='lost'?'wnr':x.ext>0?'ext':isOth(x)?'oth':'ytc';
   const typ=tab=>{const L=C.filter(x=>x.tab===tab),b=f=>byW(L.filter(f),x=>x.end),d=b(()=>true),r=b(x=>oc(x)==='ren'),y=b(x=>oc(x)!=='ren'),p=b(x=>oc(x)==='pipe'),rr=b(x=>/ren|pipe/.test(oc(x)));
     return{rows:[{l:'Due',L:d,cls:'key'},{op:'−',l:'Renewed',L:r,lk:1},{op:'=',l:'Yet to renew',L:y,cls:'res',lk:1},{l:'Renewal %',v:pcs(r,d),cls:'acc'},
       {h:'Pipeline and run-rate'},{l:'Renewed',L:r},{op:'+',l:'Pipeline',L:p,lk:1},{op:'=',l:'Run-rate',L:rr,cls:'fin'},{l:'Projected renewal %',v:pcs(rr,d),cls:'acc'},
-      {h:'Other outcomes'},{l:'Extended',L:b(x=>oc(x)==='ext'),lk:1},{l:'Will not renew',L:b(x=>oc(x)==='wnr'),lk:1},{l:'Yet to commit',L:b(x=>oc(x)==='ytc'),lk:1}],
+      {h:'Other outcomes'},{l:'Extended',L:b(x=>oc(x)==='ext'),lk:1},{l:'Will not renew',L:b(x=>oc(x)==='wnr'),lk:1},{l:'Other reasons stated',L:b(x=>oc(x)==='oth'),lk:1},{l:'Yet to commit',L:b(x=>oc(x)==='ytc'),lk:1}],
       sum:[['Due',d[N].length],['Renewed',r[N].length],['Run-rate',rr[N].length]]};};
   const B=typ('fs'),Cc=typ('rn');
   // D: the commitments by the week of the promised date, split by when the package fell due
@@ -1049,7 +1057,7 @@ function wowParts(){
   const DK=[['xprev','Extended from previous month'+mb(M3(-1))],['cur',(monthMode?'Due in current month':'Due in this period')+mb(M3(0))],['prev','Due in previous month'+mb(M3(-1)),1],
     ['past','Due in past months'+mb(M3(-2)+' and earlier')],['xpast','Extended in past months'+mb(M3(-2)+' and earlier')],['fut','Due in future months'+mb(M3(1)+' and later'),1],['none','Package expiry not recorded',1]];
   const D=DK.map(([k,l,o],i)=>({op:i?'+':'',l,L:bN(x=>dk(x)===k),lk:1,opt:o})).concat([{op:'=',l:'Total pipeline',L:cAll,cls:'fin',lk:1}]);
-  return{P,W,N,MN,parts:{wA:{rows:A,sum:[['Due',C.length],['Yet to renew',aY[N].length],['Yet to commit',aC[N].length]]},wB:B,wC:Cc,wD:{rows:D,sum:[['Total pipeline',pipe.length]]}},cat};
+  return{P,W,N,MN,parts:{wA:{rows:A,sum:[['Due',C.length],['Yet to renew',aY[N].length],['Other reasons stated',aO[N].length],['Yet to commit',aC[N].length]]},wB:B,wC:Cc,wD:{rows:D,sum:[['Total pipeline',pipe.length]]}},cat};
 }
 function wtab(K,rows){
   const W=K.W,N=K.N,cur=W.findIndex(w=>TODAY>=w.a&&TODAY<=w.b);
@@ -1199,7 +1207,7 @@ function computeAgents(){
   const P=period(),sel=selCentre==='All'?null:selCentre,mine=x=>!sel||x.centre===sel;
   const MN=mode==='month'?MONTH_FULL[P.a.getMonth()]:'the period';
   const leads=new Map();DUE.forEach(x=>{const k=akey(x);if(k)leads.set(k,x);});
-  const by=new Map(),mk=(em,nm)=>{if(!by.has(em)){const r=rosterOf(em)||{};by.set(em,{email:em,name:nm,centre:r.centre||'',role:r.role||'',L:{asg:[],ren:[],wnr:[],spill:[],pipe:[],ytc:[],same:[],early:[]},coll:0});}return by.get(em);};
+  const by=new Map(),mk=(em,nm)=>{if(!by.has(em)){const r=rosterOf(em)||{};by.set(em,{email:em,name:nm,centre:r.centre||'',role:r.role||'',L:{asg:[],ren:[],wnr:[],spill:[],pipe:[],oth:[],ytc:[],same:[],early:[]},coll:0});}return by.get(em);};
   Object.keys(ASG.hist).forEach(k=>{
     const x=leads.get(k);if(!x||!mine(x))return;
     const H=ASG.hist[k].map(h=>({...h,d:dOf(h.on)})).filter(h=>h.d);if(!H.length)return;
@@ -1208,18 +1216,18 @@ function computeAgents(){
     if(pd){const b=H.filter(h=>h.d<=pd);if(b.length)eff=b[b.length-1];}
     if(!eff.email||!inP(eff.d,P))return;
     const ok=!!pd&&pd<=P.b&&pd>=eff.d;
-    const c=ok?'ren':x.st==='lost'?'wnr':isExt(x)&&endNow(x)>P.b?'spill':x.ncd&&x.exp>0&&inP(x.ncd,P)?'pipe':'ytc';
-    const row={...x,_c:c,_ag:eff.agent,_on:eff.on,_same:(c==='pipe'||c==='ytc')&&isExt(x)};
+    const c=ok?'ren':x.st==='lost'?'wnr':isExt(x)&&endNow(x)>P.b?'spill':x.ncd&&x.exp>0&&inP(x.ncd,P)?'pipe':isOth(x)?'oth':'ytc';
+    const row={...x,_c:c,_ag:eff.agent,_on:eff.on,_same:(c==='pipe'||c==='oth'||c==='ytc')&&isExt(x)};
     const A=mk(eff.email,eff.agent);
     A.L.asg.push(row);A.L[c].push(row);if(row._same)A.L.same.push(row);if(x.end<P.a)A.L.early.push(row);
     if(c==='ren'){const lr=(BYID.get(x.id)||[]).find(t=>t.r!==x.r&&t.tab==='rn'&&t.date>x.date);if(lr)A.coll+=lr.paid;}
   });
   const ag=[...by.values()].sort((a,b)=>b.L.asg.length-a.L.asg.length||a.name.localeCompare(b.name));
   const tot={email:'tot',name:'Total',L:{},coll:ag.reduce((s,a)=>s+a.coll,0)};
-  Object.keys(ag[0]?ag[0].L:{asg:1,ren:1,wnr:1,spill:1,pipe:1,ytc:1,same:1,early:1}).forEach(k=>{tot.L[k]=[].concat(...ag.map(a=>a.L[k]));});
+  Object.keys(ag[0]?ag[0].L:{asg:1,ren:1,wnr:1,spill:1,pipe:1,oth:1,ytc:1,same:1,early:1}).forEach(k=>{tot.L[k]=[].concat(...ag.map(a=>a.L[k]));});
   return{P,MN,ag,tot};
 }
-const AROWSD=(MN)=>[['asg','Leads assigned in '+MN,'',''],['ren','Renewed','−',''],['wnr','Will not renew','−',''],['spill','Extended – Spilling over','−',''],['pipe','In pipeline','−',''],['ytc','Yet to Commit','=','res']];
+const AROWSD=(MN)=>[['asg','Leads assigned in '+MN,'',''],['ren','Renewed','−',''],['wnr','Will not renew','−',''],['spill','Extended – Spilling over','−',''],['pipe','In pipeline','−',''],['oth','Other reasons stated','−',''],['ytc','Yet to commit','=','res']];
 function renderAgents(){
   const out=document.getElementById('out');
   if(!loaded||!ASG.ok){out.innerHTML=`<div class="sec"><div class="empty">${loaded?'Agent assignments are not available yet. Paste the latest Code.gs into the data service and deploy it.':'Loading…'}</div></div>`;return;}
@@ -1229,8 +1237,8 @@ function renderAgents(){
   const atv=a=>a.L.ren.length?inr(a.coll/a.L.ren.length):'–';
   const inf=INFO.g1?`<div class="dg"><div class="dc"><div class="dh"><div class="dn">Leads assigned</div><div class="dm">Counted by the day they were assigned to the agent, whatever month their package expired. If a lead was reassigned, it counts for the agent who holds it (or held it when it was paid).</div></div></div>
     <div class="dc"><div class="dh"><div class="dn">Renewed</div><div class="dm">Credited to the agent only if the renewal was paid on or after the day the lead was assigned, and by the end of the period.</div></div></div>
-    <div class="dc"><div class="dh"><div class="dn">Yet to Commit</div><div class="dm">What is left of the leads assigned after Renewed, Will not renew, Extended – Spilling over and In pipeline are taken out.</div><div class="db"><div class="dfm">Leads assigned <s>−</s> Renewed <s>−</s> Will not renew <s>−</s> Spilling over <s>−</s> In pipeline</div></div></div></div>
-    <div class="dc"><div class="dh"><div class="dn">For information</div><div class="dm">Extended – Same month is already counted in In pipeline or Yet to Commit. Leads due in earlier months shows how much of the work was leftover leads.</div></div></div></div>`:'';
+    <div class="dc"><div class="dh"><div class="dn">Yet to commit</div><div class="dm">What is left of the leads assigned after Renewed, Will not renew, Extended – Spilling over, In pipeline and Other reasons stated are taken out: status still Due, with the promised date or amount missing.</div><div class="db"><div class="dfm">Leads assigned <s>−</s> Renewed <s>−</s> Will not renew <s>−</s> Spilling over <s>−</s> In pipeline <s>−</s> Other reasons stated</div></div></div></div>
+    <div class="dc"><div class="dh"><div class="dn">For information</div><div class="dm">Extended – Same month is already counted in In pipeline, Other reasons stated or Yet to commit. Leads due in earlier months shows how much of the work was leftover leads.</div></div></div></div>`:'';
   const head=`<thead><tr><th></th><th class="l"></th>${cols.map(a=>`<th class="${a===tot?'tt':''}"><div class="ag-h">${esc(a.name)}${a===tot?'':`<small>${esc(a.centre||'')}${a.role?' · '+esc(a.role):''}</small>`}</div></th>`).join('')}</tr></thead>`;
   const R=(op,l,f,cls,sm)=>`<tr class="${cls||''}"><td class="op">${op||''}</td><td class="l">${esc(l)}${sm?`<small>${esc(sm)}</small>`:''}</td>${cols.map(a=>`<td class="n${a===tot?' tt':''}">${f(a)}</td>`).join('')}</tr>`;
   let body=AROWSD(MN).map(r=>R(r[2],r[1],a=>lk(a,r[0],a.L[r[0]].length),r[3])).join('');
@@ -1257,20 +1265,20 @@ function renderAgents(){
 /* ══ Teacher Probability & Conversion sub-page ══
    Learners whose original package expiry date falls in the period, grouped by teacher. Renewals due and Probabilities marked cover every learner;
    the toggle (Low, Medium, High) narrows the other columns to the learners the teacher marked at that level, so Renewal % = Renewed ÷ Marked at that level.
-   Yet to commit = Marked − Renewed − Will not renew − Pipeline (a learner rolling over after an extension sits here). Pipeline is as on the Renewal Pipeline page.
+   Yet to commit = Marked − Renewed − Will not renew − Rolling over − Pipeline − Other reasons stated. Rolling over: extended, with the new expiry after the period. Pipeline is as on the Renewal Pipeline page.
    Probabilities come from Teacher Marks only. Needs Renewal Pipeline access, the same as Teacher Marks on this page. */
 let TPP=(()=>{const v=store('artium_rn_tpp');return/^(High|Medium|Low)$/.test(v||'')?v:'High';})(),TPL=null;
 function computeTpc(){
   const P=period(),sel=selCentre==='All'?null:selCentre;
   const C=DUE.filter(x=>(!sel||x.centre===sel)&&inP(x.end,P));
-  const cat=x=>x.st==='paid'?'ren':x.st==='lost'?'wnr':isExt(x)&&endNow(x)>P.b?'ytc':x.ncd&&x.exp>0&&inP(x.ncd,P)?'pipe':'ytc';
+  const cat=x=>x.st==='paid'?'ren':x.st==='lost'?'wnr':isExt(x)&&endNow(x)>P.b?'roll':x.ncd&&x.exp>0&&inP(x.ncd,P)?'pipe':isOth(x)?'oth':'ytc';
   const T=new Map();
   C.forEach(x=>{const nm=String(x.teacher||'').trim()||'No teacher';
     const t=T.get(nm)||T.set(nm,{name:nm,cs:{},due:[],marked:[],nom:[],byP:{High:[],Medium:[],Low:[]}}).get(nm);
     t.cs[x.centre]=(t.cs[x.centre]||0)+1;t.due.push(x);
     const m=tmOf(x);if(m){t.marked.push(x);if(t.byP[m.p])t.byP[m.p].push(x);}else t.nom.push(x);});
   const mk=(t)=>{const S=t.byP[TPP],g=c=>S.filter(x=>cat(x)===c);
-    return Object.assign({},t,{centre:Object.keys(t.cs).sort((a,b)=>t.cs[b]-t.cs[a])[0]||'',oren:t.due.filter(x=>cat(x)==='ren'),sel:S,ren:g('ren'),wnr:g('wnr'),pipe:g('pipe'),ytc:g('ytc')});};
+    return Object.assign({},t,{centre:Object.keys(t.cs).sort((a,b)=>t.cs[b]-t.cs[a])[0]||'',oren:t.due.filter(x=>cat(x)==='ren'),sel:S,ren:g('ren'),wnr:g('wnr'),roll:g('roll'),pipe:g('pipe'),oth:g('oth'),ytc:g('ytc')});};
   const rows=[...T.values()].map(mk).sort((a,b)=>b.due.length-a.due.length||a.name.localeCompare(b.name));
   const cat2=a=>[].concat(...a);
   const tot=mk({name:'All teachers',cs:{},due:cat2(rows.map(r=>r.due)),marked:cat2(rows.map(r=>r.marked)),nom:cat2(rows.map(r=>r.nom)),
@@ -1288,7 +1296,7 @@ function renderTpc(){
   const tr=(r,isT)=>{const t=r.name;return`<tr class="${isT?'tt':''}"><td class="l"><b>${esc(t)}</b>${isT||!r.centre?'':`<small>${esc(r.centre)}</small>`}</td>
     <td class="c1">${bt(t,'due',r.due.length)}</td><td class="c1">${bt(t,'oren',r.oren.length)}</td><td class="c1 pcn">${pc(r.oren.length,r.due.length)}</td>
     <td class="c2 gs">${bt(t,'marked',r.marked.length)}<small>${pc(r.marked.length,r.due.length)} of due</small></td><td class="c2">${bt(t,'sel',r.sel.length)}</td><td class="c2">${bt(t,'ren',r.ren.length)}</td><td class="c2 pcv">${pc(r.ren.length,r.sel.length)}</td>
-    <td class="c3 gs">${bt(t,'wnr',r.wnr.length)}</td><td class="c3">${bt(t,'pipe',r.pipe.length)}</td><td class="c3">${bt(t,'ytc',r.ytc.length)}</td></tr>`;};
+    <td class="c3 gs">${bt(t,'wnr',r.wnr.length)}</td><td class="c3">${bt(t,'roll',r.roll.length)}</td><td class="c3">${bt(t,'pipe',r.pipe.length)}</td><td class="c3">${bt(t,'oth',r.oth.length)}</td><td class="c3">${bt(t,'ytc',r.ytc.length)}</td></tr>`;};
   const tiles=acc.map(a=>`<button type="button" class="k clk tpk${TPP===a.l?' cur':''}" data-tpp="${a.l}"><div class="t">Marked ${a.l}</div><div class="v">${pc(a.ren,a.n)}</div><div class="s">${n(a.ren)} renewed of ${n(a.n)}.</div></button>`).join('');
   const toggle=`<div class="tpseg" role="group" aria-label="Probability"><span>Show learners marked</span>${['Low','Medium','High'].map(l=>`<button type="button" data-tpp="${l}" aria-pressed="${TPP===l}">${l}</button>`).join('')}</div>`;
   const nom=tot.nom.length;
@@ -1296,9 +1304,9 @@ function renderTpc(){
   if(TPL){
     const R=TPL.t==='All teachers'?tot:rows.find(r=>r.name===TPL.t);
     if(R){const L0=TPL.m==='sel'?R.sel:R[TPL.m]||[];
-      const ord={pipe:0,ytc:1,wnr:2,ren:3},po={High:0,Medium:1,Low:2};
+      const ord={pipe:0,oth:1,ytc:2,roll:3,wnr:4,ren:5},po={High:0,Medium:1,Low:2};
       const L=L0.slice().sort((a,b)=>ord[cat(a)]-ord[cat(b)]||(po[(tmOf(a)||{}).p]??3)-(po[(tmOf(b)||{}).p]??3)||String(a.name).localeCompare(String(b.name)));
-      const lab={due:'Renewals due',oren:'Renewed',marked:'Probabilities marked',sel:'Marked '+TPP,ren:'Renewed, marked '+TPP,wnr:'Will not renew, marked '+TPP,pipe:'In pipeline, marked '+TPP,ytc:'Yet to commit, marked '+TPP,nom:'No probability marked'}[TPL.m]||'';
+      const lab={due:'Renewals due',oren:'Renewed',marked:'Probabilities marked',sel:'Marked '+TPP,ren:'Renewed, marked '+TPP,wnr:'Will not renew, marked '+TPP,roll:'Rolling over, marked '+TPP,pipe:'In pipeline, marked '+TPP,oth:'Other reasons stated, marked '+TPP,ytc:'Yet to commit, marked '+TPP,nom:'No probability marked'}[TPL.m]||'';
       const cols=STDc(x=>statusCell(x,cat(x),false),x=>CAT[cat(x)][0],[]);cols.splice(1,0,TMCOL);
       const T=ltable(L,cols,'tpc');
       lst=`<section class="sec lst ovf" id="lst"><div class="lh"><div class="lhs"><h3>${esc(lab)} <span>· ${esc(R.name)} · ${n(T.n)}</span></h3><p>Learners still to renew come first. Click any highlighted number above to change this list.</p></div>${SRCH()}</div>${T.html}
@@ -1307,8 +1315,8 @@ function renderTpc(){
   out.innerHTML=`<section class="sec"><div class="qh"><span class="no">01</span><h2>How accurate are the marks?</h2></div>
     <div class="sc3">${tiles}</div><p class="tpn">Of the learners marked at each level, the share who have renewed. Click a tile to choose the level.</p></section>
   <section class="sec">${sech('02','Teacher-wise probability and conversion','t2')}
-    <p class="tpn" style="margin:-8px 0 14px">${esc(P.label)}. Overall covers every renewal due. Probability marked shows how the teacher’s marks turned out, and the last three columns follow the level chosen below.</p>${toggle}
-    ${rows.length?`<div class="wkw"><table class="tpt"><thead><tr class="grp"><th></th><th class="g1" colspan="3">Overall</th><th class="g2 gs" colspan="4">Probability marked</th><th class="g3 gs" colspan="3">Marked ${TPP}, not renewed yet</th></tr><tr><th class="l">Teacher</th><th>Renewals due</th><th>Renewed</th><th>Renewal %</th><th class="gs">Marked</th><th class="fc">Marked ${TPP}</th><th>Renewed</th><th>Renewal %</th><th class="gs">Will not renew</th><th>Pipeline</th><th>Yet to commit</th></tr></thead><tbody>${rows.map(r=>tr(r)).join('')}${tr(tot,true)}</tbody></table></div>
+    <p class="tpn" style="margin:-8px 0 14px">${esc(P.label)}. Overall covers every renewal due. Probability marked shows how the teacher’s marks turned out, and the last five columns follow the level chosen below.</p>${toggle}
+    ${rows.length?`<div class="wkw"><table class="tpt"><thead><tr class="grp"><th></th><th class="g1" colspan="3">Overall</th><th class="g2 gs" colspan="4">Probability marked</th><th class="g3 gs" colspan="5">Marked ${TPP}, not renewed yet</th></tr><tr><th class="l">Teacher</th><th>Renewals due</th><th>Renewed</th><th>Renewal %</th><th class="gs">Marked</th><th class="fc">Marked ${TPP}</th><th>Renewed</th><th>Renewal %</th><th class="gs">Will not renew</th><th>Rolling over</th><th>Pipeline</th><th>Other reasons stated</th><th>Yet to commit</th></tr></thead><tbody>${rows.map(r=>tr(r)).join('')}${tr(tot,true)}</tbody></table></div>
     ${nom?`<p class="tpn">${n(nom)} renewal${nom===1?'':'s'} due ${nom===1?'has':'have'} no probability marked. <button type="button" class="lk2" data-tpc="${encodeURIComponent('All teachers')}|nom">Show them</button></p>`:''}`
     :`<div class="empty">Nobody has renewals due in ${esc(P.label)}.</div>`}</section>${lst}`;
   placeMenu(out);
@@ -1324,10 +1332,10 @@ function renderTpc(){
 let EXR=(()=>{const v=store('artium_rn_exr');return['3','6','12','all'].includes(v)?v:'12';})(),EXO=store('artium_rn_exo')!=='0',EXT='all',EXM=null,EXH=null;
 const isXt=x=>isExt(x)||/extend/i.test(x.status);
 const xDays=x=>x.ext>0?Math.round(x.ext):(x.newEnd&&x.end?Math.max(0,Math.round((x.newEnd-x.end)/864e5)):0);
-const EXOC={ren:['Renewed','ok'],wnr:['Will not renew','rd'],pipe:['In pipeline','vi'],run:['Still running','bl'],ytc:['Yet to commit','gy']};
+const EXOC={ren:['Renewed','ok'],wnr:['Will not renew','rd'],pipe:['In pipeline','vi'],run:['Still running','bl'],oth:['Other reasons stated','mg'],ytc:['Yet to commit','gy']};
 function exOf(x){const ne=endNow(x),paid=x.st==='paid',lost=x.st==='lost',settled=paid||lost||ne<TODAY;
   return{ne,paid,lost,settled,run:!settled,inT:ne>=TODAY,done:!!(x.doneOn&&x.doneOn<=ne),ytc:!x.doneOn&&!x.done,
-    oc:paid?'ren':lost?'wnr':x.ncd&&x.exp>0?'pipe':ne>=TODAY?'run':'ytc'};}
+    oc:paid?'ren':lost?'wnr':x.ncd&&x.exp>0?'pipe':ne>=TODAY?'run':isOth(x)?'oth':'ytc'};}
 function exStats(L){
   const E=L.map(exOf),c=f=>E.filter(f).length,days=L.map(xDays).filter(d=>d>0);
   const settled=c(e=>e.settled),ren=c(e=>e.paid);
@@ -1403,7 +1411,7 @@ function renderExt(){
   const base=EXM!=null?ms[EXM].L:C,E=new Map(base.map(x=>[x,exOf(x)]));
   const TABS=[['all','All',()=>true],['run','Still running',e=>e.run],['done','Completed in time',e=>e.done],['ren','Renewed',e=>e.paid],['wnr','Will not renew',e=>e.lost]];
   const tabs=TABS.map(([k,l,f])=>`<button type="button" data-ext="${k}" aria-pressed="${EXT===k}">${l} · ${n(base.filter(x=>f(E.get(x))).length)}</button>`).join('');
-  const tf=(TABS.find(t=>t[0]===EXT)||TABS[0])[2],L=base.filter(x=>tf(E.get(x))).sort((a,b)=>{const o={run:0,pipe:1,ytc:2,wnr:3,ren:4};return o[E.get(a).oc]-o[E.get(b).oc]||a.end-b.end||String(a.name).localeCompare(String(b.name));});
+  const tf=(TABS.find(t=>t[0]===EXT)||TABS[0])[2],L=base.filter(x=>tf(E.get(x))).sort((a,b)=>{const o={run:0,pipe:1,oth:2,ytc:3,wnr:4,ren:5};return o[E.get(a).oc]-o[E.get(b).oc]||a.end-b.end||String(a.name).localeCompare(String(b.name));});
   const cols=STDc(x=>{const c=E.get(x).oc;return`<td>${pill(EXOC[c][0],EXOC[c][1])}</td>`;},x=>EXOC[E.get(x).oc][0],[]).map(c=>
     c[0]==='Status'?['Renewal outcome',c[1],c[2],c[3]]:c[0]==='Phone'?['Mobile number',c[1],c[2],c[3]]:c[0]==='Package expiry'?['Original expiry',c[1],c[2],c[3]]
     :c[0]==='Compensations due'?['Compensations',c[1],c[2],c[3]]:c[0]==='New package expiry'?['New expiry',x=>tdc(fmtD(E.get(x).ne)),x=>E.get(x).ne,'d']

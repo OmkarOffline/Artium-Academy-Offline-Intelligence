@@ -143,7 +143,7 @@ table.lt td.pk{font-weight:700;color:var(--ink)}
 table.lt td.ex small{color:var(--ink4);font-weight:400}
 .pl{display:inline-block;padding:3px 10px;border-radius:999px;font:700 12px var(--f);white-space:nowrap}
 .pl.ok{background:var(--okbg);color:var(--ok)}.pl.vi{background:var(--tvbg);color:var(--tvfg)}.pl.rd{background:var(--rose);color:var(--bad)}
-.pl.bl{background:var(--tbbg);color:var(--tbfg)}.pl.gy{background:#EFEDF4;color:#6a6488}
+.pl.bl{background:var(--tbbg);color:var(--tbfg)}.pl.gy{background:#EFEDF4;color:#6a6488}.pl.mg{background:#FCE8F6;color:#A3247F}
 table.lt td.c{text-align:right}table.lt th:first-child,table.lt td.who{position:sticky;left:0;z-index:1;background:#fff;box-shadow:8px 0 10px -8px rgba(18,14,43,.12)}table.lt th:first-child{background:#FBFAFE}
 table.lt th,table.lt td{padding-left:16px;padding-right:16px}table.lt td.ds{max-width:320px;min-width:240px}
 /* Counts in the list toggles: easier to read */
@@ -548,12 +548,15 @@ const span=w=>w.a.getMonth()===w.b.getMonth()?(w.a.getDate()===w.b.getDate()?`${
 
 /* The current month cohort: every membership whose Package Expiry Date falls in the period. Each learner lands in one outcome only,
    in this order: renewed, pipeline (promised date in the period and an expected amount), will not renew, extended (extension days above 0),
-   and anyone left is yet to commit. First-time = a Fresh Sales membership, repeated = a Renewals one. */
+   other reasons stated (Will Join Later, May Resume Later, a transfer, Dormant or Paused, with no promised payment in the period),
+   and anyone left is yet to commit: status still Due, with the promised date or the expected amount missing. First-time = a Fresh Sales membership, repeated = a Renewals one. */
+const OTH_RE=/join later|resume later|transfer|dormant|pause/i,isOth=x=>OTH_RE.test(String(x.status||''));
 function outcome(x,P){
   if(x.st==='paid')return'ren';
   if(x.ncd&&x.exp>0&&inP(x.ncd,P))return'pipe';
   if(x.st==='lost')return'wnr';
   if(x.ext>0)return'ext';
+  if(isOth(x))return'oth';
   return'ytc';
 }
 
@@ -886,12 +889,12 @@ function render(){
   const ach=dueW.map((_,i)=>rCur[i]+rPrev[i]+rAdv[i]+rUnk[i]),effW=ach.map((a,i)=>pc(a,dueW[i]));
   const byOc=(list,oc)=>{const a=zero();list.filter(x=>x.oc===oc).forEach(x=>put(a,x.end));return a;};
   /* A: the current month cohort, step by step. Memberships due to end in the period, less those extended past it, less those who will not renew,
-     less those already renewed, less the pipeline; what is left is yet to commit. Each step is counted by the week the membership falls due. */
+     less those already renewed, less the pipeline, less other reasons stated; what is left is yet to commit. Each step is counted by the week the membership falls due. */
   const MN=mode==='month'?MONTH_FULL[viewM]:'this period',NXT=mode==='month'?MONTH_FULL[(viewM+1)%12]:'after this period';
   const endNow=x=>x.newEnd||(x.ext>0?new Date(x.end.getFullYear(),x.end.getMonth(),x.end.getDate()+Math.round(x.ext)):x.end);
-  const catA=x=>x.st==='paid'?'ren':x.ext>0&&endNow(x)>P.b?'xout':x.st==='lost'?'wnr':x.ncd&&x.exp>0&&inP(x.ncd,P)?'pipe':'ytc';
+  const catA=x=>x.st==='paid'?'ren':x.ext>0&&endNow(x)>P.b?'xout':x.st==='lost'?'wnr':x.ncd&&x.exp>0&&inP(x.ncd,P)?'pipe':isOth(x)?'oth':'ytc';
   const cA=cohort.map(x=>({...x,ca:catA(x)})),cntA=f=>{const a=zero();cA.filter(f).forEach(x=>put(a,x.end));return a;},less=(a,b)=>a.map((x,i)=>x-b[i]);
-  const aDue=cntA(()=>true),aX=cntA(x=>x.ca==='xout'),aEnd=less(aDue,aX),aW=cntA(x=>x.ca==='wnr'),aExp=less(aEnd,aW),aR=cntA(x=>x.ca==='ren'),aY=less(aExp,aR),aP=cntA(x=>x.ca==='pipe'),aC=less(aY,aP);
+  const aDue=cntA(()=>true),aX=cntA(x=>x.ca==='xout'),aEnd=less(aDue,aX),aW=cntA(x=>x.ca==='wnr'),aExp=less(aEnd,aW),aR=cntA(x=>x.ca==='ren'),aY=less(aExp,aR),aP=cntA(x=>x.ca==='pipe'),aO=cntA(x=>x.ca==='oth'),aC=less(less(aY,aP),aO);
   const aXin=cntA(x=>x.ext>0&&x.ca!=='xout');
   // the pipeline from earlier months' cohorts: promised for this period, not paid yet; the pipeline rows go by the week of the promised date
   const prevPipe=pipe.filter(x=>x.end&&x.end<P.a),cohPipe=cA.filter(x=>x.ca==='pipe');
@@ -900,20 +903,20 @@ function render(){
   const aTot=ach,aEff=aDue.map((d,i)=>pc(ach[i],d));   // every renewal paid in the period, whenever it was due (as on Renewal Collection Efficiency)
   const A=[{l:'Memberships expiring in '+MN,v:aDue,cls:'key'},{l:mode==='month'?'Extended – rolling over to '+NXT:'Extended – rolling over beyond this period',v:aX,op:'−'},
     {l:'Will not renew',v:aW,op:'−',cls:'wnr'},{l:'Expected to renew in '+MN,v:aExp,op:'=',cls:'res'},{l:'Renewed',v:aR,op:'−'},
-    {l:'Yet to renew',v:aY,op:'=',cls:'res ytr big',list:'ytr',inner:()=>plist(ytrList,'ytr')},{l:'Pipeline – due in '+MN,v:aP,op:'−'},{l:'Yet to commit',v:aC,op:'=',cls:'res ytc'},
+    {l:'Yet to renew',v:aY,op:'=',cls:'res ytr big',list:'ytr',inner:()=>plist(ytrList,'ytr')},{l:'Pipeline – due in '+MN,v:aP,op:'−'},{l:'Other reasons stated',v:aO,op:'−'},{l:'Yet to commit',v:aC,op:'=',cls:'res ytc'},
     {h:'Pipeline · by the week of the promised payment'},{l:mode==='month'?'Pipeline – due in previous months':'Pipeline – due before this period',v:pPrev},
     {l:'Pipeline – total',v:pAll,cls:'key'},{l:'Expected collections',v:pAmt.map(x=>x?inr(x):'0')},{l:'ATV – pipeline',v:pAmt.map((x,i)=>pAll[i]?inr(Math.round(x/pAll[i])):'–'),cls:'acc'},
     {h:'For information'},{l:'Extensions – memberships still expiring in '+MN,v:aXin,cls:'note',tip:'Already counted above: their extension ends within '+MN+'.'},
     {h:'Renewal collection efficiency'},{l:'Renewals due in '+MN,v:aDue},{l:mode==='month'?'Renewed – '+MN+' cohort':'Renewed – this period\'s cohort',v:rCur},{l:"Renewed – previous months' cohorts",v:rPrev},
     {l:'Renewed – in advance',v:rAdv,opt:1},{l:'Renewed – earlier entry not found',v:rUnk,opt:1},
     {l:'Renewed – total',v:aTot,cls:'key tline'},{l:'Renewal collection efficiency',v:aEff,cls:'acc strong'}];
-  const ytrList=cA.filter(x=>x.ca==='pipe'||x.ca==='ytc');
+  const ytrList=cA.filter(x=>x.ca==='pipe'||x.ca==='oth'||x.ca==='ytc');
   // B and C: first-time and repeated renewals of the cohort, by the week the package expires
   const typ=tab=>{const L=cohort.filter(x=>x.tab===tab),d=zero(),r=byOc(L,'ren'),p=byOc(L,'pipe');L.forEach(x=>put(d,x.end));
     const rr=r.map((x,i)=>x+p[i]);
     return{rows:[{l:'Due',v:d,cls:'key'},{l:'Renewed',v:r},{l:'Renewal %',v:r.map((x,i)=>pc(x,d[i])),cls:'acc'},{l:'Yet to renew',v:d.map((x,i)=>x-r[i]),cls:'ytr'},{h:'Pipeline and run-rate'},
       {l:'Pipeline',v:p},{l:'Run-rate',v:rr,cls:'acc strong'},{l:'Projected renewal %',v:rr.map((x,i)=>pc(x,d[i])),cls:'acc'},{h:'Other outcomes'},
-      {l:'Extended',v:byOc(L,'ext')},{l:'Will not renew',v:byOc(L,'wnr'),cls:'wnr'},{l:'Yet to commit',v:byOc(L,'ytc'),cls:'ytc'}],
+      {l:'Extended',v:byOc(L,'ext')},{l:'Will not renew',v:byOc(L,'wnr'),cls:'wnr'},{l:'Other reasons stated',v:byOc(L,'oth')},{l:'Yet to commit',v:byOc(L,'ytc'),cls:'ytc'}],
       sum:SUM(['Due',n(d[W.length])],['Renewed',n(r[W.length])],['Run-rate',n(rr[W.length])])};};
   const B=typ('fs'),C=typ('rn');
   // D: the pipeline (promised payments in the period, not paid yet), by the week of the promised date, split by when the membership fell due
@@ -926,7 +929,7 @@ function render(){
   const dt=zero();Object.values(dv).forEach(a=>a.forEach((x,i)=>dt[i]+=x));
   const D=DK.map(([k,l,o])=>({l,v:dv[k],opt:o})).concat([{l:'Total pipeline',v:dt,cls:'acc strong tline'}]);
   // Week on Week: one part at a time, picked from the wheel by the button in the heading
-  const WP={wA:()=>part('wA','A','Overall breakdown',SUM(['Due',n(due.length)],['Yet to renew',n(aY[W.length])],['Yet to commit',n(aC[W.length])]),wtable(W,P,A)),
+  const WP={wA:()=>part('wA','A','Overall breakdown',SUM(['Due',n(due.length)],['Yet to renew',n(aY[W.length])],['Other reasons stated',n(aO[W.length])],['Yet to commit',n(aC[W.length])]),wtable(W,P,A)),
     wB:()=>part('wB','B','First-time renewals',B.sum,wtable(W,P,B.rows)),
     wC:()=>part('wC','C','Repeated renewals',C.sum,wtable(W,P,C.rows)),
     wD:()=>part('wD','D','Pipeline breakdown',SUM(['Total pipeline',n(pipe.length)]),wtable(W,P,D))};
@@ -950,7 +953,7 @@ function plist(list,kind){
   if(!list.length)return'<div class="empty">No learners here.</div>';
   const sel=selCentre!=='All',td=v=>`<td>${v||'<span class="mut">—</span>'}</td>`;
   const st=x=>{if(kind==='pipe'){const late=x.ncd&&x.ncd<TODAY;return late?`<span class="pl rd">Overdue</span>`:`<span class="pl vi">Promised</span>`;}
-    const ss=sheetSt(x);if(ss)return`<span class="pl bl">${esc(ss)}</span><small class="sub2">(${x.ca==='pipe'?'Pipeline':'Yet to commit'})</small>`;
+    const ss=sheetSt(x);if(ss)return`<span class="pl ${x.ca==='oth'?'mg':'bl'}">${esc(ss)}</span><small class="sub2">(${x.ca==='pipe'?'Pipeline':x.ca==='oth'?'Other reasons stated':'Yet to commit'})</small>`;
     return x.ca==='pipe'?`<span class="pl vi">Pipeline</span>`:`<span class="pl gy">Yet to commit</span>`;};
   const rows=list.slice().sort((a,b)=>(a.ncd||9e15)-(b.ncd||9e15)||a.end-b.end);
   return`<div class="tw"><table class="lt pl3"><thead><tr><th>Learner</th><th>Row</th><th>Phone</th><th>Course</th><th>Teacher</th><th>Package expiry</th><th>Expected payment date</th><th>Expected collections</th><th>Status</th><th>Latest discussion</th></tr></thead><tbody>`
@@ -989,12 +992,12 @@ let LSUB=(()=>{try{return Object.assign({due:'all',one:'act'},JSON.parse(localSt
 // the status the team wrote in the sheet, when it says more than Due / Not Yet Due (Transfer to Online, Paused, Refund…). It is shown with the
 // simple label in brackets under it; the simple label always comes from the dates (package end date, later renewals), never from the status.
 const sheetSt=x=>{const s=String(x.status||'').trim();return s&&!/^(due|not yet due|renewed)$/i.test(s)?s:'';};
-const OC={ren:['Renewed','ok'],pipe:['Pipeline','vi'],wnr:['Will not renew','rd'],ext:['Extended','bl'],ytc:['Yet to commit','gy']};
+const OC={ren:['Renewed','ok'],pipe:['Pipeline','vi'],wnr:['Will not renew','rd'],ext:['Extended','bl'],oth:['Other reasons stated','mg'],ytc:['Yet to commit','gy']};
 const pill=(t,c)=>`<span class="pl ${c}">${t}</span>`;
 function subT(key,opts){return`<div class="lsub" role="group">${opts.map(([v,l,c])=>`<button type="button" data-sub="${key}" data-v="${v}" aria-pressed="${LSUB[key]===v}">${l}<i>${c}</i></button>`).join('')}</div>`;}
 function who(x,sel){return`<td class="who"><b>${esc(x.name)||'—'}</b><span class="tg ${x.tab==='rn'?'rr':'ft'}">${x.tab==='rn'?'RR':'FTR'}</span><small>${esc(x.id)}${sel?'':' · '+esc(x.centre)}</small></td>`;}
 /* Where a learner stands now (the All time lists): renewed, will not renew, extended or paused, a promised payment, or yet to commit */
-function nowOc(x){if(x.st==='paid')return'ren';if(x.st==='lost')return'wnr';if(x.ext>0||/extend|pause/i.test(x.status))return'ext';if(x.ncd&&x.exp>0)return'pipe';return'ytc';}
+function nowOc(x){if(x.st==='paid')return'ren';if(x.st==='lost')return'wnr';if(x.ext>0||/extend/i.test(x.status))return'ext';if(x.ncd&&x.exp>0)return'pipe';if(isOth(x))return'oth';return'ytc';}
 let LQ='';   // the search box on the list view
 const LSHOW={};   // lists opened in full (the first 10 learners show otherwise)
 /* Column menus, as in Google Sheets: sort and filter by values. CF[table] = {sort:{c,dir}, f:{column:[values]}} */
@@ -1037,7 +1040,7 @@ function ltable(list,cols,sel,key,full){
     +(list.length>12?`<button type="button" class="more" data-more="${key}">${all?'Show fewer':'Show all '+list.length+' learners'}</button>`:'');
 }
 const tdc=(v,c='')=>`<td class="${c}">${v||'<span class="mut">—</span>'}</td>`;
-const stat=(x,oc)=>`<td>${oc!=='ren'&&sheetSt(x)?pill(esc(sheetSt(x)),oc==='wnr'?'rd':oc==='pipe'?'vi':'bl')+`<small class="sub2">(${OC[oc][0]})</small>`:pill(oc==='ext'&&/pause/i.test(x.status)?'Paused':OC[oc][0],OC[oc][1])}</td>`;
+const stat=(x,oc)=>`<td>${oc!=='ren'&&sheetSt(x)?pill(esc(sheetSt(x)),OC[oc][1])+`<small class="sub2">(${OC[oc][0]})</small>`:pill(oc==='ext'&&/pause/i.test(x.status)?'Paused':OC[oc][0],OC[oc][1])}</td>`;
 /* The columns every list shows, after the learner and any column of its own */
 const ocL=(x,oc)=>oc!=='ren'&&sheetSt(x)?sheetSt(x):oc==='ext'&&/pause/i.test(x.status)?'Paused':OC[oc][0];
 /* The columns every list shows: [heading, cell, value (for sorting and filtering), type t text · d date · n number] */

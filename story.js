@@ -484,7 +484,7 @@ function renderRen(s,ctx){
   let body='';
   if(s.pg!==2){
     if(!d)body=figWait(F);
-    else body=[prow('⇢','Due and renewed',`<b>${nf(d.ren)}</b><small>renewed of ${nf(d.due)} due so far</small><div class="mini">${d.pipe?`<span><b>${nf(d.pipe)}</b> in the pipeline</span>`:''}${d.ytc?`<span><b>${nf(d.ytc)}</b> yet to commit</span>`:''}${d.roll?`<span><b>${nf(d.roll)}</b> rolling over</span>`:''}</div>`,insCell(s,'due',ctx)),
+    else body=[prow('⇢','Due and renewed',`<b>${nf(d.ren)}</b><small>renewed of ${nf(d.due)} due so far</small><div class="mini">${d.pipe?`<span><b>${nf(d.pipe)}</b> in the pipeline</span>`:''}${d.oth?`<span><b>${nf(d.oth)}</b> other reasons stated</span>`:''}${d.ytc?`<span><b>${nf(d.ytc)}</b> yet to commit</span>`:''}${d.roll?`<span><b>${nf(d.roll)}</b> rolling over</span>`:''}</div>`,insCell(s,'due',ctx)),
       prow('✕','Will not renew',`<b>${nf(d.wnr)}</b><small>${d.wnr===1?'learner':'learners'}</small>`,insCell(s,'wnr',ctx)),
       prow('＋','Extensions and compensations',`<b>${nf(d.ext)}</b><small>extensions given</small>${d.comp?`<div class="mini"><span><b>${nf(d.comp)}</b> compensation classes due</span></div>`:''}`,insCell(s,'ext',ctx))].join('');}
   const lr=s.pg===1?'':`<div class="lrn sv"><div class="sec">Learnings from renewal conversations</div>${bul(s.lines,ctx)||noneYet(ctx,'Write what the renewal conversations taught us, one point per line.')}</div>`;

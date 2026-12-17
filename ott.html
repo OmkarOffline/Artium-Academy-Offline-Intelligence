@@ -227,6 +227,7 @@ select.inp.set{border-color:rgba(185,164,255,.6);background-color:rgba(185,164,2
 .fst.ren{background:rgba(63,203,139,.13);color:#7FE0B2}.fst.ren i{background:#3FCB8B}
 .fst.pipe{background:rgba(185,164,255,.16);color:var(--li)}.fst.pipe i{background:var(--li)}
 .fst.roll{background:rgba(245,144,111,.14);color:#F8B39B}.fst.roll i{background:var(--em)}
+.fst.oth{background:rgba(221,48,177,.14);color:#F39BDC}.fst.oth i{background:#DD30B1}
 .fst.ytc{background:rgba(244,241,251,.07);color:var(--mu)}.fst.ytc i{background:var(--mu2)}
 .fst.wnr{background:rgba(240,68,56,.12);color:#FFB4AE}.fst.wnr i{background:#F04438}
 .nb{font:500 13px var(--f);color:var(--mu);display:flex;align-items:center;gap:8px}
@@ -561,17 +562,18 @@ function detail(s,box){
    The same cohort and outcomes as the Renewals page: the original package expiry decides the month.
    Renewed: a later Renewals membership, or Renewal Status "Renewed". Will not renew: the Renewal Status says so.
    Rolling over: still open, with an extension that runs past the month. In pipeline: a promised payment date in the month with an expected amount.
-   Yet to commit: everyone else. Mobile numbers reach this page only for Anant Vaidyanathan and the site owner (the data service removes them for others). */
+   Other reasons stated: not in the pipeline, with a Renewal Status that gives the reason (Will Join Later, May Resume Later, a transfer, Dormant, Paused).
+   Yet to commit: everyone else, status still Due with the promised date or amount missing. Mobile numbers reach this page only for Anant Vaidyanathan and the site owner (the data service removes them for others). */
 const FT0=new Date();let FM={y:FT0.getFullYear(),m:FT0.getMonth()},FF={q:'',t:'',c:'',l:'',a:'',g:'',s:'all'},FS={k:'exp',d:1};
-const FST=[['ren','Renewed'],['roll','Rolling over'],['pipe','In pipeline'],['ytc','Yet to commit'],['wnr','Will not renew']];
+const FST=[['ren','Renewed'],['roll','Rolling over'],['pipe','In pipeline'],['oth','Other reasons stated'],['ytc','Yet to commit'],['wnr','Will not renew']];
 const FFIL=[['t','teacher','Teacher','All teachers'],['c','course','Course','All courses'],['l','level','Course level','All levels'],['a','age','Age group','All age groups'],['g','gender','Gender','All']];
 const ftPhone=v=>v?v.slice(0,5)+' '+v.slice(5):'';
 function ftRows(){
   const a=iso(new Date(FM.y,FM.m,1)),b=iso(new Date(FM.y,FM.m+1,0));
   return ((D.ftr||{}).rows||[]).filter(x=>x.exp>=a&&x.exp<=b).map(x=>{
     let st=x.st==='paid'?'ren':x.st==='lost'?'wnr':'';
-    if(!st){const ne=x.ne||x.exp;if((x.ext>0||(x.ne&&x.ne>x.exp))&&ne>b)st='roll';else if(x.pp&&x.ncd>=a&&x.ncd<=b)st='pipe';else st='ytc';}
-    return Object.assign({},x,{fs:st,stn:FST.find(s=>s[0]===st)[1]});});
+    if(!st){const ne=x.ne||x.exp;if((x.ext>0||(x.ne&&x.ne>x.exp))&&ne>b)st='roll';else if(x.pp&&x.ncd>=a&&x.ncd<=b)st='pipe';else st=/join later|resume later|transfer|dormant|pause/i.test(x.status||'')?'oth':'ytc';}
+    return Object.assign({},x,{fs:st,stn:st==='oth'&&x.status?x.status:FST.find(s=>s[0]===st)[1]});});
 }
 function drawFtr(){
   const ph=!!(D.ftr||{}).phone,mn=MONTH_FULL[FM.m]+' '+FM.y,all=ftRows(),q=FF.q.trim().toLowerCase();
@@ -594,10 +596,10 @@ function drawFtr(){
   if((D.ftr||{}).error)return h+`<div class="sec msg">Error: ${esc(D.ftr.error)}.</div>`;
   if(!R.length)return h+`<div class="sec msg">${all.length?'No learner matches these filters.':'No first-time renewals are due in '+esc(mn)+'.'}</div>`;
   const dt=v=>v?esc(fmtD(v)):'<span style="color:var(--mu2)">—</span>',dash='<span style="color:var(--mu2)">—</span>';
-  const C=[['name','Learner name'],...(ph?[['phone','Mobile number']]:[]),['adm','Date of admission'],['age','Age group'],['course','Course name'],['level','Course level'],['teacher','Teacher name'],['months','Package bought'],['exp','Expiry date'],['comp','Compen&shy;sations'],['ext','Extension'],['ne','New expiry'],['desc','Latest discussion'],['fs','Status']];
+  const C=[['name','Learner name'],...(ph?[['phone','Mobile number']]:[]),['adm','Date of admission'],['age','Age group'],['course','Course name'],['level','Course level'],['teacher','Teacher name'],['months','Package bought'],['exp','Expiry date'],['comp','Compen&shy;sations'],['ext','Extension'],['ne','New expiry'],['ncd','Expected payment date'],['pp','Expected amount'],['desc','Latest discussion'],['fs','Status']];
   h+=`<div class="wrap ls ft"><table><thead><tr>${C.map(([k,t])=>`<th data-fsort="${k}" class="${FS.k===k?'s':''}">${t}${FS.k===k?(FS.d>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>`;
   R.forEach(x=>{h+=`<tr><td class="n">${esc(x.name)}</td>${ph?`<td data-l="Mobile number">${x.phone?esc(ftPhone(x.phone)):dash}</td>`:''}<td data-l="Date of admission">${dt(x.adm)}</td><td data-l="Age group">${esc(x.age)||dash}</td><td data-l="Course name" class="wr">${esc(x.course)||dash}</td><td data-l="Course level" class="wr">${esc(x.level)||dash}</td><td data-l="Teacher name">${esc(x.teacher)}</td>
-    <td data-l="Package bought">${x.months?x.months+(x.months===1?' month':' months'):dash}</td><td data-l="Expiry date">${dt(x.exp)}</td><td data-l="Compensations">${x.comp?x.comp:dash}</td><td data-l="Extension" class="${x.ext?'ext':''}">${x.ext?x.ext+(x.ext===1?' day':' days'):dash}</td><td data-l="New expiry">${x.ne&&x.ne!==x.exp?dt(x.ne):dash}</td>
+    <td data-l="Package bought">${x.months?x.months+(x.months===1?' month':' months'):dash}</td><td data-l="Expiry date">${dt(x.exp)}</td><td data-l="Compensations">${x.comp?x.comp:dash}</td><td data-l="Extension" class="${x.ext?'ext':''}">${x.ext?x.ext+(x.ext===1?' day':' days'):dash}</td><td data-l="New expiry">${x.ne&&x.ne!==x.exp?dt(x.ne):dash}</td><td data-l="Expected payment date">${dt(x.ncd)}</td><td data-l="Expected amount">${x.pp?'Recorded':dash}</td>
     <td data-l="Latest discussion" class="ds">${x.desc?`<span title="${esc(x.desc)}">${esc(x.desc)}</span>`:dash}</td><td data-l="Status"><span class="fst ${x.fs}"><i></i>${x.stn}</span></td></tr>`;});
   return h+'</tbody></table></div>';
 }
