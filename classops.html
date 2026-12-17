@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Class Operations</title>
+<link rel="icon" type="image/png" sizes="32x32" href="brand/emblem-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="auth.js"></script>
+<style>
+/* Class Operations: the Home page's dark ink, glow and glass cards (the Meter style).
+   Violet → labels, links, selections and open cases. Ember → cases that need attention and the full stop of the title.
+   Green and red keep their universal meanings only: attended or succeeded, absent or unavailable. */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--f:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;--bg:#110D24;--tx:#F4F1FB;--t2:#DAD4EE;--mu:#A9A2C6;--mu2:#8E87AE;--li:#B9A4FF;--em:#F5906F;--emt:#F8B39B;
+  --hl:rgba(244,241,251,.12);--ln:rgba(244,241,251,.08);--gl:rgba(244,241,251,.04);--well:rgba(17,13,36,.55);--solid:#18122F;--ok:#3FCB8B;--okt:#7FE0B2;--no:#F04438;--not:#FFB4AE}
+html,body{background:var(--bg);color-scheme:dark;overflow-x:clip}
+body{font-family:var(--f);color:var(--t2);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;min-height:100vh;
+  background:radial-gradient(900px 500px at 8% -10%,rgba(102,1,253,.32),transparent 60%),radial-gradient(800px 480px at 100% -5%,rgba(221,48,177,.18),transparent 60%),#110D24}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible,[contenteditable]:focus-visible,tr:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+[hidden]{display:none!important}
+.w{max-width:1400px;margin:0 auto;padding:34px 48px 60px}
+.hdr{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.eb{font:500 15px var(--f);color:var(--mu);margin-bottom:14px}
+h1{font:700 50px/1.08 var(--f);letter-spacing:-1.6px;color:var(--tx)}h1 em{font-style:normal;color:var(--em)}
+.upd{font:500 13px var(--f);color:var(--mu);display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}.dot.loading{background:var(--em);animation:pulse 1s infinite}.dot.error{background:var(--no)}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.dot.loading{animation:none}}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:24px 0 22px;flex-wrap:wrap}
+.tabs,.ctr{display:inline-flex;gap:4px;padding:5px;border-radius:18px;background:var(--gl);border:1px solid var(--hl);flex-wrap:wrap}
+.tabs button,.ctr button{font:600 14px var(--f);padding:10px 20px;border-radius:13px;color:var(--mu);min-height:44px}
+.tabs button:hover,.ctr button:not(:disabled):hover{color:var(--tx)}
+.ctr button{padding:10px 16px}.ctr button small{font:500 11.5px var(--f);margin-left:6px;color:var(--mu2)}.ctr button:disabled{cursor:default;opacity:.75}
+.tabs button.on{background:linear-gradient(150deg,rgba(65,1,247,.6),rgba(221,48,177,.32));color:var(--tx);box-shadow:0 0 0 1px rgba(244,241,251,.2)}
+.ctr button.on{background:rgba(185,164,255,.2);color:var(--tx);box-shadow:0 0 0 1px rgba(185,164,255,.35)}
+.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.note{font:500 13px/1.45 var(--f);color:var(--mu)}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:15px;background:var(--well);border:1px solid var(--hl);flex-wrap:wrap}
+.seg button{font:500 14px var(--f);padding:8px 14px;border-radius:11px;color:var(--mu);min-height:36px}.seg button small{font:600 12px var(--f);margin-left:6px;color:var(--mu2)}
+.seg button:hover{color:var(--tx)}.seg button.on{background:rgba(185,164,255,.2);color:var(--tx);font-weight:600;box-shadow:0 0 0 1px rgba(185,164,255,.35)}
+.mp{display:inline-flex;align-items:center;gap:4px;height:46px;padding:4px;border-radius:15px;background:var(--well);border:1px solid var(--hl)}
+.mp button{width:38px;height:36px;border-radius:11px;color:var(--mu);font-size:18px}.mp button:hover{color:var(--tx);background:rgba(244,241,251,.08)}
+.mp b{min-width:140px;text-align:center;font:700 15px var(--f);color:var(--tx)}
+.rg{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rg span{font:500 13.5px var(--f);color:var(--mu)}
+.qk{display:flex;gap:6px;flex-wrap:wrap}.qk button{height:36px;padding:0 12px;border-radius:10px;font:500 13px var(--f);color:var(--mu);box-shadow:inset 0 0 0 1px var(--hl)}
+.qk button:hover{color:var(--tx)}.qk button.on{color:var(--tx);background:rgba(185,164,255,.16);box-shadow:inset 0 0 0 1px rgba(185,164,255,.4)}
+.inp{height:44px;border-radius:13px;border:1px solid var(--hl);background:var(--well);padding:0 14px;font:500 14.5px var(--f);color:var(--tx);outline:none;min-width:0}
+.inp:focus{border-color:var(--li);box-shadow:0 0 0 3px rgba(185,164,255,.15)}
+.inp::placeholder{color:var(--mu2)}
+input.inp[type=date],input.inp[type=time]{color-scheme:dark}
+select.inp{appearance:none;background:var(--well) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23A9A2C6' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:36px;font-weight:600}
+select.inp option{background:var(--solid);color:var(--tx)}
+select.inp.set{border-color:rgba(185,164,255,.6);background-color:rgba(185,164,255,.12)}
+.inp:disabled{opacity:.55}
+.q{flex:1 1 320px;max-width:460px;height:46px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 20px;border-radius:14px;font:700 15px var(--f);color:#fff;background:linear-gradient(135deg,#4101F7,#6601FD);box-shadow:0 12px 26px -12px rgba(102,1,253,.9)}
+.btn:disabled{opacity:.5;cursor:default}
+.gh{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 18px;border-radius:14px;font:600 14px var(--f);color:var(--tx);background:var(--gl);box-shadow:inset 0 0 0 1px var(--hl)}
+.gh:hover{background:rgba(244,241,251,.09)}.gh:disabled{opacity:.45;cursor:default}.gh.sm{height:34px;padding:0 12px;font-size:13px;border-radius:10px}.gh.dz{color:var(--not)}
+.lk{font:600 13.5px var(--f);color:var(--li)}.lk:hover{color:var(--tx)}
+.sec{background:var(--gl);border:1px solid var(--hl);border-radius:20px;padding:26px 28px;margin-bottom:18px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.sh{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}.sh h2{font:700 21px var(--f);letter-spacing:-.3px;color:var(--tx)}.sh .note{margin-left:auto}
+.no{font:700 12.5px var(--f);color:var(--li);padding:4px 9px;border-radius:9px;background:rgba(185,164,255,.14)}
+.msg{padding:40px;text-align:center;color:var(--mu);font-size:15px}
+.err{border-radius:14px;background:rgba(240,68,56,.12);border:1px solid rgba(240,68,56,.35);color:var(--not);font:500 14px var(--f);padding:12px 16px;margin:10px 0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kp{border-radius:16px;padding:18px 20px;background:var(--well);border:1px solid var(--hl)}
+.kp span{display:block;font:500 13.5px var(--f);color:var(--mu)}.kp b{display:block;font:700 40px/1.15 var(--f);letter-spacing:-1px;color:var(--tx);margin:6px 0 4px}.kp small{font:500 12.5px var(--f);color:var(--mu2)}
+.kp.op b{color:var(--li)}
+.outs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
+.oc{display:flex;align-items:center;gap:10px;padding:14px 18px;border-radius:14px;border:1px solid var(--ln)}
+.oc i{width:9px;height:9px;border-radius:3px;flex:none}.oc.ok i{background:var(--ok)}.oc.bad i{background:var(--no)}
+.oc span{font:500 14px var(--f);color:var(--t2);flex:1}.oc b{font:700 20px var(--f);color:var(--tx)}
+.need{margin-top:22px;border-radius:16px;border:1px solid rgba(245,144,111,.35);background:rgba(245,144,111,.06);padding:16px 20px}
+.nh{display:flex;align-items:baseline;gap:12px;margin-bottom:8px;flex-wrap:wrap}.nh b{font:700 16px var(--f);color:var(--tx)}.nh span{font:500 13px var(--f);color:var(--mu)}.nh .lk{margin-left:auto}
+.nr{display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid var(--ln)}.nh+.nr{border-top:0}
+.nr>i{width:8px;height:8px;border-radius:50%;background:var(--em);flex:none}.nr div{flex:1;min-width:0}.nr b{display:block;font:600 14.5px var(--f);color:var(--tx)}.nr span{font:500 13px var(--f);color:var(--mu)}
+.ang{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.an{border-radius:16px;border:1px solid var(--ln);padding:18px 20px;background:var(--well);min-width:0}
+.anh{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:12px;flex-wrap:wrap}.anh b{font:700 16px var(--f);color:var(--tx)}.anh span{font:500 12.5px var(--f);color:var(--mu2)}
+.br{display:grid;grid-template-columns:minmax(0,200px) 1fr 34px;gap:12px;align-items:center;padding:6px 0}
+.bn{font:500 14px var(--f);color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bn small{display:block;font:500 11.5px var(--f);color:var(--mu2)}
+.bt{height:8px;border-radius:4px;background:var(--ln)}.bt i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#4101F7,#9C7BFF)}
+.br>b{font:700 15px var(--f);color:var(--tx);text-align:right}
+.empty{font:500 13.5px var(--f);color:var(--mu2);padding:8px 0}
+.fl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.lbl{display:block;font:600 12.5px var(--f);color:var(--li);margin-bottom:7px}
+.fl .inp{width:100%}
+.lb{display:flex;align-items:center;gap:16px;margin-bottom:12px;flex-wrap:wrap}.cnt{font:500 14px var(--f);color:var(--mu)}.cnt b{color:var(--tx)}
+.tw{border-radius:20px;border:1px solid var(--hl);background:var(--solid);overflow:auto}
+table{width:100%;border-collapse:collapse}
+th{font:600 12.5px var(--f);color:var(--mu);text-align:left;padding:14px 10px 11px;border-bottom:1px solid var(--hl);white-space:nowrap;cursor:pointer;user-select:none}
+th:hover{color:var(--tx)}th.s{color:var(--li)}th.nos{cursor:default}
+td{font:500 13.5px/1.35 var(--f);color:var(--t2);padding:12px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover td{background:#1D1739}
+tr:last-child td{border-bottom:0}th:first-child,td:first-child{padding-left:20px}th:last-child,td:last-child{padding-right:20px}
+td b{font-weight:600;color:var(--tx)}td .s{display:block;font-size:12.5px;color:var(--mu2);margin-top:2px}.mu{color:var(--mu2)}
+td.ph{white-space:nowrap}.ck{width:44px}
+.cb{width:18px;height:18px;accent-color:#6601FD;cursor:pointer}
+tr.fl1 td{background:rgba(245,144,111,.05)}
+.atd{display:block;white-space:nowrap}.am{display:inline-block;margin-top:4px;font:600 11.5px var(--f);padding:2px 8px;border-radius:99px}
+.am.p{background:rgba(63,203,139,.14);color:var(--okt)}.am.a{background:rgba(240,68,56,.12);color:var(--not)}.am.w{background:rgba(185,164,255,.14);color:var(--li)}
+.pl{display:inline-flex;align-items:center;gap:7px;font:600 12.5px var(--f);padding:4px 11px;border-radius:99px;white-space:nowrap}.pl i{width:7px;height:7px;border-radius:50%}
+.pl.op{background:rgba(185,164,255,.15);color:var(--li)}.pl.op i{background:var(--li)}
+.pl.at{background:rgba(245,144,111,.14);color:var(--emt)}.pl.at i{background:var(--em)}
+.pl.ok{background:rgba(63,203,139,.13);color:var(--okt)}.pl.ok i{background:var(--ok)}
+.pl.bad{background:rgba(240,68,56,.11);color:var(--not)}.pl.bad i{background:var(--no)}
+.why{display:block;font:500 12px/1.4 var(--f);color:var(--emt);margin-top:5px;max-width:240px}
+.mk{white-space:nowrap;text-align:right}.mkl{display:block;font:500 12px var(--f);color:var(--mu);margin-bottom:6px}
+.pp,.pa{height:34px;padding:0 14px;border-radius:10px;font:600 13px var(--f);margin-left:6px}
+.pp{background:rgba(63,203,139,.15);color:var(--okt);box-shadow:inset 0 0 0 1px rgba(63,203,139,.35)}.pa{background:rgba(240,68,56,.1);color:var(--not);box-shadow:inset 0 0 0 1px rgba(240,68,56,.3)}
+.more{display:flex;justify-content:center;margin-top:14px}
+/* dialogs */
+.ov{position:fixed;inset:0;background:rgba(8,6,20,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;justify-content:center;align-items:flex-start;padding:40px 20px;overflow:auto;z-index:20}
+.dlg{width:640px;max-width:100%;border-radius:24px;background:#18122F;border:1px solid var(--hl);box-shadow:0 40px 80px -30px rgba(0,0,0,.7);padding:26px 28px}
+.dlg.wide{width:1060px}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;gap:16px}.dh .eb{margin-bottom:6px;font-size:13px}.dh h3{font:700 26px var(--f);letter-spacing:-.5px;color:var(--tx)}
+.x{width:40px;height:40px;border-radius:12px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--hl);color:var(--mu);flex:none}.x:hover{color:var(--tx)}
+.cs{border-top:1px solid var(--hl);padding:18px 0}.csh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.csh b{font:700 16px var(--f);color:var(--tx)}
+.cst{margin-left:auto;font:500 12.5px var(--f);color:var(--mu2);text-align:right}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
+.g3 .inp{width:100%}
+.ro{min-height:44px;border-radius:12px;border:1px dashed var(--hl);padding:11px 14px;font:500 14.5px var(--f);color:var(--t2);display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.ib{width:24px;height:24px;border-radius:7px;background:rgba(185,164,255,.18);color:var(--li);font:italic 700 13px Georgia,serif;flex:none}
+.ibx{margin-top:8px;border-radius:12px;background:rgba(185,164,255,.08);border:1px solid rgba(185,164,255,.18);padding:10px 14px;font:500 13px/1.5 var(--f);color:var(--t2)}
+.full{display:block;margin-top:12px}
+.hint{font:500 12.5px/1.45 var(--f);color:var(--mu);margin-top:6px}
+.rt{border:1px solid var(--hl);border-radius:12px;overflow:hidden;background:var(--well)}
+.rtb{display:flex;gap:4px;padding:6px 8px;border-bottom:1px solid var(--hl);background:var(--gl)}
+.rtb button{width:34px;height:30px;border-radius:8px;font:600 14px var(--f);color:var(--t2)}.rtb button:hover{background:rgba(244,241,251,.08)}.rtb .bi{font-family:Georgia,serif;font-style:italic}.rtb .bu{text-decoration:underline}
+.rte{padding:12px 14px;font:400 14.5px/1.55 var(--f);color:var(--tx);min-height:90px;max-height:300px;overflow:auto;outline:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.rte:empty:before{content:attr(data-ph);color:var(--mu2)}
+.pcn{margin-top:12px;padding:11px 14px;border-radius:12px;background:rgba(185,164,255,.08);font:500 13.5px/1.5 var(--f);color:var(--t2)}
+.pcn b{color:var(--tx)}.pcn textarea{width:100%;margin-top:8px;min-height:70px;border-radius:10px;border:1px solid var(--hl);background:var(--well);color:var(--tx);padding:10px 12px;font:400 14px/1.5 var(--f);resize:vertical;outline:none}
+.pcr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pcr span{flex:1;min-width:200px}
+.atw{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.atc{border-radius:16px;border:1px solid var(--hl);padding:14px 16px}.atc.off{opacity:.45}.atc.cur{border-color:rgba(185,164,255,.55);box-shadow:0 0 0 3px rgba(185,164,255,.1)}
+.ath{display:flex;align-items:center;gap:10px;margin-bottom:12px}.ath b{font:700 15px var(--f);color:var(--tx)}.ath .am{margin:0}
+.fin{font:600 12px var(--f);color:var(--emt)}
+.ats{font:500 12.5px var(--f);color:var(--mu);margin-top:10px}
+.seg2{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}.seg2>span{font:600 12.5px var(--f);color:var(--mu);margin-right:6px}
+.seg2 button{height:38px;padding:0 16px;border-radius:11px;font:600 13.5px var(--f);box-shadow:inset 0 0 0 1px var(--hl);color:var(--t2)}
+.seg2 button.on.p{background:rgba(63,203,139,.16);color:var(--okt);box-shadow:inset 0 0 0 1px rgba(63,203,139,.45)}
+.seg2 button.on.a{background:rgba(240,68,56,.12);color:var(--not);box-shadow:inset 0 0 0 1px rgba(240,68,56,.4)}
+.seg2 button:disabled{opacity:.45;cursor:default}
+.zero{margin-top:10px;border-radius:12px;padding:10px 14px;background:rgba(240,68,56,.08);border:1px solid rgba(240,68,56,.25);font:500 13.5px var(--f);color:var(--not)}
+.df{display:flex;align-items:center;gap:12px;border-top:1px solid var(--hl);padding-top:18px;margin-top:6px;flex-wrap:wrap}.df .note{flex:1;min-width:200px}
+.sug{margin-top:8px;border-radius:16px;border:1px solid var(--hl);overflow:hidden}
+.sg{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--ln);width:100%;text-align:left}.sg:first-child{border-top:0}.sg:hover,.sg:focus-visible{background:rgba(185,164,255,.1)}
+.av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:700 14px var(--f);background:rgba(185,164,255,.16);color:var(--li);flex:none}
+.sg div{flex:1;min-width:0}.sg b{display:block;font:600 15px var(--f);color:var(--tx)}.sg span:not(.av){font:500 13px var(--f);color:var(--mu)}
+.sg em{font:600 11.5px var(--f);font-style:normal;color:var(--emt);padding:3px 8px;border-radius:99px;background:rgba(245,144,111,.12);flex:none}
+.tip{margin-top:14px;font:500 13px/1.5 var(--f);color:var(--mu);padding:10px 14px;border-radius:12px;background:var(--gl);border:1px solid var(--ln)}
+.chosen{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(185,164,255,.35);background:rgba(185,164,255,.08)}
+.chosen div{flex:1}.chosen b{display:block;font:600 15px var(--f);color:var(--tx)}.chosen span{font:500 13px var(--f);color:var(--mu)}
+.pvw{border-radius:16px;background:#0B0819;padding:18px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.pvw img{width:100%;max-width:960px;border-radius:10px;display:block}
+.pvp{width:100%;max-width:960px;display:flex;align-items:center;gap:10px}.pvp span{flex:1;font:600 13px var(--f);color:var(--mu)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#241C45;color:var(--tx);border:1px solid var(--hl);border-radius:14px;padding:12px 18px;font:600 14px var(--f);z-index:40;box-shadow:0 20px 40px -20px rgba(0,0,0,.7)}
+@media (max-width:1100px){.kpis,.outs{grid-template-columns:repeat(2,minmax(0,1fr))}.ang{grid-template-columns:1fr}}
+@media (max-width:900px){.w{padding:24px 18px 50px}h1{font-size:38px}.fl{grid-template-columns:1fr 1fr}.g3,.atw{grid-template-columns:1fr}.dlg{padding:20px 18px}.br{grid-template-columns:minmax(0,130px) 1fr 30px}
+  .tw{background:none;border:0;overflow:visible}.tw table,.tw tbody,.tw tr,.tw td{display:block;width:100%}.tw thead{display:none}
+  .tw tr{background:var(--gl);border:1px solid var(--hl);border-radius:18px;margin-bottom:10px;padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+  .tw td{border:0;padding:0!important;background:none!important}.tw td[data-l]:before{content:attr(data-l);display:block;font:500 11.5px var(--f);color:var(--li);margin-bottom:2px}
+  .tw td.ck{grid-column:1/-1}.tw td.mk{grid-column:1/-1;text-align:left}}
+</style>
+</head>
+<body>
+<div class="w">
+ <header class="hdr"><div><div class="eb">Class Operations</div><h1 id="title">Dashboard<em>.</em></h1></div><div class="upd"><span class="dot loading" id="dot"></span><span id="updated">Loading…</span></div></header>
+ <div id="app"></div>
+</div>
+<div id="dlg"></div>
+<script>
+/* ══ Class Operations ══
+   Every missed class is a case, open until it ends as Successfully Rescheduled, Successfully Compensated, Reschedule Unavailable or Compensation Unavailable.
+   Informed absence, teacher leave and centre holiday → reschedule. Uninformed → compensation, from the learner's package (one per month of the package).
+   Two attempts at most: Present closes the case; Absent on Attempt 1 opens Attempt 2; Absent on Attempt 2 closes it as unavailable.
+   A compensation is used only when the learner attends. With none left, an uninformed absence closes at once as Compensation Unavailable.
+   Teachers see only their own learners (no phone numbers, call summaries or reasons), may add an entry and may mark attendance.
+   Data: the data service's co, coSave, coAttend, coDelete and coNote actions (Code.gs), kept in each centre's Class Operations sheet. */
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MONTH_FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const fromIso=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):null;};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmtD=s=>{const d=fromIso(s);return d?d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear():'';};
+const fmtS=s=>{const d=fromIso(s);return d?d.getDate()+' '+MON[d.getMonth()]:'';};
+const dayOf=s=>{const d=fromIso(s);return d?DAYS[d.getDay()]:'';};
+const addDays=(s,k)=>{const d=fromIso(s);d.setDate(d.getDate()+k);return iso(d);};
+const daysBetween=(a,b)=>Math.round((fromIso(b)-fromIso(a))/864e5);
+const inits=n=>String(n||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'·';
+const phoneFmt=p=>p&&p.length===10?p.slice(0,5)+' '+p.slice(5):p||'';
+const ST={fill:['To be filled','at'],tch:['Added by teacher','at'],call:['Yet to call','op'],a1b:['Attempt 1 to book','op'],a1:['Attempt 1 booked','op'],a2b:['Attempt 2 to book','at'],a2:['Attempt 2 booked','op'],
+  sr:['Successfully rescheduled','ok'],sc:['Successfully compensated','ok'],ru:['Reschedule unavailable','bad'],cu:['Compensation unavailable','bad']};
+const OPEN=['fill','tch','call','a1b','a1','a2b','a2'],isOpen=x=>OPEN.includes(x.st);
+const isComp=x=>/^comp/i.test(x.elig)||/^uninformed$/i.test(x.type);
+
+let SHOWN=[],D=null,ERR='',CEN='',TAB='dash',PER={mode:'month',y:0,m:0,a:'',b:'',qk:''},F={q:'',st:'',t:'',c:'',ty:'',seg:'all'},SORT={k:'date',d:-1},SEL=new Set(),SHOW=60,DLG=null,BUSY=false;
+const C=()=>(D&&D.data[CEN])||{cases:[],learners:[],used:{},notes:{},lists:{types:[],conv:[],reasons:[]}};
+const ME=()=>D?D.me:{};
+const TODAY=()=>D?D.today:iso(new Date());
+const learnerOf=sid=>C().learners.find(l=>l.sid===sid);
+// Compensations left for a learner: one per month of the package, less compensations attended since it began
+function compLeft(l,x){
+  if(!l)return null;
+  if(x&&isComp(x)&&x.avail!==''&&x.avail!=='NA'&&x.a1&&x.a1.d)return +x.avail;
+  return Math.max(0,(l.months||0)-((C().used||{})[l.sid]||0));
+}
+function per(){
+  if(PER.mode==='range'&&PER.a&&PER.b)return{a:PER.a,b:PER.b,label:fmtD(PER.a)+' to '+fmtD(PER.b)};
+  const a=new Date(PER.y,PER.m,1),b=new Date(PER.y,PER.m+1,0);return{a:iso(a),b:iso(b),label:MONTH_FULL[PER.m]+' '+PER.y};
+}
+const inPer=(x,P)=>x.date&&x.date>=P.a&&x.date<=P.b;
+// Why a case needs attention (empty when it does not)
+function attn(x){
+  if(!isOpen(x))return'';
+  const t=TODAY(),l=learnerOf(x.sid),out=[];
+  if(x.st==='tch')out.push('Added by '+(x.byName||'a teacher')+', waiting for the Counsellor.');
+  else if(!x.sid)out.push('Learner not matched yet. Open the case and pick the learner.');
+  else if(x.st==='fill')out.push('Absence details not filled in.');
+  else if(x.st==='call'&&x.date&&daysBetween(x.date,t)>=2)out.push('Not called for '+daysBetween(x.date,t)+' days.');
+  else if(x.st==='a1b'&&x.date&&daysBetween(x.date,t)>=2)out.push('Conversation done, Attempt 1 not booked.');
+  else if(x.st==='a1'&&x.a1.d&&x.a1.d<t)out.push('Attendance not marked for Attempt 1 on '+fmtS(x.a1.d)+'.');
+  else if(x.st==='a2b')out.push('Attempt 1 missed. Book Attempt 2.');
+  else if(x.st==='a2'&&x.a2.d&&x.a2.d<t)out.push('Attendance not marked for Attempt 2 on '+fmtS(x.a2.d)+'.');
+  if(l&&l.endNow){if(l.endNow<t)out.push('Membership ended on '+fmtS(l.endNow)+'.');else if(daysBetween(t,l.endNow)<=7&&out.length)out.push('Membership ends '+fmtS(l.endNow)+'.');}
+  return out.join(' ');
+}
+
+/* ── Top: tabs, centres and the period ── */
+function head(){
+  const me=ME(),tabs=[['dash','Dashboard',me.dash],['list','List',me.list]].filter(t=>t[2]);
+  const cs=D.centres.filter(c=>c.mine||!c.on).sort((a,b)=>(b.on&&b.mine)-(a.on&&a.mine));
+  return `<div class="bar"><nav class="tabs" aria-label="Class Operations pages">${tabs.map(([k,l])=>`<button data-tab="${k}" class="${TAB===k?'on':''}">${l}</button>`).join('')}</nav>
+   <div class="ctr" aria-label="Centre">${cs.map(c=>`<button data-cen="${esc(c.name)}" class="${CEN===c.name?'on':''}"${c.on&&c.mine?'':' disabled'}>${esc(c.name)}${c.on?'':' <small>Coming soon</small>'}</button>`).join('')}</div></div>`;
+}
+function perBar(){
+  const P=per(),qk=[['week','This week'],['7','Last 7 days'],['30','Last 30 days'],['since','Since 1 Dec']];
+  return `<div class="tools"><div class="seg" aria-label="Period"><button data-pm="month" class="${PER.mode==='month'?'on':''}">Month</button><button data-pm="range" class="${PER.mode==='range'?'on':''}">Date range</button></div>
+   ${PER.mode==='month'?`<div class="mp"><button data-mv="-1" aria-label="Previous month">‹</button><b>${esc(P.label)}</b><button data-mv="1" aria-label="Next month">›</button></div>`
+   :`<div class="rg"><span>From</span><input class="inp" type="date" data-pr="a" value="${esc(PER.a)}" max="${esc(TODAY())}"><span>to</span><input class="inp" type="date" data-pr="b" value="${esc(PER.b)}"></div>
+     <div class="qk">${qk.map(([k,l])=>`<button data-qk="${k}" class="${PER.qk===k?'on':''}">${l}</button>`).join('')}</div>`}
+   <span class="note">Cases by the date of the missed class.</span></div>`;
+}
+
+/* ── Dashboard ── */
+function drawDash(){
+  const P=per(),all=C().cases,X=all.filter(x=>inPer(x,P)),open=X.filter(isOpen),T=ME().teacher;
+  const rp=open.filter(x=>x.type&&!isComp(x)).length,cp=open.filter(x=>isComp(x)).length,closed=X.length-open.length,cnt=k=>X.filter(x=>x.st===k).length;
+  const need=all.filter(x=>attn(x)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const k=[['Open cases',open.length,'op',open.filter(attn).length+' need attention'],['Reschedules pending',rp,'op','Informed, teacher leave and holidays'],['Compensations pending',cp,'op','Uninformed absences'],
+    [PER.mode==='month'?'Closed this month':'Closed in this period',closed,'','Of '+X.length+' '+(X.length===1?'case':'cases')+' in '+P.label]];
+  const o=[['sr','Successfully rescheduled','ok'],['sc','Successfully compensated','ok'],['ru','Reschedule unavailable','bad'],['cu','Compensation unavailable','bad']];
+  let h=perBar()+`<section class="sec"><div class="sh"><span class="no">01</span><h2>Operational status</h2></div>
+   <div class="kpis">${k.map(([l,v,c,s])=>`<div class="kp ${c}"><span>${l}</span><b>${v}</b><small>${esc(s)}</small></div>`).join('')}</div>
+   <div class="outs">${o.map(([s,l,c])=>`<div class="oc ${c}"><i></i><span>${l}</span><b>${cnt(s)}</b></div>`).join('')}</div>
+   <div class="need"><div class="nh"><b>Needs attention</b><span>${need.length?need.length+(need.length===1?' case':' cases')+', oldest first, whatever the period.':'Nothing is waiting. Every open case is on track.'}</span>${need.length>6&&ME().list?'<button class="lk" data-goattn>See all in the List</button>':''}</div>
+   ${need.slice(0,6).map(x=>`<div class="nr"><i></i><div><b>${esc(attn(x))}</b><span>${esc(x.name||'Learner not matched')} · ${esc(x.course||'Course not known')} · missed ${esc(fmtS(x.date))}.</span></div><button class="lk" data-open="${esc(x.id)}">Open</button></div>`).join('')}</div></section>`;
+  const bars=(t,s,L,empty)=>`<div class="an"><div class="anh"><b>${t}</b><span>${s}</span></div>${L.length?L.map(([n,v,x])=>`<div class="br"><span class="bn" title="${esc(n)}">${esc(n)}${x?`<small>${esc(x)}</small>`:''}</span><span class="bt"><i style="width:${v/L[0][1]*100}%"></i></span><b>${v}</b></div>`).join(''):`<div class="empty">${empty}</div>`}</div>`;
+  const tally=(f,lim)=>{const m=new Map();X.forEach(x=>{const k=f(x);if(k)m.set(k,(m.get(k)||0)+1);});return[...m].sort((a,b)=>b[1]-a[1]).slice(0,lim||6);};
+  const lm=new Map();X.forEach(x=>{if(!x.sid&&!x.name)return;const k=x.sid||x.name;const o=lm.get(k)||[x.name,0,[x.course,x.teacher].filter(Boolean).join(' · ')];o[1]++;lm.set(k,o);});
+  const learners=[...lm.values()].sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const tl=new Map();X.forEach(x=>{if(/teacher leave/i.test(x.type)&&x.teacher)tl.set(x.teacher,(tl.get(x.teacher)||0)+1);});
+  const teach=tally(x=>x.teacher).map(([n,v])=>[n,v,tl.get(n)?'('+tl.get(n)+' teacher leave)':'']);
+  const withR=X.filter(x=>x.reason).length;
+  h+=`<section class="sec"><div class="sh"><span class="no">02</span><h2>Analytics</h2><span class="note">${esc(P.label)}.</span></div><div class="ang">
+   ${T?'':bars('Most common reasons','Of '+withR+' '+(withR===1?'absence':'absences')+' with a reason.',tally(x=>x.reason),'No reasons recorded in this period.')}
+   ${bars('Learners missing the most classes','Missed classes in the period.',learners,'No missed classes in this period.')}
+   ${T?'':bars('By teacher','Missed classes of their learners. Teacher leave in brackets.',teach,'No missed classes in this period.')}
+   ${bars('By course','Missed classes.',tally(x=>x.course),'No missed classes in this period.')}
+   ${bars('By type of absence','Missed classes.',tally(x=>x.type),'No absence types recorded in this period.')}</div></section>`;
+  return h;
+}
+
+/* ── List ── */
+function listRows(){
+  const P=per(),q=F.q.trim().toLowerCase(),qd=q.replace(/\D/g,'');
+  let L=C().cases.filter(x=>inPer(x,P));
+  if(q.length>=2)L=L.filter(x=>String(x.name).toLowerCase().includes(q)||String(x.sid).toLowerCase().includes(q)||String(x.id).toLowerCase().includes(q)||(qd.length>=3&&String(x.phone||'').includes(qd)));
+  if(F.st)L=L.filter(x=>x.st===F.st);if(F.t)L=L.filter(x=>x.teacher===F.t);if(F.c)L=L.filter(x=>x.course===F.c);if(F.ty)L=L.filter(x=>x.type===F.ty);
+  return L;
+}
+function drawList(){
+  const me=ME(),T=me.teacher,L0=listRows(),n={all:L0.length,open:L0.filter(isOpen).length,attn:L0.filter(x=>attn(x)).length,closed:L0.filter(x=>!isOpen(x)).length};
+  const R=L0.filter(x=>F.seg==='all'||(F.seg==='open'&&isOpen(x))||(F.seg==='attn'&&attn(x))||(F.seg==='closed'&&!isOpen(x)));
+  const key={date:x=>(x.date||'')+(x.time||''),name:x=>x.name||'',course:x=>(x.course||'')+(x.teacher||''),type:x=>x.type||'',a1:x=>x.a1.d||'',a2:x=>x.a2.d||'',st:x=>Object.keys(ST).indexOf(x.st)};
+  R.sort((x,y)=>{const f=key[SORT.k]||key.date,u=f(x),v=f(y);return(typeof u==='number'?u-v:String(u).localeCompare(String(v)))*SORT.d||(y.date||'').localeCompare(x.date||'');});
+  const all=C().cases,opts=f=>[...new Set(all.map(f).filter(Boolean))].sort();
+  const sel=(k,lab,any,list,lab2)=>`<label><span class="lbl">${lab}</span><select class="inp${F[k]?' set':''}" data-f="${k}"><option value="">${any}</option>${list.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}"${F[k]===v?' selected':''}>${esc(t)}</option>`;}).join('')}</select></label>`;
+  const canDel=!T&&me.list;
+  let h=`<div class="tools"><input class="inp q" id="fq" placeholder="${T?'Search by name or Learner ID':'Search by name, Learner ID or phone number'}" autocomplete="off" value="${esc(F.q)}">
+   ${me.list?'<button class="btn" data-add>+ Add entry</button>':''}${T?'':'<button class="gh" data-share>Share summary</button>'}${canDel?`<button class="gh dz" data-delsel${SEL.size?'':' disabled'}>Delete selected${SEL.size?' ('+SEL.size+')':''}</button>`:''}</div>
+   ${perBar()}
+   <div class="fl">${sel('st','Status','All statuses',Object.keys(ST).map(k=>[k,ST[k][0]]))}${T?'':sel('t','Teacher','All teachers',opts(x=>x.teacher))}${sel('c','Course','All courses',opts(x=>x.course))}${sel('ty','Type of absence','All types',C().lists.types)}</div>
+   <div class="lb"><div class="seg">${[['all','All'],['open','Open'],['attn','Needs attention'],['closed','Closed']].map(([k,l])=>`<button data-seg="${k}" class="${F.seg===k?'on':''}">${l}<small>${n[k]}</small></button>`).join('')}</div>
+   <span class="cnt">Showing <b>${Math.min(R.length,SHOW)}</b> of ${R.length} ${R.length===1?'case':'cases'}.</span></div>`;
+  if(!R.length)return h+`<div class="sec msg">${C().cases.length?'No case matches. Try another period or clear a filter.':'No cases yet. Add the first missed class with Add entry.'}</div>`;
+  const th=(k,l)=>`<th data-sort="${k}" class="${SORT.k===k?'s':''}">${l}${SORT.k===k?(SORT.d>0?' ↑':' ↓'):''}</th>`;
+  const att=(a,k)=>!a.d?'<span class="mu">—</span>':`<span class="atd">${esc(fmtS(a.d))} · ${esc(a.t||'')}</span>${a.att?`<span class="am ${a.att==='Present'?'p':'a'}">${a.att}</span>`:`<span class="am w">${a.d<=TODAY()?'Due':'Booked'}</span>`}`;
+  SHOWN=R.slice(0,SHOW).map(x=>x.id);
+  h+=`<div class="tw"><table><thead><tr>${canDel?`<th class="ck nos"><input type="checkbox" class="cb" data-selall aria-label="Select all shown"${R.slice(0,SHOW).every(x=>SEL.has(x.id))?' checked':''}></th>`:''}${th('date','Missed class')}${th('name','Learner')}${T?'':'<th class="nos">Phone</th>'}${th('course','Course · Teacher')}${th('type','Absence')}${th('a1','Attempt 1')}${th('a2','Attempt 2')}${th('st','Status')}${T?'<th class="nos"></th>':''}</tr></thead><tbody>`;
+  R.slice(0,SHOW).forEach(x=>{const w=attn(x),l=learnerOf(x.sid),left=isComp(x)&&l&&isOpen(x)&&x.st!=='cu'?compLeft(l,x):null;
+    h+=`<tr data-open="${esc(x.id)}" tabindex="0" class="${w?'fl1':''}">${canDel?`<td class="ck"><input type="checkbox" class="cb" data-sel="${esc(x.id)}" aria-label="Select ${esc(x.name)}"${SEL.has(x.id)?' checked':''}></td>`:''}
+     <td data-l="Missed class"><b>${esc(fmtS(x.date))}</b><span class="s">${esc((x.day||'').slice(0,3))} · ${esc(x.time)}</span></td>
+     <td data-l="Learner"><b>${esc(x.name||'—')}</b><span class="s">${esc([x.sid||'Not matched',x.age].filter(Boolean).join(' · '))}</span></td>
+     ${T?'':`<td class="ph" data-l="Phone">${esc(phoneFmt(x.phone))||'<span class="mu">—</span>'}</td>`}
+     <td data-l="Course · Teacher">${esc(x.course||'—')}<span class="s">${esc(x.teacher)}</span></td>
+     <td data-l="Absence">${x.type?esc(x.type):'<span class="mu">To be filled</span>'}<span class="s">${x.type?(isComp(x)?'Compensation'+(left!=null?' · '+left+' of '+(l.months||0)+' left':''):'Reschedule'):''}</span></td>
+     <td data-l="Attempt 1">${att(x.a1)}</td><td data-l="Attempt 2">${att(x.a2)}</td>
+     <td data-l="Status"><span class="pl ${ST[x.st][1]}"><i></i>${ST[x.st][0]}</span>${w&&!T?`<span class="why">${esc(w)}</span>`:''}</td>
+     ${T?`<td class="mk">${markCell(x)}</td>`:''}</tr>`;});
+  h+='</tbody></table></div>';
+  if(R.length>SHOW)h+=`<div class="more"><button class="gh" data-more>Show ${Math.min(60,R.length-SHOW)} more</button></div>`;
+  return h;
+}
+// Teachers: Present or Absent on the attempt that is due, and their own mark can be changed the same day
+function markCell(x){
+  const me=ME(),t=TODAY(),mine=m=>m===me.name+', '+t;
+  const k=x.a1.d&&(!x.a1.att||mine(x.m1))&&!x.a2.d?1:(x.a2.d&&(!x.a2.att||mine(x.m2))?2:0);
+  if(k){const a=k===1?x.a1:x.a2;if(a.d<=t)return`<span class="mkl">Attempt ${k}${a.d===t?' today':' on '+esc(fmtS(a.d))}${a.att?', marked '+a.att.toLowerCase():''}</span><button class="pp" data-att="${esc(x.id)}|${k}|Present">Present</button><button class="pa" data-att="${esc(x.id)}|${k}|Absent">Absent</button>`;}
+  if(x.mine&&!x.type&&!x.a1.d)return'<button class="gh sm" data-open="'+esc(x.id)+'">Edit</button>';
+  return'';
+}
+
+/* ── The case dialog: a new case or an existing one ── */
+function newCase(){return{id:'',centre:CEN,date:addDays(TODAY(),-1),time:'',sid:'',name:'',type:'',conv:'',reason:'',sum:'',a1:{d:'',t:'',att:''},a2:{d:'',t:'',att:''},q:''};}
+function canEditAll(){return ME().list&&!ME().teacher;}
+function drawCase(){
+  const X=DLG.x,me=ME(),T=me.teacher,full=canEditAll(),isNew=!X.id,l=learnerOf(X.sid),lists=C().lists;
+  const teacherEdit=T&&me.list&&(isNew||(X.mine&&!X.type&&!(X.a1&&X.a1.d)));
+  const ed1=full||teacherEdit;
+  const ro=(lab,v)=>`<label><span class="lbl">${lab}</span><div class="ro">${v||'<span class="mu">—</span>'}</div></label>`;
+  const sec=(n,t,b,s)=>`<div class="cs"><div class="csh"><span class="no">${n}</span><b>${t}</b>${s?`<span class="cst">${s}</span>`:''}</div>${b}</div>`;
+  let h=`<div class="ov" data-ov><div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="dt"><div class="dh"><div><div class="eb">${isNew?'Add entry':esc(X.id)+' · '+ST[X.st][0]}</div><h3 id="dt">${isNew?(T?'Which of your learners missed a class?':'A missed class'):esc(X.name||'Learner not matched')}</h3></div><button class="x" data-close aria-label="Close">✕</button></div>`;
+  if(DLG.err)h+=`<div class="err">${esc(DLG.err)}</div>`;
+  // 1: the original class
+  h+=sec('01','Original class',`<div class="g3">${ed1?`<label><span class="lbl">Date of absence</span><input class="inp" type="date" data-x="date" value="${esc(X.date)}" max="${esc(TODAY())}"></label>`:ro('Date of absence',esc(fmtD(X.date)))}
+    ${ro('Day',esc(dayOf(X.date)))}${ed1?`<label><span class="lbl">Original batch time</span><input class="inp" type="time" data-x="time" value="${esc(X.time)}" step="900"></label>`:ro('Original batch time',esc(X.time))}</div>`);
+  // 2: the learner
+  let b2='';
+  const pickable=ed1&&(isNew||!X.sid||(full&&!(X.a1&&X.a1.d)));
+  if(pickable&&(!X.sid||DLG.pick)){
+    const q=(DLG.q||'').trim().toLowerCase(),qd=q.replace(/\D/g,''),Ls=C().learners;
+    const hits=q.length>=2?Ls.filter(x=>x.name.toLowerCase().includes(q)||x.sid.toLowerCase().includes(q)||(!T&&qd.length>=3&&String(x.phone||'').includes(qd))).slice(0,8):[];
+    const same=n=>hits.filter(y=>y.name.toLowerCase()===n.toLowerCase()).length>1;
+    b2+=`<input class="inp" style="width:100%;height:52px;font-size:16px" id="lq" placeholder="${T?'Search your learners by name or Learner ID':'Search by name, Learner ID or phone number'}" autocomplete="off" value="${esc(DLG.q||'')}">
+     ${hits.length?`<div class="sug">${hits.map(y=>`<button class="sg" data-pickl="${esc(y.sid)}"><span class="av">${esc(inits(y.name))}</span><div><b>${esc(y.name)}</b><span>${esc([y.sid,y.course,y.age,y.teacher,T?'':phoneFmt(y.phone)].filter(Boolean).join(' · '))}</span></div>${same(y.name)?'<em>Same name</em>':''}</button>`).join('')}</div>`:q.length>=2?'<div class="tip">No learner matches. Check the spelling, or search by Learner ID.</div>':''}
+     ${X.name&&!X.sid?`<div class="tip">The sheet says <b>${esc(X.name)}</b>. Pick the matching learner so the case is linked to their membership.</div>`:''}`;
+  } else if(l||X.sid){
+    const L=l||{};
+    b2+=`<div class="g3">${ro('Learner ID',esc(X.sid))}${T?'':ro('Phone number',esc(phoneFmt(X.phone||L.phone)))}${ro('Age group',esc(X.age||L.age))}${ro('Course',esc([X.course||L.course,L.level].filter(Boolean).join(' · ')))}${ro('Teacher',esc(X.teacher||L.teacher))}
+      ${ro('Membership',L.months?esc(L.months+(L.months===1?' month':' months')+' · '+fmtD(L.start)+' to '+fmtD(L.endNow||L.end)):'')}</div>`;
+    if(pickable)b2+=`<div style="margin-top:10px"><button class="lk" data-repick>Change learner</button></div>`;
+    const nt=(C().notes||{})[X.sid];
+    if(!T||nt)b2+=`<div class="pcn">${DLG.note!=null&&full?`<b>Previous compensation notes</b><textarea id="pcn" placeholder="For example: two compensations taken in October before this record began.">${esc(DLG.note)}</textarea><div class="pcr" style="margin-top:8px"><span class="hint">Kept once for the learner and shown on every case and in the Share Summary.</span><button class="gh sm" data-notecancel>Cancel</button><button class="btn" style="height:34px;font-size:13px" data-notesave>Save notes</button></div>`
+      :`<div class="pcr"><span><b>Previous compensation notes.</b> ${nt&&nt.t?esc(nt.t):'<span class="mu">None recorded.</span>'}</span>${full?'<button class="lk" data-noteedit>'+(nt&&nt.t?'Edit':'Add')+'</button>':''}</div>`}</div>`;
+  }
+  h+=sec('02','Learner',b2,l?'From the receipts sheet':'');
+  // 3 and 4: only the Counsellor or Centre Manager fills these in
+  if(full||(!isNew&&X.type)||(!isNew&&!T)){
+    const comp=/^uninformed$/i.test(X.type),left=l?compLeft(l,X):null,months=l?l.months:0;
+    const elig=!X.type?'':comp?'Eligible for compensation':'Eligible for reschedule';
+    const rs=lists.reasons.find(r=>r.n===X.reason);
+    const s3=full?`<div class="g3"><label><span class="lbl">Type of absence</span><select class="inp" data-x="type"><option value="">Pick one</option>${lists.types.map(t=>`<option${X.type===t?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
+      ${ro('Eligibility',esc(elig))}<label><span class="lbl">Compensations available</span><div class="ro">${comp&&l?`${left} of ${months}${l.pre?' <button class="ib" data-info="pre" aria-label="About this number">i</button>':''}`:X.type?'Not needed':'<span class="mu">—</span>'}</div></label>
+      <label><span class="lbl">Conversation established?</span><select class="inp" data-x="conv"><option value="">Pick one</option>${lists.conv.map(t=>`<option${X.conv===t?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
+      <label><span class="lbl">Reason for absence</span><select class="inp" data-x="reason"><option value="">Pick one</option>${lists.reasons.map(r=>`<option${X.reason===r.n?' selected':''}>${esc(r.n)}</option>`).join('')}</select>${rs&&rs.what?`<div class="hint">${esc(rs.what.replace(/[.\s]*$/,'.'))}${rs.who?' Applies to '+esc(rs.who.toLowerCase())+'.':''}</div>`:''}</label></div>
+      ${DLG.info==='pre'?'<div class="ibx">This package began before 1 December 2026, when tracking started here. The number assumes no compensations were taken earlier, so check the previous compensation notes.</div>':''}
+      <label class="full"><span class="lbl">Call summary</span><div class="rt"><div class="rtb"><button data-cmd="bold" aria-label="Bold"><b>B</b></button><button class="bi" data-cmd="italic" aria-label="Italics">I</button><button class="bu" data-cmd="underline" aria-label="Underline">U</button></div><div class="rte" id="sum" contenteditable="true" data-ph="What the learner or parent said, and what was agreed.">${X.sum||''}</div></div></label>`
+      :`<div class="g3">${ro('Type of absence',esc(X.type))}${ro('Eligibility',esc(elig))}${ro('Compensations available',comp&&l?left+' of '+months:X.type?'Not needed':'')}${ro('Conversation established?',esc(X.conv))}${T?'':ro('Reason for absence',esc(X.reason))}</div>${T||!X.sum?'':`<label class="full"><span class="lbl">Call summary</span><div class="ro" style="display:block;white-space:pre-wrap">${X.sum}</div></label>`}`;
+    h+=sec('03','Absence',s3,X.eatName?'':'');
+    const zero=full&&comp&&l&&left===0&&!(X.a1&&X.a1.d);
+    const a=(k,o,on)=>{const lock=!full||!on;const can=full&&on&&o.d&&o.d<=TODAY();
+      return`<div class="atc ${on?'cur':'off'}"><div class="ath"><b>Attempt ${k}</b>${o.att?`<span class="am ${o.att==='Present'?'p':'a'}">${o.att}</span>`:''}${k===2?'<span class="fin">Final attempt</span>':''}</div>
+      <div class="g3">${lock?ro('Date',esc(fmtD(o.d))):`<label><span class="lbl">Date</span><input class="inp" type="date" data-a="${k}|d" value="${esc(o.d)}" min="${esc(X.date)}"></label>`}${ro('Day',esc(dayOf(o.d)))}${lock?ro('Time',esc(o.t)):`<label><span class="lbl">Time</span><input class="inp" type="time" data-a="${k}|t" value="${esc(o.t)}" step="900"></label>`}</div>
+      ${full&&on?`<div class="seg2"><span>Attendance</span><button class="p${o.att==='Present'?' on':''}" data-a="${k}|att|Present"${can?'':' disabled'}>Present</button><button class="a${o.att==='Absent'?' on':''}" data-a="${k}|att|Absent"${can?'':' disabled'}>Absent</button>${o.att?`<button data-a="${k}|att|">Clear</button>`:''}</div>${o.d&&o.d>TODAY()?'<div class="ats">Attendance can be marked from the day of the class.</div>':''}`:''}
+      ${(k===1?X.m1:X.m2)?`<div class="ats">Marked by ${esc(k===1?X.m1:X.m2)}.</div>`:''}</div>`;};
+    const on2=X.a1&&X.a1.att==='Absent';
+    h+=sec('04','Resolution',zero?'<div class="zero">No compensations are left in this package, so this case closes as Compensation Unavailable when you save.</div>'
+      :`<div class="atw">${a(1,X.a1||{},!X.a1||X.a1.att!=='Present'||true)}${a(2,X.a2||{},on2)}</div>${X.a1&&X.a1.att==='Present'?'<div class="ats">Attended on Attempt 1, so the case is closed and Attempt 2 is not needed.</div>':!on2?'<div class="ats">Attempt 2 opens only if the learner is absent on Attempt 1.</div>':''}`,'Two attempts at most.');
+  } else if(T&&(isNew||teacherEdit)){
+    h+=`<div class="tip">After you save, the Counsellor fills in the type of absence, the conversation and the reschedule or compensation.</div>`;
+  }
+  const canDelete=!isNew&&((full)||(T&&X.mine&&!X.type&&!(X.a1&&X.a1.d)));
+  const by=!isNew?[X.byName?'Entered by '+X.byName+(X.at?' on '+fmtD(String(X.at).slice(0,10)):''):'Entered in the sheet',X.ebyName&&X.eat?'last changed by '+X.ebyName+' on '+fmtD(String(X.eat).slice(0,10)):''].filter(Boolean).join(', ')+'.':(T?'Only your own learners are listed.':'You can save now and fill in the rest after the call.');
+  const canSave=full||teacherEdit;
+  h+=`<div class="df">${canDelete?'<button class="gh dz" data-delone>Delete case</button>':''}<span class="note">${esc(by)}</span><button class="gh" data-close>${canSave?'Cancel':'Close'}</button>${canSave?`<button class="btn" data-save${BUSY?' disabled':''}>${BUSY?'Saving…':isNew&&T?'Add for the Counsellor':'Save'}</button>`:''}</div></div></div>`;
+  return h;
+}
+
+/* ── Share Summary: the learner's Class Operations history as landscape images (Part 1, Part 2 …) ── */
+function drawShare(){
+  const S=DLG,me=ME();
+  let h=`<div class="ov" data-ov><div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="dt"><div class="dh"><div><div class="eb">Share summary</div><h3 id="dt">${S.l?esc(S.l.name)+' · '+esc(S.l.sid):'Whose summary?'}</h3></div><button class="x" data-close aria-label="Close">✕</button></div>`;
+  if(!S.l){
+    const q=(S.q||'').trim().toLowerCase(),qd=q.replace(/\D/g,''),hits=q.length>=2?C().learners.filter(x=>x.name.toLowerCase().includes(q)||x.sid.toLowerCase().includes(q)||(qd.length>=3&&String(x.phone||'').includes(qd))).slice(0,8):[];
+    h+=`<input class="inp" style="width:100%;height:52px;font-size:16px" id="sq" placeholder="Search by name, Learner ID or phone number" autocomplete="off" value="${esc(S.q||'')}">
+     ${hits.length?`<div class="sug">${hits.map(y=>`<button class="sg" data-sharel="${esc(y.sid)}"><span class="av">${esc(inits(y.name))}</span><div><b>${esc(y.name)}</b><span>${esc([y.sid,y.course,y.age,y.teacher,phoneFmt(y.phone)].filter(Boolean).join(' · '))}</span></div>${(C().cases.filter(x=>x.sid===y.sid).length)?'':'<em>No cases yet</em>'}</button>`).join('')}</div>`:q.length>=2?'<div class="tip">No learner matches.</div>':''}</div></div>`;
+    return h;
+  }
+  h+=`<div class="pvw">${S.imgs?S.imgs.map((u,i)=>`${S.imgs.length>1?`<div class="pvp"><span>Part ${i+1} of ${S.imgs.length}</span><button class="gh sm" data-dl="${i}">Download</button><button class="btn" style="height:34px;font-size:13px" data-cp="${i}">Copy image</button></div>`:''}<img src="${u}" alt="Class summary for ${esc(S.l.name)}, part ${i+1}">`).join(''):'<div class="msg">Making the summary…</div>'}</div>
+   <div class="df"><span class="note">Call summaries and reasons for absence are never shared. Long histories split into Part 1, Part 2 and so on.</span><button class="gh" data-sharepick>Another learner</button>${S.imgs&&S.imgs.length===1?'<button class="gh" data-dl="0">Download</button><button class="btn" data-cp="0">Copy image</button>':''}</div></div></div>`;
+  return h;
+}
+async function makeShare(){
+  const S=DLG,l=S.l,cs=C().cases.filter(x=>x.sid===l.sid).sort((a,b)=>(a.date||'').localeCompare(b.date||'')),nt=((C().notes||{})[l.sid]||{}).t||'';
+  try{await document.fonts.load('700 20px Onest');await document.fonts.load('500 20px Onest');}catch(e){}
+  const W=1600,H=900,PAD=64,F=(w,s)=>w+' '+s+'px Onest, sans-serif';
+  const sal=(D.sal||{})[l.teacher]||'Ms',teacher=l.teacher?sal+' '+l.teacher.split(/\s+/)[0]:'';
+  const left=compLeft(l,null),rows=cs.map(x=>{const at=a=>!a.d?'—':fmtS(a.d)+' · '+(a.att||(a.d<=TODAY()?'Marked soon':'Booked'));
+    const out=isOpen(x)?['In progress','op']:[ST[x.st][0],ST[x.st][1]];
+    const ty=x.type?x.type.replace(/^(\w)(.*)$/,(m,a,b)=>a+b.toLowerCase()):'Being reviewed';
+    return[fmtS(x.date),ty,x.type?(isComp(x)?'Compensation':'Reschedule'):'—',at(x.a1),at(x.a2),out];});
+  const parts=[];let i=0,first=true;
+  while(first||i<rows.length){const cap=first?(nt?7:8):12;parts.push(rows.slice(i,i+cap));i+=cap;first=false;if(!rows.length)break;}
+  const imgs=[];
+  parts.forEach((P,pi)=>{
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+    c.fillStyle='#FFFFFF';c.fillRect(0,0,W,H);
+    const T=(x,y,s,f,col,al)=>{c.font=f;c.fillStyle=col;c.textAlign=al||'left';c.fillText(s,x,y);};
+    const fit=(s,f,w)=>{c.font=f;if(c.measureText(s).width<=w)return s;while(s.length>1&&c.measureText(s+'…').width>w)s=s.slice(0,-1);return s+'…';};
+    let y=PAD+18;
+    T(PAD,y,'Artium Academy',F(600,20),'#6601FD');
+    if(parts.length>1)T(W-PAD,y,'Part '+(pi+1)+' of '+parts.length,F(600,19),'#77718F','right');
+    y+=58;T(PAD,y,pi?'Your class summary, continued':'Your class summary',F(700,48),'#17122B');
+    c.font=F(700,48);const tw=c.measureText(pi?'Your class summary, continued':'Your class summary').width;T(PAD+tw+2,y,'.',F(700,48),'#F5906F');
+    y+=46;
+    const facts=[['Learner',l.name],['Course',[l.course,l.level].filter(Boolean).join(' · ')],['Teacher',teacher],['Centre',CEN]];
+    let x=PAD;facts.forEach(([a,b])=>{T(x,y,a,F(500,18),'#77718F');T(x,y+30,fit(b||'—',F(700,24),330),F(700,24),'#17122B');c.font=F(700,24);x+=Math.min(330,c.measureText(b||'—').width)+64;});
+    y+=58;
+    if(!pi){
+      const box=[['Admitted on',fmtD(l.adm)],[l.months?'Membership · '+l.months+(l.months===1?' month':' months'):'Membership',fmtS(l.start)+' to '+fmtD(l.endNow||l.end)],['Compensations left',left!=null&&l.months?left+' of '+l.months+(l.pre?'*':''):'—'],['Missed classes',cs.length+' recorded']];
+      const bw=(W-PAD*2)/4;c.strokeStyle='#ECE8F6';c.lineWidth=2;c.beginPath();c.roundRect(PAD,y,W-PAD*2,96,16);c.stroke();
+      box.forEach(([a,b],k)=>{const bx=PAD+k*bw;if(k){c.beginPath();c.moveTo(bx,y);c.lineTo(bx,y+96);c.stroke();}T(bx+24,y+36,a,F(500,18),'#77718F');T(bx+24,y+70,fit(b,F(700,23),bw-40),F(700,23),'#17122B');});
+      y+=128;
+    }
+    const cols=[0,170,410,630,880,1130],hd=['Missed class','Absence','Recovered by','Attempt 1','Attempt 2','Outcome'];
+    hd.forEach((t,k)=>T(PAD+cols[k],y,t,F(600,18),'#77718F'));y+=16;c.fillStyle='#ECE8F6';c.fillRect(PAD,y,W-PAD*2,2);
+    if(!P.length){y+=48;T(PAD,y,'No missed classes recorded since 1 December 2026.',F(500,22),'#4A4463');}
+    P.forEach(r=>{y+=52;r.slice(0,5).forEach((t,k)=>T(PAD+cols[k],y,fit(t,F(k?500:700,22),cols[k+1]-cols[k]-20),F(k?500:700,22),k?'#3F3A57':'#17122B'));
+      const[o,cl]=r[5],bg={ok:'#E3F6EC',bad:'#FCE9E7',op:'#EEE9FF'}[cl],fg={ok:'#17794C',bad:'#B2392B',op:'#4101F7'}[cl];
+      c.font=F(600,19);const ow=c.measureText(o).width+32;c.fillStyle=bg;c.beginPath();c.roundRect(PAD+cols[5],y-25,ow,36,18);c.fill();T(PAD+cols[5]+16,y,o,F(600,19),fg);
+      y+=16;c.fillStyle='#F0EDF7';c.fillRect(PAD,y,W-PAD*2,1.5);});
+    if(pi===parts.length-1){
+      if(nt){y+=48;const s='Earlier notes. ';T(PAD,y,s,F(700,20),'#17122B');c.font=F(700,20);T(PAD+c.measureText(s).width,y,fit(nt.replace(/\s+/g,' '),F(500,20),W-PAD*2-c.measureText(s).width),F(500,20),'#4A4463');}
+      if(l.pre&&!pi){y+=36;T(PAD,y,'* Subject to compensations taken before 1 December 2026.',F(500,17),'#77718F');}
+    }
+    c.fillStyle='#ECE8F6';c.fillRect(PAD,H-PAD-34,W-PAD*2,2);
+    T(PAD,H-PAD,'Questions? Message your Centre Manager on WhatsApp.',F(500,19),'#77718F');T(W-PAD,H-PAD,'Artium Academy',F(700,19),'#4101F7','right');
+    imgs.push(cv.toDataURL('image/png'));
+  });
+  if(DLG===S){S.imgs=imgs;drawDlg();}
+}
+const blobOf=u=>fetch(u).then(r=>r.blob());
+async function copyImg(i){
+  const S=DLG;if(!S||!S.imgs)return;
+  try{if(!(navigator.clipboard&&window.ClipboardItem))throw 0;await navigator.clipboard.write([new ClipboardItem({'image/png':blobOf(S.imgs[i])})]);toast(S.imgs.length>1?'Part '+(i+1)+' copied. Paste it into WhatsApp.':'Copied. Paste it into WhatsApp.');}
+  catch(e){dl(i);toast('Your browser would not copy it, so it was downloaded instead.');}
+}
+function dl(i){const S=DLG,a=document.createElement('a');a.href=S.imgs[i];a.download='Class summary '+S.l.name+(S.imgs.length>1?' part '+(i+1):'')+'.png';document.body.appendChild(a);a.click();a.remove();}
+function toast(t){const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),3200);}
+
+/* ── Drawing ── */
+function draw(){
+  document.getElementById('title').innerHTML=(TAB==='list'?'List':'Dashboard')+'<em>.</em>';
+  const out=document.getElementById('app');
+  if(ERR){out.innerHTML=`<div class="sec msg">${esc(ERR)}</div>`;return;}
+  if(!D){out.innerHTML='<div class="sec msg">Loading the cases…</div>';return;}
+  if(!CEN){out.innerHTML=head()+'<div class="sec msg">Class Operations is not switched on for your centre yet.</div>';return;}
+  const cd=D.data[CEN];
+  if(cd&&cd.error){out.innerHTML=head()+`<div class="sec msg">Could not read the ${esc(CEN)} sheet: ${esc(cd.error)}</div>`;return;}
+  out.innerHTML=head()+(TAB==='list'?drawList():drawDash());
+}
+function drawDlg(){
+  const el=document.getElementById('dlg');
+  if(!DLG){el.innerHTML='';document.body.style.overflow='';return;}
+  document.body.style.overflow='hidden';
+  const keep=document.activeElement&&document.activeElement.id,pos=keep&&document.activeElement.selectionStart;
+  const sumEl=document.getElementById('sum');if(sumEl&&DLG.kind==='case')DLG.x.sum=sumEl.innerHTML;
+  el.innerHTML=DLG.kind==='case'?drawCase():drawShare();
+  if(keep){const n=document.getElementById(keep);if(n){n.focus();try{if(pos!=null)n.setSelectionRange(pos,pos);}catch(e){}}}
+}
+function openCase(id){
+  const x=C().cases.find(y=>y.id===id);if(!x)return;
+  DLG={kind:'case',x:JSON.parse(JSON.stringify(x)),q:x.sid?'':x.name||'',err:''};drawDlg();
+}
+
+/* ── Events ── */
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='fq'){F.q=t.value;SHOW=60;const p=t.selectionStart;draw();const n=document.getElementById('fq');n.focus();n.setSelectionRange(p,p);return;}
+  if(t.id==='lq'&&DLG){DLG.q=t.value;drawDlg();return;}
+  if(t.id==='sq'&&DLG){DLG.q=t.value;drawDlg();return;}
+  if(t.id==='pcn'&&DLG){DLG.note=t.value;return;}
+});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+  if(d.f){F[d.f]=t.value;SHOW=60;draw();return;}
+  if(d.pr){PER[d.pr]=t.value;PER.qk='';if(PER.a&&PER.b&&PER.a>PER.b)[PER.a,PER.b]=[PER.b,PER.a];draw();return;}
+  if(d.sel){t.checked?SEL.add(d.sel):SEL.delete(d.sel);draw();return;}
+  if(d.selall!==undefined){SHOWN.forEach(id=>t.checked?SEL.add(id):SEL.delete(id));draw();return;}
+  if(!DLG||DLG.kind!=='case')return;
+  const X=DLG.x;
+  if(d.x){X[d.x]=t.value;if(d.x==='type'&&!/^uninformed$/i.test(X.type))X.avail='';drawDlg();return;}
+  if(d.a){const[k,f]=d.a.split('|'),o=X['a'+k];o[f]=t.value;if(f==='d'&&!t.value)o.att='';drawDlg();return;}
+});
+document.addEventListener('click',e=>{
+  if(e.target.closest('input[type=checkbox]'))return;
+  const ov=e.target.closest('[data-ov]');if(ov&&e.target===ov){closeDlg();return;}
+  const th=e.target.closest('th[data-sort]');if(th){const k=th.dataset.sort;SORT=SORT.k===k?{k,d:-SORT.d}:{k,d:k==='date'?-1:1};draw();return;}
+  const b=e.target.closest('button,tr[data-open]');if(!b)return;const d=b.dataset;
+  if(d.att){e.stopPropagation();const[id,n,att]=d.att.split('|');act('coAttend',{centre:CEN,id,n:+n,att},'Marked '+att.toLowerCase()+'.');return;}
+  if(d.tab){TAB=d.tab;draw();return;}
+  if(d.cen){CEN=d.cen;SEL.clear();F.t='';F.c='';draw();return;}
+  if(d.pm){PER.mode=d.pm;if(d.pm==='range'&&!PER.a){const P=per();PER.a=P.a;PER.b=P.b>TODAY()?TODAY():P.b;}draw();return;}
+  if(d.mv){const n=new Date(PER.y,PER.m+(+d.mv),1);PER.y=n.getFullYear();PER.m=n.getMonth();draw();return;}
+  if(d.qk){const t=TODAY(),wd=(fromIso(t).getDay()+6)%7;PER.qk=d.qk;PER.b=t;PER.a=d.qk==='week'?addDays(t,-wd):d.qk==='7'?addDays(t,-6):d.qk==='30'?addDays(t,-29):'2026-12-01';draw();return;}
+  if(d.seg){F.seg=d.seg;SHOW=60;draw();return;}
+  if(d.more!==undefined){SHOW+=60;draw();return;}
+  if(d.goattn!==undefined){TAB='list';F.seg='attn';draw();scrollTo(0,0);return;}
+  if(d.add!==undefined){DLG={kind:'case',x:newCase(),q:'',err:''};drawDlg();const n=document.getElementById('lq');if(n)n.focus();return;}
+  if(d.share!==undefined){DLG={kind:'share',q:'',l:null};drawDlg();const n=document.getElementById('sq');if(n)n.focus();return;}
+  if(d.delsel!==undefined){if(!SEL.size)return;if(!confirmDel(SEL.size))return;act('coDelete',{centre:CEN,ids:[...SEL]},SEL.size===1?'Case deleted.':SEL.size+' cases deleted.',()=>SEL.clear());return;}
+  if(d.open!==undefined&&!DLG){openCase(d.open);return;}
+  if(d.open!==undefined&&DLG&&DLG.kind!=='case'){openCase(d.open);return;}
+  if(!DLG)return;
+  if(d.close!==undefined){closeDlg();return;}
+  if(DLG.kind==='share'){
+    if(d.sharel){DLG.l=C().learners.find(x=>x.sid===d.sharel);DLG.imgs=null;drawDlg();makeShare();return;}
+    if(d.sharepick!==undefined){DLG={kind:'share',q:'',l:null};drawDlg();return;}
+    if(d.cp!==undefined){copyImg(+d.cp);return;}
+    if(d.dl!==undefined){dl(+d.dl);return;}
+    return;
+  }
+  const X=DLG.x;
+  if(d.pickl){const l=C().learners.find(y=>y.sid===d.pickl);X.sid=l.sid;X.name=l.name;X.phone=l.phone;X.age=l.age;X.course=l.course;X.teacher=l.teacher;DLG.pick=false;DLG.q='';drawDlg();return;}
+  if(d.repick!==undefined){DLG.pick=true;DLG.q='';drawDlg();const n=document.getElementById('lq');if(n)n.focus();return;}
+  if(d.info){DLG.info=DLG.info===d.info?'':d.info;drawDlg();return;}
+  if(d.cmd){e.preventDefault();document.getElementById('sum').focus();document.execCommand(d.cmd);return;}
+  if(d.a){const[k,f,v]=d.a.split('|');const o=X['a'+k];o[f]=v;if(k==='1'&&v!=='Absent')X.a2={d:'',t:'',att:''};drawDlg();return;}
+  if(d.noteedit!==undefined){DLG.note=((C().notes||{})[X.sid]||{}).t||'';drawDlg();const n=document.getElementById('pcn');if(n)n.focus();return;}
+  if(d.notecancel!==undefined){DLG.note=null;drawDlg();return;}
+  if(d.notesave!==undefined){act('coNote',{centre:CEN,sid:X.sid,t:DLG.note||''},'Notes saved.',()=>{DLG.note=null;},true);return;}
+  if(d.delone!==undefined){if(!confirmDel(1))return;act('coDelete',{centre:CEN,ids:[X.id]},'Case deleted.',()=>{DLG=null;});return;}
+  if(d.save!==undefined){save();return;}
+});
+document.addEventListener('mousedown',e=>{if(e.target.closest('[data-cmd]'))e.preventDefault();});
+document.addEventListener('paste',e=>{if(e.target.closest&&e.target.closest('#sum')){e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'));}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&DLG){closeDlg();return;}
+  if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-open]')){openCase(e.target.dataset.open);}
+});
+function closeDlg(){const sid=DLG&&DLG.kind==='case'&&DLG.x.id;DLG=null;drawDlg();if(sid){const r=document.querySelector(`tr[data-open="${CSS.escape(sid)}"]`);if(r)r.focus();}}
+function confirmDel(n){return window.confirm(n===1?'Delete this case? It stays in the sheet, struck through, and can be restored there.':'Delete '+n+' cases? They stay in the sheet, struck through, and can be restored there.');}
+async function save(){
+  const X=DLG.x,sumEl=document.getElementById('sum');if(sumEl)X.sum=sumEl.innerHTML;
+  if(!X.sid&&!X.id){DLG.err='Pick the learner first.';drawDlg();return;}
+  if(!X.date){DLG.err='Pick the date of the missed class.';drawDlg();return;}
+  if(!X.time){DLG.err='Pick the batch time of the missed class.';drawDlg();return;}
+  const dup=C().cases.find(y=>y.id!==X.id&&X.sid&&y.sid===X.sid&&y.date===X.date&&y.time===X.time);
+  if(dup){DLG.err='There is already a case for this learner on '+fmtD(X.date)+' at '+X.time+' ('+dup.id+').';drawDlg();return;}
+  const c={id:X.id,centre:CEN,sid:X.sid,date:X.date,time:X.time,type:X.type,conv:X.conv,reason:X.reason,sum:X.sum,a1:X.a1,a2:X.a2};
+  act('coSave',{c},X.id?'Case saved.':ME().teacher?'Added. The Counsellor will take it from here.':'Case added.',null,false,true);
+}
+// Every change goes to the data service, which answers with the fresh data
+async function act(action,body,okMsg,after,keepDlg,fromSave){
+  if(BUSY)return;BUSY=true;if(DLG&&DLG.kind==='case'){DLG.err='';drawDlg();}
+  try{const j=await ArtiumAuth.call(action,body);if(j&&j.error)throw new Error(j.error);take(j);
+    if(after)after();
+    if(fromSave&&DLG&&DLG.kind==='case'){const id=j.done;DLG=null;drawDlg();}
+    else if(!keepDlg&&DLG&&DLG.kind==='case'&&action!=='coNote'){DLG=null;drawDlg();}
+    toast(okMsg);}
+  catch(e){const m=/not-allowed/.test(e.message)?'You don’t have access to do this.':e.message;if(DLG&&DLG.kind==='case'){DLG.err=m;}else toast(m);}
+  BUSY=false;draw();if(DLG)drawDlg();
+}
+function take(j){
+  D=j;ERR='';
+  if(!D.me.dash&&TAB==='dash')TAB='list';if(!D.me.list&&TAB==='list')TAB='dash';
+  const ok=D.centres.filter(c=>c.on&&c.mine).map(c=>c.name);if(!ok.includes(CEN))CEN=ok[0]||'';
+  if(!PER.y){const t=fromIso(D.today);PER.y=t.getFullYear();PER.m=t.getMonth();}
+  const t=new Date();document.getElementById('updated').textContent='Updated '+t.getDate()+' '+MON[t.getMonth()]+' '+t.getFullYear()+', '+t.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+'.';
+  document.getElementById('dot').className='dot';
+}
+async function load(){
+  document.getElementById('dot').className='dot loading';document.getElementById('updated').textContent='Loading…';
+  try{const j=await ArtiumAuth.call('co',{});if(j&&j.error)throw new Error(j.error);take(j);}
+  catch(e){ERR=/not-allowed/.test(e.message)?'You don’t have access to this page.':'Error: '+e.message+'.';document.getElementById('dot').className='dot error';document.getElementById('updated').textContent='Error.';}
+  draw();if(DLG)drawDlg();
+}
+window.artiumRefresh=load;window.load=load;
+draw();load();
+</script>
+</body>
+</html>
