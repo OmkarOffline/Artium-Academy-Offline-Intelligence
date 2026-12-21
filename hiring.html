@@ -111,6 +111,30 @@ button.tile:focus-visible{outline:2px solid var(--em);outline-offset:2px}
 .hc h4{font-size:20px;font-weight:700;letter-spacing:-.3px;margin:16px 0 2px;overflow-wrap:break-word}
 .hc .loc{font-size:13.5px;color:var(--mu)}
 .hc .rep{font-size:12.5px;color:var(--mu2);margin-top:3px}
+.hb{display:grid;grid-template-columns:104px minmax(0,1fr);padding:0;min-height:150px}
+.hb .dpn{border-right:1px solid rgba(244,241,251,.08);padding:18px 6px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.hb .dpn .n{font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.hb .dpn .n:empty{display:none}
+.hb .dpn .u{font-size:12px;color:var(--mu);margin-top:4px}
+.hb .dpn.mut .u{font-size:13.5px;font-weight:600;color:var(--t2);margin:0}
+.hb .dpn .dt{font-size:12px;color:var(--mu2);margin-top:8px;line-height:1.35}
+.hb .dpn.soon .n{color:var(--em)}
+.hb .dpn.bad .n,.hb .dpn.bad .u{color:var(--badt)}
+.hb .dpn.ok .n{width:44px;height:44px;border-radius:50%;background:var(--ok);display:grid;place-items:center}
+.hb .dpn.ok .n svg{width:22px;height:22px;stroke:#0E2A1D;fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.hb .dpn.ok .u{font-size:13.5px;font-weight:600;color:var(--okt);margin-top:8px}
+.hb .rt{padding:18px 20px;min-width:0;display:flex;flex-direction:column}
+.hb h4{font-size:19px;margin:0}
+.hb .loc{margin-top:3px}
+.hb .sx{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:7px;align-items:flex-start}
+.hb .ws{font-size:13px;color:var(--t2);line-height:1.45}
+.hb .ws b{font-weight:600;color:var(--tx)}
+.hb .wl{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--okt)}
+.hb .wl b{color:var(--tx);font-weight:700}
+.hb .wl svg{flex:none;width:20px;height:20px;padding:4px;border-radius:50%;background:var(--ok);stroke:#0E2A1D;fill:none;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.hc.won{border-color:rgba(63,203,139,.45);background:linear-gradient(135deg,rgba(63,203,139,.13),rgba(63,203,139,.03) 60%)}
+.hc.won .dpn{border-right-color:rgba(63,203,139,.22)}
+.hc.won.attn{border-color:rgba(245,144,111,.45)}
 .hc.new{border-color:var(--em);box-shadow:0 0 0 3px rgba(245,144,111,.28)}
 .dl{margin-top:10px;font-size:13px;color:var(--mu)}
 .dl b{color:var(--t2);font-weight:600}
@@ -416,7 +440,7 @@ function draw(){
   // the cards
   const q=SQ.trim().toLowerCase(),fl=FILT.find(f=>f[0]===F)||FILT[0];
   const hit=r=>!q||[titleOf(r),r.centre,r.city,r.replaces,...(r.cands||[]).map(c=>c.name)].join(' ').toLowerCase().includes(q);
-  const L=R.filter(r=>fl[2](r)&&hit(r)).sort((a,b)=>(attnOf(b)?1:0)-(attnOf(a)?1:0)||String(a.due||'9999').localeCompare(String(b.due||'9999'))||String(a.created).localeCompare(String(b.created)));
+  const L=R.filter(r=>fl[2](r)&&hit(r)).sort((a,b)=>String(lastAt(b)).localeCompare(String(lastAt(a))));   // the latest update first
   const seg=FILT.map(([k,l,f])=>`<button type="button" data-f="${k}" aria-pressed="${F===k}">${l}<i>${R.filter(f).length}</i></button>`).join('');
   out.innerHTML=`
   <div class="sec"><div class="sh"><span class="n">01</span><h2>Hiring overview</h2><p>Today, ${fDL(TODAY)}.</p></div>
@@ -435,21 +459,28 @@ function draw(){
 }
 function dotsOf(r){const f=FLOW[r.type],k=stageOf(r),i=f.indexOf(k),c=lead(r),done=statusOf(r)==='done';
   return'<div class="dots">'+f.map((s,j)=>{const sk=c&&c.st&&c.st[s]&&c.st[s].s==='skip';return`<i class="${done||j<i?(sk?'k':'d'):j===i?'c':''}"></i>`;}).join('')+'</div>';}
+/* A card: the days left lead, then the position, the centre, the stage, and the candidate once there is one.
+   A request with a selected candidate turns green, so it reads as sorted at a glance. */
 function card(r){
-  const a=attnOf(r),u=latest(r),nx=nextOf(r),c=lead(r),s=statusOf(r);
-  const open=days(dayOf(r.created)),line2=s==='hold'?'Paused '+days(dayOf(r.hold.at))+' days':s==='done'?'Joined '+fDY(r.joined.date):s==='can'?'Cancelled '+fDY(r.cancel.at):open+' day'+(open===1?'':'s')+' open';
-  let ln1,ln2;
-  if(s==='prog'&&c){if(c.state==='selected'){ln1={sel:'Offer letter to roll out',off:'Waiting for the offer to be accepted',acc:'Waiting to join'}[offOf(c)];ln2=esc(c.name)+(c.join?', expected to join on '+fDL(c.join)+'.':'.');}
-    else if(c.cur==='sel'){ln1='Interviews done, to decide';ln2=esc(c.name)+'.';}
-    else{const x=(c.st||{})[c.cur]||{};ln1=stName(c.cur,c)+(x.s==='sch'&&x.date?' on '+fD(x.date):' to be scheduled');const act=(r.cands||[]).filter(z=>z.state!=='rejected'&&z.state!=='declined').length;ln2=esc(c.name)+((r.cands||[]).length>1?', candidate '+((r.cands||[]).indexOf(c)+1)+' of '+r.cands.length+'.':'.');}}
-  else if(s==='open'){ln1='Candidate sourcing';ln2=nx[1]||'';}
-  else{ln1=nx[0].replace(/\.$/,'');ln2=nx[1]||'';}
-  return`<button type="button" class="hc${a?' attn':''}${NEWID===r.id?' new':''}" data-open="${r.id}">${a?'<span class="flag">Needs attention</span>':''}
-    <div class="top"><span class="chips"><span class="chip ${r.type==='teacher'?'tch':'non'}">${r.type==='teacher'?'Teacher hiring':'Non-teacher hiring'}</span><span class="chip">${r.kind==='rep'?'Replacement':'Fresh'}</span></span>${stPill(r)}</div>
-    <h4>${esc(titleOf(r))}</h4><div class="loc">${esc(locOf(r))}</div>${r.kind==='rep'?`<div class="rep">Replacing ${esc(r.replaces)}.</div>`:''}
-    ${dueLine(r)}${dotsOf(r)}<div class="nx">${ln1}<small>${ln2}</small></div>
-    ${u?`<div class="lu">${esc(u.t||'Added files.')}<small>${rel(u.at)}</small></div>`:''}
-    <div class="ft"><span>Raised ${fDY(r.created)}</span><span>${line2}</span></div></button>`;
+  const a=attnOf(r),c=lead(r),s=statusOf(r),won=isSel(r)||s==='done';
+  let L;   // the left panel: [number or tick, small line, date line, class]
+  if(s==='done')L=[TK,'Joined',fD(r.joined.date),'ok'];
+  else if(s==='hold')L=['','On hold','Since '+fD(r.hold.at),'mut'];
+  else if(s==='can')L=['','Cancelled',fD(r.cancel.at),'mut'];
+  else if(!r.due)L=['','No deadline','Add one in the request.','mut'];
+  else{const o=overBy(r),n=-days(pd(r.due));L=o?[o,o===1?'day overdue':'days overdue',fD(r.due),'bad']:[n,n===0?'due today':n===1?'day left':'days left',fD(r.due),n<=10?'soon':''];}
+  let who='';
+  if(s==='done')who=`<div class="wl">${TK}<span><b>${esc(r.joined.name)}</b> joined on ${fDL(r.joined.date)}.</span></div>`;
+  else if(s==='hold')who=`<div class="ws">${esc(end(r.hold.reason))}</div>`;
+  else if(s==='can')who=`<div class="ws">${esc(end(r.cancel.reason))}</div>`;
+  else if(c&&c.state==='selected'){const o=offOf(c);
+    who=`<div class="wl">${TK}<span><b>${esc(c.name)}</b> selected.</span></div><div class="ws">${{sel:'Offer letter to roll out',off:'Waiting for the offer to be accepted',acc:'Offer accepted, waiting to join'}[o]}${c.join?'. Expected to join on '+fDL(c.join)+'.':'.'}</div>`;}
+  else if(c){const x=(c.st||{})[c.cur]||{};
+    who=`<div class="ws"><b>${esc(c.name)}.</b> ${c.cur==='sel'?'Interviews done, to decide.':stName(c.cur,c)+(x.s==='sch'&&x.date?' on '+fD(x.date):' to be scheduled')+'.'}</div>`;}
+  const loc=esc(r.centre)+(r.kind==='rep'&&r.replaces?'. Replacing '+esc(r.replaces)+'.':'.');
+  return`<button type="button" class="hc hb${a?' attn':''}${won?' won':''}${NEWID===r.id?' new':''}" data-open="${r.id}">${a?'<span class="flag">Needs attention</span>':''}
+    <div class="dpn ${L[3]}"><div class="n">${L[0]}</div><div class="u">${L[1]}</div><div class="dt">${L[2]}</div></div>
+    <div class="rt"><h4>${esc(titleOf(r))}</h4><div class="loc">${loc}</div><div class="sx">${s==='done'||(c&&c.state==='selected'&&offOf(c)==='sel')?'':stPill(r)}${who}</div></div></button>`;
 }
 
 /* ── one request, opened ── */
