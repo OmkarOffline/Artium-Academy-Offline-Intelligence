@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hiring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="auth.js"></script>
+<style>
+/* Control Centre → Hiring. Dark, like Home → Meter. Only the site owner: the data service checks the email on every call. */
+:root{--tx:#F4F1FB;--t2:#DAD4EE;--mu:#A9A2C6;--mu2:#8E87AE;--li:#B9A4FF;--em:#F5906F;--ln:rgba(244,241,251,.12);--gl:rgba(244,241,251,.04);
+ --ok:#3FCB8B;--okb:rgba(63,203,139,.13);--okt:#7FE0B2;--bad:#F04438;--badb:rgba(240,68,56,.12);--badt:#FFB4AE;--wt:#F5C04A;--wtb:rgba(245,192,74,.13);--wtt:#F8D78A;--bl:#8FB3FF;--blb:rgba(143,179,255,.13);--dlg:#1B1535}
+*{box-sizing:border-box}
+html,body{margin:0;background:#110D24;color:var(--tx);font-family:'Onest',system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+body{background:radial-gradient(60% 40% at 85% -8%,rgba(65,1,247,.34),rgba(65,1,247,0) 70%),radial-gradient(40% 30% at 0% 30%,rgba(221,48,177,.10),rgba(221,48,177,0) 70%),#110D24;min-height:100vh}
+button{font:inherit;color:inherit}
+.page{max-width:1440px;margin:0 auto;padding:28px 48px 72px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+h1{font-size:50px;font-weight:700;letter-spacing:-1.6px;line-height:1.1;margin:0;overflow-wrap:break-word;min-width:0}
+h1 em{font-style:normal;color:var(--em)}
+.sub{font-size:15px;color:var(--mu);margin:8px 0 0}
+.lock{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mu2);margin-top:12px}
+.lock svg{width:13px;height:13px;stroke:var(--mu2);fill:none;stroke-width:2}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font:600 14px 'Onest',sans-serif;color:var(--tx);padding:12px 18px;border-radius:14px;background:linear-gradient(150deg,rgba(65,1,247,.75),rgba(221,48,177,.5));border:1px solid rgba(244,241,251,.25);white-space:nowrap;transition:transform .15s,background-color .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.btn.gh{background:rgba(244,241,251,.06);border-color:var(--ln);color:var(--t2)}
+.btn.gh:hover{color:var(--tx);background:rgba(244,241,251,.1)}
+.btn.sm{padding:8px 13px;font-size:13px;border-radius:11px}
+.btn.ok{background:rgba(63,203,139,.16);border-color:rgba(63,203,139,.4);color:var(--okt)}
+.btn.no{background:var(--badb);border-color:rgba(240,68,56,.35);color:var(--badt)}
+.btn[disabled]{opacity:.45;cursor:default;transform:none}
+:is(.btn,.seg button,.hc,.up,.ct,.tg button,.x,.lk):focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.sec{margin-top:44px}
+.sh{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.sh .n{font:800 12px 'Onest',sans-serif;color:var(--em)}
+.sh h2{font-size:26px;font-weight:700;letter-spacing:-.6px;margin:0}
+.sh p{font-size:14px;color:var(--mu);margin:0 0 0 4px}
+.card{background:var(--gl);border:1px solid var(--ln);border-radius:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.tile{padding:16px 16px 18px}
+.lab{font-size:13px;color:var(--mu)}
+.val{font-size:30px;font-weight:800;letter-spacing:-.03em;margin-top:8px}
+.val .sp{color:var(--mu2);font-weight:600}
+.hint{font-size:12px;color:var(--mu2);margin-top:4px}
+.tile.key{background:linear-gradient(150deg,rgba(65,1,247,.55),rgba(221,48,177,.35));border-color:rgba(244,241,251,.25)}
+.tile.key .hint{color:var(--t2)}
+.g2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.pad{padding:22px 22px 24px}
+.card h3{font-size:17px;font-weight:700;color:var(--li);margin:0 0 4px}
+.cs{font-size:13px;color:var(--mu2);margin:0 0 16px}
+.stg{display:grid;grid-template-columns:240px 1fr 34px;align-items:center;gap:14px;padding:7px 0;font-size:14px;color:var(--t2)}
+.stg .bar{height:10px;border-radius:99px;background:rgba(244,241,251,.07);overflow:hidden}
+.stg .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8C6BFF,#B9A4FF)}
+.stg.hot .bar i{background:linear-gradient(90deg,#8C6BFF,var(--em))}
+.stg b{text-align:right;font-weight:700}
+.stg.hot span{color:var(--tx);font-weight:600}
+.att{margin-top:18px;border-top:1px solid var(--ln);padding-top:14px}
+.att .lab{margin-bottom:6px}
+.ai{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:flex-start;padding:9px 0;font-size:14px;color:var(--t2);width:100%}
+.ai:hover b{color:var(--em)}
+.ai .dot{width:22px;height:22px;flex:none;border-radius:8px;background:rgba(245,144,111,.16);display:grid;place-items:center;margin-top:1px}
+.ai .dot svg{width:13px;height:13px;stroke:var(--em);fill:none;stroke-width:2.4;stroke-linecap:round}
+.ai b{color:var(--tx);font-weight:600}
+.ai small{display:block;color:var(--mu2);font-size:12.5px;margin-top:2px}
+.none{font-size:14px;color:var(--mu2);padding:6px 0}
+.up{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:12px 0;border-top:1px solid rgba(244,241,251,.07);width:100%}
+.ups .up:first-child{border-top:0;padding-top:4px}
+.up:hover .r{color:var(--li)}
+.up .r{font-size:13.5px;font-weight:600;color:var(--tx)}
+.up .r span{font-weight:500;color:var(--mu2)}
+.up .t{grid-column:1/2;font-size:14px;color:var(--t2);line-height:1.45;overflow-wrap:anywhere}
+.up .w{grid-row:1/3;grid-column:2;font-size:12.5px;color:var(--mu2);text-align:right;white-space:nowrap}
+.seg{display:inline-flex;flex-wrap:wrap;gap:3px;background:rgba(244,241,251,.06);box-shadow:0 0 0 1px var(--ln);border-radius:16px;padding:4px}
+.seg button{all:unset;cursor:pointer;font:600 13px 'Onest',sans-serif;color:var(--mu);padding:8px 14px;border-radius:12px}
+.seg button:hover{color:var(--tx)}
+.seg button[aria-pressed=true]{background:rgba(244,241,251,.12);color:var(--tx)}
+.seg button i{font-style:normal;color:var(--mu2);margin-left:6px;font-weight:500}
+.seg.s button{padding:7px 12px;font-size:12.5px}
+.bar2{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:16px;flex-wrap:wrap}
+.srch{display:flex;align-items:center;gap:8px;width:320px;max-width:100%;padding:0 14px;border-radius:13px;background:rgba(244,241,251,.05);border:1px solid var(--ln)}
+.srch svg{width:15px;height:15px;stroke:var(--mu2);fill:none;stroke-width:2.2;flex:none}
+.srch input{all:unset;flex:1;min-width:0;padding:10px 0;font-size:13.5px;color:var(--tx)}
+.srch input::placeholder{color:var(--mu2)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px}
+.hc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;padding:20px 20px 18px;position:relative;background:var(--gl);border:1px solid var(--ln);border-radius:20px;transition:transform .15s,border-color .15s;min-width:0}
+.hc:hover{transform:translateY(-2px);border-color:rgba(244,241,251,.24)}
+.hc.attn{border-color:rgba(245,144,111,.45)}
+.hc .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:600 11.5px 'Onest',sans-serif;color:var(--t2);background:rgba(244,241,251,.07);border-radius:8px;padding:4px 9px;white-space:nowrap}
+.chip.tch{color:#D9CCFF;background:rgba(140,107,255,.16)}
+.chip.non{color:#F9C2E9;background:rgba(221,48,177,.15)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 10px;font:600 12px 'Onest',sans-serif;white-space:nowrap}
+.pill i{width:6px;height:6px;border-radius:50%}
+.p-open{background:rgba(185,164,255,.14);color:var(--li)}.p-open i{background:var(--li)}
+.p-prog{background:var(--blb);color:#BFD2FF}.p-prog i{background:var(--bl)}
+.p-done{background:var(--okb);color:var(--okt)}.p-done i{background:var(--ok)}
+.p-hold{background:var(--wtb);color:var(--wtt)}.p-hold i{background:var(--wt)}
+.p-rej{background:var(--badb);color:var(--badt)}.p-rej i{background:var(--bad)}
+.p-dec{background:rgba(244,241,251,.08);color:var(--mu)}.p-dec i{background:var(--mu2)}
+.hc h4{font-size:20px;font-weight:700;letter-spacing:-.3px;margin:16px 0 2px;overflow-wrap:break-word}
+.hc .loc{font-size:13.5px;color:var(--mu)}
+.hc .rep{font-size:12.5px;color:var(--mu2);margin-top:3px}
+.dots{display:flex;gap:4px;margin-top:16px}
+.dots i{height:5px;flex:1;border-radius:99px;background:rgba(244,241,251,.1)}
+.dots i.d{background:var(--li)}.dots i.c{background:var(--em)}.dots i.k{background:rgba(185,164,255,.3)}
+.nx{margin-top:10px;font-size:14px;font-weight:600}
+.nx small{display:block;font-weight:500;color:var(--mu2);font-size:12.5px;margin-top:2px}
+.lu{margin-top:14px;padding:11px 13px;border-radius:13px;background:rgba(244,241,251,.04);font-size:13.5px;color:var(--t2);line-height:1.45;overflow-wrap:anywhere}
+.lu small{display:block;color:var(--mu2);font-size:12px;margin-top:4px}
+.ft{display:flex;justify-content:space-between;gap:10px;margin-top:auto;padding-top:14px;font-size:12.5px;color:var(--mu2)}
+.flag{position:absolute;top:-1px;right:22px;transform:translateY(-50%);font:600 11.5px 'Onest',sans-serif;color:#1B1535;background:var(--em);border-radius:99px;padding:3px 10px}
+.empty{padding:36px 0;color:var(--mu);font-size:15px}
+.msg{padding:60px 0;color:var(--mu);font-size:15px}
+/* dialogs */
+.veil{position:fixed;inset:0;z-index:50;background:rgba(10,7,24,.72);overflow:auto;padding:36px 28px 56px;display:flex;justify-content:center;align-items:flex-start}
+.veil.top{z-index:60;background:rgba(10,7,24,.55);align-items:center}
+.dlg{width:min(1280px,100%);background:var(--dlg);border:1px solid var(--ln);border-radius:24px;box-shadow:0 40px 80px -30px #000;padding:28px 30px 30px;min-width:0}
+.dlg.sm{width:min(620px,100%);padding:26px 28px}
+.dh{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.dh h2{font-size:30px;font-weight:700;letter-spacing:-.8px;margin:10px 0 4px;overflow-wrap:break-word}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--mu);margin-top:6px}
+.meta b{color:var(--t2);font-weight:600}
+.note{font-size:13.5px;color:var(--mu);margin-top:8px;line-height:1.5}
+.acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.x{all:unset;cursor:pointer;font-size:13px;color:var(--mu);border:1px solid var(--ln);border-radius:10px;padding:7px 12px}
+.x:hover{color:var(--tx)}
+.banner{margin-top:16px;padding:12px 16px;border-radius:14px;font-size:14px;line-height:1.5}
+.banner.hold{background:var(--wtb);color:var(--wtt)}
+.banner.can{background:rgba(244,241,251,.07);color:var(--t2)}
+.banner.done{background:var(--okb);color:var(--okt)}
+.flow{display:flex;align-items:flex-start;margin-top:22px;padding:22px 16px 20px;border-radius:18px;background:rgba(244,241,251,.035);border:1px solid rgba(244,241,251,.08);overflow-x:auto}
+.fs{flex:1;position:relative;text-align:center;min-width:110px}
+.fs::before{content:"";position:absolute;top:15px;left:-50%;right:50%;height:2px;background:rgba(244,241,251,.12)}
+.fs:first-child::before{display:none}
+.fs.d::before,.fs.c::before{background:var(--li)}
+.fs .o{position:relative;z-index:1;width:32px;height:32px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--dlg);border:2px solid rgba(244,241,251,.2)}
+.fs.d .o{background:var(--li);border-color:var(--li)}
+.fs .o svg{width:15px;height:15px;stroke:#1B1535;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.fs.c .o{border-color:var(--em);box-shadow:0 0 0 6px rgba(245,144,111,.16)}
+.fs.c .o::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--em)}
+.fs.k .o{border-style:dashed;background:var(--dlg)}
+.fs.k .o::after{content:"";width:12px;height:2px;background:rgba(244,241,251,.35)}
+.fs .nm{font-size:13.5px;font-weight:600;color:var(--mu);margin-top:10px;padding:0 6px}
+.fs.d .nm{color:var(--t2)}.fs.c .nm{color:var(--tx)}
+.fs .st{font-size:12px;color:var(--mu2);margin-top:3px}
+.fs.c .st{color:var(--em);font-weight:600}
+.next{display:flex;align-items:center;gap:16px;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(120deg,rgba(245,144,111,.14),rgba(221,48,177,.08));border:1px solid rgba(245,144,111,.3);flex-wrap:wrap}
+.next .k{font:700 12px 'Onest',sans-serif;color:var(--em);white-space:nowrap}
+.next .v{font-size:15.5px;font-weight:600;flex:1;min-width:220px}
+.next .v small{display:block;font-weight:500;color:var(--mu);font-size:13px;margin-top:2px}
+.dg{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;margin-top:22px;align-items:start}
+.ctabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.ct{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;border:1px solid var(--ln);background:rgba(244,241,251,.03);font-size:13.5px}
+.ct b{font-weight:600}
+.ct[aria-pressed=true]{background:rgba(140,107,255,.14);border-color:rgba(185,164,255,.45)}
+.ct.add{color:var(--mu);border-style:dashed}
+.ct.add:hover{color:var(--tx)}
+.ctl{padding:6px 20px 18px}
+.cs2{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0 12px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.cs2 .who{font-size:17px;font-weight:700}
+.cs2 .who small{display:block;font-size:12.5px;color:var(--mu2);font-weight:500;margin-top:2px}
+.vt{position:relative;padding:4px 0 0 34px}
+.vs{position:relative;padding:14px 0 12px}
+.vs::before{content:"";position:absolute;left:-23px;top:32px;bottom:-14px;width:2px;background:rgba(244,241,251,.1)}
+.vs:last-child::before{display:none}
+.vs.d::before{background:rgba(185,164,255,.5)}
+.vs .o{position:absolute;left:-33px;top:13px;width:22px;height:22px;border-radius:50%;border:2px solid rgba(244,241,251,.2);background:var(--dlg);display:grid;place-items:center}
+.vs.d .o{background:var(--li);border-color:var(--li)}
+.vs.x2 .o{background:var(--bad);border-color:var(--bad)}
+.vs .o svg{width:11px;height:11px;stroke:#1B1535;fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.vs.c .o{border-color:var(--em);box-shadow:0 0 0 5px rgba(245,144,111,.15)}
+.vs.c .o::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--em)}
+.vs.k .o{border-style:dashed}
+.vh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.vh .nm{font-size:15px;font-weight:700}
+.vh .nm small{font-weight:500;color:var(--mu2);font-size:12.5px;margin-left:8px}
+.vs.u .vh .nm{color:var(--mu)}
+.ul{margin:10px 0 0;padding:0;list-style:none}
+.ul li{display:grid;grid-template-columns:78px 1fr;gap:10px;font-size:13.5px;color:var(--t2);padding:5px 0;line-height:1.45;overflow-wrap:anywhere}
+.ul li span{color:var(--mu2);font-size:12.5px}
+.ul li.sys{color:var(--mu)}
+.box{margin-top:12px;padding:14px;border-radius:14px;background:rgba(245,144,111,.06);border:1px solid rgba(245,144,111,.22)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fl{font-size:12.5px;color:var(--mu);margin-bottom:6px}
+.inp,select.inp,textarea.inp{all:unset;box-sizing:border-box;display:block;width:100%;padding:10px 12px;border-radius:11px;background:rgba(244,241,251,.06);border:1px solid var(--ln);font:400 14px 'Onest',sans-serif;color:var(--tx)}
+.inp::placeholder{color:var(--mu2)}
+.inp:focus{border-color:rgba(185,164,255,.6);outline:none}
+textarea.inp{min-height:76px;resize:vertical;white-space:pre-wrap;line-height:1.45}
+select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A9A2C6' stroke-width='2.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:14px;padding-right:34px}
+select.inp option{background:#231C42;color:var(--tx)}
+input[type=date].inp{color-scheme:dark}
+.side h3{margin-bottom:14px!important}
+.ue{padding:13px 0;border-top:1px solid rgba(244,241,251,.07)}
+.ue .h{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--mu2)}
+.ue .h b{color:var(--li);font-weight:600}
+.ue p{margin:5px 0 0;font-size:14px;color:var(--t2);line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.ue.sys p{color:var(--mu)}
+.files{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.files a{font-size:12.5px;color:var(--li);text-decoration:none;border:1px solid var(--ln);border-radius:8px;padding:4px 8px}
+.files a:hover{color:var(--tx)}
+.cf{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 6px;flex-wrap:wrap}
+.att2{font-size:12.5px;color:var(--mu)}
+.lk{all:unset;cursor:pointer;font:600 12.5px 'Onest',sans-serif;color:var(--li)}
+.lk:hover{color:var(--tx)}
+.ad h2{font-size:24px;font-weight:700;letter-spacing:-.5px;margin:0 0 4px}
+.ad .s{font-size:13.5px;color:var(--mu);margin:0 0 22px;line-height:1.5}
+.f{margin-bottom:18px;min-width:0}
+.f>label,.f>.lbl{display:block;font-size:13px;font-weight:600;color:var(--t2);margin-bottom:8px}
+.f .help{font-size:12px;color:var(--mu2);margin-top:6px}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tg button{all:unset;box-sizing:border-box;cursor:pointer;padding:13px 14px;border-radius:14px;border:1px solid var(--ln);background:rgba(244,241,251,.03);font-size:14px;font-weight:600;color:var(--mu)}
+.tg button small{display:block;font-weight:500;font-size:12px;color:var(--mu2);margin-top:3px}
+.tg button[aria-pressed=true]{border-color:rgba(185,164,255,.6);background:rgba(140,107,255,.15);color:var(--tx)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:18px;border-top:1px solid var(--ln);flex-wrap:wrap}
+.dfoot .r{display:flex;gap:8px;margin-left:auto}
+.err{font-size:13px;color:var(--badt);margin-top:10px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:80;background:#2A2250;border:1px solid var(--ln);color:var(--tx);font-size:14px;padding:11px 18px;border-radius:14px;box-shadow:0 20px 40px -20px #000}
+.toast.bad{background:#3A1A26;color:var(--badt)}
+@media (max-width:1200px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.g2,.dg{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.page{padding:20px 16px 56px}h1{font-size:36px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:minmax(0,1fr)}.stg{grid-template-columns:130px 1fr 28px}.veil{padding:12px}.dlg{padding:20px 16px}.two,.tg{grid-template-columns:1fr}.ul li{grid-template-columns:62px 1fr}}
+@media (prefers-reduced-motion:reduce){.btn,.hc{transition:none}.btn:hover,.hc:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <div><h1>Hiring. <em>Every vacancy, until someone joins.</em></h1>
+      <p class="sub">Where each hiring request stands, what changed last, and what needs to happen next.</p>
+      <div class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Only you can see this page.</div></div>
+    <button type="button" class="btn" data-add="1"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add hiring request</button>
+  </div>
+  <div id="out"><div class="msg">Loading the hiring requests.</div></div>
+</div>
+<div id="dlg"></div><div id="dlg2"></div>
+<script>
+/* ══ Hiring ══
+   One request = one position. It starts in Candidate sourcing. A candidate is added once HR has someone to interview, and moves
+   through the interview stages one at a time: to be scheduled → scheduled (a date) → cleared, rejected or the candidate declined.
+   Teacher hiring: HR → Academic Team → Centre Manager / Head of Offline Operations (either or both) → selected → joined.
+   Non-teacher hiring: HR → Centre Manager / Head of Offline Operations → Founder (optional, can be skipped) → selected → joined.
+   A candidate can be marked selected at any stage. The request closes only through Mark as joined (name and joining date).
+   Status: Cancelled or On hold (set by hand, with a reason), Completed (joined), In progress (a candidate in the process), else Open.
+   Everything is saved as one record per request; a save made from an older copy is refused (open in two tabs). */
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MONF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const CITY={'Alwarpet':'Chennai','Thoraipakkam':'Chennai','Borewell Road':'Bangalore','Head Office':'Mumbai'};
+let R=[],META={courses:[],centres:[],people:[],cities:[]},TODAY='',LOADED=false,ERR='';
+let F=(()=>{try{return localStorage.getItem('artium_hr_f')||'open';}catch(e){return'open';}})(),SQ='';
+let OPEN=null,CT=null,D2=null,BUSY=false,COMPOSE={t:'',on:'',files:[]},STAGEF={};
+
+/* ── dates ── */
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||''));return m?new Date(+m[1],+m[2]-1,+m[3]):null;};
+const dayOf=s=>{if(!s)return null;if(/^\d{4}-\d{2}-\d{2}$/.test(s))return pd(s);const d=new Date(s);return isNaN(d)?null:new Date(d.getFullYear(),d.getMonth(),d.getDate());};
+const today=()=>pd(TODAY)||dayOf(new Date().toISOString());
+const days=(a,b)=>Math.round(((b||today())-a)/864e5);
+const fD=s=>{const d=dayOf(s);return d?d.getDate()+' '+MON[d.getMonth()]:'';};
+const fDY=s=>{const d=dayOf(s);return d?d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear():'';};
+const fDL=s=>{const d=dayOf(s);return d?d.getDate()+' '+MONF[d.getMonth()]+' '+d.getFullYear():'';};
+const rel=s=>{const d=dayOf(s);if(!d)return'';const n=days(d);return n===0?'Today':n===1?'Yesterday':n===-1?'Tomorrow':fD(s);};
+const now=()=>new Date().toISOString();
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const end=t=>{t=String(t||'').trim();return t&&!/[.!?]$/.test(t)?t+'.':t;};
+
+/* ── the stages ── */
+const FLOW={teacher:['src','hr','acad','ops','sel','join'],non:['src','hr','ops','fnd','sel','join']};
+const IVS=['hr','acad','ops','fnd'];
+const WHO={cm:'Centre Manager',hoo:'Head of Offline Operations',both:'Centre Manager and Head of Offline Operations'};
+const opsName=w=>WHO[w]?WHO[w]+' interview':'Centre Manager / Head of Offline Operations interview';
+const SN={src:'Candidate sourcing',hr:'HR interview',acad:'Academic Team interview',fnd:'Founder interview',sel:'Candidate selected',join:'Joined'};
+const stName=(k,c)=>k==='ops'?opsName(c&&c.st&&c.st.ops&&c.st.ops.who):SN[k];
+const shortName=(k,c)=>k==='ops'?(WHO[c&&c.st&&c.st.ops&&c.st.ops.who]?(c.st.ops.who==='both'?'Centre Manager and Head of Offline Operations':WHO[c.st.ops.who]):'Centre Manager / Head of Offline Operations'):SN[k];
+const titleOf=r=>r.type==='teacher'?(r.course||'Course')+' Teacher':(r.role||'Role');
+const locOf=r=>[r.centre,r.city].filter(Boolean).join(', ');
+const nextIv=(r,k)=>{const f=FLOW[r.type],i=f.indexOf(k);for(let j=i+1;j<f.length;j++){if(IVS.includes(f[j]))return f[j];if(f[j]==='sel')return'sel';}return'sel';};
+const RANK={joined:4,selected:3,active:2,declined:1,rejected:0};
+function lead(r){const L=(r.cands||[]).filter(c=>c.state==='joined'||c.state==='selected'||c.state==='active');
+  if(!L.length)return null;const f=FLOW[r.type];
+  return L.slice().sort((a,b)=>RANK[b.state]-RANK[a.state]||f.indexOf(b.cur)-f.indexOf(a.cur)||String(b.added).localeCompare(String(a.added)))[0];}
+function statusOf(r){if(r.cancel)return'can';if(r.joined)return'done';if(r.hold)return'hold';return lead(r)?'prog':'open';}
+const ST={open:['Open','p-open'],prog:['In progress','p-prog'],done:['Completed','p-done'],hold:['On hold','p-hold'],can:['Cancelled','p-dec']};
+const pill=(t,c)=>`<span class="pill ${c}"><i></i>${esc(t)}</span>`;
+const stPill=r=>{const s=ST[statusOf(r)];return pill(s[0],s[1]);};
+function stageOf(r){if(r.joined)return'join';const c=lead(r);if(!c)return'src';if(c.state==='selected')return'sel';return c.cur||'hr';}
+const lastAt=r=>(r.ups||[]).reduce((m,u)=>u.at>m?u.at:m,r.createdAt||r.created||'');
+const latest=r=>(r.ups||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0]||null;
+
+/* What has to happen next, in plain words: [line, small line, button] */
+function nextOf(r){
+  const s=statusOf(r);
+  if(s==='can')return['Cancelled.',end(r.cancel.reason)];
+  if(s==='done')return['Completed. '+esc(r.joined.name)+' joined on '+fDL(r.joined.date)+'.',''];
+  if(s==='hold')return['On hold.',end(r.hold.reason)];
+  const c=lead(r);
+  if(!c)return['Add a candidate once HR has someone to interview.',(r.cands||[]).length?'Every candidate so far has dropped out.':'HR is searching and screening profiles.',['addc','Add candidate']];
+  if(c.state==='selected'){const jd=c.join;
+    if(jd&&pd(jd)<=today())return['Mark '+esc(c.name)+' as joined.','Expected to join on '+fDL(jd)+'.',['join','Mark as joined']];
+    return['Waiting for '+esc(c.name)+' to join.',jd?'Expected to join on '+fDL(jd)+'.':'No joining date yet.',['join','Mark as joined']];}
+  if(c.cur==='sel')return['Mark '+esc(c.name)+' selected, or reject.','Every interview is done.',['sel','Mark candidate selected']];
+  const k=c.cur,x=(c.st||{})[k]||{},nm=stName(k,c);
+  if(x.s==='sch'&&x.date){if(pd(x.date)<today())return['Record how the '+nm+' went for '+esc(c.name)+'.','It was on '+fDL(x.date)+'.',null];
+    return[nm+' with '+esc(c.name)+' on '+fDL(x.date)+'.','Scheduled.',null];}
+  const w=x.start?days(dayOf(x.start)):0;
+  if(k==='ops'&&!WHO[x.who])return['Choose who interviews '+esc(c.name)+', then schedule it.',w?'Waiting for '+w+' day'+(w===1?'':'s')+'.':'',null];
+  return['Schedule the '+nm+' for '+esc(c.name)+'.',w?'Waiting for '+w+' day'+(w===1?'':'s')+'.':'',null];
+}
+/* Needs attention: an interview waiting to be scheduled for 3 days, an interview date passed with no result, a joining date passed, or no update for 7 days */
+function attnOf(r){
+  const s=statusOf(r);if(s!=='open'&&s!=='prog')return null;
+  const c=lead(r);
+  if(c&&c.state==='active'&&c.cur!=='sel'){const x=(c.st||{})[c.cur]||{};
+    if(x.s==='sch'&&x.date&&days(pd(x.date))>=1)return[stName(c.cur,c)+' on '+fDL(x.date)+': no result recorded yet.',esc(c.name)+'.'];
+    if((x.s||'tbs')==='tbs'&&x.start&&days(dayOf(x.start))>=3)return[stName(c.cur,c)+' to be scheduled for '+days(dayOf(x.start))+' days.',esc(c.name)+'.'];}
+  if(c&&c.state==='selected'&&c.join&&days(pd(c.join))>=1)return['Joining date '+fDL(c.join)+' has passed.','Mark '+esc(c.name)+' as joined, or record what happened.'];
+  const la=dayOf(lastAt(r)),n=la?days(la):0;
+  if(n>=7)return['No update for '+n+' days.',s==='open'?'Still in candidate sourcing.':'With '+esc(c.name)+'.'];
+  return null;
+}
+
+/* ── loading and saving ── */
+async function load(){
+  try{const j=await ArtiumAuth.call('hiring',{});
+    if(j&&j.error)throw new Error(j.error==='not-allowed'?'This page is only for the site owner.':j.error);
+    R=j.reqs||[];META=j.meta||META;TODAY=j.today||ymd(new Date());LOADED=true;ERR='';}
+  catch(e){ERR=e.message||String(e);}
+  draw();
+}
+function toast(t,bad){const d=document.createElement('div');d.className='toast'+(bad?' bad':'');d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200);}
+/* Save one request: change a copy, send it with the version it came from, keep what the data service returns */
+async function save(r,msg){
+  if(BUSY){toast('Still saving the last change.',1);return false;}
+  BUSY=true;
+  try{const j=await ArtiumAuth.call('hiringSave',{req:r,base:r.v||''});
+    if(!j||j.error)throw new Error(j&&j.error==='changed'?'This request was changed in another tab. Reload the page to see the latest.':(j&&j.error)||'Could not save.');
+    const i=R.findIndex(x=>x.id===j.req.id);if(i>=0)R[i]=j.req;else R.unshift(j.req);
+    BUSY=false;if(msg)toast(msg);draw();return true;}
+  catch(e){BUSY=false;toast(e.message||'Could not save.',1);return false;}
+}
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sysUp=(r,t,c,k)=>{(r.ups=r.ups||[]).push({id:uid('u'),at:now(),t:end(t),c:c||'',k:k||'',sys:1});};
+
+/* ── the page ── */
+const FILT=[['open','Open',r=>/open|prog/.test(statusOf(r))],['tch','Teacher',r=>/open|prog/.test(statusOf(r))&&r.type==='teacher'],['non','Non-teacher',r=>/open|prog/.test(statusOf(r))&&r.type==='non'],
+  ['hold','On hold',r=>statusOf(r)==='hold'],['done','Completed',r=>statusOf(r)==='done'],['can','Cancelled',r=>statusOf(r)==='can']];
+function draw(){
+  const out=$('#out');
+  if(ERR){out.innerHTML=`<div class="msg">${esc(end(ERR))}</div>`;return;}
+  if(!LOADED){out.innerHTML='<div class="msg">Loading the hiring requests.</div>';return;}
+  const act=R.filter(r=>/open|prog/.test(statusOf(r))),yr=String(today().getFullYear());
+  const closed=R.filter(r=>statusOf(r)==='done'&&String(r.joined.date||'').slice(0,4)===yr).length;
+  const tile=(l,v,h,k)=>`<div class="card tile${k?' key':''}"><div class="lab">${l}</div><div class="val">${v}</div><div class="hint">${h}</div></div>`;
+  const tc=act.filter(r=>r.type==='teacher').length;
+  // where hiring is stuck: open positions by the stage they are at
+  const B=[['src','Candidate sourcing'],['hr','HR interview'],['acad','Academic Team interview'],['ops','Centre Manager / Head of Offline Operations'],['fnd','Founder interview'],['ready','Interviews done, to decide'],['sel','Selected, waiting to join']];
+  const bk=r=>{const k=stageOf(r),c=lead(r);return k==='sel'&&c&&c.state==='active'?'ready':k;};
+  const cnt={};act.forEach(r=>{const k=bk(r);cnt[k]=(cnt[k]||0)+1;});
+  const mx=Math.max(1,...Object.values(cnt)),top=Math.max(0,...B.filter(b=>b[0]!=='src').map(b=>cnt[b[0]]||0));
+  const stuck=B.map(([k,l])=>{const v=cnt[k]||0;return`<div class="stg${top>=2&&v===top&&k!=='src'?' hot':''}"><span>${l}</span><div class="bar"><i style="width:${Math.round(v/mx*100)}%"></i></div><b>${v}</b></div>`;}).join('');
+  const AT=act.map(r=>[r,attnOf(r)]).filter(x=>x[1]).sort((a,b)=>String(a[0].created).localeCompare(String(b[0].created)));
+  const atn=AT.length?AT.map(([r,a])=>`<button type="button" class="ai" data-open="${r.id}"><span class="dot"><svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/></svg></span><div><b>${esc(titleOf(r))}, ${esc(r.centre)}.</b> ${esc(a[0])}<small>${a[1]}</small></div></button>`).join(''):'<div class="none">Nothing is waiting too long.</div>';
+  const LU=R.filter(r=>statusOf(r)!=='can').map(r=>[r,latest(r)]).filter(x=>x[1]).sort((a,b)=>String(b[1].at).localeCompare(String(a[1].at))).slice(0,8);
+  const lu=LU.length?LU.map(([r,u])=>`<button type="button" class="up" data-open="${r.id}"><span class="r">${esc(titleOf(r))} <span>${esc(r.centre)}</span></span><span class="w">${rel(u.at)}</span><span class="t">${esc(u.t||(u.files&&u.files.length?'Added '+u.files.length+' file'+(u.files.length===1?'':'s')+'.':''))}</span></button>`).join(''):'<div class="none">No updates yet.</div>';
+  // the cards
+  const q=SQ.trim().toLowerCase(),fl=FILT.find(f=>f[0]===F)||FILT[0];
+  const hit=r=>!q||[titleOf(r),r.centre,r.city,r.replaces,...(r.cands||[]).map(c=>c.name)].join(' ').toLowerCase().includes(q);
+  const L=R.filter(r=>fl[2](r)&&hit(r)).sort((a,b)=>(attnOf(b)?1:0)-(attnOf(a)?1:0)||String(a.created).localeCompare(String(b.created)));
+  const seg=FILT.map(([k,l,f])=>`<button type="button" data-f="${k}" aria-pressed="${F===k}">${l}<i>${R.filter(f).length}</i></button>`).join('');
+  out.innerHTML=`
+  <div class="sec"><div class="sh"><span class="n">01</span><h2>Hiring overview</h2><p>Today, ${fDL(TODAY)}.</p></div>
+    <div class="tiles">${tile('Open positions',act.length,'Not filled yet, on hold left out.',1)}${tile('Candidate sourcing',act.filter(r=>statusOf(r)==='open').length,'HR is still searching.')}
+      ${tile('In interviews',act.filter(r=>statusOf(r)==='prog').length,'A candidate is in the process.')}${tile('Closed this year',closed,'Joined in '+yr+'.')}
+      ${tile('Teacher · Non-teacher',`${tc} <span class="sp">·</span> ${act.length-tc}`,'Of the open positions.')}${tile('On hold',R.filter(r=>statusOf(r)==='hold').length,'Paused, with a reason.')}</div>
+    <div class="g2"><div class="card pad"><h3>Where hiring is stuck</h3><p class="cs">Open positions by the stage they are at now.</p>${stuck}
+        <div class="att"><div class="lab">Needs attention</div>${atn}</div></div>
+      <div class="card pad"><h3>Latest updates</h3><p class="cs">The newest update on each request. Click one to open it.</p><div class="ups">${lu}</div></div></div></div>
+  <div class="sec"><div class="sh"><span class="n">02</span><h2>Hiring requests</h2><p>One card per position.</p></div>
+    <div class="bar2"><div class="seg" role="group" aria-label="Show">${seg}</div>
+      <label class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input id="sq" value="${esc(SQ)}" placeholder="Search by role, centre or candidate" autocomplete="off" aria-label="Search"></label></div>
+    ${L.length?`<div class="cards">${L.map(card).join('')}</div>`:`<div class="empty">${q?'Nothing matches that search.':R.length?'No requests here.':'No hiring requests yet. Add the first one with Add hiring request.'}</div>`}</div>`;
+  drawDlg();
+}
+function dotsOf(r){const f=FLOW[r.type],k=stageOf(r),i=f.indexOf(k),c=lead(r),done=statusOf(r)==='done';
+  return'<div class="dots">'+f.map((s,j)=>{const sk=c&&c.st&&c.st[s]&&c.st[s].s==='skip';return`<i class="${done||j<i?(sk?'k':'d'):j===i?'c':''}"></i>`;}).join('')+'</div>';}
+function card(r){
+  const a=attnOf(r),u=latest(r),nx=nextOf(r),c=lead(r),s=statusOf(r);
+  const open=days(dayOf(r.created)),line2=s==='hold'?'Paused '+days(dayOf(r.hold.at))+' days':s==='done'?'Joined '+fDY(r.joined.date):s==='can'?'Cancelled '+fDY(r.cancel.at):open+' day'+(open===1?'':'s')+' open';
+  let ln1,ln2;
+  if(s==='prog'&&c){if(c.state==='selected'){ln1='Selected, waiting to join';ln2=esc(c.name)+(c.join?' joins on '+fDL(c.join)+'.':'.');}
+    else if(c.cur==='sel'){ln1='Interviews done, to decide';ln2=esc(c.name)+'.';}
+    else{const x=(c.st||{})[c.cur]||{};ln1=stName(c.cur,c)+(x.s==='sch'&&x.date?' on '+fD(x.date):' to be scheduled');const act=(r.cands||[]).filter(z=>z.state!=='rejected'&&z.state!=='declined').length;ln2=esc(c.name)+((r.cands||[]).length>1?', candidate '+((r.cands||[]).indexOf(c)+1)+' of '+r.cands.length+'.':'.');}}
+  else if(s==='open'){ln1='Candidate sourcing';ln2=nx[1]||'';}
+  else{ln1=nx[0].replace(/\.$/,'');ln2=nx[1]||'';}
+  return`<button type="button" class="hc${a?' attn':''}" data-open="${r.id}">${a?'<span class="flag">Needs attention</span>':''}
+    <div class="top"><span class="chips"><span class="chip ${r.type==='teacher'?'tch':'non'}">${r.type==='teacher'?'Teacher hiring':'Non-teacher hiring'}</span><span class="chip">${r.kind==='rep'?'Replacement':'Fresh'}</span></span>${stPill(r)}</div>
+    <h4>${esc(titleOf(r))}</h4><div class="loc">${esc(locOf(r))}</div>${r.kind==='rep'?`<div class="rep">Replacing ${esc(r.replaces)}.</div>`:''}
+    ${dotsOf(r)}<div class="nx">${ln1}<small>${ln2}</small></div>
+    ${u?`<div class="lu">${esc(u.t||'Added files.')}<small>${rel(u.at)}</small></div>`:''}
+    <div class="ft"><span>Raised ${fDY(r.created)}</span><span>${line2}</span></div></button>`;
+}
+
+/* ── one request, opened ── */
+function drawDlg(){
+  const box=$('#dlg');const r=OPEN&&R.find(x=>x.id===OPEN);
+  if(!r){if(box.innerHTML)box.innerHTML='';document.body.style.overflow='';drawD2();return;}
+  document.body.style.overflow='hidden';const sc0=box.querySelector('.veil')?box.querySelector('.veil').scrollTop:0;
+  const s=statusOf(r),f=FLOW[r.type],k=stageOf(r),ci=f.indexOf(k),c0=lead(r);
+  const cands=r.cands||[];
+  if(!cands.find(c=>c.id===CT))CT=(c0||cands[cands.length-1]||{}).id||null;
+  const C=cands.find(c=>c.id===CT)||null;
+  const tick='<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
+  // the stages across the top: the lead candidate's journey
+  const fsub=(st,j)=>{
+    if(st==='src'){const a=cands.map(c=>c.added).sort()[0];return j<ci||s==='done'?(a?'Done '+fD(a):'Done'):'HR is searching';}
+    if(st==='join')return s==='done'?'Joined '+fD(r.joined.date):'Name and joining date';
+    if(st==='sel'){if(c0&&c0.state==='selected')return'Selected '+fD(c0.selAt);if(s==='done')return'Selected';if(c0&&c0.cur==='sel')return'To decide';return'Upcoming';}
+    const x=c0&&c0.st&&c0.st[st];if(!x)return st==='fnd'?'Optional':'Upcoming';
+    return x.s==='clr'?'Cleared '+fD(x.end):x.s==='skip'?'Skipped':x.s==='sch'?(x.date?'On '+fD(x.date):'Scheduled'):'To be scheduled';};
+  const flow=f.map((st,j)=>{const x=c0&&c0.st&&c0.st[st],sk=x&&x.s==='skip';const cls=s==='done'||j<ci?(sk?'k':'d'):j===ci&&s!=='can'?'c':'';
+    return`<div class="fs ${cls}${st==='fnd'?' op':''}"><div class="o">${cls==='d'?tick:''}</div><div class="nm">${esc(shortName(st,c0)).replace(/ interview$/,'')}${IVS.includes(st)&&st!=='ops'?'':''}</div><div class="st">${fsub(st,j)}</div></div>`;}).join('');
+  const nx=nextOf(r);
+  const nb=nx[2]&&s!=='can'&&s!=='hold'&&s!=='done'?`<button type="button" class="btn sm" data-na="${nx[2][0]}">${nx[2][1]}</button>`:'';
+  const banner=s==='hold'?`<div class="banner hold">On hold since ${fDL(r.hold.at)}. ${esc(end(r.hold.reason))}</div>`:s==='can'?`<div class="banner can">Cancelled on ${fDL(r.cancel.at)}. ${esc(end(r.cancel.reason))}</div>`:s==='done'?`<div class="banner done">Completed. ${esc(r.joined.name)} joined on ${fDL(r.joined.date)}.</div>`:'';
+  const open=s==='open'||s==='prog';
+  const acts=`${s!=='done'?`<button type="button" class="btn gh sm" data-ra="edit">Edit details</button>`:''}${open?`<button type="button" class="btn gh sm" data-ra="hold">Put on hold</button><button type="button" class="btn gh sm" data-ra="cancel">Cancel request</button>`:''}
+    ${s==='hold'?`<button type="button" class="btn gh sm" data-ra="resume">Resume</button><button type="button" class="btn gh sm" data-ra="cancel">Cancel request</button>`:''}${s==='can'?`<button type="button" class="btn gh sm" data-ra="reopen">Reopen</button>`:''}
+    <button type="button" class="x" data-close="1">Close ✕</button>`;
+  // candidate tabs
+  const cp=c=>c.state==='rejected'?pill('Rejected','p-rej'):c.state==='declined'?pill('Declined','p-dec'):c.state==='joined'?pill('Joined','p-done'):c.state==='selected'?pill('Selected','p-done'):pill(c.cur==='sel'?'To decide':shortName(c.cur,c).replace(/ interview$/,''),'p-prog');
+  const tabs=cands.map(c=>`<button type="button" class="ct" data-ct="${c.id}" aria-pressed="${c.id===CT}"><b>${esc(c.name)}</b>${cp(c)}</button>`).join('')+(open?`<button type="button" class="ct add" data-na="addc">+ Add candidate</button>`:'');
+  const left=cands.length?`<div class="ctabs">${tabs}</div>${C?candPanel(r,C,open):''}`:`<div class="ctabs">${tabs}</div><div class="card ctl"><div class="empty" style="padding:26px 0">No candidates yet. Add one once HR has someone to interview: the candidate starts at the HR interview.</div></div>`;
+  // all updates
+  const U=(r.ups||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  const cn=id=>{const c=cands.find(x=>x.id===id);return c?c.name:'';};
+  const onOpts=[['','The request']].concat(cands.filter(c=>c.state==='active'||c.state==='selected').map(c=>[c.id+'|'+(c.state==='selected'?'sel':c.cur),c.name+', '+(c.state==='selected'||c.cur==='sel'?'Candidate selected':stName(c.cur,c))]));
+  if(COMPOSE.rid!==r.id){COMPOSE={rid:r.id,t:'',on:C&&(C.state==='active'||C.state==='selected')?C.id+'|'+(C.state==='selected'?'sel':C.cur):'',files:[]};}
+  const ue=U.map(u=>`<div class="ue${u.sys?' sys':''}"><div class="h"><b>${u.c?esc(cn(u.c))+(u.k?' · '+esc(stName(u.k,cands.find(x=>x.id===u.c))):''):'Request'}</b><span>${rel(u.at)}</span></div>${u.t?`<p>${esc(u.t)}</p>`:''}${fileLinks(u.files)}</div>`).join('');
+  box.innerHTML=`<div class="veil" data-veil="1"><div class="dlg" role="dialog" aria-modal="true" aria-label="${esc(titleOf(r))}">
+    <div class="dh"><div style="min-width:0"><div class="row"><span class="chip ${r.type==='teacher'?'tch':'non'}">${r.type==='teacher'?'Teacher hiring':'Non-teacher hiring'}</span><span class="chip">${r.kind==='rep'?'Replacement':'Fresh position'}</span>${stPill(r)}</div>
+      <h2>${esc(titleOf(r))}</h2>
+      <div class="meta"><span>Centre <b>${esc(locOf(r))}</b></span>${r.type==='teacher'?`<span>Course <b>${esc(r.course)}</b></span>`:`<span>Role <b>${esc(r.role)}</b></span>`}${r.kind==='rep'?`<span>Replacing <b>${esc(r.replaces)}</b></span>`:''}<span>Raised <b>${fDL(r.created)}</b></span>${s==='done'?'':`<span>Open for <b>${days(dayOf(r.created))} days</b></span>`}<span>Candidates <b>${cands.length}</b></span></div>
+      ${r.note?`<div class="note">${esc(end(r.note))}</div>`:''}</div>
+      <div class="acts">${acts}</div></div>
+    ${banner}
+    <div class="flow">${flow}</div>
+    ${open?`<div class="next"><span class="k">Next action</span><div class="v">${nx[0]}${nx[1]?`<small>${nx[1]}</small>`:''}</div>${nb}</div>`:''}
+    <div class="dg"><div>${left}</div>
+      <div class="card pad side"><h3>All updates</h3>
+        <textarea class="inp" id="ct-t" placeholder="Write an update on this request." aria-label="Update">${esc(COMPOSE.t)}</textarea>
+        <div class="cf"><label class="att2">On <select class="inp" id="ct-on" style="display:inline-block;width:auto;padding:6px 30px 6px 10px;font-size:12.5px;margin-left:6px">${onOpts.map(o=>`<option value="${esc(o[0])}"${o[0]===COMPOSE.on?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>
+          <span class="row"><label class="lk" style="cursor:pointer">Add files<input type="file" id="ct-f" multiple hidden></label><button type="button" class="btn sm" data-post="1">Post</button></span></div>
+        ${COMPOSE.files.length?`<div class="att2">${COMPOSE.files.map(x=>esc(x.name)).join(', ')}</div>`:''}
+        ${ue||'<div class="none" style="margin-top:10px">No updates yet.</div>'}</div></div>
+  </div></div>`;
+  if(sc0)box.querySelector('.veil').scrollTop=sc0;
+  drawD2();
+}
+const fileLinks=fs=>fs&&fs.length?`<div class="files">${fs.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join('')}</div>`:'';
+function candPanel(r,c,open){
+  const f=FLOW[r.type].filter(k=>IVS.includes(k)),tick='<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',cross='<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+  const ups=k=>(r.ups||[]).filter(u=>u.c===c.id&&u.k===k).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  const li=U=>U.length?`<ul class="ul">${U.map(u=>`<li class="${u.sys?'sys':''}"><span>${rel(u.at)}</span><div>${esc(u.t)}${fileLinks(u.files)}</div></li>`).join('')}</ul>`:'';
+  const live=open&&c.state==='active';
+  const st=k=>{
+    const x=(c.st||{})[k],cur=live&&c.cur===k;
+    if((!x||!x.s)&&!cur){
+      const who=k==='ops'&&(live||c.state==='active')?`<div class="row" style="margin-top:10px"><span class="fl" style="margin:0">Who interviews</span>${whoSeg(c,k)}</div>`:'';
+      return`<div class="vs u"><span class="o"></span><div class="vh"><div class="nm">${esc(stName(k,c))}<small>${k==='fnd'?'Optional.':c.state==='active'?'Upcoming.':'Not reached.'}</small></div></div>${who}${li(ups(k))}</div>`;}
+    const S=x||{s:'tbs'};
+    const res=S.s==='clr'?pill('Cleared','p-done'):S.s==='rej'?pill('Rejected','p-rej'):S.s==='dec'?pill('Candidate declined','p-dec'):S.s==='skip'?pill('Skipped','p-dec'):S.s==='sch'?pill(S.date?'On '+fD(S.date):'Scheduled','p-prog'):pill('To be scheduled','p-hold');
+    const cls=S.s==='clr'?'d':S.s==='rej'||S.s==='dec'?'x2':S.s==='skip'?'k':cur?'c':'u';
+    const smallT=S.s==='clr'?'Cleared on '+fDL(S.end)+'.':S.s==='rej'?'Rejected on '+fDL(S.end)+'.':S.s==='dec'?'Declined on '+fDL(S.end)+'.':S.s==='skip'?'Skipped.':S.start?'Started '+fDL(S.start)+'.':'';
+    const v=STAGEF[c.id+k]||{date:S.date||'',t:''};
+    const ctl=cur?`<div class="box">${k==='ops'?`<div class="row" style="margin-bottom:12px"><span class="fl" style="margin:0">Who interviews</span>${whoSeg(c,k)}</div>`:''}
+        <div class="row" style="gap:12px;align-items:flex-end"><div style="width:170px"><div class="fl">Interview date</div><input type="date" class="inp" data-sd="${k}" value="${esc(v.date)}"></div>
+          <div style="flex:1;min-width:200px"><div class="fl">Update on this stage</div><input class="inp" data-stt="${k}" value="${esc(v.t)}" placeholder="For example, interview postponed to Monday."></div>
+          <button type="button" class="btn sm" data-ssave="${k}">Save</button></div>
+        <div class="row" style="margin-top:12px"><button type="button" class="btn ok sm" data-sres="clr">Cleared</button><button type="button" class="btn no sm" data-sres="rej">Rejected</button><button type="button" class="btn gh sm" data-sres="dec">Candidate declined</button>${k==='fnd'?`<button type="button" class="btn gh sm" data-sres="skip">Skip the Founder interview</button>`:''}</div></div>`:'';
+    return`<div class="vs ${cls}"><span class="o">${cls==='d'?tick:cls==='x2'?cross:''}</span><div class="vh"><div class="nm">${esc(stName(k,c))}<small>${smallT}</small></div>${res}</div>${ctl}${li(ups(k))}</div>`;};
+  const sel=c.state==='selected'||c.state==='joined';
+  const selX=`<div class="vs ${sel?'d':live&&c.cur==='sel'?'c':'u'}"><span class="o">${sel?tick:''}</span><div class="vh"><div class="nm">Candidate selected<small>${sel?'Selected on '+fDL(c.selAt)+'.':'Only through Mark candidate selected.'}</small></div>${sel?pill('Selected','p-done'):''}</div>
+      ${live&&c.cur==='sel'?`<div class="box"><div class="row"><button type="button" class="btn ok sm" data-na="sel">Mark candidate selected</button><button type="button" class="btn no sm" data-sres="rej">Rejected</button><button type="button" class="btn gh sm" data-sres="dec">Candidate declined</button></div></div>`:''}${li(ups('sel'))}</div>`;
+  const jn=c.state==='joined';
+  const joinX=`<div class="vs ${jn?'d':open&&c.state==='selected'?'c':'u'}"><span class="o">${jn?tick:''}</span><div class="vh"><div class="nm">Joined<small>${jn?'Joined on '+fDL(r.joined.date)+'.':c.join?'Expected on '+fDL(c.join)+'.':'Asks for the name and joining date, then closes the request.'}</small></div>${jn?pill('Joined','p-done'):''}</div>
+      ${open&&c.state==='selected'?`<div class="box"><div class="row"><button type="button" class="btn ok sm" data-na="join">Mark as joined</button><button type="button" class="btn gh sm" data-ca="exp">Change expected date</button><button type="button" class="btn gh sm" data-ca="nojoin">Did not join</button></div></div>`:''}</div>`;
+  const shownIv=f.filter(k=>(c.st||{})[k]||c.state==='active');
+  const btn=live?`<button type="button" class="btn ok sm" data-na="sel">Mark candidate selected</button>`:'';
+  const sub=[c.phone,c.source].filter(Boolean).map(esc).join(' · ');
+  return`<div class="card ctl"><div class="cs2"><div class="who">${esc(c.name)}<small>${sub?sub+'. ':''}Added ${fDL(c.added)}.${c.state==='rejected'?' Rejected.':c.state==='declined'?' Dropped out.':''}</small></div><div class="row">${open&&c.state!=='joined'?`<button type="button" class="btn gh sm" data-ca="edit">Edit</button>`:''}${btn}</div></div>
+    ${c.note?`<div class="note">${esc(end(c.note))}</div>`:''}
+    <div class="vt">${shownIv.map(st).join('')}${c.state==='active'||sel?selX+joinX:''}</div></div>`;
+}
+const whoSeg=(c,k)=>`<div class="seg s" role="group" aria-label="Who interviews">${[['cm','Centre Manager'],['hoo','Head of Offline Operations'],['both','Both']].map(([v,l])=>`<button type="button" data-who="${v}" aria-pressed="${((c.st||{}).ops||{}).who===v}">${l}</button>`).join('')}</div>`;
+
+/* ── small dialogs: add or edit a request, add a candidate, a reason, selection, joining ── */
+function drawD2(){
+  const box=$('#dlg2');if(!D2){box.innerHTML='';return;}
+  const r=D2.rid?R.find(x=>x.id===D2.rid):null,v=D2.v;
+  const sel=(id,opts,cur,ph)=>`<select class="inp" id="${id}">${ph?`<option value="">${ph}</option>`:''}${opts.map(o=>`<option${o===cur?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  const foot=(lbl,cls,extra)=>`<div class="err" id="d2err">${esc(D2.err||'')}</div><div class="dfoot">${extra||'<span></span>'}<div class="r"><button type="button" class="btn gh sm" data-d2x="1">Cancel</button><button type="button" class="btn sm ${cls||''}" data-d2ok="1">${lbl}</button></div></div>`;
+  let h='';
+  if(D2.k==='req'){
+    const T=v.type==='teacher',cs=T?META.centres:META.centres.concat(['Head Office']);
+    const ppl=META.people.filter(p=>!v.centre||p.centre===v.centre||/all/i.test(p.centre)).filter(p=>T?/teacher/i.test(p.role):!/teacher/i.test(p.role)).map(p=>p.name);
+    h=`<h2>${D2.rid?'Edit hiring request':'Add hiring request'}</h2><p class="s">${D2.rid?'Change the details of this position.':'It starts in Candidate sourcing.'}</p>
+      <div class="f"><span class="lbl">Hiring type</span><div class="tg"><button type="button" data-v2="type:teacher" aria-pressed="${T}">Teacher hiring<small>A course teacher at a centre.</small></button><button type="button" data-v2="type:non" aria-pressed="${!T}">Non-teacher hiring<small>Any other role.</small></button></div></div>
+      <div class="f"><span class="lbl">Fresh or replacement</span><div class="tg"><button type="button" data-v2="kind:fresh" aria-pressed="${v.kind!=='rep'}">Fresh position<small>A new position.</small></button><button type="button" data-v2="kind:rep" aria-pressed="${v.kind==='rep'}">Replacement<small>Someone is leaving or has left.</small></button></div></div>
+      ${v.kind==='rep'?`<div class="f"><label for="d-rep">Who is being replaced</label><input class="inp" id="d-rep" list="d-ppl" value="${esc(v.replaces||'')}" placeholder="Their name" autocomplete="off"><datalist id="d-ppl">${ppl.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><div class="help">Names from the Offline Team list come up as you type; any name works.</div></div>`:''}
+      ${T?`<div class="f"><label for="d-cen">Centre</label>${sel('d-cen',cs,v.centre,'Choose the centre')}</div>
+        <div class="f"><label for="d-crs">Course</label>${sel('d-crs',META.courses.length?META.courses:[v.course].filter(Boolean),v.course,'Choose the course')}<div class="help">From the Course Master in the Basic Information sheet.</div></div>`
+      :`<div class="two"><div class="f"><label for="d-cen">Centre</label>${sel('d-cen',cs,v.centre,'Choose the centre')}</div>
+        <div class="f"><label for="d-city">City</label><input class="inp" id="d-city" list="d-cities" value="${esc(v.city||'')}" placeholder="City" autocomplete="off"><datalist id="d-cities">${[...new Set(Object.values(CITY).concat(META.cities))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist><div class="help">Filled from the centre; you can change it.</div></div></div>
+        <div class="f"><label for="d-role">Role name</label><input class="inp" id="d-role" value="${esc(v.role||'')}" placeholder="For example, Academic Counsellor" autocomplete="off"></div>`}
+      <div class="f"><label for="d-note">Note (optional)</label><input class="inp" id="d-note" value="${esc(v.note||'')}" placeholder="Anything worth remembering about this position." autocomplete="off"></div>
+      ${foot(D2.rid?'Save':'Add request','',D2.rid&&!(r.cands||[]).length?`<button type="button" class="btn no sm" data-del="1">Delete request</button>`:'')}`;
+  }
+  if(D2.k==='cand'){h=`<h2>${D2.cid?'Edit candidate':'Add candidate'}</h2><p class="s">${D2.cid?'':'The candidate starts at the HR interview, to be scheduled.'}</p>
+      <div class="f"><label for="d-cn">Candidate name</label><input class="inp" id="d-cn" value="${esc(v.name||'')}" autocomplete="off"></div>
+      <div class="two"><div class="f"><label for="d-cp">Phone (optional)</label><input class="inp" id="d-cp" value="${esc(v.phone||'')}" autocomplete="off" inputmode="tel"></div>
+        <div class="f"><label for="d-cs">Source (optional)</label><input class="inp" id="d-cs" list="d-src" value="${esc(v.source||'')}" placeholder="For example, Referral" autocomplete="off"><datalist id="d-src">${['Naukri','LinkedIn','Referral','Indeed','Walk-in','Consultant'].map(n=>`<option value="${n}">`).join('')}</datalist></div></div>
+      <div class="f"><label for="d-cno">Note (optional)</label><input class="inp" id="d-cno" value="${esc(v.note||'')}" autocomplete="off"></div>${foot(D2.cid?'Save':'Add candidate')}`;}
+  if(D2.k==='why'){const L={hold:['Put on hold','Why is it paused?','Put on hold'],cancel:['Cancel request','Why is it no longer needed?','Cancel request'],rej:['Rejected','Why was the candidate rejected? (optional)','Mark rejected'],dec:['Candidate declined','What happened? (optional)','Mark declined'],nojoin:['Did not join','What happened? (optional)','Save']}[D2.why];
+    h=`<h2>${L[0]}</h2><p class="s">${D2.why==='hold'||D2.why==='cancel'?'It stays in the list, and you can bring it back later.':esc(D2.cname||'')+'.'}</p>
+      <div class="f"><label for="d-why">${L[1]}</label><textarea class="inp" id="d-why">${esc(v.why||'')}</textarea></div>${foot(L[2],/rej|cancel/.test(D2.why)?'no':'')}`;}
+  if(D2.k==='sel'){h=`<h2>Mark candidate selected</h2><p class="s">${esc(D2.cname)} is selected for ${esc(titleOf(r))}. The request stays open until they join.</p>
+      <div class="f"><label for="d-jd">Expected joining date (optional)</label><input type="date" class="inp" id="d-jd" value="${esc(v.join||'')}"></div>${foot('Mark selected','ok')}`;}
+  if(D2.k==='exp'){h=`<h2>Expected joining date</h2><p class="s">${esc(D2.cname)}.</p><div class="f"><label for="d-jd">Expected joining date</label><input type="date" class="inp" id="d-jd" value="${esc(v.join||'')}"></div>${foot('Save')}`;}
+  if(D2.k==='join'){h=`<h2>Mark as joined</h2><p class="s">${esc(titleOf(r))}, ${esc(r.centre)}. This closes the request.</p>
+      <div class="two"><div class="f"><label for="d-jn">Candidate name</label><input class="inp" id="d-jn" value="${esc(v.name||'')}" autocomplete="off"></div><div class="f"><label for="d-jd">Joining date</label><input type="date" class="inp" id="d-jd" value="${esc(v.date||'')}" max="${TODAY}"></div></div>${foot('Mark joined and close','ok')}`;}
+  box.innerHTML=`<div class="veil top" data-veil2="1"><div class="dlg sm ad" role="dialog" aria-modal="true">${h}</div></div>`;
+  const f=box.querySelector('input:not([type=date]),textarea');if(f&&!D2.focused){D2.focused=1;f.focus();}
+}
+function readReq(){const v=D2.v,g=id=>{const e=document.getElementById(id);return e?e.value.trim():undefined;};
+  ['d-rep:replaces','d-cen:centre','d-crs:course','d-city:city','d-role:role','d-note:note'].forEach(p=>{const[i,k]=p.split(':');const x=g(i);if(x!==undefined)v[k]=x;});}
+
+/* ── actions ── */
+function openReq(id){OPEN=id;CT=null;STAGEF={};drawDlg();}
+const cur=()=>R.find(x=>x.id===OPEN);
+const candOf=(r,id)=>(r.cands||[]).find(c=>c.id===(id||CT));
+async function stageResult(res,why){
+  const r=clone(cur()),c=candOf(r);if(!c)return;const k=c.cur,t=now();
+  c.st=c.st||{};const x=c.st[k]=c.st[k]||{s:'tbs',start:t};
+  if(k==='sel'){if(res==='rej'||res==='dec'){c.state=res==='rej'?'rejected':'declined';c.endAt=t;sysUp(r,(res==='rej'?'Rejected after the interviews':'Candidate declined')+(why?': '+why:''),c.id,'sel');}}
+  else{x.end=t;x.s=res;
+    if(res==='clr'){const nk=nextIv(r,k);c.cur=nk;if(nk!=='sel')c.st[nk]=Object.assign(c.st[nk]||{},{s:'tbs',start:t});sysUp(r,stName(k,c)+' cleared',c.id,k);}
+    else if(res==='skip'){c.cur='sel';sysUp(r,'Founder interview skipped',c.id,k);}
+    else{c.state=res==='rej'?'rejected':'declined';c.endAt=t;sysUp(r,(res==='rej'?stName(k,c)+': rejected':'Candidate declined at the '+stName(k,c))+(why?'. '+why:''),c.id,k);}}
+  await save(r,res==='clr'?'Saved. Next: '+(c.cur==='sel'?'the decision.':stName(c.cur,c)+'.'):'Saved.');
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,[data-veil],[data-veil2],a');if(!t)return;const d=t.dataset;
+  if(d.veil2&&e.target===t){D2=null;drawD2();return;}
+  if(d.veil&&e.target===t){OPEN=null;drawDlg();return;}
+  if(d.add){D2={k:'req',v:{type:'teacher',kind:'fresh',centre:'',course:'',city:'',role:'',note:'',replaces:''}};drawD2();return;}
+  if(d.f){F=d.f;try{localStorage.setItem('artium_hr_f',F);}catch(x){}draw();return;}
+  if(d.open){openReq(d.open);return;}
+  if(d.close){OPEN=null;drawDlg();return;}
+  if(d.ct){CT=d.ct;const r0=cur(),c0=r0&&candOf(r0);if(c0&&!COMPOSE.t)COMPOSE.on=c0.state==='active'||c0.state==='selected'?c0.id+'|'+(c0.state==='selected'?'sel':c0.cur):'';drawDlg();return;}
+  if(d.d2x){D2=null;drawD2();return;}
+  if(d.v2&&D2&&D2.k==='req'){readReq();const[k,v]=d.v2.split(':');D2.v[k]=v;if(k==='type'&&v==='teacher'&&D2.v.centre==='Head Office')D2.v.centre='';drawD2();return;}
+  const r=cur();
+  if(d.ra&&r){
+    if(d.ra==='edit'){D2={k:'req',rid:r.id,v:clone({type:r.type,kind:r.kind||'fresh',centre:r.centre,course:r.course||'',city:r.city||'',role:r.role||'',note:r.note||'',replaces:r.replaces||''})};drawD2();return;}
+    if(d.ra==='hold'||d.ra==='cancel'){D2={k:'why',why:d.ra,rid:r.id,v:{}};drawD2();return;}
+    if(d.ra==='resume'){const x=clone(r);delete x.hold;sysUp(x,'Resumed');await save(x,'Resumed.');return;}
+    if(d.ra==='reopen'){const x=clone(r);delete x.cancel;sysUp(x,'Reopened');await save(x,'Reopened.');return;}
+  }
+  if(d.na&&r){const c=candOf(r);
+    if(d.na==='addc'){D2={k:'cand',rid:r.id,v:{}};drawD2();return;}
+    if(d.na==='sel'){const c2=lead(r)&&lead(r).state==='active'&&!t.closest('.ctl')?lead(r):c;
+      const other=(r.cands||[]).find(z=>z.state==='selected'&&z.id!==c2.id);if(other){toast(other.name+' is already selected. Mark them as did not join first.',1);return;}
+      D2={k:'sel',rid:r.id,cid:c2.id,cname:c2.name,v:{}};drawD2();return;}
+    if(d.na==='join'){const s=(r.cands||[]).find(z=>z.state==='selected');if(!s)return;D2={k:'join',rid:r.id,cid:s.id,v:{name:s.name,date:s.join&&s.join<=TODAY?s.join:TODAY}};drawD2();return;}
+  }
+  if(d.ca&&r){const c=candOf(r);if(!c)return;
+    if(d.ca==='edit'){D2={k:'cand',rid:r.id,cid:c.id,v:{name:c.name,phone:c.phone||'',source:c.source||'',note:c.note||''}};drawD2();return;}
+    if(d.ca==='exp'){D2={k:'exp',rid:r.id,cid:c.id,cname:c.name,v:{join:c.join||''}};drawD2();return;}
+    if(d.ca==='nojoin'){D2={k:'why',why:'nojoin',rid:r.id,cid:c.id,cname:c.name,v:{}};drawD2();return;}
+  }
+  if(d.who&&r){const x=clone(r),c=candOf(x);c.st=c.st||{};c.st.ops=Object.assign(c.st.ops||{},{who:d.who});await save(x);return;}
+  if(d.ssave&&r){const k=d.ssave,f=STAGEF[CT+k]||{},c0=candOf(r),x0=(c0.st||{})[k]||{};
+    const date=f.date!==undefined?f.date:(x0.date||''),txt=(f.t||'').trim();
+    if(date===(x0.date||'')&&!txt){toast('Pick a date or write an update.',1);return;}
+    const x=clone(r),c=candOf(x);c.st=c.st||{};const s=c.st[k]=Object.assign({s:'tbs',start:now()},c.st[k]||{});
+    if(date!==(s.date||'')){s.date=date;s.s=date?'sch':'tbs';sysUp(x,date?stName(k,c)+' scheduled for '+fDL(date):stName(k,c)+' date removed',c.id,k);}
+    if(txt)(x.ups=x.ups||[]).push({id:uid('u'),at:now(),t:end(txt),c:c.id,k});
+    if(await save(x,'Saved.'))delete STAGEF[CT+k];return;}
+  if(d.sres&&r){const c=candOf(r);if(d.sres==='rej'||d.sres==='dec'){D2={k:'why',why:d.sres,rid:r.id,cid:c.id,cname:c.name,v:{}};drawD2();return;}await stageResult(d.sres);return;}
+  if(d.post&&r){const txt=COMPOSE.t.trim();if(!txt&&!COMPOSE.files.length){toast('Write an update or add a file.',1);return;}
+    t.disabled=true;const files=[];
+    for(const fl of COMPOSE.files){try{const data=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(fl);});
+      const j=await ArtiumAuth.call('hiringFile',{file:{name:fl.name,type:fl.type,data}});if(!j||j.error)throw new Error(j&&j.error||'upload');files.push(j.file);}catch(err){toast('Could not upload '+fl.name+'. '+end(err.message),1);t.disabled=false;return;}}
+    const x=clone(r),[cid,k]=(COMPOSE.on||'').split('|');(x.ups=x.ups||[]).push({id:uid('u'),at:now(),t:end(txt),c:cid||'',k:k||'',files:files.length?files:undefined});
+    if(await save(x,'Posted.')){COMPOSE.t='';COMPOSE.files=[];drawDlg();}else t.disabled=false;return;}
+  if(d.del&&D2){if(!confirmDel){confirmDel=true;t.textContent='Press again to delete for good';return;}
+    confirmDel=false;const x=R.find(z=>z.id===D2.rid);try{const j=await ArtiumAuth.call('hiringDelete',{id:x.id,base:x.v});if(!j||j.error)throw new Error(j&&j.error==='changed'?'Reload the page first.':j&&j.error);R=R.filter(z=>z.id!==x.id);D2=null;OPEN=null;toast('Deleted.');draw();}catch(err){toast('Could not delete. '+end(err.message),1);}return;}
+  if(d.d2ok&&D2){await d2ok(t);return;}
+});
+let confirmDel=false;
+async function d2ok(btn){
+  const fail=m=>{D2.err=m;const e=$('#d2err');if(e)e.textContent=m;};
+  const val=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
+  btn.disabled=true;let ok=false;
+  try{
+    if(D2.k==='req'){readReq();const v=D2.v;
+      if(v.kind==='rep'&&!v.replaces)return fail('Write who is being replaced.');
+      if(!v.centre)return fail('Choose the centre.');
+      if(v.type==='teacher'&&!v.course)return fail('Choose the course.');
+      if(v.type==='non'&&!v.role)return fail('Write the role name.');
+      const base=D2.rid?clone(R.find(x=>x.id===D2.rid)):{id:uid('h'),created:TODAY,createdAt:now(),cands:[],ups:[]};
+      const was=D2.rid?titleOf(base)+' at '+base.centre:'';
+      Object.assign(base,{type:v.type,kind:v.kind,replaces:v.kind==='rep'?v.replaces:'',centre:v.centre,city:v.type==='non'?(v.city||CITY[v.centre]||''):(CITY[v.centre]||''),course:v.type==='teacher'?v.course:'',role:v.type==='non'?v.role:'',note:v.note});
+      if(!D2.rid)sysUp(base,'Request raised'+(base.kind==='rep'?', to replace '+base.replaces:', a fresh position')+(v.note?'. '+v.note:''));
+      else if(was!==titleOf(base)+' at '+base.centre)sysUp(base,'Details changed from '+was);
+      ok=await save(base,D2.rid?'Saved.':'Request added.');if(ok&&!D2.rid){D2=null;openReq(base.id);return;}}
+    else{const r=clone(cur()||R.find(x=>x.id===D2.rid));
+      if(D2.k==='cand'){const name=val('d-cn');if(!name)return fail('Write the candidate’s name.');
+        if(D2.cid){const c=candOf(r,D2.cid);Object.assign(c,{name,phone:val('d-cp'),source:val('d-cs'),note:val('d-cno')});}
+        else{const t=now(),c={id:uid('c'),name,phone:val('d-cp'),source:val('d-cs'),note:val('d-cno'),added:t,state:'active',cur:'hr',st:{hr:{s:'tbs',start:t}}};(r.cands=r.cands||[]).push(c);CT=c.id;if(!COMPOSE.t)COMPOSE.on=c.id+'|hr';
+          sysUp(r,'Candidate added'+(c.source?' from '+c.source:'')+'. HR interview to be scheduled',c.id,'hr');}
+        ok=await save(r,'Saved.');}
+      if(D2.k==='why'){const why=val('d-why');
+        if(D2.why==='hold'||D2.why==='cancel'){if(!why)return fail('Write the reason.');r[D2.why]={reason:why,at:now()};sysUp(r,(D2.why==='hold'?'Put on hold: ':'Cancelled: ')+why);ok=await save(r,D2.why==='hold'?'Put on hold.':'Cancelled.');}
+        else if(D2.why==='nojoin'){const c=candOf(r,D2.cid);c.state='declined';c.endAt=now();delete c.join;sysUp(r,'Did not join'+(why?': '+why:''),c.id,'sel');ok=await save(r,'Saved.');}
+        else{const kind=D2.why;D2=null;drawD2();await stageResult(kind,why);return;}}
+      if(D2.k==='sel'){const c=candOf(r,D2.cid),t=now(),jd=val('d-jd');
+        if(c.cur&&c.cur!=='sel'){const x=(c.st||{})[c.cur];if(x&&x.s!=='clr')x.s='skip';}
+        c.state='selected';c.cur='sel';c.selAt=t;if(jd)c.join=jd;sysUp(r,'Candidate selected'+(jd?'. Expected to join on '+fDL(jd):''),c.id,'sel');ok=await save(r,'Marked selected.');}
+      if(D2.k==='exp'){const c=candOf(r,D2.cid),jd=val('d-jd');if(!jd)return fail('Pick the date.');c.join=jd;sysUp(r,'Expected joining date: '+fDL(jd),c.id,'sel');ok=await save(r,'Saved.');}
+      if(D2.k==='join'){const name=val('d-jn'),date=val('d-jd');if(!name)return fail('Write the candidate’s name.');if(!date)return fail('Pick the joining date.');
+        if(date>TODAY)return fail('A request closes once the candidate has joined. Pick today or an earlier date.');
+        const c=candOf(r,D2.cid);c.state='joined';c.name=name;r.joined={name,date,at:now(),cand:c.id};sysUp(r,name+' joined on '+fDL(date)+'. Request completed',c.id,'join');ok=await save(r,'Completed.');}
+    }
+    if(ok){D2=null;drawD2();}
+  }finally{btn.disabled=false;}
+}
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='sq'){SQ=t.value;const p=t.selectionStart;draw();const n=$('#sq');if(n){n.focus();n.setSelectionRange(p,p);}return;}
+  if(t.id==='ct-t'){COMPOSE.t=t.value;return;}
+  if(t.dataset.stt){(STAGEF[CT+t.dataset.stt]=STAGEF[CT+t.dataset.stt]||{}).t=t.value;return;}
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='ct-on'){COMPOSE.on=t.value;return;}
+  if(t.id==='ct-f'){COMPOSE.files=[...t.files].slice(0,6);drawDlg();return;}
+  if(t.dataset.sd){(STAGEF[CT+t.dataset.sd]=STAGEF[CT+t.dataset.sd]||{}).date=t.value;return;}
+  if(t.id==='d-cen'&&D2&&D2.k==='req'){readReq();if(D2.v.type==='non')D2.v.city=CITY[t.value]||D2.v.city;drawD2();return;}
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(D2){D2=null;drawD2();}else if(OPEN){OPEN=null;drawDlg();}});
+if(window.ArtiumAuth&&ArtiumAuth.call)load();else{ERR='Open this page from the site.';draw();}
+</script>
+</body>
+</html>

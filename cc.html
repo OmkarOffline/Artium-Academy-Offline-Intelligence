@@ -157,6 +157,10 @@ body[data-q=riyaz] .hero{padding-top:28px;padding-bottom:14px}body[data-q=riyaz]
 @media(max-width:1100px){.fa{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.fa{grid-template-columns:1fr}}
 /* Goals, Problem Statements, Daily Insights and Check-ins: shown inside the Control Centre, with their own heading */
+/* Hiring (hiring.html): dark, like Meter */
+body[data-q=hiring]{background:#110D24}html:has(body[data-q=hiring]){background:#110D24}body[data-q=hiring] .clouds{display:none}
+body[data-q=hiring] .back{background:rgba(244,241,251,.06);color:#B9A6FF;box-shadow:inset 0 0 0 1px rgba(244,241,251,.12)}
+body[data-q=hiring] #embf{background:#110D24;box-shadow:none;border-radius:0}
 body[data-emb] .hero{display:none}
 body[data-emb] .page{padding-top:18px}
 #embw{margin:0 -48px}#embf{display:block;width:100%;height:calc(100vh - 80px);border:0;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 1px 2px rgba(1,7,60,.05),0 30px 60px -40px rgba(65,1,247,.4)}
@@ -541,8 +545,8 @@ const ICON='<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const CHV='<svg class="sd" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
 
 /* ── State ── */
-const SUBS=[['focus','fareas'],['pulse','bpulse'],['riyaz','rz'],['rzmon','rzmon'],['goals','goals'],['problems','problems'],['insights','insights'],['checkins','checkins']];
-const EMB={goals:'goals.html',problems:'problems.html',insights:'insights.html',checkins:'checkins.html'};   // existing pages, shown inside the Control Centre as they are
+const SUBS=[['focus','fareas'],['hiring','hiring'],['pulse','bpulse'],['riyaz','rz'],['rzmon','rzmon'],['goals','goals'],['problems','problems'],['insights','insights'],['checkins','checkins']];
+const EMB={hiring:'hiring.html',goals:'goals.html',problems:'problems.html',insights:'insights.html',checkins:'checkins.html'};   // existing pages, shown inside the Control Centre as they are
 const canSub=q=>{const s=SUBS.find(x=>x[0]===q);try{return!!s&&(window.ArtiumAuth.pages||[]).includes(s[1]);}catch(e){return false;}};
 let Q=(()=>{let v=null;try{v=sessionStorage.getItem('artium_cc_open');sessionStorage.removeItem('artium_cc_open');}catch(e){}v=v||store('artium_cc_q');return canSub(v)?v:'';})();
 let ACC={centres:[],hide:[],other:{}},DATA={},FUN=null,TG={},MS={},START={},JR={},loaded=false,ERR='';
@@ -1068,8 +1072,9 @@ function landing(){
   const has=k=>{try{return(window.ArtiumAuth.pages||[]).includes(k);}catch(e){return false;}};
   const grp=(t,rows)=>rows.length?`<section class="grp"><div class="gh"><h2>${t}</h2><span>${rows.length} page${rows.length===1?'':'s'}</span></div><div class="rows">${rows.join('')}</div></section>`:'';
   const row=(q,ic,t,m)=>`<button type="button" class="pr" data-q="${q}"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></span><span class="prt"><b>${t}</b><small>${m}</small></span><i class="pa">${ICON}</i></button>`;
-  const S=[],B=[],P=[],G=[],D=[];
+  const S=[],B=[],P=[],G=[],D=[],H=[];
   if(has('fareas'))S.push(row('focus','<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>','Focus Areas','Plan the week under each area, and send it to the team.'));
+  if(has('hiring'))H.push(row('hiring','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 8v6M16 11h6"/>','Hiring','Every vacancy, from the day it is raised until someone joins. Only you can see it.'));
   if(has('bpulse'))B.push(row('pulse','<path d="M3 12h4l3-8 4 16 3-8h4"/>','Business Pulse','The key numbers of the business, as a scorecard or as trends.'));
   if(has('rz'))P.push(row('riyaz','<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>','Daily Riyaz','The daily, weekly and monthly checklist for each centre.'));
   if(has('rzmon'))P.push(row('rzmon','<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>','Riyaz Monitor','How consistently each centre keeps up its Riyaz.'));
@@ -1077,8 +1082,8 @@ function landing(){
   if(has('problems'))G.push(row('problems','<path d="M12 3l9.5 16.5H2.5z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.3" r=".6"/>','Problem Statements','What we must solve, and how far we have come.'));
   if(has('insights'))D.push(row('insights','<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>','Daily Insights','What we saw each day, written down for the review.'));
   if(has('checkins'))D.push(row('checkins','<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/>','Learner Check-ins','Day 20, 45, 90 and the progress check, with the exam questions.'));
-  if(!S.length&&!B.length&&!P.length&&!G.length&&!D.length)return '<div class="sec"><div class="empty">You don’t have access to any Control Centre pages yet.</div></div>';
-  return grp('Strategy',S)+grp('Business',B)+grp('Performance',P)+grp('Goals and problems',G)+grp('Daily tracking',D);
+  if(!S.length&&!H.length&&!B.length&&!P.length&&!G.length&&!D.length)return '<div class="sec"><div class="empty">You don’t have access to any Control Centre pages yet.</div></div>';
+  return grp('Strategy',S)+grp('People',H)+grp('Business',B)+grp('Performance',P)+grp('Goals and problems',G)+grp('Daily tracking',D);
 }
 
 /* ── Focus Areas: a fixed list. To add or change one, ask Claude. ── */
@@ -1356,7 +1361,7 @@ document.addEventListener('focusout',e=>{
   const v=t.value.trim();if(!v)return;const[a,s]=t.dataset.fadd.split('|');const[n]=faInsert(a,s,[v]);
   t.removeAttribute('data-fadd');t.dataset.ftx=n.id;faDirty();
 });
-const HEAD={'':['Control Centre','The key business areas, in one place.'],pulse:['Business Pulse','The key numbers of the business, in one place.'],riyaz:['Daily Riyaz','Small habits that keep the centre in tune.'],rzmon:['Riyaz Monitor','How consistently each centre keeps up its Riyaz.'],focus:['Focus Areas','Plan the week under each area, send it to the team, then track it here.'],goals:['Goals',''],problems:['Problem Statements',''],insights:['Daily Insights',''],checkins:['Learner Check-ins','Every conversation with a learner’s family, from day 20 to the progress check.']};
+const HEAD={'':['Control Centre','The key business areas, in one place.'],hiring:['Hiring','Every vacancy, until someone joins.'],pulse:['Business Pulse','The key numbers of the business, in one place.'],riyaz:['Daily Riyaz','Small habits that keep the centre in tune.'],rzmon:['Riyaz Monitor','How consistently each centre keeps up its Riyaz.'],focus:['Focus Areas','Plan the week under each area, send it to the team, then track it here.'],goals:['Goals',''],problems:['Problem Statements',''],insights:['Daily Insights',''],checkins:['Learner Check-ins','Every conversation with a learner’s family, from day 20 to the progress check.']};
 function render(){
   if(Q&&!canSub(Q))Q='';
   const inS=!!Q,emb=!!EMB[Q];
