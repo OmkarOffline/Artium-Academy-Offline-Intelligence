@@ -132,6 +132,8 @@ button.tile:focus-visible{outline:2px solid var(--em);outline-offset:2px}
 .hb .wl{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--okt)}
 .hb .wl b{color:var(--tx);font-weight:700}
 .hb .wl svg{flex:none;width:20px;height:20px;padding:4px;border-radius:50%;background:var(--ok);stroke:#0E2A1D;fill:none;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.hb .lu2{font-size:13px;color:var(--t2);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;border-left:2px solid rgba(185,164,255,.45);padding-left:10px}
+.hb .lu2 span{color:var(--mu2)}
 .hc.won{border-color:rgba(63,203,139,.45);background:linear-gradient(135deg,rgba(63,203,139,.13),rgba(63,203,139,.03) 60%)}
 .hc.won .dpn{border-right-color:rgba(63,203,139,.22)}
 .hc.won.attn{border-color:rgba(245,144,111,.45)}
@@ -478,9 +480,12 @@ function card(r){
   else if(c){const x=(c.st||{})[c.cur]||{};
     who=`<div class="ws"><b>${esc(c.name)}.</b> ${c.cur==='sel'?'Interviews done, to decide.':stName(c.cur,c)+(x.s==='sch'&&x.date?' on '+fD(x.date):' to be scheduled')+'.'}</div>`;}
   const loc=esc(r.centre)+(r.kind==='rep'&&r.replaces?'. Replacing '+esc(r.replaces)+'.':'.');
+  // the latest update you wrote (not the automatic ones), while the request is open
+  const mu=s==='open'||s==='prog'?(r.ups||[]).filter(u=>!u.sys&&u.t).sort((x,y)=>String(y.at).localeCompare(String(x.at)))[0]:null;
+  const muH=mu?`<div class="lu2"><span>${rel(mu.at)}.</span> ${esc(mu.t)}</div>`:'';
   return`<button type="button" class="hc hb${a?' attn':''}${won?' won':''}${NEWID===r.id?' new':''}" data-open="${r.id}">${a?'<span class="flag">Needs attention</span>':''}
     <div class="dpn ${L[3]}"><div class="n">${L[0]}</div><div class="u">${L[1]}</div><div class="dt">${L[2]}</div></div>
-    <div class="rt"><h4>${esc(titleOf(r))}</h4><div class="loc">${loc}</div><div class="sx">${s==='done'||(c&&c.state==='selected'&&offOf(c)==='sel')?'':stPill(r)}${who}</div></div></button>`;
+    <div class="rt"><h4>${esc(titleOf(r))}</h4><div class="loc">${loc}</div><div class="sx">${s==='done'||(c&&c.state==='selected'&&offOf(c)==='sel')||(s==='open'&&mu)?'':stPill(r)}${who}${muH}</div></div></button>`;
 }
 
 /* ── one request, opened ── */
