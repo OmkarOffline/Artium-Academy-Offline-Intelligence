@@ -627,6 +627,84 @@ tr.rsel td{background:#201A3B}
   input,select,textarea{color-scheme:dark}
   ::selection{background:rgba(245,144,111,.35)}
 </style>
+<style data-dk="1">
+/* Leaderboard (Dec 2026 redesign) and the admin Summary comparison table */
+:root{--gold:#F2C66D;--silver:#CDD2DE;--bronze:#D99A6C}
+.lqcen{display:flex;flex-wrap:wrap;gap:4px;padding:5px;border-radius:14px;background:rgba(244,241,251,.05);border:1px solid rgba(244,241,251,.08)}
+.lqcen button{border:0;background:none;font:600 14px Onest,sans-serif;padding:9px 16px;border-radius:10px;color:#C9C2E0;cursor:pointer;transition:background .15s,color .15s}
+.lqcen button:hover{color:#F4F1FB}.lqcen button.on{background:rgba(185,164,255,.14);color:#F4F1FB}
+.lqcen button:focus-visible,.lqhb:focus-visible,.lqtbl th button:focus-visible,.lqtbl tr[data-pick]:focus-visible{outline:2px solid #B9A4FF;outline-offset:2px}
+.lqf{position:relative;display:block;overflow:hidden;border-radius:50%;flex:none;background:linear-gradient(160deg,var(--h1),var(--h2))}
+.lqf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lqf i{position:absolute;inset:0;display:grid;place-items:center;font:700 15px Onest,sans-serif;font-style:normal;color:rgba(255,255,255,.92);letter-spacing:.02em}
+.lqf.s{width:44px;height:44px}.lqf.m{width:46px;height:46px}.lqf.w{width:92px;height:92px}.lqf.w i{font-size:28px}
+.lqf.xl{width:230px;height:230px}.lqf.xl i{font-size:64px}.lqf.t{width:34px;height:34px}.lqf.t i{font-size:12px}
+.lq em{font-style:normal;font:600 11px Onest,sans-serif;margin-left:8px;padding:2px 8px;border-radius:99px;background:rgba(185,164,255,.16);color:#B9A4FF;vertical-align:middle}
+.lqstage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.lqcol{display:grid;gap:20px;align-content:start}
+.lqcard{background:#19142F;border:1px solid rgba(244,241,251,.08);border-radius:22px;padding:22px}
+.lqah{display:flex;gap:12px;align-items:center}.lqah h3{margin:0;font:700 17px Onest,sans-serif;color:#F4F1FB}.lqah p{margin:2px 0 0;font:500 12.5px Onest,sans-serif;color:#8F88AD}
+.lqic{width:36px;height:36px;flex:none;border-radius:11px;display:grid;place-items:center;background:rgba(245,144,111,.12);color:#F5906F}.lqic svg{width:19px;height:19px}
+.lqwin{display:flex;gap:16px;align-items:center;margin:18px 0 10px;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(242,198,109,.13),rgba(221,48,177,.06));border:1px solid rgba(242,198,109,.28)}
+.lqwin .lqf{box-shadow:0 0 0 3px var(--gold),0 0 30px rgba(242,198,109,.35)}
+.lqmd{position:relative;flex:none}.lqmd b{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 13px Onest,sans-serif;color:#1A1230;background:var(--gold);border:2px solid #19142F}
+.lqwt{min-width:0}.lqwt .nm{font:700 18px/1.2 Onest,sans-serif;color:#F4F1FB;overflow-wrap:anywhere}.lqwt .sb{font:500 12.5px Onest,sans-serif;color:#C9C2E0;margin-top:3px}
+.lqwt .v{font:800 30px/1.1 Onest,sans-serif;margin-top:6px;color:var(--gold);font-variant-numeric:tabular-nums}.lqwt .vs{font:500 12px Onest,sans-serif;color:#8F88AD}
+.lqru{display:flex;gap:12px;align-items:center;padding:9px 6px;border-top:1px solid rgba(244,241,251,.08)}
+.lqru .r{font:800 13px Onest,sans-serif;width:22px;text-align:center;flex:none}.lqru .r2,.lqrr.r2 .nm span{color:var(--silver)}.lqru .r3,.lqrr.r3 .nm span{color:var(--bronze)}
+.lqru .nm{flex:1;min-width:0;font:600 14px Onest,sans-serif;color:#F4F1FB}.lqru .nm small{display:block;font:500 12px Onest,sans-serif;color:#8F88AD}
+.lqru .v{font:700 16px Onest,sans-serif;color:#F4F1FB;font-variant-numeric:tabular-nums}
+.lqme{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(185,164,255,.08);font:500 13px/1.45 Onest,sans-serif;color:#B9A4FF;text-align:left}
+.lqcnt{margin-top:10px;font:500 12px Onest,sans-serif;color:#8F88AD}
+.lqnone{margin:16px 0 4px;font:500 13.5px Onest,sans-serif;color:#8F88AD}
+.lqtom{position:relative;overflow:hidden;border-radius:26px;padding:28px;background:radial-gradient(420px 320px at 50% 0,rgba(242,198,109,.22),transparent 70%),linear-gradient(180deg,#24193F,#19142F);border:1px solid rgba(242,198,109,.35);box-shadow:0 30px 80px -30px rgba(242,198,109,.25);text-align:center}
+.lqlab{display:inline-flex;gap:8px;align-items:center;font:700 13px Onest,sans-serif;color:var(--gold);padding:7px 14px;border-radius:99px;background:rgba(242,198,109,.12)}.lqlab svg{width:16px;height:16px}
+.lqbig{display:flex;justify-content:center;margin-top:22px}.lqbig .lqf{box-shadow:0 0 0 4px var(--gold),0 0 0 12px rgba(242,198,109,.12),0 0 80px rgba(242,198,109,.35);animation:lqglow 4s ease-in-out infinite alternate}
+@keyframes lqglow{from{box-shadow:0 0 0 4px var(--gold),0 0 0 12px rgba(242,198,109,.10),0 0 60px rgba(242,198,109,.28)}to{box-shadow:0 0 0 4px var(--gold),0 0 0 14px rgba(242,198,109,.16),0 0 96px rgba(242,198,109,.42)}}
+@media (prefers-reduced-motion:reduce){.lqbig .lqf{animation:none}}
+.lqtom h2{margin:22px 0 0;font:800 38px/1.1 Onest,sans-serif;letter-spacing:-.02em;color:#F4F1FB;overflow-wrap:anywhere}
+.lqtc{font:500 15px Onest,sans-serif;color:#C9C2E0;margin-top:6px}
+.lqsc{display:inline-flex;align-items:baseline;gap:8px;margin-top:14px}.lqsc b{font:800 54px Onest,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}.lqsc span{font:600 14px Onest,sans-serif;color:#8F88AD}
+.lqparts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;text-align:left}
+.lqpt{padding:10px 12px;border-radius:12px;background:rgba(244,241,251,.04);border:1px solid rgba(244,241,251,.08)}.lqpt small{display:block;font:500 11.5px Onest,sans-serif;color:#8F88AD}.lqpt b{font:700 18px Onest,sans-serif;color:#F4F1FB}
+.lqtr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.lqrr{display:flex;gap:10px;align-items:center;text-align:left;padding:10px;border-radius:14px;background:rgba(244,241,251,.04)}
+.lqrr.r2 .lqf{box-shadow:0 0 0 2px var(--silver)}.lqrr.r3 .lqf{box-shadow:0 0 0 2px var(--bronze)}
+.lqrr .nm{min-width:0;font:600 14px Onest,sans-serif;color:#F4F1FB}.lqrr .nm span{display:block;font:600 11.5px Onest,sans-serif}.lqrr .nm small{display:block;font:500 12px Onest,sans-serif;color:#8F88AD}
+.lqwide{margin-top:20px;display:grid;grid-template-columns:260px minmax(0,1.2fr) minmax(0,1.6fr);gap:18px;align-items:center}
+.lqwide .lqwin{margin:0}.lqwide .lqrus{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lqwide .lqru{border:0;background:rgba(244,241,251,.04);border-radius:14px;padding:12px}
+.lqwf{grid-column:1/-1;display:flex;gap:16px;align-items:center;justify-content:space-between}.lqwf .lqme{margin:0;flex:1}.lqwf .lqcnt{margin:0}
+.lqempty{text-align:center}.lqempty p{margin:14px 0 0;font:500 14px Onest,sans-serif;color:#C9C2E0}
+.lqhow{margin-top:18px}.lqhb{border:0;background:none;padding:6px 0;font:600 13.5px Onest,sans-serif;color:#B9A4FF;cursor:pointer}
+.lqnote{max-width:980px}.lqnote p{margin:8px 0 0;font:400 13px/1.6 Onest,sans-serif;color:#8F88AD}
+@media (max-width:1180px){.lqstage{grid-template-columns:1fr 1fr}.lqtom{grid-column:1/-1;order:-1}.lqwide{grid-template-columns:1fr}.lqwide .lqrus{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.lqstage{grid-template-columns:1fr}.lqf.xl{width:180px;height:180px}.lqtom h2{font-size:30px}.lqtr,.lqwide .lqrus{grid-template-columns:1fr}.lqwf{flex-direction:column;align-items:stretch}.lqcen button{padding:8px 12px;font-size:13px}}
+
+.lqtw{overflow-x:auto;margin:0 -4px}
+.lqtbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.lqtbl th{font:700 11.5px Onest,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8F88AD;text-align:right;padding:12px;white-space:nowrap}
+.lqtbl th button{border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer}.lqtbl th button:hover,.lqtbl th[aria-sort="ascending"] button,.lqtbl th[aria-sort="descending"] button{color:#F4F1FB}
+.lqtbl th.l,.lqtbl td.l{text-align:left}
+.lqtbl tr.g th{padding:12px 12px 0;color:#F5906F;font-size:11px}.lqtbl tr.g th span{display:block;border-bottom:1px solid rgba(245,144,111,.3);padding-bottom:6px;text-align:right}
+.lqtbl td{padding:12px;text-align:right;font:600 15px Onest,sans-serif;color:#F4F1FB;border-top:1px solid rgba(244,241,251,.08);white-space:nowrap}
+.lqtbl td.lqk{font-weight:800}
+.lqtbl tr[data-pick]{cursor:pointer;transition:background .15s}.lqtbl tr[data-pick]:hover td{background:rgba(244,241,251,.03)}
+.lqtbl tr.sel td{background:rgba(185,164,255,.08)}.lqtbl tr.sel td:first-child{box-shadow:inset 3px 0 0 #F5906F}
+.lqtbl tr.tot td{font-weight:800;border-top:1px solid rgba(244,241,251,.18);cursor:default}
+.lqwho{display:flex;gap:12px;align-items:center}.lqwho b{display:block;font:600 14.5px Onest,sans-serif;color:#F4F1FB}.lqwho small{display:block;font:500 12px Onest,sans-serif;color:#8F88AD;white-space:normal}
+.lqub{display:block;height:4px;border-radius:4px;background:rgba(244,241,251,.08);margin:6px 0 0 auto;width:64px}.lqub i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#6601FD,#DD30B1)}
+.lqhelp{margin:12px 2px 0;font:400 13px/1.6 Onest,sans-serif;color:#8F88AD;max-width:1000px}
+.lqov .lqovh{display:flex;align-items:center;gap:14px;width:100%;padding:16px 20px;border-radius:18px;background:#19142F;border:1px solid rgba(244,241,251,.08);cursor:pointer;text-align:left;font-family:Onest,sans-serif}
+.lqov .lqovh .no{font:700 13px Onest,sans-serif;color:#F5906F}.lqov .lqovh b{font:700 16px Onest,sans-serif;color:#F4F1FB}.lqov .lqovh .d{font:400 14px Onest,sans-serif;color:#8F88AD}.lqov .lqovh em{margin-left:auto;font:600 14px Onest,sans-serif;font-style:normal;color:#B9A4FF}
+.lqov{margin:22px 0 0}.lqov.open .lqovh{margin-bottom:18px}.lqov.open>.pt,.lqov.open>.g2,.lqov.open>.psep,.lqov.open>.two2{margin-left:4px;margin-right:4px}.lqovh:focus-visible{outline:2px solid #B9A4FF;outline-offset:2px}
+@media (max-width:760px){.lqov .lqovh{flex-wrap:wrap}.lqov .lqovh .d{display:none}}
+.tnw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}.tnl{font:500 13.5px Onest,sans-serif;color:#8F88AD;margin-right:4px}
+.tnw button{display:inline-flex;align-items:baseline;gap:8px;border:1px solid rgba(244,241,251,.08);background:rgba(244,241,251,.035);padding:9px 15px;border-radius:12px;font:600 14px Onest,sans-serif;color:#C9C2E0;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.tnw button b{font:800 16px Onest,sans-serif;color:#F4F1FB;font-variant-numeric:tabular-nums}.tnw button:hover{color:#F4F1FB}
+.tnw button.on{border-color:rgba(245,144,111,.55);background:linear-gradient(135deg,rgba(245,144,111,.18),rgba(221,48,177,.10));color:#F4F1FB}.tnw button:focus-visible{outline:2px solid #B9A4FF;outline-offset:2px}
+td.tnr{color:#F5906F;font-weight:600;white-space:nowrap}
+</style>
 </head>
 <body>
 <div class="clouds"><i class="k1"></i><i class="k2"></i><i class="k3"></i></div>
@@ -680,7 +758,7 @@ const inits=nm=>String(nm||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join
 const CAP=90,T_MAL=63,T_UTIL=70,T_DEMO=60,T_RCE=80;
 
 /* ── State ── */
-const SUBS=[['disc','tdisc'],['rec','trec'],['summary','tsummary'],['renew','trenew'],['demo','tdemo'],['cohort','tcohort'],['catalog','tcatalog'],['marks','tmarks'],['active','tactive'],['lb','tlb'],['churn','tchurn'],['culture','culture']];
+const SUBS=[['disc','tdisc'],['rec','trec'],['summary','tsummary'],['renew','trenew'],['demo','tdemo'],['cohort','tcohort'],['catalog','tcatalog'],['active','tactive'],['lb','tlb'],['churn','tchurn'],['culture','culture']];
 const canSub=q=>{const s=SUBS.find(x=>x[0]===q);try{return!!s&&(window.ArtiumAuth.pages||[]).includes(s[1]);}catch(e){return false;}};
 let Q=(()=>{let v=null;try{v=sessionStorage.getItem('artium_tc_open');sessionStorage.removeItem('artium_tc_open');}catch(e){}v=v||store('artium_tc_q');return canSub(v)?v:'';})();
 let mode='month',viewY=NOW.getFullYear(),viewM=NOW.getMonth(),rFrom=null,rTo=null;
@@ -738,7 +816,7 @@ function render(){
   if(Q&&!canSub(Q))Q='';
   const inS=!!Q;land.hidden=inS;sum.hidden=!inS;back.hidden=!inS;
   document.getElementById('eyebrow').hidden=!inS;document.getElementById('h1').textContent=HEAD[Q][0];
-  document.getElementById('sub').textContent=Q==='disc'&&!PICK?'How are you doing, and what do you need from us?':Q==='rec'&&!PICK?'Which of your learners should we know about?':Q==='summary'?(PICK?'A teacher’s latest performance, in one snapshot.':'Your latest performance, in one snapshot.'):Q==='cohort'?(PICK?'How each month’s renewal cohort of a teacher’s learners is doing, as the teacher sees it.':'How each month’s renewal cohort of your learners is doing.'):Q==='lb'?'Who is leading on conversions, renewals and engagement?':Q==='churn'?(PICK?'Why a teacher’s learners stopped, by the reason given.':'Why your learners stopped, by the reason given.'):HEAD[Q][1];
+  document.getElementById('sub').textContent=Q==='disc'&&!PICK?'How are you doing, and what do you need from us?':Q==='rec'&&!PICK?'Which of your learners should we know about?':Q==='summary'?(PICK?'Every teacher, side by side, for the period you choose.':'Your latest performance, in one snapshot.'):Q==='cohort'?(PICK?'How each month’s renewal cohort of a teacher’s learners is doing, as the teacher sees it.':'How each month’s renewal cohort of your learners is doing.'):Q==='lb'?'Who is leading on conversions, renewals and engagement?':Q==='churn'?(PICK?'Why a teacher’s learners stopped, by the reason given.':'Why your learners stopped, by the reason given.'):HEAD[Q][1];
   const cat=Q==='catalog'||Q==='culture';document.querySelector('.hero').hidden=cat;document.querySelector('.clouds').hidden=cat;document.body.classList.toggle('catv',cat);
   document.getElementById('catw').hidden=!cat;document.getElementById('sumw').hidden=cat;
   if(cat){const f=document.getElementById('catf'),src=Q==='culture'?'culture.html':'tcatalog.html';if(f.getAttribute('src')!==src){f.src=src;f.title=HEAD[Q][0];}}
@@ -750,7 +828,7 @@ function render(){
   if(mode==='range'){const P=period();document.getElementById('from').value=iso(P.a);document.getElementById('to').value=iso(P.b);}
   const tdq=Q==='disc'||Q==='rec';document.querySelector('#sumw .bar').style.display=tdq?'none':'';
   if(tdq){if(window.TD)window.TD.render();return;}
-  if(Q==='marks')document.getElementById('tpick').innerHTML='';else picker();
+  if(Q==='lb'||(Q==='summary'&&PICK))document.getElementById('tpick').innerHTML='';else picker();
   document.querySelector('#sumw .per').style.display=Q==='active'||Q==='churn'?'none':'';   // Active Learners is always as of today; Churn Analysis covers every month
   if(Q==='lb')renderLb();else if(Q==='churn')renderChurn();else if(Q==='cohort')renderCohort();else if(Q==='renew'||Q==='demo')renderPerf();else if(Q==='marks')renderMarks();else if(Q==='active')renderActive();else renderSummary();
   mkDlg();
@@ -762,6 +840,12 @@ function render(){
    In a view that covers more than one centre, a teacher gets an overall score only with both renewal and demo figures. */
 const LB_W={rc:20,re:30,ac:20,ae:30},LB_MIN=5;
 let LSC=store('artium_tc_lsc')||'centre',LEADS={},LEAD={},LBWAIT='',LBI='';
+// Admins: which centre the Leaderboard and the Summary show ('all' or a centre's name)
+let LCEN=store('artium_tc_lcen')||'all';
+const adCentres=()=>(ACS&&ACS.length?ACS:CENTRES.map(c=>c.name));
+function okLcen(){const cs=adCentres();if(LCEN!=='all'&&!cs.includes(LCEN))LCEN='all';if(LCEN==='all'&&cs.length===1)LCEN=cs[0];return LCEN;}
+const adScope=()=>{okLcen();return LCEN==='all'?adCentres():[LCEN];};
+const cenBar=()=>{const cs=adCentres();okLcen();return`<div class="tg2 lqcen" role="group" aria-label="Which centre">${(cs.length>1?[['all','All centres']]:[]).concat(cs.map(c=>[c,c])).map(([v,l])=>`<button type="button" data-lcen="${esc(v)}" class="${LCEN===v?'on':''}" aria-pressed="${LCEN===v}">${esc(l)}</button>`).join('')}</div>`;};
 const lbPc=(a,b)=>b?Math.round(a/b*100)+'%':'–';
 const lbBand=(a,b)=>{if(!b)return'';const r=Math.round(a/b*100);return' bd-'+(r<=40?'r':r<=60?'a':r<=75?'g':'b');};
 const cityCs=cs=>{const ci=CENTRES.filter(c=>cs.includes(c.name)).map(c=>c.city);return CENTRES.filter(c=>ci.includes(c.city)).map(c=>c.name);};
@@ -774,67 +858,94 @@ async function fetchLead(P){
   catch(e){if(PICK)LEADS[k]={};else LEAD[k]={};}
   if(LBWAIT===k)LBWAIT='';if(Q==='lb')render();
 }
-function lbScope(){const cs=ME.centres||[];return LSC==='centre'?cs:LSC==='city'?cityCs(cs):CENTRES.map(c=>c.name);}
+function lbScope(){if(PICK)return adScope();const cs=ME.centres||[];return LSC==='centre'?cs:LSC==='city'?cityCs(cs):CENTRES.map(c=>c.name);}
 function leadsFor(k){
   const S=lbScope();
   if(!PICK){const L=LEAD[k];return L&&L[LSC]?Object.assign({multi:S.length>1},L[LSC]):null;}
   const all=LEADS[k];if(!all)return null;
-  const full=all[lbSet(S)],me=tn(ME.name),o={multi:S.length>1};
-  ['rc','re','ac','ae','ov','al'].forEach(f=>{const l=(full&&full[f])||[];o[f]={teachers:l.length,list:l.filter(x=>x.rank<=3||tn(x.name)===me).map(x=>Object.assign({},x,{me:tn(x.name)===me}))};});
-  const r=full&&(full.rawL||[]).find(x=>tn(x.name)===me);
-  if(r)['rc','re','ac','ae'].forEach(m=>{if(r.m[m]&&r.m[m].due<LB_MIN)o[m].short=r.m[m];});
+  const full=all[lbSet(S)],o={multi:S.length>1};
+  ['rc','re','ac','ae','ov','al'].forEach(f=>{const l=(full&&full[f])||[];o[f]={teachers:l.length,list:l.filter(x=>x.rank<=3).map(x=>Object.assign({},x,{me:false}))};});
   return o;
 }
+/* The Leaderboard (Dec 2026 redesign): an awards night. Teacher of the Month in the middle, the two Conversion awards on the left,
+   the two Retention awards on the right and the Engagement Champion across the bottom. Each award shows its winner large and the
+   two runners-up below; teachers also see where they stand on each award. Gold, silver and bronze mark first, second and third only. */
+const lbOrd=n=>{const v=n%100;return n+(v>=11&&v<=13?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'));};
+const lbHue=nm=>{let h=0;String(nm||'').split('').forEach(c=>{h=(h*31+c.charCodeAt(0))%997;});return h;};
+const LQ_PAIRS=[['#6D3BFF','#DD30B1'],['#F5906F','#DD30B1'],['#4101F7','#9B6BFF'],['#DD30B1','#6601FD'],['#F5906F','#7A2CF0'],['#3B2A8F','#B9A4FF'],['#A13BD9','#F5906F']];
+const lbEmail=x=>x.email||((TEACH.find(t=>tn(t.name)===tn(x.name))||{}).email)||'';
+function lqFace(x,cls){
+  let p='';try{p=window.ArtiumAuth&&ArtiumAuth.photo?ArtiumAuth.photo(lbEmail(x)):'';}catch(e){}
+  const[h1,h2]=LQ_PAIRS[lbHue(x.name)%LQ_PAIRS.length];
+  return`<span class="lqf ${cls||''}" style="--h1:${h1};--h2:${h2}">${p?`<img src="${esc(p)}" alt="" referrerpolicy="no-referrer">`:`<i>${esc(inits(x.name))}</i>`}</span>`;
+}
+const lqSub=x=>[x.course,x.centre].filter(Boolean).map(esc).join(' · ');
+const LQ_TROPHY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/></svg>';
 function renderLb(){
-  const out=document.getElementById('out');
-  if(ERR){out.innerHTML=`<section class="sec"><div class="empty">${esc(ERR)}</div></section>`;return;}
+  const out=document.getElementById('out'),tp=document.getElementById('tpick');
+  if(ERR){tp.innerHTML='';out.innerHTML=`<section class="sec"><div class="empty">${esc(ERR)}</div></section>`;return;}
   if(!loaded||!ME){out.innerHTML='<section class="sec"><div class="empty">Loading…</div></section>';return;}
   const P=period(),k=lbKey(P),have=PICK?!!LEADS[k]:!!LEAD[k];
   if(!have)fetchLead(P);
-  const MN=mode==='month'?MONTH_FULL[P.a.getMonth()]:'This period',CO=mode==='month'?MN+' cohort':'Period cohort';
-  const cs=ME.centres||[],city=(CENTRES.find(c=>c.name===cs[0])||{}).city||'City',who1=PICK?esc(ME.name):'You';
-  const opts=[['centre',cs.length===1?cs[0]:'Own centres'],['city',city],['all','All centres']].filter(o=>!(o[0]==='city'&&cityCs(cs).length===cs.length));
-  const scope=`<div class="lbs lbbar2"><div class="tg2 lbsg" role="group" aria-label="Which teachers">${opts.map(([v,l])=>`<button type="button" data-lsc="${v}" class="${LSC===v?'on':''}">${esc(l)}</button>`).join('')}</div></div>`;
-  if(!opts.some(o=>o[0]===LSC)){LSC='centre';}
-  if(!have){out.innerHTML=scope+'<section class="sec"><div class="empty">Loading the leaderboard…</div></section>';return;}
-  const L=leadsFor(k);
-  const CRN='<svg width="16" height="16" viewBox="0 0 24 24" aria-label="First"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5L3 8z" fill="#B45309"/></svg>';
-  const rk=x=>x.rank===1?`<span class="lbrk c">${CRN}</span>`:`<span class="lbrk">${x.rank}</span>`;
-  const who=x=>`<div class="lbw"><span class="lbav">${esc(inits(x.name))}</span><div><b>${esc(x.name)}${x.me?`<em>${PICK?'Selected':'You'}</em>`:''}</b><small>${esc(x.centre)}</small></div></div>`;
-  const val=(big,small,pc,band)=>`<div class="lbv${band}"><b>${big}</b><span>${small}</span><div class="lbbar${band}"><i style="width:${pc}%"></i></div></div>`;
-  const cell=x=>val(lbPc(x.n,x.due),`${x.n} of ${x.due}${x.ex?`, ${x.ex} not counted`:''}`,x.due?Math.min(100,Math.round(x.n/x.due*100)):0,lbBand(x.n,x.due));
-  const row=(x,right)=>`<div class="lbrow${x.me?' me':''}">${rk(x)}${who(x)}${right(x)}</div>`;
-  const rows=(B,right)=>{const top=B.list.filter(x=>x.rank<=3),me=B.list.find(x=>x.me&&x.rank>3);
-    return top.map(x=>row(x,right)).join('')+(me?(me.rank>4?'<div class="lbgap">···</div>':'')+row(me,right):'');};
-  const ib=k=>`<button type="button" class="lbib${LBI===k?' on':''}" data-lbi="${k}" aria-label="How this works" aria-expanded="${LBI===k}">i</button>`;
-  const note1=`<p class="lbnote">How the score works: renewals and demos count equally. Renewal collection efficiency and overall demo conversion carry 60%, and the ${mode==='month'?esc(CO):'period cohort'} 40%. A teacher is ranked on a board only with ${LB_MIN} or more learners due or trial classes taken, and each rate is blended slightly towards the group’s average so one or two learners cannot swing it.${L&&L.multi?' When the view covers more than one centre, only teachers with both renewal and demo figures get an overall score; on their own centre’s view, they can lead on either.':''}</p>`;
-  const note2=`<p class="lbnote">Each award is one board behind the score, and the award name sits above the board’s own name. Learners a teacher cannot influence are not counted: trial classes marked Unsuitable Request, Admission Restricted or EFAC that did not join, and renewals that moved to another centre or to online. Each row says how many were left out. The Engagement Champion ranks teachers by active learners on the last day of the period (today for the current month), out of a capacity of ${CAP}; it is not part of the score.</p>`;
-  const sh=(no,t,k,sub)=>`<div class="lbsh"><span class="no">${no}</span><div><h2>${t}</h2>${sub?`<p>${sub}</p>`:''}</div>${ib(k)}</div>${LBI===k?(k==='o'?note1:note2):''}`;
-  if(!L||!L.ov||!L.ov.list||!L.ov.list.length){out.innerHTML=scope+`<section class="lbx">${sh('01',mode==='month'?'Teacher of the Month':'Teacher of the Period','o','Overall leading teacher')}<div class="lbcard"><div class="empty">Nobody in this group is scored yet for ${esc(P.label)}.${L&&L.multi?' In this view a teacher needs both renewal and demo figures.':''} Ranking starts at ${LB_MIN} learners due or trial classes taken.</div></div></section>`;return;}
-  const ov=L.ov,win=ov.list.find(x=>x.rank===1)||ov.list[0];
-  const mt=(t,f)=>{const v=win&&win.m&&win.m[f];return`<div><small>${t}</small><b>${v==null?'–':v+'%'}<i>× ${LB_W[f]}%</i></b></div>`;};
-  const scoreR=x=>`<div class="lbsc">${x.score.toFixed(1)}</div>`;
-  const ovRows=rows(ov,scoreR)+(!ov.list.some(x=>x.me)?`<div class="lbshort">${who1==='You'?'You are':who1+' is'} not scored in this view yet.${L.multi?' Here a teacher needs both renewal and demo figures,':' A teacher needs'} ${LB_MIN} learners due or ${LB_MIN} trial classes on a board.</div>`:'');
-  const IC={ac:'<path d="M4 5h16l-6 7v6l-4 2v-8z"/>',ae:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
-    rc:'<path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v3.5h3.5"/><path d="M4 13a8 8 0 0 0 14.6 4.5M20 20v-3.5h-3.5"/>',re:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/>',
-    al:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/>'};
-  const head=(f,award,cat,tag,plain)=>`<div class="lbah"><span class="lbmk"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[f]}</svg></span><div class="lbat"><h3>${award}</h3><p>${cat}</p></div><span class="lbwt${plain?' n':''}">${tag}</span></div>`;
-  const board=(f,award,cat)=>{const B=L[f]||{list:[],teachers:0};
-    return`<div class="lbcard lbaw">${head(f,award,cat,'Weight '+LB_W[f]+'%')}
-      <div class="lbrows">${B.list.length?rows(B,cell):`<div class="lbshort">Nobody has ${LB_MIN} or more yet.</div>`}${B.short?`<div class="lbshort">${who1==='You'?'You are':who1+' is'} not ranked here yet: ${B.short.n} of ${B.short.due}, and ranking starts at ${LB_MIN}.</div>`:''}</div>
-      <div class="lbn">${B.teachers} teacher${B.teachers===1?'':'s'} ranked.</div></div>`;};
-  const AL=L.al||{list:[],teachers:0};
-  const alR=x=>val(n(x.n),`of ${x.cap||CAP} capacity`,Math.min(100,Math.round(x.n/(x.cap||CAP)*100)),'');
-  const eng=`<div class="lbcard lbaw lbwide">${head('al','The Engagement Champion','Highest active learners','Not in the score',1)}
-      <div class="lbrows lb3">${AL.list.length?rows(AL,alR):'<div class="lbshort">Nobody has active learners in this view yet.</div>'}</div>
-      <div class="lbn">${AL.teachers} teacher${AL.teachers===1?'':'s'} ranked.</div></div>`;
-  out.innerHTML=scope+`<section class="lbx">${sh('01',mode==='month'?'Teacher of the Month':'Teacher of the Period','o','Overall leading teacher')}
-    <div class="lbcard lbov"><div class="l"><div class="lbtop"><span class="lbav xl">${esc(inits(win.name))}</span><div class="nm">${esc(win.name)}<small>${esc(win.centre)}</small></div><div class="sc"><b>${win.score.toFixed(1)}</b><small>weighted score</small></div></div>
-      <div class="lbm">${mt('Renewal collection efficiency','re')}${mt(MN+' renewals','rc')}${mt('Demo overall','ae')}${mt(MN+' demo','ac')}</div></div>
-      <div class="r lbrows">${ovRows}</div></div></section>
-    <section class="lbx">${sh('02','The awards behind the score','a')}
-    <div class="lbg">${board('ac','The Conversion Master','Demo conversion · '+esc(CO))}${board('ae','The Conversion Legend','Demo conversion · overall')}${board('rc','The Retention Master','Renewals · '+esc(CO))}${board('re','The Retention Legend','Renewal collection efficiency')}${eng}</div></section>`;
+  const month=mode==='month',MN=month?MONTH_FULL[P.a.getMonth()]:'',CO=month?MN+' cohort':'period cohort';
+  // Which teachers: admins pick a centre; a teacher picks their own centre, their city or every centre
+  if(PICK)tp.innerHTML=cenBar();
+  else{
+    const cs=ME.centres||[],city=(CENTRES.find(c=>c.name===cs[0])||{}).city||'City';
+    const opts=[['centre',cs.length===1?cs[0]:'Own centres'],['city',city],['all','All centres']].filter(o=>!(o[0]==='city'&&cityCs(cs).length===cs.length));
+    if(!opts.some(o=>o[0]===LSC))LSC='centre';
+    tp.innerHTML=`<div class="tg2 lqcen" role="group" aria-label="Which teachers">${opts.map(([v,l])=>`<button type="button" data-lsc="${v}" class="${LSC===v?'on':''}" aria-pressed="${LSC===v}">${esc(l)}</button>`).join('')}</div>`;
+  }
+  if(!have){out.innerHTML='<section class="sec"><div class="empty">Loading the leaderboard…</div></section>';return;}
+  const L=leadsFor(k)||{},me=!PICK;
+  const tomT=month?'Teacher of the Month':'Teacher of the Period',when=month?P.label:esc(P.label);
+  const how=`<div class="lqhow"><button type="button" class="lqhb" data-lbi="o" aria-expanded="${LBI==='o'}">How the awards work ${LBI==='o'?'▲':'▼'}</button>${LBI==='o'?`<div class="lqnote"><p>${tomT} is one weighted score: conversion of the ${esc(CO)} ${LB_W.ac}, conversion overall ${LB_W.ae}, renewals of the ${esc(CO)} ${LB_W.rc}, renewal collection efficiency ${LB_W.re}. Each rate is blended slightly towards the group’s average so one or two learners cannot swing it.${L.multi?' When the view covers more than one centre, only teachers with both renewal and demo figures get an overall score.':''}</p><p>A teacher is ranked on an award only with ${LB_MIN} or more learners due or trial classes taken. Learners a teacher cannot influence are not counted: trial classes marked Unsuitable Request, Admission Restricted or EFAC that did not join, and renewals that moved to another centre or to online.</p><p>The Engagement Champion ranks teachers by active learners on the last day of the period (today for the current month), out of a capacity of ${CAP}. It is not part of the score.</p></div>`:''}</div>`;
+  if(!L.ov||!L.ov.list||!L.ov.list.length){
+    out.innerHTML=`<section class="lq"><div class="lqcard lqempty"><span class="lqlab">${LQ_TROPHY} ${tomT} · ${when}</span><p>Nobody in this group is scored yet for ${esc(P.label)}.${L.multi?' In this view a teacher needs both renewal and demo figures.':''} Ranking starts at ${LB_MIN} learners due or trial classes taken.</p></div>${how}</section>`;return;}
+  const podium=B=>(B&&B.list||[]).filter(x=>x.rank<=3).sort((a,b)=>a.rank-b.rank);
+  const mine=B=>me&&B?(B.list||[]).find(x=>x.me):null;
+  const RUN=['','First runner-up','Second runner-up'];
+  // Where the signed-in teacher stands on one award
+  const standing=(B,gap)=>{if(!me||!B)return'';const m=mine(B);let t='';
+    if(m&&m.rank===1)t='You won this award.';else if(m&&m.rank<=3)t=`You are the ${RUN[m.rank-1].toLowerCase()}.`;
+    else if(m){const d=m.rank-3;t=`You are ${lbOrd(m.rank)}, ${d} place${d===1?'':'s'} from the podium${gap?gap(m):''}.`;}
+    else if(B.short)t=`You are not ranked here yet: ${B.short.n} of ${B.short.due}, and ranking starts at ${LB_MIN}.`;
+    else t='You are not on this award yet.';
+    return`<div class="lqme">${t}</div>`;};
+  const pc=x=>lbPc(x.n,x.due);
+  const sub=x=>`${n(x.n)} of ${n(x.due)}${x.ex?`, ${x.ex} not counted`:''}`;
+  const award=(f,title,metric,wide)=>{const B=L[f]||{list:[],teachers:0},T=podium(B),w=T[0];
+    const isAl=f==='al',val=x=>isAl?n(x.n):pc(x),vs=x=>isAl?`${Math.round(x.n/(x.cap||CAP)*100)}% of a capacity of ${x.cap||CAP}`:sub(x);
+    const head=`<div class="lqah"><span class="lqic">${LQ_TROPHY}</span><div><h3>${title}</h3><p>${metric}</p></div></div>`;
+    if(!w)return`<div class="lqcard lqaw${wide?' lqwide':''}">${head}<div class="lqnone">Nobody has ${isAl?'active learners':LB_MIN+' or more'} in this view yet.</div>${standing(B)}</div>`;
+    const win=`<div class="lqwin"><div class="lqmd">${lqFace(w,'w')}<b>1</b></div><div class="lqwt"><div class="nm">${esc(w.name)}${w.me?'<em>You</em>':''}</div><div class="sb">${lqSub(w)}</div><div class="v">${val(w)}</div><div class="vs">${vs(w)}</div></div></div>`;
+    const ru=T.slice(1).map(x=>`<div class="lqru${x.me?' me':''}"><span class="r r${x.rank}">${x.rank}</span>${lqFace(x,'s')}<div class="nm">${esc(x.name)}${x.me?'<em>You</em>':''}<small>${wide?Math.round(x.n/(x.cap||CAP)*100)+'% of capacity · '+esc(x.centre||''):lqSub(x)}</small></div><span class="v">${val(x)}</span></div>`).join('');
+    const gap=isAl?(m=>{const t3=T[2]||T[T.length-1];return t3?`, ${n(Math.max(0,t3.n-m.n))} active learner${t3.n-m.n===1?'':'s'} behind`:'';}):null;
+    const cnt=`<div class="lqcnt">${B.teachers} teacher${B.teachers===1?'':'s'} ranked.</div>`;
+    if(wide)return`<div class="lqcard lqaw lqwide">${head}${win}<div class="lqrus">${ru}</div><div class="lqwf">${standing(B,gap)}${cnt}</div></div>`;
+    return`<div class="lqcard lqaw">${head}${win}<div class="lqrus">${ru}</div>${standing(B,gap)}${cnt}</div>`;};
+  // Teacher of the Month
+  const ov=L.ov,T=podium(ov),w=T[0],part=(t,f)=>{const v=w.m&&w.m[f];return`<div class="lqpt"><small>${t}</small><b>${v==null?'–':v+'%'}</b></div>`;};
+  let tomMe='';
+  if(me){const m=mine(ov);
+    if(m&&m.rank===1)tomMe=`You are the ${tomT}.`;else if(m&&m.rank<=3)tomMe=`You are the ${RUN[m.rank-1].toLowerCase()}.`;
+    else if(m){const t3=T[T.length-1],d=t3?Math.max(0,t3.score-m.score):0;tomMe=`You are ${lbOrd(m.rank)} of ${ov.teachers} teachers, ${d.toFixed(1)} points from the podium.`;}
+    else tomMe=`You are not scored in this view yet.${L.multi?' Here a teacher needs both renewal and demo figures,':' A teacher needs'} ${LB_MIN} learners due or ${LB_MIN} trial classes on an award.`;}
+  const tom=`<div class="lqtom"><span class="lqlab">${LQ_TROPHY} ${tomT} · ${when}</span>
+    <div class="lqbig">${lqFace(w,'xl')}</div>
+    <h2>${esc(w.name)}${w.me?'<em>You</em>':''}</h2><div class="lqtc">${lqSub(w)}</div>
+    <div class="lqsc"><b>${w.score.toFixed(1)}</b><span>out of 100</span></div>
+    <div class="lqparts">${part('Conversion, '+CO,'ac')}${part('Conversion, overall','ae')}${part('Renewals, '+CO,'rc')}${part('Renewal collection efficiency','re')}</div>
+    ${T.length>1?`<div class="lqtr">${T.slice(1).map(x=>`<div class="lqrr r${x.rank}">${lqFace(x,'m')}<div class="nm"><span>${RUN[x.rank-1]}</span>${esc(x.name)}${x.me?'<em>You</em>':''}<small>Score ${x.score.toFixed(1)}${x.centre?' · '+esc(x.centre):''}</small></div></div>`).join('')}</div>`:''}
+    ${tomMe?`<div class="lqme">${tomMe}</div>`:''}<div class="lqcnt">${ov.teachers} teacher${ov.teachers===1?'':'s'} scored.</div></div>`;
+  out.innerHTML=`<section class="lq"><div class="lqstage">
+      <div class="lqcol">${award('ac','The Conversion Master','Demo conversion, '+esc(CO))}${award('ae','The Conversion Legend','Demo conversion, overall')}</div>
+      ${tom}
+      <div class="lqcol">${award('rc','The Retention Master','Renewals, '+esc(CO))}${award('re','The Retention Legend','Renewal collection efficiency')}</div></div>
+    ${award('al','The Engagement Champion','Active learners on the last day. Not part of the score.',true)}
+    ${how}</section>`;
 }
+window.addEventListener('artium-photos',()=>{if(Q==='lb'||Q==='summary')render();});
 
 /* ══ Churn Analysis (moved here from My Performance): learners marked Will not renew, by the reason given ══
    A learner counts once, on the membership marked Will not renew (with no later renewal), in the month that membership ended.
@@ -870,18 +981,23 @@ function renderChurn(){
   h+=`<tr class="tot"><th class="c1">Total</th><td class="c2">${tot.all}</td><td class="c3">100%</td>${M.map(k=>`<td class="mn">${tot[k]||0}</td><td>${tot[k]?'100%':'–'}</td>`).join('')}<td class="fl"></td></tr></tbody></table></div>`;
   const list=CHR?L.filter(x=>x.rs.includes(CHR)):L,fd=d=>d?fmtD(d):'–';
   const rows=list.map(x=>`<tr><td>${fd(x.adm)}</td><td class="who"><b>${esc(x.name)}</b>${many?`<small>${esc(x.centre)}</small>`:''}</td><td>${esc(x.course)||'–'}</td><td>${esc(x.age)||'–'}</td><td>${esc(x.level)||'–'}</td><td>${fd(x.end)}</td>
-    <td>${x.mo==null?'–':x.mo<1?'Under a month':x.mo+' month'+(x.mo===1?'':'s')}</td><td>${x.rs.map(esc).join('<br>')}</td>${PICK?`<td class="ds">${esc(x.desc)||'<span class="mut">–</span>'}</td>`:''}</tr>`).join('');
+    <td>${x.mo==null?'–':x.mo<1?'Under a month':x.mo+' month'+(x.mo===1?'':'s')}</td><td>${x.rs.map(esc).join('<br>')}</td></tr>`).join('');
   out.innerHTML=`<section class="sec"><div class="qh"><span class="no">01</span><h2>Reasons for discontinuing</h2><span class="chc">${L.length} learner${L.length===1?'':'s'} · latest month first</span></div>
     <p class="chn">Tap a reason to see those learners below. The months are when the membership marked Will not renew ended.${tot.all>L.length?' Some learners gave more than one reason, so the percentages are of all the reasons given.':''}</p>${h}</section>
     <section class="sec" id="chlist"><div class="qh"><span class="no">02</span><h2>${CHR?esc(CHR):'Every learner who left'}</h2><span class="chc">${list.length} learner${list.length===1?'':'s'}</span>${CHR?'<button type="button" class="chx" data-chr="">Show every reason</button>':''}</div>
-    <div class="chw"><table class="chl"><thead><tr><th>Date of admission</th><th class="who">Learner</th><th>Course</th><th>Age group</th><th>Course level</th><th>Membership end date</th><th>Time with us</th><th>Reason</th>${PICK?'<th>Centre Manager’s notes</th>':''}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
+    <div class="chw"><table class="chl"><thead><tr><th>Date of admission</th><th class="who">Learner</th><th>Course</th><th>Age group</th><th>Course level</th><th>Membership end date</th><th>Time with us</th><th>Reason</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 document.addEventListener('click',e=>{
   const s=e.target.closest('[data-lsc]');if(s&&Q==='lb'){LSC=s.dataset.lsc;store('artium_tc_lsc',LSC);render();return;}
+  const ss=e.target.closest('[data-ssort]');if(ss&&Q==='summary'){const k=ss.dataset.ssort;if(SSORT===k)SDIR=SDIR==='asc'?'desc':'asc';else{SSORT=k;SDIR=k==='name'?'asc':'desc';}store('artium_tc_ssort',SSORT);store('artium_tc_sdir',SDIR);render();return;}
+  const pk=e.target.closest('tr[data-pick]');if(pk&&Q==='summary'&&PICK){const x=TEACH.find(y=>y.name===pk.dataset.pick);if(x&&x!==ME){ME=x;store('artium_tc_as',x.name);}render();return;}
+  const ovt=e.target.closest('[data-ovt]');if(ovt&&Q==='summary'){OVOPEN=!OVOPEN;render();return;}
+  const lc=e.target.closest('[data-lcen]');if(lc&&(Q==='lb'||Q==='summary')){LCEN=lc.dataset.lcen;store('artium_tc_lcen',LCEN);render();return;}
   const lbi=e.target.closest('[data-lbi]');if(lbi&&Q==='lb'){LBI=LBI===lbi.dataset.lbi?'':lbi.dataset.lbi;render();return;}
   const c=e.target.closest('[data-chr]');if(c&&Q==='churn'){const r=c.dataset.chr;CHR=CHR===r?'':r;store('artium_tc_chr',CHR);render();
     if(CHR)setTimeout(()=>{const l=document.getElementById('chlist');if(l)l.scrollIntoView({behavior:'smooth',block:'start'});},30);}
 });
+document.addEventListener('keydown',e=>{if(Q==='summary'&&(e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('tr[data-pick]')){e.preventDefault();e.target.click();}});
 document.addEventListener('keydown',e=>{if(Q!=='churn'||(e.key!=='Enter'&&e.key!==' '))return;const c=e.target.closest&&e.target.closest('tr[data-chr]');if(c){e.preventDefault();c.click();}});
 
 function landing(){
@@ -903,12 +1019,11 @@ function landing(){
   if(has('tlb'))list.push(card('lb','Teacher','Leaderboard','<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/>'));
   if(has('tchurn'))list.push(card('churn','Churn','Analysis','<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M17 8h5"/>'));
   if(has('tcatalog'))list.push(card('catalog','Instrument','Catalog','<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'));
-  if(has('tmarks'))list.push(card('marks','Teacher','Marks','<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>'));
   if(has('culture'))list.push(card('culture','Artium Class','Culture','<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/><path d="M9 8h6"/>'));
   if(!list.length)return'<div class="sec"><div class="empty">You don’t have access to any teacher pages yet.</div></div>';
   // the cards in three buckets, each shown only when it has a card the person can open
   const B=[['Performance','How each teacher is doing: learners, renewals, demos and where they rank.',['summary','active','renew','demo','cohort','lb','churn']],
-    ['Conversations and follow-ups','What teachers tell us, the learners they recommend, and the probabilities they mark.',['disc','rec','marks']],
+    ['Conversations and follow-ups','What teachers tell us and the learners they recommend.',['disc','rec']],
     ['Guides','What every teacher should know and use in class.',['catalog','culture']]];
   const of=q=>list.find(c=>c.indexOf(`data-q="${q}"`)>=0);
   let k=0;
@@ -936,17 +1051,56 @@ function picker(){
   if(POP){const i=document.getElementById('tpq');if(i&&document.activeElement!==i&&PQ){i.focus();i.setSelectionRange(PQ.length,PQ.length);}}
 }
 
+/* ══ Summary for admins (Dec 2026): every teacher side by side, then the picked teacher's Overview, folded ══ */
+let SSORT=store('artium_tc_ssort')||'mal',SDIR=store('artium_tc_sdir')==='asc'?'asc':'desc',OVOPEN=false;
+const SCOLS=[['mal','Active learners','Learners'],['util','Utilisation','Learners'],['demo','Taken','Trial classes'],['conv','Converted','Trial classes'],['cpct','Conversion %','Trial classes'],['due','Due','Renewals'],['ren','Renewed','Renewals'],['all','All renewals','Renewals'],['rpct','Renewal %','Renewals']];
+function cmpRows(){
+  const S=adScope(),keep=ME,rows=[];
+  TEACH.filter(t=>(t.centres||[]).some(c=>S.includes(c))).forEach(t=>{
+    ME=t;const K=compute();
+    const r={t,mal:K.mal,util:K.mal/CAP*100,demo:K.demo.length,conv:K.conv.length,cpct:K.demo.length?K.conv.length/K.demo.length*100:null,
+      due:K.due.length,ren:K.ren.length,all:K.rnl.length,rpct:K.due.length?K.rnl.length/K.due.length*100:null};
+    if(r.mal||r.demo||r.due||r.all)rows.push(r);});
+  ME=keep;
+  const k=SSORT,d=SDIR==='asc'?1:-1;
+  rows.sort((a,b)=>k==='name'?d*a.t.name.localeCompare(b.t.name):((a[k]==null?-1:a[k])-(b[k]==null?-1:b[k]))*d||a.t.name.localeCompare(b.t.name));
+  return rows;
+}
+function renderCompare(){
+  const out=document.getElementById('out');document.getElementById('tpick').innerHTML=cenBar();
+  const R=cmpRows(),P=period(),pc=v=>v==null?'–':Math.round(v)+'%';
+  if(R.length&&!R.some(r=>r.t===ME))ME=R[0].t;
+  const th=(k,l)=>`<th${k==='name'?' class="l"':''} aria-sort="${SSORT===k?(SDIR==='asc'?'ascending':'descending'):'none'}"><button type="button" data-ssort="${k}">${l}${SSORT===k?(SDIR==='asc'?' ▴':' ▾'):''}</button></th>`;
+  const grp=[['Learners',2],['Trial classes',3],['Renewals',4]].map(([g,c])=>`<th colspan="${c}"><span>${g}</span></th>`).join('');
+  const sum=f=>R.reduce((a,r)=>a+r[f],0),T={mal:sum('mal'),demo:sum('demo'),conv:sum('conv'),due:sum('due'),ren:sum('ren'),all:sum('all')};
+  const row=r=>{const on=r.t===ME;return`<tr data-pick="${esc(r.t.name)}" tabindex="0" class="${on?'sel':''}" aria-selected="${on}">
+    <td class="l"><div class="lqwho">${lqFace({name:r.t.name,email:r.t.email},'t')}<div><b>${esc(r.t.name)}</b><small>${[r.t.course,(r.t.centres||[]).join(', ')].filter(Boolean).map(esc).join(' · ')}</small></div></div></td>
+    <td class="lqk">${n(r.mal)}</td><td>${pc(r.util)}<span class="lqub"><i style="width:${Math.min(100,r.util)}%"></i></span></td>
+    <td>${n(r.demo)}</td><td>${n(r.conv)}</td><td class="lqk">${pc(r.cpct)}</td><td>${n(r.due)}</td><td>${n(r.ren)}</td><td>${n(r.all)}</td><td class="lqk">${pc(r.rpct)}</td></tr>`;};
+  const tbl=R.length?`<div class="lqtw"><table class="lqtbl"><thead><tr class="g"><th></th>${grp}</tr><tr>${th('name','Teacher')}${SCOLS.map(c=>th(c[0],c[1])).join('')}</tr></thead>
+    <tbody>${R.map(row).join('')}<tr class="tot"><td class="l">All teachers</td><td class="lqk">${n(T.mal)}</td><td>${pc(T.mal/(CAP*R.length)*100)}</td><td>${n(T.demo)}</td><td>${n(T.conv)}</td><td class="lqk">${pc(T.demo?T.conv/T.demo*100:null)}</td><td>${n(T.due)}</td><td>${n(T.ren)}</td><td>${n(T.all)}</td><td class="lqk">${pc(T.due?T.all/T.due*100:null)}</td></tr></tbody></table></div>`
+    :`<div class="lqcard"><div class="empty">No teacher has learners, trial classes or renewals here for ${esc(P.label)}.</div></div>`;
+  const help=`<p class="lqhelp">Active learners are counted on the last day of the period (today for the current month), out of a capacity of ${CAP}. Renewed is from the period’s renewals due; All renewals is every renewal paid in the period, late payments included; Renewal % is all renewals ÷ due. Click a teacher to see their Overview below, or a column to sort.</p>`;
+  const ov=ME&&R.length?`<section class="lqov${OVOPEN?' open':''}"><button type="button" class="lqovh" data-ovt aria-expanded="${OVOPEN}"><span class="no">02</span><b>Overview of ${esc(ME.name)}.</b><span class="d">Targets, breakdowns and how each number is worked out.</span><em>${OVOPEN?'Hide ▲':'Show ▼'}</em></button>${OVOPEN?overviewHtml(compute(),false):''}</section>`:'';
+  out.innerHTML=`<section class="sec lqcmp"><div class="qh"><span class="no">01</span><h2>Teachers, side by side</h2></div>${tbl}${R.length?help:''}</section>${ov}`;
+}
 function renderSummary(){
   const out=document.getElementById('out');
   if(ERR){out.innerHTML=`<section class="sec"><div class="empty">${esc(ERR)}</div></section>`;return;}
   if(!loaded||!ME){out.innerHTML='<section class="sec"><div class="empty">Loading…</div></section>';return;}
-  const K=compute(),{P,MN,LM}=K,monthMode=mode==='month';
+  if(PICK)return renderCompare();
+  const K=compute();
+  out.innerHTML=`<section class="sec"><div class="qh"><span class="no">01</span><h2>Overview</h2><button type="button" class="ib" data-info aria-expanded="${INFO}" aria-label="About this section">i</button></div>${overviewHtml(K,true)}</section>${listView(K)}`;
+}
+/* The Overview blocks (A, B, C). clk: numbers open the learners behind them (a teacher's own Summary) */
+function overviewHtml(K,clk){
+  const{P,MN,LM}=K,monthMode=mode==='month';
   const EYE='<span class="eye" aria-hidden="true">👀</span>';
-  const kc=(key,t,v,cls='')=>`<button type="button" class="k clk ${cls}${LIST===key?' cur':''}" data-list="${key}">${EYE}<div class="t">${t}</div><div class="v">${v}</div></button>`;
+  const kc=(key,t,v,cls='')=>clk?`<button type="button" class="k clk ${cls}${LIST===key?' cur':''}" data-list="${key}">${EYE}<div class="t">${t}</div><div class="v">${v}</div></button>`:`<div class="k ${cls}"><div class="t">${t}</div><div class="v">${v}</div></div>`;
   const gapPts=(v,t)=>{const d=Math.round(v)-t;return d>=0?`<span class="gp ah">▲ ${d?d+' pts ahead':'On target'}</span>`:`<span class="gp bh">▼ ${-d} pts behind</span>`;};
   const meter=(t,val,tgt,fill,mark,gp,cls='',extra='')=>`<div class="k ${cls}"><div class="t">${t}</div><div class="v">${val}</div>
     <div class="bar2"><i style="width:${Math.max(0,Math.min(100,fill))}%"></i><em style="left:${Math.min(100,mark)}%"></em></div><div class="tgl"><span>Target <b>${tgt}</b></span>${gp}</div>${extra}</div>`;
-  const lk=(key,v)=>`<button type="button" class="lk3${LIST===key?' cur':''}" data-list="${key}">${n(v)}</button>`;
+  const lk=(key,v)=>clk?`<button type="button" class="lk3${LIST===key?' cur':''}" data-list="${key}">${n(v)}</button>`:`<span class="lk3">${n(v)}</span>`;
   const crow=(op,lb,num,cls='')=>`<div class="op ${cls}">${op}</div><div class="lb ${cls}">${lb}</div><div class="nm ${cls}">${num}</div>`;
   // A
   const util=K.mal/CAP*100,toGo=T_MAL-K.mal;
@@ -973,8 +1127,8 @@ function renderSummary(){
     ${dc('Renewals due','Memberships under this teacher whose original package expiry date falls in the period. Renewed from this cohort: those who have renewed, whenever they paid.')}
     ${dc('Renewals breakdown','Every renewal paid in the period under this teacher, from the period’s renewals due and from earlier months’ (late payments).')}
     ${dc('Renewal collection efficiency','Renewals achieved ÷ renewals due. Target: '+T_RCE+'%. Can go above 100% when late payments come in.')}
-    ${dc('Learners','Click any 👀 or highlighted number to list those learners at the bottom.')}</div>`:'';
-  out.innerHTML=`<section class="sec"><div class="qh"><span class="no">01</span><h2>Overview</h2><button type="button" class="ib" data-info aria-expanded="${INFO}" aria-label="About this section">i</button></div>${inf}${A}${B}${C}</section>${listView(K)}`;
+    ${clk?dc('Learners','Click any 👀 or highlighted number to list those learners at the bottom.'):''}</div>`:'';
+  return(clk?inf:'')+A+B+C;
 }
 
 /* The learners behind a scorecard or a number */
@@ -1375,7 +1529,7 @@ function actList(){
     let st,row,now='';
     if(tn(last.teacher)!==me){st='tr';row=myLast;now=last.teacher;}
     else{row=last;const e=effEnd(last);st=e&&e<TODAY?'in':'ac';}
-    out.push({st,row,now,first,firstMine:tn(first.teacher)===me&&first.tab==='fs'});
+    out.push({st,row,now,first,all:l,mine,firstMine:tn(first.teacher)===me&&first.tab==='fs'});
   });
   return out.sort((a,b)=>String(a.row.name).localeCompare(String(b.row.name)));
 }
@@ -1391,14 +1545,34 @@ function rcExtra(){
     ${AR.err?`<div class="rerr">${esc(AR.err)}</div>`:''}
     <div class="rft"><small>The same list and reason go to every learner ticked.</small><div class="sp"></div><button type="button" class="gh" data-rccancel>Cancel</button><button type="button" class="go" data-rcsave${AR.busy?' disabled':''}>${AR.busy?'Adding…':'Add to '+esc(rcName(AR.list))}</button></div></div></div>`;
 }
+/* Learners shown on Active Learners (Dec 2026). A learner who is not the teacher's own enrolment counts only if they were still
+   active on the day they came to the teacher (the start of their first membership with the teacher, or the teacher's date of
+   joining if that is later): some membership, with anyone, was running that day. Learners who had already lapsed before they
+   came are left out everywhere on this page. A learner who lapses later, under this teacher, still counts as a drop. */
+const actEn=(x,doj)=>x.firstMine&&(!doj||x.first.date>=doj);
+function actView(){
+  const doj=fromIso(ME.doj),L=actList(),keep=[],gone=[];
+  L.forEach(x=>{if(actEn(x,doj)||!x.mine.length){keep.push(x);return;}
+    const d0=x.mine[0].date,came=doj&&d0<doj?doj:d0;
+    (x.all.some(r=>r.date<=came&&(effEnd(r)||TODAY)>=came)?keep:gone).push(x);});
+  return{L:keep,gone,doj};
+}
+// Time at Artium: from the first admission to today (active learners) or to the end of their last membership
+const TEN=[['all','All'],['t3','0–3M'],['t6','3–6M'],['t12','6–12M'],['tx','12M+']];
+let ATN='all';
+function tenMo(x){const a=x.first.date,b0=x.st==='ac'?TODAY:(effEnd(x.row)||TODAY),b=b0>TODAY?TODAY:b0;if(!a)return null;
+  let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;return Math.max(0,m);}
+const tenOf=x=>{const m=tenMo(x);return m==null?'':m<3?'t3':m<6?'t6':m<12?'t12':'tx';};
+const tenTxt=x=>{const m=tenMo(x);if(m==null)return'–';if(m<1)return'Under a month';if(m<12)return m+(m===1?' month':' months');const y=Math.floor(m/12),r=m%12;return y+(y===1?' year':' years')+(r?' '+r+(r===1?' month':' months'):'');};
+const actQ=(L,withTen)=>{const q=tn(AQ);return L.filter(x=>(AT==='all'||x.st===AT)&&(!q||tn(x.row.name).includes(q)||tn(x.row.course).includes(q)||tn(x.row.id).includes(q))&&(!withTen||ATN==='all'||tenOf(x)===ATN));};
 function monthsSince(d){if(!d)return null;let m=(TODAY.getFullYear()-d.getFullYear())*12+TODAY.getMonth()-d.getMonth();if(TODAY.getDate()<d.getDate())m--;return Math.max(1,m);}
 function renderActive(){
   const out=document.getElementById('out');
   if(ERR){out.innerHTML=`<section class="sec"><div class="empty">${esc(ERR)}</div></section>`;return;}
   if(!loaded||!ME){out.innerHTML='<section class="sec"><div class="empty">Loading…</div></section>';return;}
-  const L=actList(),doj=fromIso(ME.doj),mo=monthsSince(doj);
+  const V=actView(),L=V.L,doj=V.doj,mo=monthsSince(doj);
   // the two journeys; a transferred learner is neither retained nor dropped
-  const isEn=x=>x.firstMine&&(!doj||x.first.date>=doj);
+  const isEn=x=>actEn(x,doj);
   const card=(cls,t,d,G)=>{const ac=G.filter(x=>x.st==='ac').length,inn=G.filter(x=>x.st==='in').length,tr=G.length-ac-inn,ret=ac+inn?Math.round(ac/(ac+inn)*100):null;
     return`<div class="jc ${cls}"><h3><i></i>${t}</h3><p>${d}</p><div class="jks">
       <div class="jk"><div class="t">${t}</div><div class="v">${n(G.length)}</div></div><div class="jk"><div class="t">Still active</div><div class="v">${n(ac)}</div></div>
@@ -1410,12 +1584,13 @@ function renderActive(){
     :`The date of joining is not on the Offline Team tab yet, so every learner whose first admission was with ${PICK?'this teacher':'you'} counts as enrolled, and the drop rate can't be worked out. As of today, ${fmtD(TODAY)}.`;
   const you=PICK?'this teacher':'you';
   const J=`<section class="sec"><div class="qh"><span class="no">01</span><h2>Learner journeys</h2><button type="button" class="jtg" data-jopen>${JOPEN?'Hide ▲':'Show ▼'}</button></div>
-    ${JOPEN?`<div class="jl">${jl}</div><div class="jg">${card('','Enrolled',`Learners whose first admission was with ${you}, after ${PICK?'they':'you'} joined.`,EN)}${card('ih','Inherited',`Learners who came to ${you} from before ${PICK?'they':'you'} joined, or from another teacher.`,IN)}</div>`:''}</section>`;
+    ${JOPEN?`<div class="jl">${jl}</div><div class="jg">${card('','Enrolled',`Learners whose first admission was with ${you}, after ${PICK?'they':'you'} joined.`,EN)}${card('ih','Inherited',`Learners who were still active on the day they came to ${you}, from before ${PICK?'they':'you'} joined or from another teacher.${V.gone.length?` ${n(V.gone.length)} who had already lapsed before they came ${V.gone.length===1?'is':'are'} not counted.`:''}`,IN)}</div>`:''}</section>`;
   const q=tn(AQ),cnt={all:L.length,ac:L.filter(x=>x.st==='ac').length,in:L.filter(x=>x.st==='in').length};
-  const R=L.filter(x=>(AT==='all'||x.st===AT)&&(!q||tn(x.row.name).includes(q)||tn(x.row.course).includes(q)||tn(x.row.id).includes(q)));
+  const R0=actQ(L,false),tcn={all:R0.length};R0.forEach(x=>{const t=tenOf(x);if(t)tcn[t]=(tcn[t]||0)+1;});
+  const R=actQ(L,true);
   const sp=x=>x.st==='ac'?pill('Active','ok'):x.st==='in'?pill('Inactive','rd'):pill('Transferred','bl')+`<small class="vst">Now with ${esc(x.now)}</small>`;
   const row=x=>{const r=x.row,ne=valid(parseDate(r.r[36]));
-    return`<tr class="${RM&&AR.sel.has(r.id)?'rsel':''}">${RM?cell(x):''}<td class="who"><b style="font:700 14.5px var(--f);color:var(--ink)">${esc(r.name)||'–'}</b><small>${esc(r.id)}${PICK||(ME.centres||[]).length>1?' · '+esc(r.centre):''}</small></td><td>${esc(r.course)||'–'}</td><td>${esc(r.age)||'–'}</td><td>${esc(r.level)||'–'}</td>
+    return`<tr class="${RM&&AR.sel.has(r.id)?'rsel':''}">${RM?cell(x):''}<td class="who"><b style="font:700 14.5px var(--f);color:var(--ink)">${esc(r.name)||'–'}</b><small>${esc(r.id)}${PICK||(ME.centres||[]).length>1?' · '+esc(r.centre):''}</small></td><td>${esc(r.course)||'–'}</td><td>${esc(r.age)||'–'}</td><td>${esc(r.level)||'–'}</td><td class="tnr">${tenTxt(x)}</td>
       <td>${sp(x)}</td><td>${fmtD(r.end)||'–'}</td><td>${n(r.comp)}</td><td>${r.ext?n(r.ext)+(r.ext===1?' day':' days'):'None'}</td><td>${ne?fmtD(ne):'–'}</td></tr>`;};
   if(AR.me!==ME.name){AR={on:false,sel:new Set(),dlg:false,list:'tal',why:'',busy:false,msg:'',err:'',me:ME.name};}
   const canR=!!(window.TD&&TD.canRec&&TD.canRec()),rOf=x=>canR&&x.row.id?TD.recOf(x.row.id):null,okR=x=>x.st==='ac'&&!!x.row.id&&!rOf(x);
@@ -1427,15 +1602,16 @@ function renderActive(){
   const ntr=L.length-cnt.ac-cnt.in;
   out.innerHTML=J+`<section class="sec lst"><div class="lh" style="gap:12px"><div class="tg2">${tabs.map(([k,l])=>`<button type="button" data-atab="${k}" class="${AT===k?'on':''}">${l}<i>${n(cnt[k])}</i></button>`).join('')}</div>
       <div class="rcw">${canR?`<button type="button" class="rcb${AR.on?' on':''}" data-rcm aria-pressed="${AR.on}">${rcIc('tal')}${AR.on?'Done':'Recommend'}</button>`:''}<label class="srch"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input id="aq" placeholder="Search by learner name or course" value="${esc(AQ)}" autocomplete="off"></label></div></div>
+    <div class="tnw" role="group" aria-label="Time at Artium"><span class="tnl">Time at Artium</span>${TEN.map(([k,l])=>`<button type="button" data-aten="${k}" class="${ATN===k?'on':''}" aria-pressed="${ATN===k}">${l}<b>${n(tcn[k]||0)}</b></button>`).join('')}</div>
     ${AR.msg?`<div class="rmsg">${esc(AR.msg)}</div>`:''}${RM?`<div class="rhint">Tick the learners to recommend. Only active learners who are not on a list yet can be ticked; the others show their list.</div>`:''}
-    ${R.length?`<div class="tw"><table><thead><tr>${RM?`<th class="rcc">${elig.length?`<input type="checkbox" class="rcx" data-rcall${allOn?' checked':''} aria-label="Select all">`:''}</th>`:''}${['Learner','Course','Age group','Course level','Status','Package expiry','Compensation classes','Extension','New expiry'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(row).join('')}</tbody></table></div>`
+    ${R.length?`<div class="tw"><table><thead><tr>${RM?`<th class="rcc">${elig.length?`<input type="checkbox" class="rcx" data-rcall${allOn?' checked':''} aria-label="Select all">`:''}</th>`:''}${['Learner','Course','Age group','Course level','At Artium','Status','Package expiry','Compensation classes','Extension','New expiry'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(row).join('')}</tbody></table></div>`
       :`<div class="empty">${q?'No learners match “'+esc(AQ)+'”.':'Nobody here.'}</div>`}
-    <div class="foot"><span>${q?n(R.length)+' of '+n(AT==='all'?cnt.all:cnt[AT])+' learners match “'+esc(AQ)+'”.':(PICK?esc(ME.name)+'’s learners, as they see them.':'Your learners only.')+' No phone numbers or fees are shown.'}${ntr&&AT==='all'?' Transferred learners ('+n(ntr)+') appear only under All.':''}</span><span>Scroll sideways for more columns. →</span></div></section>`+rcExtra();
+    <div class="foot"><span>${q||ATN!=='all'?n(R.length)+' of '+n(AT==='all'?cnt.all:cnt[AT])+' learners'+(q?' match “'+esc(AQ)+'”':'')+(ATN!=='all'?' in '+(TEN.find(t=>t[0]===ATN)||['',''])[1]:'')+'.':(PICK?esc(ME.name)+'’s learners, as they see them.':'Your learners only.')+' No phone numbers or fees are shown.'}${ntr&&AT==='all'?' Transferred learners ('+n(ntr)+') appear only under All.':''}</span><span>Scroll sideways for more columns. →</span></div></section>`+rcExtra();
 }
 document.addEventListener('click',async e=>{if(Q!=='active')return;const t=e.target;
   if(t.closest('[data-rcm]')){AR.on=!AR.on;AR.sel.clear();AR.dlg=false;AR.msg='';AR.err='';render();return;}
   const cx=t.closest('[data-rcx]');if(cx){const id=cx.dataset.rcx;cx.checked?AR.sel.add(id):AR.sel.delete(id);AR.msg='';render();return;}
-  const ca=t.closest('[data-rcall]');if(ca){const q=tn(AQ),L=actList().filter(x=>(AT==='all'||x.st===AT)&&(!q||tn(x.row.name).includes(q)||tn(x.row.course).includes(q)||tn(x.row.id).includes(q)))
+  const ca=t.closest('[data-rcall]');if(ca){const L=actQ(actView().L,true)
     .filter(x=>x.st==='ac'&&x.row.id&&!TD.recOf(x.row.id));L.forEach(x=>ca.checked?AR.sel.add(x.row.id):AR.sel.delete(x.row.id));render();return;}
   if(t.closest('[data-rcclr]')){AR.sel.clear();render();return;}
   if(t.closest('[data-rcgo]')){AR.dlg=true;AR.err='';render();setTimeout(()=>{const w=document.getElementById('rwhy');if(w)w.focus();},0);return;}
@@ -1447,6 +1623,7 @@ document.addEventListener('click',async e=>{if(Q!=='active')return;const t=e.tar
     AR.msg=`${r.n} learner${r.n===1?'':'s'} added to ${rcName(AR.list)}.`;AR.on=false;AR.dlg=false;AR.sel.clear();AR.why='';render();return;}
 
   const a=t.closest('[data-atab]');if(a){AT=a.dataset.atab;render();return;}
+  const tz=t.closest('[data-aten]');if(tz){ATN=tz.dataset.aten;render();return;}
   if(t.closest('[data-jopen]')){JOPEN=!JOPEN;store('artium_tc_jopen',JOPEN?'1':'0');render();}});
 document.addEventListener('input',e=>{if(e.target.id==='rwhy'){AR.why=e.target.value;return;}if(e.target.id==='aq'&&Q==='active'){AQ=e.target.value;const pos=e.target.selectionStart;render();const i=document.getElementById('aq');if(i){i.focus();i.setSelectionRange(pos,pos);}}});
 

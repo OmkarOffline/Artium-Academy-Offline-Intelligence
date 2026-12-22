@@ -225,7 +225,7 @@ function build(){
   // Each learner's memberships in order: first admission, and whether each one was renewed
   const by=new Map();T.forEach(m=>{(by.get(m.id)||by.set(m.id,[]).get(m.id)).push(m);});
   by.forEach(l=>{l.sort((a,b)=>a.date-b.date);const first=l[0].date;
-    l.forEach((m,i)=>{m.first=first;m.next=l[i+1]||null;m.latest=l[l.length-1];
+    l.forEach((m,i)=>{m.first=first;m.all=l;m.next=l[i+1]||null;m.latest=l[l.length-1];
       m.ren=!!m.next||/^renewed$/i.test(m.status);
       m.wnr=!m.ren&&/will not renew|won'?t renew|discontinu|refund/i.test(m.status);});});
   MEMS=T;
@@ -251,7 +251,12 @@ function compute(){
     let doj=t.doj?parseDate(t.doj):null,est=false;
     if(!doj){doj=new Date(Math.min(...ms.map(m=>m.date)));est=true;}
     const[a,b]=win(doj);if(a>b)return;
-    const inh=m=>m.first<doj,inG=m=>VW==='overall'||(VW==='inh')===inh(m);
+    // Inherited learners count only if they were still active on the day they came to the teacher (their first membership with
+    // the teacher, or the teacher's date of joining if later): some membership, with anyone, was running that day (Dec 2026)
+    const myFirst=new Map();ms.forEach(m=>{const f=myFirst.get(m.id);if(!f||m.date<f)myFirst.set(m.id,m.date);});
+    const gone=new Set();myFirst.forEach((d0,id)=>{const m0=ms.find(m=>m.id===id);if(!(m0.first<doj))return;const came=d0<doj?doj:d0;
+      if(!m0.all.some(x=>x.date<=came&&(x.act||TODAY)>=came))gone.add(id);});
+    const inh=m=>m.first<doj,inG=m=>!gone.has(m.id)&&(VW==='overall'||(VW==='inh')===inh(m));
     const G=ms.filter(inG);
     // Admissions acquired: own learners first admitted in the period. Inherited: inherited learners taught in the period.
     const acq=new Map();
@@ -331,7 +336,7 @@ const DEFS=`<div class="dc"><div class="dh"><div class="dn">Lost in total</div><
  <div class="dc"><div class="dh"><div class="dn">Utilisation</div><div class="dm">How full the teacher is.</div></div><div class="db"><div class="dl">Worked out as</div><div class="dfm">Current active <s>÷</s> ${CAP}</div><div class="dtp"><i></i><span>${CAP} is a teacher's capacity, as on the Monthly Active Learners pages.</span></div>
   <div class="dl">Colours</div><div class="dbs"><span style="background:#201A3B;color:#F08BD6">Below 40%</span><span style="background:#35201F;color:#F5906F">40–55%</span><span style="background:#201A3B;color:#3FCB8B">55–70%</span><span style="background:#201A3B;color:#B9A4FF">70% or more</span></div></div></div>
  <div class="dc"><div class="dh"><div class="dn">Inherited learners and own admissions</div><div class="dm">Use the switch above the table.</div></div><div class="db">
-  <div class="dli"><span class="dic">✓</span><span><b>Inherited:</b> first admitted before the teacher's DOJ.</span></div><div class="dli"><span class="dic">✓</span><span><b>Own admissions:</b> first admitted on or after the DOJ.</span></div>
+  <div class="dli"><span class="dic">✓</span><span><b>Inherited:</b> first admitted before the teacher's DOJ, and still active on the day they came to the teacher. Learners who had already lapsed are not counted.</span></div><div class="dli"><span class="dic">✓</span><span><b>Own admissions:</b> first admitted on or after the DOJ.</span></div>
   <div class="dtp"><i></i><span>Every column and scorecard follows the switch.</span></div><div class="dtp"><i></i><span>Only the time from the teacher's DOJ is counted. Learners who left before the teacher joined are not shown.</span></div>
   <div class="dtp"><i></i><span>DOJ is the DOJ column of the Offline Team tab. Without one, the teacher's first learner is used and marked estimated.</span></div></div></div>`;
 

@@ -136,7 +136,49 @@
     // let the open pages redraw their owner pictures
     document.querySelectorAll('iframe').forEach(f=>{try{f.contentWindow.dispatchEvent(new Event('artium-photos'));}catch(e){}});
   }
-  async function loadPhotos(){ try{ const j=await service({action:'photos'}); if(j&&j.photos) setPhotos(j.photos); }catch(e){} }
+  async function loadPhotos(){ try{ const j=await service({action:'photos'}); if(j&&j.photos) setPhotos(j.photos); if(j&&j.ask) askPhoto(); }catch(e){} }
+  // Everyone on the Offline Team tab who has not uploaded a photo is asked for one each time the site opens (it can be closed).
+  // Only the main window asks, once per visit; it is never shown inside a page.
+  let ASKED=false;
+  function askPhoto(){
+    if(ASKED||window.top!==window||!document.querySelector('.shell-bar')||!session)return;
+    if(UP[String(session.email||'').toLowerCase()])return;
+    ASKED=true;
+    if(!document.getElementById('pa-css')){const st=document.createElement('style');st.id='pa-css';st.dataset.dk='1';st.textContent=`
+    .pa{position:fixed;inset:0;z-index:79;display:grid;place-items:center;padding:20px;background:rgba(10,7,24,.72);backdrop-filter:blur(6px);font-family:Onest,system-ui,sans-serif;animation:pa-in .2s ease-out}
+    .pa-card{position:relative;width:100%;max-width:480px;padding:34px 32px 26px;border-radius:26px;background:linear-gradient(180deg,#221A40,#19142F);border:1px solid rgba(244,241,251,.1);box-shadow:0 40px 100px rgba(0,0,0,.6);text-align:center;color:#F4F1FB}
+    .pa-x{position:absolute;right:16px;top:16px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(244,241,251,.06);color:#C9C2E0;font:400 20px/1 Onest,sans-serif;cursor:pointer}
+    .pa-x:hover{background:rgba(244,241,251,.12);color:#F4F1FB}
+    .pa-ring{width:124px;height:124px;margin:0 auto;border-radius:50%;padding:4px;background:conic-gradient(from 200deg,#F5906F,#DD30B1,#6601FD,#F5906F)}
+    .pa-ring span{width:100%;height:100%;border-radius:50%;background:#16112C;display:grid;place-items:center;color:#B9A4FF}.pa-ring svg{width:44px;height:44px}
+    .pa-card h2{margin:20px 0 0;font:800 28px/1.15 Onest,sans-serif;letter-spacing:-.02em;color:#F4F1FB}
+    .pa-card h2 em{font-style:normal;background:linear-gradient(90deg,#F5906F,#DD30B1);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .pa-card p{margin:10px 0 0;font:400 15.5px/1.55 Onest,sans-serif;color:#C9C2E0}
+    .pa-ws{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}.pa-ws span{font:500 13px Onest,sans-serif;padding:6px 12px;border-radius:99px;background:rgba(244,241,251,.06);color:#C9C2E0}
+    .pa-go{display:block;width:100%;margin-top:24px;height:50px;border:0;border-radius:14px;background:#F4F1FB;color:#110D24;font:700 16px Onest,sans-serif;cursor:pointer}
+    .pa-go:hover{background:#fff}
+    .pa-no{display:block;width:100%;margin-top:8px;height:44px;border:0;background:none;font:600 15px Onest,sans-serif;color:#C9C2E0;cursor:pointer}.pa-no:hover{color:#F4F1FB}
+    .pa-card small{display:block;margin-top:6px;font:400 13px Onest,sans-serif;color:#8F88AD}
+    .pa-go:focus-visible,.pa-no:focus-visible,.pa-x:focus-visible{outline:2px solid #B9A4FF;outline-offset:2px}
+    @keyframes pa-in{from{opacity:0}to{opacity:1}}
+    @media (prefers-reduced-motion:reduce){.pa{animation:none}}`;document.head.appendChild(st);}
+    const box=el(`<div class="pa" role="dialog" aria-modal="true" aria-labelledby="pa-h"><div class="pa-card">
+      <button type="button" class="pa-x" aria-label="Close">×</button>
+      <div class="pa-ring"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></div>
+      <h2 id="pa-h">Add your <em>photo.</em></h2>
+      <p>Your photo goes wherever your name appears, so everyone can see who earned each award.</p>
+      <div class="pa-ws"><span>Leaderboard</span><span>Teacher cards</span><span>Your profile</span></div>
+      <button type="button" class="pa-go">Upload a photo</button><button type="button" class="pa-no">Not now</button>
+      <small>We will ask again the next time you open the site, until you add one.</small>
+      <input type="file" accept="image/*" hidden></div></div>`);
+    document.body.appendChild(box);
+    const close=()=>{box.remove();document.removeEventListener('keydown',key);};
+    const key=e=>{if(e.key==='Escape')close();};document.addEventListener('keydown',key);
+    const file=box.querySelector('input');
+    box.querySelector('.pa-x').onclick=close;box.querySelector('.pa-no').onclick=close;
+    box.querySelector('.pa-go').onclick=()=>{file.value='';file.click();};
+    file.onchange=()=>{const f=file.files&&file.files[0];if(f){close();cropPhoto(f);}};
+  }
   window.ArtiumAuth={
     photo:photoOf,
     freshUntil:0,
