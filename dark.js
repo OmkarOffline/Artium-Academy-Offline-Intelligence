@@ -16,7 +16,7 @@
   function map(prop,c,a,vn){let L=lum(c),h=hue(c),textish=/^(color|-webkit-text-fill-color|caret-color|text-decoration-color)$/.test(prop);
     if(prop.startsWith('--')){
       if(/(^|-)(bg|page|canvas|paper)(-|$)/.test(vn)&&L>.8)return '#110D24';
-      if((L<.5&&h==='n')||(L<.13&&sat(c)<.7))textish=true;else if(L>.8)prop='background';
+      if((L<.5&&h==='n')||L<.08||(L<.13&&sat(c)<.7))textish=true;else if(L>.8)prop='background';
       else return L<.5?({v:'#8C6BFF',p:'#DD30B1',o:'#F5906F',g:'#2FB57B'}[h]||null):null;}
     if(textish){if(L>.86&&h==='n')return null;
       if(L<.62){if(h==='n'||(L<.16&&c[2]<130))return a<1?rgba('244,241,251',Math.max(.6,a)):L<.2?'#F4F1FB':L<.36?'#CEC8EA':'#A9A2C6';return TEXT[h]||'#CEC8EA';}
