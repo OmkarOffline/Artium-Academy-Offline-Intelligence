@@ -142,7 +142,7 @@
   let ASKED=false;
   function askPhoto(){
     if(ASKED||window.top!==window||!document.querySelector('.shell-bar')||!session)return;
-    if(UP[String(session.email||'').toLowerCase()])return;
+    if(photoOf(session.email))return;   // an uploaded photo, or one kept in the photos folder
     ASKED=true;
     if(!document.getElementById('pa-css')){const st=document.createElement('style');st.id='pa-css';st.dataset.dk='1';st.textContent=`
     .pa{position:fixed;inset:0;z-index:79;display:grid;place-items:center;padding:20px;background:rgba(10,7,24,.72);backdrop-filter:blur(6px);font-family:Onest,system-ui,sans-serif;animation:pa-in .2s ease-out}
