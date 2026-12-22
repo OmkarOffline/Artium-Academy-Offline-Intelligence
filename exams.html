@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="odk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,6 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="auth.js"></script>
+<script src="dark.js?v=20261222a"></script>
+<script src="wheel.js?v=20261222b"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -698,13 +700,32 @@ table.g-tbl.qt2 .g-drv small{margin-top:5px!important;line-height:1.45}
 table.g-tbl.qt2 .g-l3{margin-top:9px!important}
 .g-l3{gap:8px!important}.g-sep{color:var(--ink4)}
 .g-tel{background:none!important;padding:0!important;gap:5px!important}.g-tel:hover{color:#fff;text-decoration:underline}
+/* Dec 2026: clickable rows, the Next step as a button, and Analytics */
+table.g-tbl tbody tr[data-row],table.g-tbl tbody tr[data-key]{cursor:pointer}
+table.g-tbl tbody tr[data-row]:hover td,table.g-tbl tbody tr[data-key]:hover td{background:rgba(185,164,255,.07)}
+table.g-tbl tbody tr[data-row]:focus-visible,table.g-tbl tbody tr[data-key]:focus-visible{outline:2px solid #B9A4FF;outline-offset:-2px}
+.g-nx{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;margin:0;font:600 14px var(--f);color:#CDBDFF;cursor:pointer;text-align:left;white-space:nowrap}
+.g-nx:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}.g-nx:focus-visible{outline:2px solid #B9A4FF;outline-offset:3px;border-radius:4px}
+.g-nx svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.g-nx.off,.g-nx.dn{cursor:default;color:var(--ink4)}.g-nx.off:hover,.g-nx.dn:hover{text-decoration:none;color:var(--ink4)}.g-nx.off svg{width:12px;height:12px;stroke-width:2.2}
+.g-nx.dn{color:var(--ink3)}
+table.g-tbl.rt2 .g-acts2{margin-top:0}
+.g-anb{align-items:center;justify-content:space-between}.g-ant{font-size:12.5px;color:var(--ink4);max-width:720px;line-height:1.5}
+.anl{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:11px 20px;font:700 14px var(--f);color:#fff;background:linear-gradient(135deg,#4101F7,#6601FD);box-shadow:0 12px 24px -12px rgba(65,1,247,.8);cursor:pointer}
+.anl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}.anl:focus-visible{outline:2px solid #B9A4FF;outline-offset:3px}
+table.g-tbl.g-atb{min-width:820px;table-layout:fixed}table.g-tbl.g-atb th:first-child{width:26%}body.v-ana .w-bar{display:none}table.g-tbl.g-atb th:not(:first-child),table.g-tbl.g-atb td.g-ac{text-align:right}
+td.g-an{font-weight:600;color:var(--ink)}td.g-an small{font-weight:500}
+td.g-ac b{font:700 15px var(--f);color:var(--ink)}td.g-ac span{font-size:12.5px;color:var(--ink4)}td.g-ac .na{color:var(--ink4)}
+.g-ab{height:4px;border-radius:4px;background:rgba(244,241,251,.08);margin:7px 0 0 auto;width:90px;overflow:hidden}.g-ab i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#4101F7,#DD30B1)}
+tr.g-atot td{border-top:1px solid rgba(244,241,251,.16)!important;background:rgba(244,241,251,.03)}
+.aw-fab{display:none!important}   /* the page's own Analyse button opens the wheel */
 </style>
 </head>
 
 <body>
 <div class="hero"><svg class="circuit f1o" viewBox="0 0 520 230" fill="none" aria-hidden="true"><path d="M30 170 C30 120 70 110 110 110 L230 110 C270 110 280 60 320 50 L420 30 C470 20 500 50 490 90 L470 160 C460 200 420 205 380 195 L300 175 C260 165 240 200 200 205 L80 210 C45 212 30 195 30 170Z" stroke="#4101F7" stroke-width="12" stroke-linejoin="round"/><path d="M30 170 C30 120 70 110 110 110 L230 110 C270 110 280 60 320 50 L420 30 C470 20 500 50 490 90 L470 160 C460 200 420 205 380 195 L300 175 C260 165 240 200 200 205 L80 210 C45 212 30 195 30 170Z" stroke="#fff" stroke-width="2" stroke-dasharray="10 12"/><rect x="100" y="98" width="8" height="24" fill="#01073C"/></svg><div class="hin"><div><div class="kick f1o" id="kick"></div><h1 id="htitle">Examinations</h1><div class="sub" id="psub"></div><div class="kerb f1o"></div></div>
 <div class="hr"><div class="upd"><b class="lv f1o"><i></i>LIVE</b><span class="dot loading" id="dot"></span><span id="updated">Loading…</span></div>
-<div class="vt" role="group" aria-label="Section" id="views"><button type="button" data-v="fees" aria-pressed="true"><span>Exam fee collections</span></button><button type="button" data-v="qual" aria-pressed="false"><span>Qualifying</span></button><button type="button" data-v="race" aria-pressed="false"><span>Racetrack</span></button></div></div></div></div>
+<div class="vt" role="group" aria-label="Section" id="views"><button type="button" data-v="fees" aria-pressed="true"><span>Exam fee collections</span></button><button type="button" data-v="qual" aria-pressed="false"><span>Qualifying</span></button><button type="button" data-v="race" aria-pressed="false"><span>Racetrack</span></button><button type="button" data-v="ana" aria-pressed="false"><span>Analytics</span></button></div></div></div></div>
 <div class="page">
 <div class="bar"><nav class="seg" id="centre-toggle" aria-label="Centre"></nav>
 <div class="ctl">
@@ -802,21 +823,22 @@ function render(){
   document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===VIEW));
   document.getElementById('xtype').parentElement.hidden=VIEW!=='fees';document.getElementById('per-top').hidden=VIEW==='race';
   document.body.classList.add('f1');document.body.classList.toggle('v-fees',VIEW==='fees');
-  document.getElementById('htitle').innerHTML=VIEW==='qual'?'Qualifying<em>.</em>':VIEW==='race'?'Racetrack<em>.</em>':'Exam fee collections<em>.</em>';
-  document.getElementById('kick').innerHTML=VIEW==='qual'?'<span class="sk"><span>Q</span></span>EXAM SEASON · QUALIFYING':VIEW==='race'?'<span class="sk"><span>RACE</span></span>EXAM SEASON · RACE DAY<span class="lights"><i></i><i></i><i></i><i></i><i></i></span>':'<span class="sk"><span>₹ FEES</span></span>EXAM SEASON · PIT WALL';
+  document.getElementById('htitle').innerHTML=VIEW==='qual'?'Qualifying<em>.</em>':VIEW==='race'?'Racetrack<em>.</em>':VIEW==='ana'?'Analytics<em>.</em>':'Exam fee collections<em>.</em>';
+  try{document.body.classList.toggle('v-ana',VIEW==='ana');if(VIEW!=='ana'&&window.ArtiumWheel)ArtiumWheel.close();}catch(e){}
+  document.getElementById('kick').innerHTML=VIEW==='ana'?'<span class="sk"><span>DATA</span></span>EXAM SEASON · TELEMETRY':VIEW==='qual'?'<span class="sk"><span>Q</span></span>EXAM SEASON · QUALIFYING':VIEW==='race'?'<span class="sk"><span>RACE</span></span>EXAM SEASON · RACE DAY<span class="lights"><i></i><i></i><i></i><i></i><i></i></span>':'<span class="sk"><span>₹ FEES</span></span>EXAM SEASON · PIT WALL';
   if(VIEW==='fees')return renderFees();
   centreToggle();
   const pt=document.getElementById('per-top');pt.innerHTML=perHtml();bindPer(pt);
   const out=document.getElementById('out');
-  document.getElementById('psub').textContent=VIEW==='qual'?'Who comes due in '+periodName()+', in order: D90, then D150, then Exam Readiness.':'From Exam ready to the certificate photo. Each stage has one owner.';
+  const ps=document.getElementById('psub');ps.textContent='';ps.hidden=true;   // Dec 2026: no subtitle on Qualifying, Racetrack and Analytics; the month picker says the month
   if(!PREP){out.innerHTML='<section class="sec"><div class="empty big">'+(PREP_ERR?esc(PREP_ERR):'Loading the learners…')+'</div></section>';loadPrep();return;}
-  if(VIEW==='qual')renderQual(out);else renderRace(out);
+  if(VIEW==='qual')renderQual(out);else if(VIEW==='ana')renderAna(out);else renderRace(out);
 }
 function renderFees(){
   if(DATA&&selCentre!=='All'&&!HAS[selCentre])selCentre='All';
   centreToggle();
   document.querySelectorAll('#xtype button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===xtype));
-  const pt=document.getElementById('per-top');pt.innerHTML=perHtml();bindPer(pt);
+  const pt=document.getElementById('per-top');pt.innerHTML=perHtml();bindPer(pt);document.getElementById('psub').hidden=false;
   const cs=cols();
   document.getElementById('psub').textContent='Exam fee collections and registrations, '+(mode==='month'?cs[cs.length-1].name+' to '+cs[0].name:dTxt(Math.min(FROM,TO))+' to '+dTxt(Math.max(FROM,TO)))+'.';
   const out=document.getElementById('out');
@@ -903,7 +925,7 @@ function playIntro(v){
 }
 document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{if(b.dataset.v===VIEW)return;VIEW=b.dataset.v;save('artium_ex_view',VIEW);closeMenu();playIntro(VIEW);setTimeout(render,260);});
 /* ══════════ Qualifying and Racetrack ══════════ */
-let VIEW=ls('artium_ex_view','fees',v=>['fees','qual','race'].includes(v));
+let VIEW=ls('artium_ex_view','fees',v=>['fees','qual','race','ana'].includes(v));
 let PREP=null,PREP_ERR='',QTAB=ls('artium_ex_qtab','due'),RTAB=ls('artium_ex_rtab','run');
 /* Who may change what (the data service checks the same on every save): Centre Managers their own centres' learners, the site owner every centre;
    Moderator Review the Academics team member who evaluates the course; Submitted to TLM any Academics team member who is not None */
@@ -1153,40 +1175,53 @@ function renderQual(out){
   const base=QVIEW==='past'?past:cur,ofK=(a,g)=>a.filter(i=>i.g===g);
   const LB={};PREP.learners.forEach(L=>LB[L.id]=L);
   const joined=Object.keys(PREP.r).map(k=>PREP.r[k]).filter(R=>R.start>=p0&&R.start<=p1&&inC(LB[R.id]||{c:''})).length;
-  const gate=(g,title,sub)=>{const a=ofK(base,g),d=a.filter(i=>i.done).length,p=a.length-d;
-    return`<div class="g-gate g-${g}"><span class="g-tg ${QMS[g][1]}"><span>${QMS[g][0]}</span></span><h3>${title}</h3><p>${sub}</p>
+  const gate=(g,title)=>{const a=ofK(base,g),d=a.filter(i=>i.done).length,p=a.length-d;
+    return`<div class="g-gate g-${g}"><span class="g-tg ${QMS[g][1]}"><span>${QMS[g][0]}</span></span><h3>${title}</h3>
       <div class="g-row">${QVIEW==='past'?`<div class="p"><b>${num(p)}</b>to clean up</div>`:`<div><b>${num(a.length)}</b>due</div><div class="p"><b>${num(p)}</b>to do</div><div class="d"><b>${num(d)}</b>done</div>`}</div>
       ${QVIEW==='past'?'':`<div class="g-gbar"><i style="width:${a.length?d/a.length*100:0}%"></i></div>`}</div>`;};
   const when=QVIEW==='past'?'before '+pn:'in '+pn;
-  const pipe=`<div class="g-pipe">${gate('d90','D90 check-in','Everyone whose day 90 falls '+when+'.')}${CHV}${gate('d150','D150 check-in','Day 150 (240 for vocals), only once D90 is done. Includes the day 360 conversation.')}${CHV}${gate('rd','Exam Readiness','From day 210 (300 for vocals), once D90 and D150 are done. Rechecks every 30 days.')}${CHV}
-    <div class="g-fin"><h3>Racetrack</h3><p>Exam ready moves the learner on. Joined ${mode==='month'?'in '+pn:'in these dates'}.</p><div class="g-num">${num(joined)}</div></div></div>`;
+  const pipe=`<div class="g-pipe">${gate('d90','D90 check-in')}${CHV}${gate('d150','D150 check-in')}${CHV}${gate('rd','Exam Readiness')}${CHV}
+    <div class="g-fin"><h3>Racetrack</h3><p>Joined</p><div class="g-num">${num(joined)}</div></div></div>`;
   const vseg=`<div class="g-seg" role="group" aria-label="Data">${[['cur','Current data',cur.length],['past','Past data',past.length],['drop','Dropped off',drop.length]].map(([k,l,n])=>`<button type="button" data-qv="${k}" aria-pressed="${QVIEW===k}">${l}<i>${num(n)}</i></button>`).join('')}</div>`;
   const kseg=QVIEW==='drop'?'':`<div class="g-seg" role="group" aria-label="Milestone">${[['all','All'],['d90','D90'],['d150','D150'],['rd','Exam Readiness']].map(([k,l])=>`<button type="button" data-qk="${k}" aria-pressed="${QK===k}">${l}<i>${num(k==='all'?base.length:ofK(base,k).length)}</i></button>`).join('')}</div>`;
   const byId=id=>all.find(s=>s.L.id===id);
-  let rows='',n=0,empty='',head='';
+  let rows='',n=0,empty='',head='',QT='',QC=[],QR=[];
   if(QVIEW==='drop'){
-    const list=drop.filter(s=>hit(s.L)).sort((a,b)=>b.L.end-a.L.end);n=list.length;
-    head=`<tr><th class="g-pc">Pos</th><th>Learner</th><th>Left on</th><th>Reason</th><th></th></tr>`;
-    rows=list.slice(0,QSHOW).map((s,i)=>`<tr><td class="g-pc"><span class="g-pos"><span>P${i+1}</span></span></td><td><div class="g-drv"><i style="background:#F04438"></i><div><b>${esc(s.L.nm)}</b>${lnInfo(s.L)}</div></div></td>
+    QT='qdrop';
+    const dcols=[{k:'lr',l:'Learner',v:s=>s.L.nm},{k:'lo',l:'Left on',v:s=>dShort(s.L.end),sv:s=>s.L.end},{k:'rs',l:'Reason',v:s=>s.Q.drop?(s.Q.drop.reasons||[]).join(', '):'No reason recorded yet'},{k:'nx',l:'Next step',v:s=>isCM(s.L.c)?(s.Q.drop?'Edit Reason':'Record Reason'):'Centre Manager'}];
+    QC=dcols;const base0=drop.filter(s=>hit(s.L));QR=base0;
+    const list=applyCols(QT,base0,dcols);if(!(FILT[QT]||{}).s)list.sort((a,b)=>b.L.end-a.L.end);n=list.length;
+    head=`<tr><th class="g-pc">Pos</th>${thHtml(QT,dcols)}</tr>`;
+    rows=list.slice(0,QSHOW).map((s,i)=>`<tr data-row="${esc(s.L.id)}" tabindex="0"><td class="g-pc"><span class="g-pos"><span>P${i+1}</span></span></td><td><div class="g-drv"><i style="background:#F04438"></i><div><b>${esc(s.L.nm)}</b>${lnInfo(s.L)}</div></div></td>
       <td><div class="g-due">${dShort(s.L.end)}</div><small>Day ${Math.max(0,dBetween(s.S,s.L.end))} of ${s.end}.</small></td><td>${s.Q.drop?esc((s.Q.drop.reasons||[]).join(', '))+'.':'<span class="g-pill neu">No reason recorded yet</span>'}</td>
-      <td class="r">${isCM(s.L.c)?`<button type="button" class="btn ${s.Q.drop?'g sm':'sk'}" data-drop="${s.L.id}"><span>${s.Q.drop?'Edit reason':'Record reason'}</span></button>`:`<button type="button" class="btn g sm" data-open="${s.L.id}">View</button>`}</td></tr>`).join('');
+      <td>${isCM(s.L.c)?`<button type="button" class="g-nx" data-drop="${esc(s.L.id)}">${s.Q.drop?'Edit Reason':'Record Reason'}${NXA}</button>`:`<span class="g-nx off">${LOCK}Record Reason</span><small>Centre Manager</small>`}</td></tr>`).join('');
     empty=n?'':'<div class="g-empty">Nobody dropped off before the end of their exam window.</div>';
   }else{
-    const list=(QK==='all'?base:ofK(base,QK)).filter(i=>hit(i.st.L));n=list.length;
-    list.sort((a,b)=>QVIEW==='past'?a.due-b.due:((a.done?1:0)-(b.done?1:0))||(a.done?a.done-b.done:a.due-b.due));
+    QT='q'+QVIEW;
+    const base0=(QK==='all'?base:ofK(base,QK)).filter(i=>hit(i.st.L));
     const seqH=i=>{const Q=i.st.Q||{},s=[!!Q.d90,!!Q.d150,(Q.checks||[]).some(c=>c.ready==='yes')],ci=i.done?-1:i.g==='d90'?0:i.g==='d150'?1:2;
       return`<div class="g-sq">${s.map((d,j)=>`<i class="${d?'d':j===ci?'c':''}"></i>`).join('')}</div><div class="g-sql">D90, D${i.st.W.m2}, Readiness.</div>`;};
+    const stTxt=i=>{if(i.done){if(i.k==='rd'&&i.c&&i.c.ready==='no')return'Not ready yet';if(i.k==='rd'&&i.c&&i.c.ready==='yes')return'Exam ready';return'Done';}
+      const d=dBetween(i.due,TODAY);return d>0?'Overdue':d===0?'Due today':'Due later';};
     const stH=i=>{if(i.done){if(i.k==='rd'&&i.c&&i.c.ready==='no')return`<span class="g-pill neu">Not ready yet. Recheck on ${dShort(addD(i.done,30))}.</span>`;
         if(i.k==='rd'&&i.c&&i.c.ready==='yes')return`<span class="g-pill ok">${TK}Exam ready, now on the Racetrack</span>`;return`<span class="g-pill ok">${TK}Done on ${dShort(i.done)}</span>`;}
       const d=dBetween(i.due,TODAY);return d>0?`<span class="g-pill bad">${d} day${d>1?'s':''} overdue</span>`:d===0?'<span class="g-pill vio">Due today</span>':d===-1?'<span class="g-pill neu">Due tomorrow</span>':`<span class="g-pill neu">Due in ${-d} days</span>`;};
-    const actH=i=>{const st=i.st,nk={d90:'d90',d150:'d150',d360:'d360',rd:'chk'}[i.k];
-      if(!i.done&&st.next.k===nk&&isCM(st.L.c))return`<button type="button" class="btn sk" data-rec="${st.L.id}"><span>Record ${i.k==='rd'?'readiness check':i.k==='d360'?'the conversation':i.label}</span></button>`;
-      return`<button type="button" class="btn g sm" data-open="${st.L.id}">View</button>`;};
-    head=`<tr><th class="g-pc">Pos</th><th>Learner</th><th>Milestone</th><th>Sequence</th><th>Due</th><th>Status</th><th></th></tr>`;
-    rows=list.slice(0,QSHOW).map((i,x)=>{const L=i.st.L;return`<tr><td class="g-pc"><span class="g-pos"><span>P${x+1}</span></span></td>
+    // Next step: what to record for this milestone, as a button for whoever records it
+    const nxQ=i=>{const st=i.st,nk={d90:'d90',d150:'d150',d360:'d360',rd:'chk'}[i.k];
+      if(i.done)return{t:i.k==='rd'&&i.c&&i.c.ready==='yes'?'On the Racetrack':'Done',dn:1};
+      const t=i.k==='rd'?(i.label==='Readiness recheck'?'Record Readiness Recheck':'Record Readiness Check'):i.k==='d360'?'Record Day 360 Conversation':i.k==='d90'?'Record D90 Check-in':'Record D'+st.W.m2+' Check-in';
+      return{t,on:st.next.k===nk&&isCM(st.L.c),cm:isCM(st.L.c)};};
+    const nxH=i=>{const x=nxQ(i);if(x.dn)return`<span class="g-nx dn">${x.t}</span>`;
+      return x.on?`<button type="button" class="g-nx" data-rec="${esc(i.st.L.id)}">${x.t}${NXA}</button>`:`<span class="g-nx off">${LOCK}${x.t}</span><small>${x.cm?'After the earlier step.':'Centre Manager'}</small>`;};
+    const qcols=[{k:'lr',l:'Learner',v:i=>i.st.L.nm},{k:'ms',l:'Milestone',v:i=>i.label},{k:'du',l:'Due',v:i=>dShort(i.due),sv:i=>i.due},{k:'stt',l:'Status',v:stTxt},{k:'nx',l:'Next step',v:i=>nxQ(i).t}];
+    QC=qcols;QR=base0;
+    const list=applyCols(QT,base0,qcols);n=list.length;
+    if(!(FILT[QT]||{}).s)list.sort((a,b)=>QVIEW==='past'?a.due-b.due:((a.done?1:0)-(b.done?1:0))||(a.done?a.done-b.done:a.due-b.due));
+    head=`<tr><th class="g-pc">Pos</th>${thHtml(QT,qcols.slice(0,2))}<th>Sequence</th>${thHtml(QT,qcols.slice(2))}</tr>`;
+    rows=list.slice(0,QSHOW).map((i,x)=>{const L=i.st.L;return`<tr data-row="${esc(L.id)}" tabindex="0"><td class="g-pc"><span class="g-pos"><span>P${x+1}</span></span></td>
       <td><div class="g-drv"><i style="background:${QMS[i.g][2]}"></i><div><b>${esc(L.nm)}</b>${lnInfo(L,i.st.crit?'<small><span class="chip crit">Critical</span></small>':'')}</div></div></td>
       <td style="white-space:nowrap"><span class="g-tg ${QMS[i.g][1]}"><span>${QMS[i.g][0]}</span></span><span class="g-ml">${esc(i.label)}</span></td><td>${seqH(i)}</td>
-      <td><div class="g-due${!i.done&&i.due<TODAY?' late':''}">${dShort(i.due)}</div><small>Day ${i.day}.</small></td><td>${stH(i)}</td><td class="r">${actH(i)}</td></tr>`;}).join('');
+      <td><div class="g-due${!i.done&&i.due<TODAY?' late':''}">${dShort(i.due)}</div><small>Day ${i.day}.</small></td><td>${stH(i)}</td><td>${nxH(i)}</td></tr>`;}).join('');
     empty=n?'':`<div class="g-empty">${XQ.trim()?'Nobody matches that search.':QVIEW==='past'?'Nothing left to clean up before '+esc(pn)+'.':'Nobody comes due '+esc(when)+(QK==='all'?'':' for this milestone')+'.'}</div>`;
   }
   const more=n>QSHOW?`<div class="g-more"><button type="button" class="btn g" data-more>Show all ${num(n)}</button></div>`:'';
@@ -1197,8 +1232,9 @@ function renderQual(out){
   out.querySelectorAll('[data-qk]').forEach(b=>b.onclick=()=>{QK=b.dataset.qk;save('artium_ex_qk',QK);QSHOW=60;render();});
   bindSearch(out);
   out.querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>openCheck(byId(b.dataset.rec)));
-  out.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openHistory(byId(b.dataset.open)));
   out.querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>openDrop(byId(b.dataset.drop)));
+  rowClicks(out,'tr[data-row]',tr=>{const s=byId(tr.dataset.row);if(s)openHistory(s);});   // the whole row opens the learner's history
+  bindMenus(out,QT,QR,QC);
   const mb=out.querySelector('[data-more]');if(mb)mb.onclick=()=>{QSHOW=1e9;render();};
 }
 let XQ='';
@@ -1207,6 +1243,11 @@ const searchBox=n=>`<span class="xs"><svg viewBox="0 0 24 24"><circle cx="11" cy
 function bindSearch(out){const i=out.querySelector('#xq');if(!i)return;i.oninput=()=>{XQ=i.value;const p=i.selectionStart;QMORE={};render();const n=document.getElementById('xq');if(n){n.focus();n.setSelectionRange(p,p);}};}
 let QSUB=ls('artium_ex_qsub','today',v=>['month','today','over','late','up'].includes(v)),QFOR=ls('artium_ex_qfor','all',v=>['all','d90','d150','chk'].includes(v)),QSHOW=60,QMORE={},QACT=ls('artium_ex_qact','active',v=>['active','all'].includes(v));
 
+/* Rows you can click (Dec 2026): anywhere on the row opens the learner, except the buttons, links and phone numbers in it */
+const NXA='<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
+function rowClicks(root,sel,open){root.querySelectorAll(sel).forEach(tr=>{
+  tr.onclick=e=>{if(e.target.closest('button,a,label,input'))return;open(tr);};
+  tr.onkeydown=e=>{if(e.target===tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(tr);}};});}
 /* ── Racetrack ── */
 /* The steps, in order. Sector 1 the video (Learner details comes straight after the family says yes), Sector 2 TLM, Sector 3 the podium.
    Moderator Review and Submitted to TLM belong to the Academics team; every other step to the Centre Manager (and the site owner). */
@@ -1220,6 +1261,10 @@ const ownChip=k=>`<span class="g-own ${OWNER(k)}">${OWNER(k)==='ac'?'Academics':
 const NEXT={fam:'Discuss the exam with the family',rec:'Teacher to record the exam video',drive:'Upload the video to Google Drive',mod:'Marked by itself when the drive link is saved',rev:'Moderator to review the video',
   fee:'Collect the exam fee',det:'Fill in the learner’s details',tlm:'Submit to TLM',res:'Wait for the TLM results',score:'Enter the score',dcert:'Share the digital certificate',
   pfee:'Ask about a physical certificate (₹500)',pcert:'Wait for the physical certificate',hand:'Hand over the certificate',photo:'Upload the handover photo'};
+/* What the Next step says: the action, in the words of the person who does it */
+const ACT={fam:'Record the Family’s Answer',det:'Add Learner Details',rec:'Record Video',drive:'Upload Drive Link',mod:'Mark Sent for Moderation',rev:'Moderator Review',
+  fee:'Record Exam Fee',tlm:'Submit to TLM',res:'Announce Results',score:'Record Result',dcert:'Upload Certificate',pfee:'Record Physical Certificate Fee',
+  pcert:'Mark Certificate in Centre',hand:'Mark Handed Over',photo:'Upload Trophy Photo'};
 const roundOf=R=>(R.rounds&&R.rounds.length)?R.rounds[R.rounds.length-1]:R;
 const reviewed=R=>(R.reviews||[]).length>(R.rounds||[]).length;
 const boardOf=(R,L)=>(R.det&&R.det.board)||'';
@@ -1251,13 +1296,13 @@ function renderRace(out){
   const run=races.filter(x=>x.st==='run'),yet=races.filter(x=>x.st==='yet'),done=races.filter(x=>x.st==='done'),opt=races.filter(x=>x.st==='out');
   const lateOf=x=>{const d=dueOf(x.R,x.ck);return d&&d<TODAY?dBetween(d,TODAY):0;};
   const mine=run.concat(yet).filter(x=>x.ck&&canStep(x,x.ck)),ov=run.filter(lateOf),secN=n=>run.filter(x=>x.cur>=0&&SECT(x.cur)===n).length;
-  const k=(n,l,h,c)=>`<div class="g-k ${c||''}"><div class="g-num">${num(n)}</div><div class="l">${l}</div><div class="h">${h}</div></div>`;
-  const cards=`<div class="g-kc">${k(run.length,'In the race',num(yet.length)+' yet to start.')}${k(secN(1),'Sector 1, the video','Family, details, video and moderator review.')}${k(secN(2),'Sector 2, TLM','Fee, submission and results.','s2')}${k(secN(3),'Sector 3, the podium','Certificates and the photo.','s3')}${k(ov.length,'Overdue','A step past its due date.',ov.length?'red':'')}</div>`;
+  /* Dec 2026: the sector scorecards were removed; the tabs carry the counts */
   const srch=x=>hit(x.L,[x.R.det&&x.R.det.course,x.R.det&&x.R.det.board]);
   const TABS3=[['run','In the race',run]].concat(ME.role==='view'||(ME.role==='ac'&&ME.none)?[]:[['mine','Needs your action',mine]]).concat([['yet','Yet to start',yet],['done','Finished',done],['out','Opted out',opt]]).map(x=>[x[0],x[1],x[2].filter(srch)]);
   const T=TABS3.find(x=>x[0]===RTAB)||TABS3[0];
   const nxName=x=>x.st==='done'||x.st==='out'?STAT[x.st][0]:STEPS[x.cur][1];
-  const cols=[{k:'lr',l:'Learner',v:x=>x.L.nm},{k:'c',l:'Centre',v:x=>x.L.c},{k:'nx',l:'Next step',v:nxName,sv:x=>x.cur<0?99:x.cur},{k:'ow',l:'Owner',v:x=>x.st==='done'||x.st==='out'?'':OWNER(x.ck)==='ac'?'Academics':'Centre Manager'}];
+  const nxLab=x=>x.st==='done'||x.st==='out'?STAT[x.st][0]:ACT[x.ck]||STEPS[x.cur][1];
+  const cols=[{k:'lr',l:'Learner',v:x=>x.L.nm},{k:'nx',l:'Next step',v:nxLab,sv:x=>x.cur<0?99:x.cur},{k:'ow',l:'Owner',v:x=>x.st==='done'||x.st==='out'?'':OWNER(x.ck)==='ac'?'Academics':'Centre Manager'}];
   const userSort=!!(FILT['r'+T[0]]||{}).s;
   const rows=applyCols('r'+T[0],T[2],cols);if(!userSort)rows.sort((a,b)=>((b.cur<0?99:b.cur)-(a.cur<0?99:a.cur))||((a.R.start||0)-(b.R.start||0)));
   const segs=x=>`<div class="g-sgr">${STEPS.map((s,i)=>{const d=stepDone(x.R,s[0]),c=i===x.cur&&x.st!=='done'&&x.st!=='out';return`<i class="${c?'c':d?'d'+SECT(i):''}" title="${esc(s[1])}"></i>`;}).join('')}</div><div class="g-lap">${x.st==='done'?'FINISHED':x.st==='out'?'OPTED OUT':'STEP '+(x.cur+1)+' OF '+STEPS.length}</div>`;
@@ -1267,25 +1312,27 @@ function renderRace(out){
     if(rn&&['rec','drive','mod','rev'].includes(k))return'Rework, round '+(rn+1)+'.';
     if(d)return(d===TODAY?'Due today':'Due on '+dShort(d))+'.';
     return esc(NEXT[k])+'.';};
-  const act=x=>{if(x.st==='done'||x.st==='out')return'';const k=x.ck;
-    if(!canStep(x,k))return`<span class="g-lock">${LOCK}${OWNER(k)==='ac'?'Academics':'Centre Manager'}</span>`;
-    if(k==='photo')return`<label class="btn sk up"><span>Upload photo</span><input type="file" accept="image/*" data-photo="${x.R.key}" hidden></label>`;
-    return`<button type="button" class="btn sk" data-s="${k}" data-k="${x.R.key}"><span>Update</span></button>`;};
-  const body=rows.map((x,i)=>`<tr><td class="g-pc"><span class="g-pos"><span>P${i+1}</span></span></td>
-    <td><div class="g-drv"><i style="background:${lateOf(x)?'#F04438':x.st==='done'?'#3FCB8B':'#8C6BFF'}"></i><div><b>${esc(x.L.nm)}</b><small>${esc(x.L.id)}</small><small>${esc(cg(x)||'Course not known')}${x.L.active===false?' <span class="ina">Inactive</span>':''}</small></div></div></td>
-    <td>${esc(x.L.c||'–')}</td><td>${segs(x)}</td><td style="min-width:200px"><b style="font-weight:600;color:var(--ink)">${esc(nxName(x))}</b><small>${detail(x)}</small></td>
+  // Next step: the step itself is the button (the Update and Race card buttons were removed in Dec 2026)
+  const nxH=x=>{if(x.st==='done'||x.st==='out')return`<span class="g-nx dn">${STAT[x.st][0]}</span>`;const k=x.ck,t=nxLab(x);
+    if(!canStep(x,k))return`<span class="g-nx off">${LOCK}${t}</span>`;
+    if(k==='photo')return`<label class="g-nx">${t}${NXA}<input type="file" accept="image/*" data-photo="${x.R.key}" hidden></label>`;
+    return`<button type="button" class="g-nx" data-s="${k}" data-k="${x.R.key}">${t}${NXA}</button>`;};
+  const gl=x=>{const d=x.R.det;const g=d?[d.grade,d.board].filter(Boolean).join(', '):'';return g?`<small>${esc(g)}</small>`:'';};
+  const body=rows.map((x,i)=>`<tr data-key="${esc(x.R.key)}" tabindex="0"><td class="g-pc"><span class="g-pos"><span>P${i+1}</span></span></td>
+    <td><div class="g-drv"><i style="background:${lateOf(x)?'#F04438':x.st==='done'?'#3FCB8B':'#8C6BFF'}"></i><div><b>${esc(x.L.nm)}</b>${lnInfo(x.L,gl(x))}</div></div></td>
+    <td>${segs(x)}</td><td style="min-width:220px">${nxH(x)}<small>${detail(x)}</small></td>
     <td>${x.st==='done'||x.st==='out'?'':ownChip(x.ck)}</td>
-    <td class="r"><div class="g-acts">${act(x)}<button type="button" class="btn g sm" data-card="${x.R.key}">Race card</button></div><div class="g-acts2"><button type="button" data-share="${x.R.key}">Share status</button>${isCM(x.L.c)?`<button type="button" class="bk" data-back="${x.R.key}" title="Marked Exam ready by mistake? Send the learner back to Qualifying.">Send back</button>`:''}</div></td></tr>`).join('');
-  const head=`<tr><th class="g-pc">Pos</th>${thHtml('r'+T[0],cols.slice(0,2))}<th><div class="g-shead"><span class="g-s1">S1 · THE VIDEO</span><span class="g-s2">S2 · TLM</span><span class="g-s3">S3 · PODIUM</span></div></th>${thHtml('r'+T[0],cols.slice(2))}<th></th></tr>`;
+    <td class="r"><div class="g-acts2"><button type="button" data-share="${x.R.key}">Share status</button>${isCM(x.L.c)?`<button type="button" class="bk" data-back="${x.R.key}" title="Marked Exam ready by mistake? Send the learner back to Qualifying.">Send back</button>`:''}</div></td></tr>`).join('');
+  const head=`<tr><th class="g-pc">Pos</th>${thHtml('r'+T[0],cols.slice(0,1))}<th><div class="g-shead"><span class="g-s1">S1 · THE VIDEO</span><span class="g-s2">S2 · TLM</span><span class="g-s3">S3 · PODIUM</span></div></th>${thHtml('r'+T[0],cols.slice(1))}<th></th></tr>`;
   const tabs=`<div class="g-seg" role="group" aria-label="Show">${TABS3.map(x=>`<button type="button" data-rt="${x[0]}" aria-pressed="${x[0]===T[0]}">${x[1]}<i>${num(x[2].length)}</i></button>`).join('')}</div>`;
-  out.innerHTML=roleLine('race')+cards+`<div class="g-bar2">${tabs}${searchBox()}</div>
-    <div class="g-tower"><div class="tw"><table class="g-tbl rt2"><thead>${head}</thead><tbody>${body}</tbody></table></div>${rows.length?'':`<div class="g-empty">${T[0]==='mine'?'Nothing is waiting for you right now.':'No learners here yet. A learner joins the race when their readiness check is marked Exam ready on Qualifying.'}</div>`}</div>
-    <div class="g-note">Positions run from the learner furthest along. Update opens the step a learner is on; Race card shows every step, and lets you change one you own. Saving a drive link emails the course’s evaluators and marks Sent for moderation by itself. Recording is due 15 days after the family says yes, the digital certificate 7 days after the results, and the physical certificate 2 months after the ₹500 fee for Trinity (15 days after the results for other boards). Result: 0–59 Below Pass, 60–74 Pass, 75–86 Merit, 87–100 Distinction.</div>`;
+  out.innerHTML=`<div class="g-bar2">${tabs}${searchBox()}</div>
+    <div class="g-tower"><div class="tw"><table class="g-tbl qt2 rt2"><thead>${head}</thead><tbody>${body}</tbody></table></div>${rows.length?'':`<div class="g-empty">${T[0]==='mine'?'Nothing is waiting for you right now.':'No learners here yet. A learner joins the race when their readiness check is marked Exam ready on Qualifying.'}</div>`}</div>
+    <div class="g-note">Positions run from the learner furthest along. Click a learner to see every step and change one you own; click the next step to complete it. Saving a drive link emails the course’s evaluators and marks Sent for moderation by itself. Recording is due 15 days after the family says yes, the digital certificate 7 days after the results, and the physical certificate 2 months after the ₹500 fee for Trinity (15 days after the results for other boards). Result: 0–59 Below Pass, 60–74 Pass, 75–86 Merit, 87–100 Distinction.</div>`;
   bindSearch(out);
   out.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{RTAB=b.dataset.rt;save('artium_ex_rtab',RTAB);render();});
   const find=k=>races.find(x=>x.R.key===k);
   out.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>raceStep(find(b.dataset.k),b.dataset.s));
-  out.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>openRace(find(b.dataset.card)));
+  rowClicks(out,'tr[data-key]',tr=>{const x=find(tr.dataset.key);if(x)openRace(x);});   // the whole row opens the learner's journey
   out.querySelectorAll('[data-photo]').forEach(i=>i.onchange=()=>uploadPhoto(find(i.dataset.photo),i.files[0]));
   out.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>shareStatus(find(b.dataset.share)));
   out.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>sendBack(find(b.dataset.back)));
@@ -1492,6 +1539,66 @@ async function uploadPhoto(x,file){
   try{const j=await ArtiumAuth.call('examPhoto',{id:x.L.id,nm:x.L.nm,file:{data,type:file.type,name:file.name}});if(j.error)throw new Error(j.error);
     const R=clone(x.R);R.photo={at:TODAY,url:j.url};raceSave(x,R,'Photo saved. The race is complete.');}
   catch(e){toast('Photo not saved: '+e.message,1);}
+}
+
+/* ══ Analytics (Dec 2026) ══
+   For the month picked: Day 90, Day 150 (240 for vocals, with the day 360 conversation) and Exam Readiness as done of due, counted as on Qualifying;
+   Submitted to TLM and Results announced as how many learners reached that step in the month. By course, then by teacher; the Analyse wheel adds
+   course level, age group, gender and centre, against the 12 months before. */
+const AM=[['d90','Day 90'],['d150','Day 150'],['rd','Exam Readiness'],['tlm','Submitted to TLM'],['res','Results announced']];
+function anaEvents(p0,p1){
+  const inC=L=>selCentre==='All'||L.c===selCentre,inP=y=>!!y&&y>=p0&&y<=p1,ev=[];
+  PREP.learners.filter(inC).map(stateOf).filter(s=>s.S&&s.L.first<=TODAY).forEach(st=>qItems(st).forEach(i=>{
+    if(!(i.done||(st.L.active&&!st.inRace))||!inP(i.due))return;ev.push({L:st.L,m:i.g,done:!!i.done});}));
+  const LB={};PREP.learners.forEach(L=>LB[L.id]=L);
+  Object.keys(PREP.r).forEach(k=>{const R=PREP.r[k],L=LB[R.id];if(!L||!inC(L))return;
+    if(R.tlm&&inP(R.tlm.at))ev.push({L,m:'tlm',done:true});if(R.res&&inP(R.res.at))ev.push({L,m:'res',done:true});});
+  return ev;
+}
+function anaGroup(ev,key,blank){const M=new Map();
+  ev.forEach(e=>{const raw=String(key(e.L)||'').replace(/\s+/g,' ').trim(),lk=raw.toLowerCase()||'\u0000';
+    const o=M.get(lk)||M.set(lk,{name:raw||blank,blank:!raw,c:{}}).get(lk);const c=o.c[e.m]=o.c[e.m]||{a:0,b:0};c.b++;if(e.done)c.a++;});
+  const size=o=>AM.reduce((t,m)=>t+((o.c[m[0]]||{}).b||0),0);
+  return[...M.values()].sort((x,y)=>(x.blank-y.blank)||size(y)-size(x)||x.name.localeCompare(y.name));
+}
+let AFOLD=(()=>{try{return JSON.parse(localStorage.getItem('artium_ex_afold')||'{}')||{};}catch(e){return{};}})();
+function renderAna(out){
+  const[p0,p1]=periodBounds(),pn=periodName(),ev=anaEvents(p0,p1);
+  const cell=(c,m)=>{if(!c||!c.b)return'<td class="g-ac"><span class="na">–</span></td>';
+    if(m==='tlm'||m==='res')return`<td class="g-ac"><b>${num(c.a)}</b></td>`;
+    const p=Math.round(c.a/c.b*100);return`<td class="g-ac"><b>${num(c.a)}</b><span> of ${num(c.b)}</span><div class="g-ab"><i style="width:${p}%"></i></div></td>`;};
+  const tot=G=>{const T={};G.forEach(o=>AM.forEach(([m])=>{const c=o.c[m];if(!c)return;const t=T[m]=T[m]||{a:0,b:0};t.a+=c.a;t.b+=c.b;}));return T;};
+  const table=(G,first,who)=>G.length?`<div class="tw"><table class="g-tbl g-atb"><thead><tr><th>${first}</th>${AM.map(m=>`<th>${m[1]}</th>`).join('')}</tr></thead>
+    <tbody>${G.map(o=>`<tr><td class="g-an">${esc(o.name)}${who&&o.sub?`<small>${esc(o.sub)}</small>`:''}</td>${AM.map(([m])=>cell(o.c[m],m)).join('')}</tr>`).join('')}
+    <tr class="g-atot"><td class="g-an">Total</td>${(T=>AM.map(([m])=>cell(T[m],m)).join(''))(tot(G))}</tr></tbody></table></div>`
+    :`<div class="g-empty">Nothing fell due or moved on in ${esc(pn)}.</div>`;
+  const GC=anaGroup(ev,L=>L.course,'Course not known'),GT=anaGroup(ev,L=>salOf(L.teacher)||L.teacher,'Teacher not known');
+  const sec=(k,n,title,body)=>`<section class="sec g-asec${AFOLD[k]?' closed':''}" data-af="${k}"><button type="button" class="sh" aria-expanded="${!AFOLD[k]}"><span class="lb">${n}</span><span class="st"><b>${title}</b><span class="nt">${esc(pn)}</span></span>${CHEV}</button><div class="sb">${body}</div></section>`;
+  out.innerHTML=`<div class="g-bar2 g-anb"><span class="g-ant">Day 90, Day 150 and Exam Readiness: done of those due in the month. Submitted to TLM and Results announced: learners who reached that step in the month.</span><button type="button" class="anl" id="ex-analyse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analyse</button></div><div id="anaTop"></div>`
+    +sec('c','01','Course-wise summary',table(GC,'Course'))+sec('t','02','Teacher-wise summary',table(GT,'Teacher'))
+    +`<div class="g-note">Day 150 is day 240 for vocals, and includes the day 360 conversation. Counted as on Qualifying: only active learners are counted as due, and anything done is counted.</div>`;
+  out.querySelectorAll('section[data-af]>.sh').forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.af;AFOLD[k]=!AFOLD[k];try{localStorage.setItem('artium_ex_afold',JSON.stringify(AFOLD));}catch(e){}render();});
+  const ab=document.getElementById('ex-analyse');if(ab)ab.onclick=()=>{try{anaWheel();ArtiumWheel.open();}catch(e){}};
+  anaWheel();try{ArtiumWheel.refresh();}catch(e){}
+}
+/* The Analyse wheel: course level, age group, gender and centre, for the month picked against the 12 months before it */
+let AW=false;
+function anaWheel(){
+  if(AW||!window.ArtiumWheel)return;AW=true;
+  const KEY={level:L=>L.level,age:L=>L.age,gender:L=>L.g,centre:L=>L.c},COLS=['Day 90','Day 150','Readiness','To TLM','Results'];
+  ArtiumWheel.mount({hub:'Examinations',anchor:()=>document.getElementById('anaTop'),slices:['level','age','gender','centre'],table:k=>{
+    if(!PREP||VIEW!=='ana')return null;
+    const[p0,p1]=periodBounds(),d0=dOf(p0);d0.setMonth(d0.getMonth()-12);const q0=yOf(d0),q1=addD(p0,-1);
+    const g=ArtiumWheel.grouper(k),M=new Map(),row=l=>M.get(l)||M.set(l,{now:{},prev:{}}).get(l);
+    const add=(ev,w)=>ev.forEach(e=>{const r=row(g(KEY[k](e.L)))[w],c=r[e.m]=r[e.m]||{a:0,b:0};c.b++;if(e.done)c.a++;});
+    add(anaEvents(p0,p1),'now');add(anaEvents(q0,q1),'prev');
+    const cells=o=>AM.map(([m])=>{const c=o[m]||{a:0,b:0};return m==='tlm'||m==='res'?{v:c.a}:{a:c.a,b:c.b};});
+    const T={now:{},prev:{}};M.forEach(v=>['now','prev'].forEach(w=>Object.keys(v[w]).forEach(m=>{const t=T[w][m]=T[w][m]||{a:0,b:0};t.a+=v[w][m].a;t.b+=v[w][m].b;})));
+    let rows=[...M].map(([l,v])=>({name:l,blank:l==='Not given',now:cells(v.now),prev:cells(v.prev),x:v}));
+    rows=ArtiumWheel.sortRows(k,rows,r=>AM.reduce((t,[m])=>t+((r.x.now[m]||{}).b||0),0));
+    return{title:'Examinations by '+({level:'course level',age:'age group',gender:'gender',centre:'centre'})[k],sub:'Done of due, and learners who reached TLM and the results.',
+      cur:{k:mode==='month'?'This month':'Selected period',m:periodName(),cols:COLS,w:118},prev:{k:'The 12 months before',m:'For comparison',cols:COLS},
+      rows,total:{now:cells(T.now),prev:cells(T.prev)},empty:rows.length?'':'Nothing fell due or moved on in this period.'};}});
 }
 
 async function loadPrep(){
