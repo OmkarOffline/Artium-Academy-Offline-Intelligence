@@ -545,7 +545,7 @@ const ICON='<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const CHV='<svg class="sd" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
 
 /* ── State ── */
-const SUBS=[['focus','fareas'],['hiring','hiring'],['pulse','bpulse'],['riyaz','rz'],['rzmon','rzmon'],['goals','goals'],['problems','problems'],['insights','insights'],['checkins','checkins']];
+const SUBS=[['focus','fareas'],['hiring','hiring'],['pulse','bpulse'],['rzmon','rzmon'],['goals','goals'],['problems','problems'],['insights','insights'],['checkins','checkins']];
 const EMB={hiring:'hiring.html',goals:'goals.html',problems:'problems.html',insights:'insights.html',checkins:'checkins.html'};   // existing pages, shown inside the Control Centre as they are
 const canSub=q=>{const s=SUBS.find(x=>x[0]===q);try{return!!s&&(window.ArtiumAuth.pages||[]).includes(s[1]);}catch(e){return false;}};
 let Q=(()=>{let v=null;try{v=sessionStorage.getItem('artium_cc_open');sessionStorage.removeItem('artium_cc_open');}catch(e){}v=v||store('artium_cc_q');return canSub(v)?v:'';})();
@@ -1076,7 +1076,7 @@ function landing(){
   if(has('fareas'))S.push(row('focus','<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>','Focus Areas','Plan the week under each area, and send it to the team.'));
   if(has('hiring'))H.push(row('hiring','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 8v6M16 11h6"/>','Hiring','Every vacancy, from the day it is raised until someone joins. Only you can see it.'));
   if(has('bpulse'))B.push(row('pulse','<path d="M3 12h4l3-8 4 16 3-8h4"/>','Business Pulse','The key numbers of the business, as a scorecard or as trends.'));
-  if(has('rz'))P.push(row('riyaz','<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>','Daily Riyaz','The daily, weekly and monthly checklist for each centre.'));
+  // the Daily Riyaz moved to Home (22 December 2026); the Riyaz Monitor stays here
   if(has('rzmon'))P.push(row('rzmon','<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>','Riyaz Monitor','How consistently each centre keeps up its Riyaz.'));
   if(has('goals'))G.push(row('goals','<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>','Goals','The goals we have set, and the tasks under each.'));
   if(has('problems'))G.push(row('problems','<path d="M12 3l9.5 16.5H2.5z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.3" r=".6"/>','Problem Statements','What we must solve, and how far we have come.'));
