@@ -666,7 +666,7 @@ tr.rsel td{background:#201A3B}
 .lqtc{font:500 15px Onest,sans-serif;color:#C9C2E0;margin-top:6px}
 .lqsc{display:inline-flex;align-items:baseline;gap:8px;margin-top:14px}.lqsc b{font:800 54px Onest,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}.lqsc span{font:600 14px Onest,sans-serif;color:#8F88AD}
 .lqparts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;text-align:left}
-.lqpt{padding:10px 12px;border-radius:12px;background:rgba(244,241,251,.04);border:1px solid rgba(244,241,251,.08)}.lqpt small{display:block;font:500 11.5px Onest,sans-serif;color:#8F88AD}.lqpt b{font:700 18px Onest,sans-serif;color:#F4F1FB}
+.lqpt{padding:10px 12px;border-radius:12px;background:rgba(244,241,251,.04);border:1px solid rgba(244,241,251,.08)}.lqpt small{display:block;font:500 11.5px Onest,sans-serif;color:#8F88AD}.lqpt b{font:700 18px Onest,sans-serif;color:#F4F1FB}.lqpt .lqw{display:block;margin-top:2px;font:500 11px Onest,sans-serif;color:#8F88AD}.lqpt.na b{color:#6E6890}.lqpt.wd{grid-column:1/-1}.lqused{margin-top:10px;font:500 12px Onest,sans-serif;color:#B9A4FF}
 .lqtr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .lqrr{display:flex;gap:10px;align-items:center;text-align:left;padding:10px;border-radius:14px;background:rgba(244,241,251,.04)}
 .lqrr.r2 .lqf{box-shadow:0 0 0 2px var(--silver)}.lqrr.r3 .lqf{box-shadow:0 0 0 2px var(--bronze)}
@@ -837,8 +837,9 @@ function render(){
 /* ══ Leaderboard (moved here from My Performance) ══
    The four boards and one weighted score, worked out by the data service for the period on screen.
    A teacher is ranked on a board only with LB_MIN or more learners due (or trial classes taken).
-   In a view that covers more than one centre, a teacher gets an overall score only with both renewal and demo figures. */
-const LB_W={rc:20,re:30,ac:20,ae:30},LB_MIN=5;
+   Teacher of the Month (Dec 2026) is opportunity-adjusted: five dimensions at 20% each, the demo and renewal ones fading in up to
+   LB_FULL learners due, so a dimension with nobody due neither helps nor hurts. Worked out in Code.gs; the page only explains it. */
+const LB_W={al:20,rc:20,re:20,ac:20,ae:20},LB_MIN=5,LB_FULL=10;
 let LSC=store('artium_tc_lsc')||'centre',LEADS={},LEAD={},LBWAIT='',LBI='';
 // Admins: which centre the Leaderboard and the Summary show ('all' or a centre's name)
 let LCEN=store('artium_tc_lcen')||'all';
@@ -899,9 +900,9 @@ function renderLb(){
   if(!have){out.innerHTML='<section class="sec"><div class="empty">Loading the leaderboard…</div></section>';return;}
   const L=leadsFor(k)||{},me=!PICK;
   const tomT=month?'Teacher of the Month':'Teacher of the Period',when=month?P.label:esc(P.label);
-  const how=`<div class="lqhow"><button type="button" class="lqhb" data-lbi="o" aria-expanded="${LBI==='o'}">How the awards work ${LBI==='o'?'▲':'▼'}</button>${LBI==='o'?`<div class="lqnote"><p>${tomT} is one weighted score: conversion of the ${esc(CO)} ${LB_W.ac}, conversion overall ${LB_W.ae}, renewals of the ${esc(CO)} ${LB_W.rc}, renewal collection efficiency ${LB_W.re}. Each rate is blended slightly towards the group’s average so one or two learners cannot swing it.${L.multi?' When the view covers more than one centre, only teachers with both renewal and demo figures get an overall score.':''}</p><p>A teacher is ranked on an award only with ${LB_MIN} or more learners due or trial classes taken. Learners a teacher cannot influence are not counted: trial classes marked Unsuitable Request, Admission Restricted or EFAC that did not join, and renewals that moved to another centre or to online.</p><p>The Engagement Champion ranks teachers by active learners on the last day of the period (today for the current month), out of a capacity of ${CAP}. It is not part of the score.</p></div>`:''}</div>`;
+  const how=`<div class="lqhow"><button type="button" class="lqhb" data-lbi="o" aria-expanded="${LBI==='o'}">How the awards work ${LBI==='o'?'▲':'▼'}</button>${LBI==='o'?`<div class="lqnote"><p>${tomT} is one score out of 100 built from all five awards, each worth ${LB_W.al}%: the Engagement Champion (active learners out of a capacity of ${CAP}, at most 100%), conversion of the ${esc(CO)}, conversion overall, renewals of the ${esc(CO)} and renewal collection efficiency.</p><p>The score is adjusted for opportunity. A demo or renewal award counts in full once a teacher has ${LB_FULL} or more learners due or trial classes taken, and less below that. With nobody due it is left out, and the other awards share its weight. A teacher is never helped or hurt by an award they had no chance to earn. Each rate is also blended slightly towards the group’s average so one or two learners cannot swing it.</p><p>To be scored, a teacher needs at least one demo or renewal award with ${LB_MIN} or more learners, so nobody wins on Engagement alone. The highest score wins. In a tie, the teacher with more learners due and trial classes wins.</p><p>A teacher is ranked on an award only with ${LB_MIN} or more learners due or trial classes taken. Learners a teacher cannot influence are not counted: trial classes marked Unsuitable Request, Admission Restricted or EFAC that did not join, and renewals that moved to another centre or to online.</p><p>The Engagement Champion ranks teachers by active learners on the last day of the period (today for the current month).</p></div>`:''}</div>`;
   if(!L.ov||!L.ov.list||!L.ov.list.length){
-    out.innerHTML=`<section class="lq"><div class="lqcard lqempty"><span class="lqlab">${LQ_TROPHY} ${tomT} · ${when}</span><p>Nobody in this group is scored yet for ${esc(P.label)}.${L.multi?' In this view a teacher needs both renewal and demo figures.':''} Ranking starts at ${LB_MIN} learners due or trial classes taken.</p></div>${how}</section>`;return;}
+    out.innerHTML=`<section class="lq"><div class="lqcard lqempty"><span class="lqlab">${LQ_TROPHY} ${tomT} · ${when}</span><p>Nobody in this group is scored yet for ${esc(P.label)}. Ranking starts at ${LB_MIN} learners due or trial classes taken.</p></div>${how}</section>`;return;}
   const podium=B=>(B&&B.list||[]).filter(x=>x.rank<=3).sort((a,b)=>a.rank-b.rank);
   const mine=B=>me&&B?(B.list||[]).find(x=>x.me):null;
   const RUN=['','First runner-up','Second runner-up'];
@@ -925,24 +926,24 @@ function renderLb(){
     if(wide)return`<div class="lqcard lqaw lqwide">${head}${win}<div class="lqrus">${ru}</div><div class="lqwf">${standing(B,gap)}${cnt}</div></div>`;
     return`<div class="lqcard lqaw">${head}${win}<div class="lqrus">${ru}</div>${standing(B,gap)}${cnt}</div>`;};
   // Teacher of the Month
-  const ov=L.ov,T=podium(ov),w=T[0],part=(t,f)=>{const v=w.m&&w.m[f];return`<div class="lqpt"><small>${t}</small><b>${v==null?'–':v+'%'}</b></div>`;};
+  const ov=L.ov,T=podium(ov),w=T[0],part=(t,f,wd)=>{const v=w.m&&w.m[f],sh=w.w&&w.w[f],na=w.w?sh==null:v==null;return`<div class="lqpt${na?' na':''}${wd?' wd':''}"><small>${t}</small><b>${na||v==null?'–':v+'%'}</b>${w.w?`<span class="lqw">${na?'Not applicable':'Counts '+sh+'%'}</span>`:''}</div>`;};
   let tomMe='';
   if(me){const m=mine(ov);
     if(m&&m.rank===1)tomMe=`You are the ${tomT}.`;else if(m&&m.rank<=3)tomMe=`You are the ${RUN[m.rank-1].toLowerCase()}.`;
     else if(m){const t3=T[T.length-1],d=t3?Math.max(0,t3.score-m.score):0;tomMe=`You are ${lbOrd(m.rank)} of ${ov.teachers} teachers, ${d.toFixed(1)} points from the podium.`;}
-    else tomMe=`You are not scored in this view yet.${L.multi?' Here a teacher needs both renewal and demo figures,':' A teacher needs'} ${LB_MIN} learners due or ${LB_MIN} trial classes on an award.`;}
+    else tomMe=`You are not scored in this view yet. A teacher needs ${LB_MIN} learners due or ${LB_MIN} trial classes on a demo or renewal award.`;}
   const tom=`<div class="lqtom"><span class="lqlab">${LQ_TROPHY} ${tomT} · ${when}</span>
     <div class="lqbig">${lqFace(w,'xl')}</div>
     <h2>${esc(w.name)}${w.me?'<em>You</em>':''}</h2><div class="lqtc">${lqSub(w)}</div>
     <div class="lqsc"><b>${w.score.toFixed(1)}</b><span>out of 100</span></div>
-    <div class="lqparts">${part('Conversion, '+CO,'ac')}${part('Conversion, overall','ae')}${part('Renewals, '+CO,'rc')}${part('Renewal collection efficiency','re')}</div>
+    <div class="lqparts">${part('Conversion, '+CO,'ac')}${part('Conversion, overall','ae')}${part('Renewals, '+CO,'rc')}${part('Renewal collection efficiency','re')}${part('Engagement, active learners of '+CAP,'al',1)}</div>${w.used?`<div class="lqused">Scored on ${w.used} of 5 awards.</div>`:''}
     ${T.length>1?`<div class="lqtr">${T.slice(1).map(x=>`<div class="lqrr r${x.rank}">${lqFace(x,'m')}<div class="nm"><span>${RUN[x.rank-1]}</span>${esc(x.name)}${x.me?'<em>You</em>':''}<small>Score ${x.score.toFixed(1)}${x.centre?' · '+esc(x.centre):''}</small></div></div>`).join('')}</div>`:''}
     ${tomMe?`<div class="lqme">${tomMe}</div>`:''}<div class="lqcnt">${ov.teachers} teacher${ov.teachers===1?'':'s'} scored.</div></div>`;
   out.innerHTML=`<section class="lq"><div class="lqstage">
       <div class="lqcol">${award('ac','The Conversion Master','Demo conversion, '+esc(CO))}${award('ae','The Conversion Legend','Demo conversion, overall')}</div>
       ${tom}
       <div class="lqcol">${award('rc','The Retention Master','Renewals, '+esc(CO))}${award('re','The Retention Legend','Renewal collection efficiency')}</div></div>
-    ${award('al','The Engagement Champion','Active learners on the last day. Not part of the score.',true)}
+    ${award('al','The Engagement Champion','Active learners on the last day of the period',true)}
     ${how}</section>`;
 }
 window.addEventListener('artium-photos',()=>{if(Q==='lb'||Q==='summary')render();});
