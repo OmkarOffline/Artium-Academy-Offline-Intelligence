@@ -682,6 +682,13 @@ tr.rsel td{background:#201A3B}
 @media (max-width:760px){.lqstage{grid-template-columns:1fr}.lqf.xl{width:180px;height:180px}.lqtom h2{font-size:30px}.lqtr,.lqwide .lqrus{grid-template-columns:1fr}.lqwf{flex-direction:column;align-items:stretch}.lqcen button{padding:8px 12px;font-size:13px}}
 
 .lqtw{overflow-x:auto;margin:0 -4px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.pk{margin:0 0 22px}.pk .k{background:#19142F;box-shadow:0 0 0 1.5px rgba(185,164,255,.14)}.pk .k.clk{cursor:pointer}.pk .k.clk.cur{box-shadow:0 0 0 2px #B9A4FF}.pk .bar2 em{background:#F4F1FB}
+@media(max-width:980px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.g4{grid-template-columns:1fr}}
+.avt{margin:0 0 18px}
+.motbl td.moc b{display:block;font-weight:700}.motbl small.mo{display:block;margin-top:2px;font:600 11.5px Onest,sans-serif;color:#8F88AD}.motbl small.mo.up{color:#B9A4FF}.motbl small.mo.dn{color:#F5906F}
+.motbl th small{display:block;font:500 11px Onest,sans-serif;color:#8F88AD;text-transform:none;letter-spacing:0}
+.motbl td.l{position:sticky;left:0;background:#16122B;z-index:1}.motbl th.l{position:sticky;left:0;background:#16122B;z-index:2}
+.mom{margin-top:12px;border:0;border-radius:999px;background:#201A3B;padding:8px 15px;font:600 13.5px Onest,sans-serif;color:#B9A4FF;cursor:pointer}.mom:focus-visible{outline:2px solid #B9A4FF;outline-offset:2px}
 .lqtbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .lqtbl th{font:700 11.5px Onest,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8F88AD;text-align:right;padding:12px;white-space:nowrap}
 .lqtbl th button{border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer}.lqtbl th button:hover,.lqtbl th[aria-sort="ascending"] button,.lqtbl th[aria-sort="descending"] button{color:#F4F1FB}
@@ -993,7 +1000,12 @@ document.addEventListener('click',e=>{
   const ss=e.target.closest('[data-ssort]');if(ss&&Q==='summary'){const k=ss.dataset.ssort;if(SSORT===k)SDIR=SDIR==='asc'?'desc':'asc';else{SSORT=k;SDIR=k==='name'?'asc':'desc';}store('artium_tc_ssort',SSORT);store('artium_tc_sdir',SDIR);render();return;}
   const pk=e.target.closest('tr[data-pick]');if(pk&&Q==='summary'&&PICK){const x=TEACH.find(y=>y.name===pk.dataset.pick);if(x&&x!==ME){ME=x;store('artium_tc_as',x.name);}render();return;}
   const ovt=e.target.closest('[data-ovt]');if(ovt&&Q==='summary'){OVOPEN=!OVOPEN;render();return;}
-  const lc=e.target.closest('[data-lcen]');if(lc&&(Q==='lb'||Q==='summary')){LCEN=lc.dataset.lcen;store('artium_tc_lcen',LCEN);render();return;}
+  const av=e.target.closest('[data-aview]');if(av&&Q==='active'){AVIEW=av.dataset.aview;store('artium_tc_aview',AVIEW);render();return;}
+  if(e.target.closest('[data-amore]')&&Q==='active'){AMORE=!AMORE;render();return;}
+  const pkc=e.target.closest('[data-pk]');if(pkc&&(Q==='renew'||Q==='demo')){const v=pkc.dataset.pk;
+    if(v==='tot'){PTOT=PTOT===Q?'':Q;render();if(PTOT)setTimeout(()=>{const l=document.getElementById('ptot');if(l)l.scrollIntoView({behavior:'smooth',block:'start'});},30);}
+    else{if(Q==='renew')RT=v;else DT=v;PTOT='';render();}return;}
+  const lc=e.target.closest('[data-lcen]');if(lc&&(Q==='lb'||Q==='summary'||Q==='active')){LCEN=lc.dataset.lcen;store('artium_tc_lcen',LCEN);render();return;}
   const lbi=e.target.closest('[data-lbi]');if(lbi&&Q==='lb'){LBI=LBI===lbi.dataset.lbi?'':lbi.dataset.lbi;render();return;}
   const c=e.target.closest('[data-chr]');if(c&&Q==='churn'){const r=c.dataset.chr;CHR=CHR===r?'':r;store('artium_tc_chr',CHR);render();
     if(CHR)setTimeout(()=>{const l=document.getElementById('chlist');if(l)l.scrollIntoView({behavior:'smooth',block:'start'});},30);}
@@ -1074,15 +1086,16 @@ function renderCompare(){
   const th=(k,l)=>`<th${k==='name'?' class="l"':''} aria-sort="${SSORT===k?(SDIR==='asc'?'ascending':'descending'):'none'}"><button type="button" data-ssort="${k}">${l}${SSORT===k?(SDIR==='asc'?' ▴':' ▾'):''}</button></th>`;
   const grp=[['Learners',2],['Trial classes',3],['Renewals',4]].map(([g,c])=>`<th colspan="${c}"><span>${g}</span></th>`).join('');
   const sum=f=>R.reduce((a,r)=>a+r[f],0),T={mal:sum('mal'),demo:sum('demo'),conv:sum('conv'),due:sum('due'),ren:sum('ren'),all:sum('all')};
-  const row=r=>{const on=r.t===ME;return`<tr data-pick="${esc(r.t.name)}" tabindex="0" class="${on?'sel':''}" aria-selected="${on}">
+  const row=r=>`<tr>
     <td class="l"><div class="lqwho">${lqFace({name:r.t.name,email:r.t.email},'t')}<div><b>${esc(r.t.name)}</b><small>${[r.t.course,(r.t.centres||[]).join(', ')].filter(Boolean).map(esc).join(' · ')}</small></div></div></td>
     <td class="lqk">${n(r.mal)}</td><td>${pc(r.util)}<span class="lqub"><i style="width:${Math.min(100,r.util)}%"></i></span></td>
-    <td>${n(r.demo)}</td><td>${n(r.conv)}</td><td class="lqk">${pc(r.cpct)}</td><td>${n(r.due)}</td><td>${n(r.ren)}</td><td>${n(r.all)}</td><td class="lqk">${pc(r.rpct)}</td></tr>`;};
+    <td>${n(r.demo)}</td><td>${n(r.conv)}</td><td class="lqk">${pc(r.cpct)}</td><td>${n(r.due)}</td><td>${n(r.ren)}</td><td>${n(r.all)}</td><td class="lqk">${pc(r.rpct)}</td></tr>`;
   const tbl=R.length?`<div class="lqtw"><table class="lqtbl"><thead><tr class="g"><th></th>${grp}</tr><tr>${th('name','Teacher')}${SCOLS.map(c=>th(c[0],c[1])).join('')}</tr></thead>
     <tbody>${R.map(row).join('')}<tr class="tot"><td class="l">All teachers</td><td class="lqk">${n(T.mal)}</td><td>${pc(T.mal/(CAP*R.length)*100)}</td><td>${n(T.demo)}</td><td>${n(T.conv)}</td><td class="lqk">${pc(T.demo?T.conv/T.demo*100:null)}</td><td>${n(T.due)}</td><td>${n(T.ren)}</td><td>${n(T.all)}</td><td class="lqk">${pc(T.due?T.all/T.due*100:null)}</td></tr></tbody></table></div>`
     :`<div class="lqcard"><div class="empty">No teacher has learners, trial classes or renewals here for ${esc(P.label)}.</div></div>`;
-  const help=`<p class="lqhelp">Active learners are counted on the last day of the period (today for the current month), out of a capacity of ${CAP}. Renewed is from the period’s renewals due; All renewals is every renewal paid in the period, late payments included; Renewal % is all renewals ÷ due. Click a teacher to see their Overview below, or a column to sort.</p>`;
-  const ov=ME&&R.length?`<section class="lqov${OVOPEN?' open':''}"><button type="button" class="lqovh" data-ovt aria-expanded="${OVOPEN}"><span class="no">02</span><b>Overview of ${esc(ME.name)}.</b><span class="d">Targets, breakdowns and how each number is worked out.</span><em>${OVOPEN?'Hide ▲':'Show ▼'}</em></button>${OVOPEN?overviewHtml(compute(),false):''}</section>`:'';
+  const help=`<p class="lqhelp">Active learners are counted on the last day of the period (today for the current month), out of a capacity of ${CAP}. Renewed is from the period’s renewals due; All renewals is every renewal paid in the period, late payments included; Renewal % is all renewals ÷ due. Click a column heading to sort.</p>`;
+  /* Dec 2026: the folded Overview of one teacher was removed; the table is the whole admin Summary */
+  const ov='';   // Dec 2026: the folded Overview of one teacher was removed; the table is the whole admin Summary
   out.innerHTML=`<section class="sec lqcmp"><div class="qh"><span class="no">01</span><h2>Teachers, side by side</h2></div>${tbl}${R.length?help:''}</section>${ov}`;
 }
 function renderSummary(){
@@ -1275,7 +1288,7 @@ function renderCohort(){
   const pcell=(x,v,c,cur,noSmall)=>{if(!x||!x.due)return'<td class="cx"><span class="na">–</span></td>';const p=x.ren/x.due*100;
     return`<td class="cx"><button type="button" class="pcb ${cBand(p)}${cur?' now':''}${isSel(v,c)?' sel':''}" data-cc="${encodeURIComponent(v)}|${c}"><b>${Math.round(p)}%</b>${noSmall?'':`<small>${n(x.ren)} of ${n(x.due)}</small>`}</button></td>`;};
   const ncell=(val,v,c)=>`<td class="nc">${val?`<button type="button" class="nb${isSel(v,c)?' sel':''}" data-cc="${encodeURIComponent(v)}|${c}">${n(val)}</button>`:'<span class="na">0</span>'}</td>`;
-  const months=[];for(let k=W.a;k<=W.b;k++)months.push(k);
+  const months=[];for(let k=W.b;k>=W.a;k--)months.push(k);   // newest month first (Dec 2026)
   const grp=(g,r)=>{if(CFOLD[g])return'<td class="fz"></td>';
     if(g==='perf')return CGRP.perf[1].map(([c])=>pcell(r.s[c],r.v,c)).join('')+'<td class="gap"></td>';
     const s=r.s;return ncell(s.ydue,r.v,'ydue')+ncell(s.yren,r.v,'yren')+(s.ypct==null?'<td class="cx"><span class="na">–</span></td>':pcell({due:s.ydue,ren:s.yren},r.v,'ydue',false,true))
@@ -1405,6 +1418,33 @@ function markCell(kind,key,done){
   if(can)return`<td class="mkc"><button type="button" class="mkb" data-mark="${dk}">Mark probability</button></td>`;
   return'<td class="mkc"><span class="tmp no">Not marked</span></td>';
 }
+/* Renewal and Demo Performance (Dec 2026): four KPI cards above the list, the same figures as the Summary's Overview.
+   Clicking a count filters the list; the Total card lists everyone behind it (it includes earlier cohorts, not in the list). */
+let PTOT='';
+function perfKpis(R,cur){
+  const K=compute(),mm=mode==='month',MN=mm?MONTH_FULL[K.P.a.getMonth()]:'',co=mm?MN+'’s cohort':'the period’s cohort',inM=mm?'in '+MN:'in the period';
+  const kc=(key,t,v,sub)=>`<button type="button" class="k clk${(key==='tot'?PTOT===Q:(!PTOT&&cur===key))?' cur':''}" data-pk="${key}"><div class="t">${t}</div><div class="v">${v}</div>${sub?`<div class="ks2">${sub}</div>`:''}</button>`;
+  const gapPts=(v,t)=>{const d=Math.round(v)-t;return d>=0?`<span class="gp ah">▲ ${d?d+' pts ahead':'On target'}</span>`:`<span class="gp bh">▼ ${-d} pts behind</span>`;};
+  const meter=(t,p,tgt,f)=>`<div class="k"><div class="t">${t}</div><div class="v">${p==null?'–':Math.round(p)+'%'}</div>
+    <div class="bar2"><i style="width:${Math.max(0,Math.min(100,p||0))}%"></i><em style="left:${tgt}%"></em></div><div class="tgl"><span>Target <b>${tgt}%</b></span>${p==null?'':gapPts(p,tgt)}</div><div class="ks2">${f}</div></div>`;
+  let cards;
+  if(R){const tot=K.rnl.length,rce=K.due.length?tot/K.due.length*100:null;
+    cards=kc('all','Learners due for renewal',n(K.due.length),mm?'Packages ending in '+MN+'.':'Packages ending in the period.')+kc('paid','Renewed from '+co,n(K.ren.length),K.due.length?Math.round(K.ren.length/K.due.length*100)+'% of those due.':'')
+      +kc('tot','Total renewals completed '+inM,n(tot),'Late payments included.')+meter('Renewal collection efficiency',rce,T_RCE,n(tot)+' renewals ÷ '+n(K.due.length)+' due.');}
+  else{const tot=K.vcur.length+K.vprev.length,dp=K.demo.length?K.conv.length/K.demo.length*100:null;
+    cards=kc('all','Demos taken',n(K.demo.length),mm?'Trial classes in '+MN+'.':'Trial classes in the period.')+kc('conv','Demos converted from '+co,n(K.conv.length),'Whenever they joined.')
+      +kc('tot','Total demos converted '+inM,n(tot),'Earlier trial classes included.')+meter('Demo conversion',dp,T_DEMO,n(K.conv.length)+' converted ÷ '+n(K.demo.length)+' taken.');}
+  let list='';
+  if(PTOT===Q){
+    if(R){const L=K.rnl.slice().sort((a,b)=>b.date-a.date||String(a.name).localeCompare(String(b.name)));
+      list=`<section class="sec lst" id="ptot"><div class="lh"><div class="lhs"><h3>Renewals completed <span>· ${esc(inM)} · ${n(L.length)}</span></h3><p>Every renewal paid ${esc(inM)}, whenever the package was due.</p></div></div>
+        ${L.length?`<div class="tw"><table><thead><tr><th>Learner</th><th>Renewed on</th><th>Previous package ended</th><th>From</th><th>Course</th><th>Centre</th></tr></thead><tbody>${L.map(x=>`<tr><td class="who"><b style="font:700 14.5px var(--f);color:var(--ink)">${esc(x.name)||'–'}</b><small>${esc(x.id)}</small></td><td>${fmtD(x.date)}</td><td>${x.prevEnd?fmtD(x.prevEnd):'–'}</td><td>${x.prevEnd&&inP(x.prevEnd,K.P)?'This cohort':'An earlier cohort'}</td><td>${esc(x.course)||'–'}</td><td>${esc(x.centre)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No renewals were paid in this period.</div>'}</section>`;}
+    else{const L=K.vcur.concat(K.vprev).sort((a,b)=>(b.cd||0)-(a.cd||0));
+      list=`<section class="sec lst" id="ptot"><div class="lh"><div class="lhs"><h3>Demos converted <span>· ${esc(inM)} · ${n(L.length)}</span></h3><p>Every admission ${esc(inM)} from this period’s or the month before’s trial classes.</p></div></div>
+        ${L.length?`<div class="tw"><table><thead><tr><th>Visitor</th><th>Trial class</th><th>Joined</th><th>Course</th><th>Centre</th></tr></thead><tbody>${L.map(v=>`<tr><td class="who"><b style="font:700 14.5px var(--f);color:var(--ink)">${esc(v.n)||'–'}</b></td><td>${fmtD(v.d)}</td><td>${v.cd?fmtD(v.cd):'–'}</td><td>${esc(v.course)||'–'}</td><td>${esc(v.c)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No conversions in this period.</div>'}</section>`;}
+  }
+  return{top:`<div class="pk"><div class="g4">${cards}</div></div>`,list};
+}
 function renderPerf(){
   const out=document.getElementById('out');
   if(ERR){out.innerHTML=`<section class="sec"><div class="empty">${esc(ERR)}</div></section>`;return;}
@@ -1431,9 +1471,10 @@ function renderPerf(){
   }
   const cnt=k=>k==='all'?all.length:all.filter(x=>(R?rState(x):dState(x))===k).length;
   const mkNote=MK.err?`<div class="mkw">${esc(MK.err)}</div>`:'';
-  out.innerHTML=`<section class="sec lst"><div class="lh"><div class="tg2">${tabs.map(([k,l])=>`<button type="button" data-ptab="${k}" class="${cur===k?'on':''}">${l}<i>${n(cnt(k))}</i></button>`).join('')}</div></div>${mkNote}
+  const PK=perfKpis(R,cur);
+  out.innerHTML=PK.top+`<section class="sec lst"><div class="lh"><div class="tg2">${tabs.map(([k,l])=>`<button type="button" data-ptab="${k}" class="${cur===k?'on':''}">${l}<i>${n(cnt(k))}</i></button>`).join('')}</div></div>${mkNote}
     ${rows.length?`<div class="tw"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>`:`<div class="empty">${all.length?'Nobody here.':R?'No learners due for renewal in this period.':'No trial classes in this period.'}</div>`}
-    <div class="foot"><span>${PICK?esc(ME.name)+'’s '+(R?'learners':'trial classes')+', as they see them.':R?'Your learners whose package ends in this period.':'Your trial classes in this period.'}${MK.canMark?' Marking a probability notifies the Centre Manager.':''}</span><span>Scroll sideways for more columns. →</span></div></section>`;
+    <div class="foot"><span>${PICK?esc(ME.name)+'’s '+(R?'learners':'trial classes')+', as they see them.':R?'Your learners whose package ends in this period.':'Your trial classes in this period.'}${MK.canMark?' Marking a probability notifies the Centre Manager.':''}</span><span>Scroll sideways for more columns. →</span></div></section>`+PK.list;
 }
 
 /* The dialogs: marking a probability, and the Centre Manager's notes */
@@ -1567,10 +1608,44 @@ const tenOf=x=>{const m=tenMo(x);return m==null?'':m<3?'t3':m<6?'t6':m<12?'t12':
 const tenTxt=x=>{const m=tenMo(x);if(m==null)return'–';if(m<1)return'Under a month';if(m<12)return m+(m===1?' month':' months');const y=Math.floor(m/12),r=m%12;return y+(y===1?' year':' years')+(r?' '+r+(r===1?' month':' months'):'');};
 const actQ=(L,withTen)=>{const q=tn(AQ);return L.filter(x=>(AT==='all'||x.st===AT)&&(!q||tn(x.row.name).includes(q)||tn(x.row.course).includes(q)||tn(x.row.id).includes(q))&&(!withTen||ATN==='all'||tenOf(x)===ATN));};
 function monthsSince(d){if(!d)return null;let m=(TODAY.getFullYear()-d.getFullYear())*12+TODAY.getMonth()-d.getMonth();if(TODAY.getDate()<d.getDate())m--;return Math.max(1,m);}
+/* ══ Active Learners → Overview (admins only, Dec 2026) ══
+   Teachers × months, newest first: active learners on the last day of each month (today for the current month),
+   counted exactly as Monthly Active Learners (memberships started by then, less those ended by then), with the change from the month before.
+   Teachers see only the Analysis view. */
+let AVIEW=store('artium_tc_aview')==='an'?'an':'ov',AMORE=false;
+function malOv(){
+  const S=adScope(),NK=miOf(TODAY),R=ALL.filter(x=>x.teacher&&x.date&&S.includes(x.centre));
+  let first=NK;R.forEach(x=>{const k=miOf(x.date);if(k<first)first=k;});
+  const last=AMORE?first:Math.max(first,NK-11),ks=[];for(let k=NK;k>=last;k--)ks.push(k);
+  const dOf=k=>k===NK?TODAY:new Date(Math.floor(k/12),k%12+1,0);
+  const G=new Map();R.forEach(x=>{const t=tn(x.teacher);if(!G.has(t))G.set(t,{raw:x.teacher,L:[]});G.get(t).L.push(x);});
+  const malAt=(L,D)=>L.filter(x=>x.date<=D).length-L.filter(x=>x.end&&x.end<=D).length;
+  const rows=[];G.forEach((g,t)=>{const tc=TEACH.find(y=>tn(y.name)===t);
+    const v={};ks.concat([last-1]).forEach(k=>{v[k]=malAt(g.L,dOf(k));});
+    if(!ks.some(k=>v[k]>0))return;
+    rows.push({name:tc?tc.name:g.raw,email:tc?tc.email:'',sub:tc?[tc.course,(tc.centres||[]).join(', ')].filter(Boolean).join(' · '):'Not on the Offline Team tab',v});});
+  rows.sort((a,b)=>b.v[NK]-a.v[NK]||a.name.localeCompare(b.name));
+  const tot={};ks.concat([last-1]).forEach(k=>{tot[k]=rows.reduce((a,r)=>a+r.v[k],0);});
+  return{ks,rows,tot,NK,more:last>first||AMORE,first};
+}
+function renderMalOv(){
+  const{ks,rows,tot,NK,more}=malOv(),P=adScope();
+  const ch=(v,p,k)=>{if(k<=0||p==null)return'';const d=v-p;return`<small class="mo${d>0?' up':d<0?' dn':''}">${d>0?'+'+n(d):d<0?'−'+n(-d):'No change'}</small>`;};
+  const cell=(r,k)=>`<td class="moc${k===NK?' cur':''}"><b>${n(r.v[k])}</b>${ch(r.v[k],r.v[k-1],1)}</td>`;
+  const head=`<thead><tr><th class="l">Teacher</th>${ks.map(k=>`<th class="${k===NK?'cur':''}">${mlab(k)}${k===NK?'<small>Till today</small>':''}</th>`).join('')}</tr></thead>`;
+  const body=rows.map(r=>`<tr><td class="l"><div class="lqwho">${lqFace({name:r.name,email:r.email},'t')}<div><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></div></div></td>${ks.map(k=>cell(r,k)).join('')}</tr>`).join('')
+    +`<tr class="tot"><td class="l">All teachers</td>${ks.map(k=>cell({v:tot},k)).join('')}</tr>`;
+  const tbl=rows.length?`<div class="lqtw"><table class="lqtbl motbl">${head}<tbody>${body}</tbody></table></div>`:`<div class="lqcard"><div class="empty">No teacher has active learners here in these months.</div></div>`;
+  const btn=more?`<button type="button" class="mom" data-amore>${AMORE?'Show the last 12 months only':'Show earlier months'}</button>`:'';
+  return`<section class="sec lqcmp"><div class="qh"><span class="no">01</span><h2>Monthly Active Learners, month by month</h2></div>${tbl}
+    <p class="lqhelp">Active learners on the last day of each month (today for the current month), counted as on the Monthly Active Learners page: memberships started by then, less those ended by then. The small figure is the change from the month before. A learner counts under the teacher named on their membership.${P.length>1?'':' Only learners at '+esc(P[0])+' are counted.'}</p>${btn}</section>`;
+}
 function renderActive(){
   const out=document.getElementById('out');
   if(ERR){out.innerHTML=`<section class="sec"><div class="empty">${esc(ERR)}</div></section>`;return;}
   if(!loaded||!ME){out.innerHTML='<section class="sec"><div class="empty">Loading…</div></section>';return;}
+  const avt=PICK?`<div class="tg2 avt" role="group" aria-label="View">${[['ov','Overview'],['an','Analysis']].map(([k,l])=>`<button type="button" data-aview="${k}" class="${AVIEW===k?'on':''}" aria-pressed="${AVIEW===k}">${l}</button>`).join('')}</div>`:'';
+  if(PICK&&AVIEW==='ov'){document.getElementById('tpick').innerHTML=cenBar();out.innerHTML=avt+renderMalOv();return;}
   const V=actView(),L=V.L,doj=V.doj,mo=monthsSince(doj);
   // the two journeys; a transferred learner is neither retained nor dropped
   const isEn=x=>actEn(x,doj);
@@ -1601,7 +1676,7 @@ function renderActive(){
     return`<td class="rcc">${okR(x)?`<input type="checkbox" class="rcx" data-rcx="${esc(x.row.id)}"${AR.sel.has(x.row.id)?' checked':''} aria-label="Select ${esc(x.row.name)}">`:''}</td>`;};
   const tabs=[['all','All'],['ac','Active'],['in','Inactive']];
   const ntr=L.length-cnt.ac-cnt.in;
-  out.innerHTML=J+`<section class="sec lst"><div class="lh" style="gap:12px"><div class="tg2">${tabs.map(([k,l])=>`<button type="button" data-atab="${k}" class="${AT===k?'on':''}">${l}<i>${n(cnt[k])}</i></button>`).join('')}</div>
+  out.innerHTML=avt+J+`<section class="sec lst"><div class="lh" style="gap:12px"><div class="tg2">${tabs.map(([k,l])=>`<button type="button" data-atab="${k}" class="${AT===k?'on':''}">${l}<i>${n(cnt[k])}</i></button>`).join('')}</div>
       <div class="rcw">${canR?`<button type="button" class="rcb${AR.on?' on':''}" data-rcm aria-pressed="${AR.on}">${rcIc('tal')}${AR.on?'Done':'Recommend'}</button>`:''}<label class="srch"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input id="aq" placeholder="Search by learner name or course" value="${esc(AQ)}" autocomplete="off"></label></div></div>
     <div class="tnw" role="group" aria-label="Time at Artium"><span class="tnl">Time at Artium</span>${TEN.map(([k,l])=>`<button type="button" data-aten="${k}" class="${ATN===k?'on':''}" aria-pressed="${ATN===k}">${l}<b>${n(tcn[k]||0)}</b></button>`).join('')}</div>
     ${AR.msg?`<div class="rmsg">${esc(AR.msg)}</div>`:''}${RM?`<div class="rhint">Tick the learners to recommend. Only active learners who are not on a list yet can be ticked; the others show their list.</div>`:''}
