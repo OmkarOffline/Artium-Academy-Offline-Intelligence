@@ -176,7 +176,10 @@ button.ic:hover{border-color:rgba(185,164,255,.45);background:rgba(185,164,255,.
 .plus{font:600 13px var(--f);color:var(--li);flex:none}
 .ml{margin-top:16px;border-radius:16px;border:1px solid var(--hl);padding:6px 16px 10px}
 .mlh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:10px 0}.mlh b{font:700 15px var(--f);color:var(--tx)}.mlh span{font:500 13px var(--f);color:var(--mu);flex:1}
-.mi{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--ln)}.mi div{flex:1;min-width:0}.mi b{display:block;font:600 14.5px var(--f);color:var(--tx)}.mi span:not(.av){font:500 12.5px var(--f);color:var(--mu)}
+.mi{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--ln);flex-wrap:wrap}.mi>div:not(.mf){flex:1;min-width:180px}
+.mf{display:grid;grid-template-columns:110px repeat(2,minmax(0,170px));gap:8px;flex:0 1 auto}.mf label{display:flex;flex-direction:column;gap:4px}.mi .mf .lbl{font-size:11px}.mf .inp{width:100%;height:36px;font-size:13px;padding:0 8px}.mf .inp:disabled{opacity:.5}
+.mi.mall{background:rgba(185,164,255,.06);border-radius:12px;padding:10px 12px;border-top:0;margin-bottom:4px}
+@media(max-width:700px){.mf{grid-template-columns:1fr 1fr;width:100%}.mf label:first-child{grid-column:1/-1}}.mi b{display:block;font:600 14.5px var(--f);color:var(--tx)}.mi span:not(.av){font:500 12.5px var(--f);color:var(--mu)}
 .mi.dup b,.mi.dup .av{opacity:.55}.mi.dup span:not(.av){color:var(--emt)}
 .x.sm{width:34px;height:34px;border-radius:10px}
 .fl{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
@@ -358,6 +361,11 @@ function markCell(x){
   return'';
 }
 
+/* ── Classes always start on the hour, so times are picked as an hour only ── */
+const HOURS=[];for(let h=8;h<=20;h++)HOURS.push(('0'+h).slice(-2)+':00');
+const hrLab=v=>{const h=+v.slice(0,2);return(h%12||12)+(h<12?' am':' pm');};
+function hrSel(attr,v,ph){const list=v&&!HOURS.includes(v)?[v].concat(HOURS):HOURS;return`<select class="inp" ${attr}><option value="">${ph||'Pick the hour'}</option>${list.map(h=>`<option value="${h}"${h===v?' selected':''}>${HOURS.includes(h)?hrLab(h):esc(h)}</option>`).join('')}</select>`;}
+
 /* ── The case dialog: a new case or an existing one ── */
 function newCase(){return{id:'',centre:CEN,date:addDays(TODAY(),-1),time:'',sid:'',name:'',type:'',conv:'',reason:'',sum:'',a1:{d:'',t:'',att:''},a2:{d:'',t:'',att:''},q:''};}
 function canEditAll(){return ME().list&&!ME().teacher;}
@@ -373,7 +381,7 @@ function drawCase(){
   if(DLG.err)h+=`<div class="err">${esc(DLG.err)}</div>`;
   // 1: the original class
   h+=sec('01','Original class',`<div class="g3">${ed1?`<label><span class="lbl">Date of absence</span><input class="inp" type="date" data-x="date" value="${esc(X.date)}" max="${esc(TODAY())}"></label>`:ro('Date of absence',esc(fmtD(X.date)))}
-    ${ro('Day',esc(dayOf(X.date)))}${ed1?`<label><span class="lbl">Original batch time</span><input class="inp" type="time" data-x="time" value="${esc(X.time)}" step="900"></label>`:ro('Original batch time',esc(X.time))}</div>`);
+    ${ro('Day',esc(dayOf(X.date)))}${ed1?`<label><span class="lbl">Original batch time</span>${hrSel('data-x="time"',X.time)}</label>`:ro('Original batch time',esc(X.time))}</div>`);
   // 2: the learner
   let b2='';
   const pickable=ed1&&(isNew||!X.sid||(full&&!(X.a1&&X.a1.d)));
@@ -410,7 +418,7 @@ function drawCase(){
     const zero=full&&comp&&l&&left===0&&!(X.a1&&X.a1.d);
     const a=(k,o,on)=>{const lock=!full||!on;const can=full&&on&&o.d&&o.d<=TODAY();
       return`<div class="atc ${on?'cur':'off'}"><div class="ath"><b>Attempt ${k}</b>${o.att?`<span class="am ${o.att==='Present'?'p':'a'}">${o.att}</span>`:''}${k===2?'<span class="fin">Final attempt</span>':''}</div>
-      <div class="g3">${lock?ro('Date',esc(fmtD(o.d))):`<label><span class="lbl">Date</span><input class="inp" type="date" data-a="${k}|d" value="${esc(o.d)}" min="${esc(X.date)}"></label>`}${ro('Day',esc(dayOf(o.d)))}${lock?ro('Time',esc(o.t)):`<label><span class="lbl">Time</span><input class="inp" type="time" data-a="${k}|t" value="${esc(o.t)}" step="900"></label>`}</div>
+      <div class="g3">${lock?ro('Date',esc(fmtD(o.d))):`<label><span class="lbl">Date</span><input class="inp" type="date" data-a="${k}|d" value="${esc(o.d)}" min="${esc(X.date)}"></label>`}${ro('Day',esc(dayOf(o.d)))}${lock?ro('Time',esc(o.t)):`<label><span class="lbl">Time</span>${hrSel('data-a="'+k+'|t"',o.t)}</label>`}</div>
       ${full&&on?`<div class="seg2"><span>Attendance</span><button class="p${o.att==='Present'?' on':''}" data-a="${k}|att|Present"${can?'':' disabled'}>Present</button><button class="a${o.att==='Absent'?' on':''}" data-a="${k}|att|Absent"${can?'':' disabled'}>Absent</button>${o.att?`<button data-a="${k}|att|">Clear</button>`:''}</div>${o.d&&o.d>TODAY()?'<div class="ats">Attendance can be marked from the day of the class.</div>':''}`:''}
       ${(k===1?X.m1:X.m2)?`<div class="ats">Marked by ${esc(k===1?X.m1:X.m2)}.</div>`:''}</div>`;};
     const on2=X.a1&&X.a1.att==='Absent';
@@ -427,22 +435,32 @@ function drawCase(){
 }
 
 const modeSeg=()=>`<div class="seg mode"><button data-mode="one" class="${DLG.multi?'':'on'}">One learner</button><button data-mode="many" class="${DLG.multi?'on':''}">Several learners</button></div>`;
-// Several learners who missed a class on the same date: pick the date, then search and add each learner. Batch time and the rest are filled in later, case by case.
+// Several learners who missed a class on the same date: pick the date, then search and add each learner, each with their batch time,
+// and (for the Counsellor or Centre Manager) the type of absence and the reason. "Set for everyone" fills the same values in for the whole list.
 function drawMulti(){
   const M=DLG,T=ME().teacher,picks=M.picks||[],Ls=C().learners,q=(M.q||'').trim().toLowerCase(),qd=q.replace(/\D/g,'');
   const has=sid=>C().cases.some(x=>x.sid===sid&&x.date===M.date);
   const hits=q.length>=2?Ls.filter(x=>!picks.includes(x.sid)&&(x.name.toLowerCase().includes(q)||x.sid.toLowerCase().includes(q)||(!T&&qd.length>=3&&String(x.phone||'').includes(qd)))).slice(0,8):[];
   const same=n=>hits.filter(y=>y.name.toLowerCase()===n.toLowerCase()).length>1;
-  const ok=picks.filter(sid=>!has(sid));
+  const ok=picks.filter(sid=>!has(sid)),pm=M.pm=M.pm||{},lists=C().lists;
   let h=`<div class="ov" data-ov><div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="dt"><div class="dh"><div><div class="eb">Add entry</div><h3 id="dt">Several learners, one date</h3></div><button class="x" data-close aria-label="Close">✕</button></div>${modeSeg()}`;
   if(M.err)h+=`<div class="err">${esc(M.err)}</div>`;
   h+=`<div class="mrow"><label><span class="lbl">Date of absence</span><input class="inp" type="date" id="md" value="${esc(M.date)}" max="${esc(TODAY())}"></label><div class="ro" style="align-self:end">${esc(dayOf(M.date))}</div></div>
    <label class="full"><span class="lbl">Add learners</span><input class="inp" style="width:100%;height:52px;font-size:16px" id="mq" placeholder="${T?'Search your learners by name or Learner ID':'Search by name, Learner ID or phone number'}" autocomplete="off" value="${esc(M.q||'')}"></label>
    ${hits.length?`<div class="sug">${hits.map(y=>`<button class="sg" data-madd="${esc(y.sid)}"><span class="av">${esc(inits(y.name))}</span><div><b>${esc(y.name)}</b><span>${esc([y.sid,y.course,y.age,y.teacher,T?'':phoneFmt(y.phone)].filter(Boolean).join(' · '))}</span></div>${same(y.name)?'<em>Same name</em>':''}<span class="plus">+ Add</span></button>`).join('')}</div>`:q.length>=2?'<div class="tip">No learner matches, or everyone who matches is already on the list.</div>':''}
    <div class="ml"><div class="mlh"><b>${picks.length?picks.length+(picks.length===1?' learner':' learners'):'No learners yet'}</b><span>${picks.length?'Missed the class on '+esc(fmtD(M.date))+'.':'Search above and pick each learner who missed a class on this date.'}</span>${picks.length?'<button class="lk" data-mclear>Clear the list</button>':''}</div>
-   ${picks.map(sid=>{const y=Ls.find(l=>l.sid===sid)||{name:sid};return`<div class="mi${has(sid)?' dup':''}"><span class="av">${esc(inits(y.name))}</span><div><b>${esc(y.name)}</b><span>${esc([y.sid,y.course,y.teacher].filter(Boolean).join(' · '))}${has(sid)?' · Already has an entry on this date, so it will be skipped.':''}</span></div><button class="x sm" data-mrm="${esc(sid)}" aria-label="Remove ${esc(y.name)}">✕</button></div>`;}).join('')}</div>
-   <div class="df"><span class="note">Each learner becomes one entry with this date. The batch time, absence and resolution are filled in later from the List.</span><button class="gh" data-close>Cancel</button><button class="btn" data-msave${!ok.length||BUSY?' disabled':''}>${BUSY?'Adding…':ok.length?'Add '+ok.length+(ok.length===1?' entry':' entries'):'Add entries'}</button></div></div></div>`;
+   ${picks.length>1?`<div class="mi mall"><div><b>Set for everyone</b><span>Fills in every learner below. You can still change each one.</span></div>${mFields('*',{},T,lists)}</div>`:''}
+   ${picks.map(sid=>{const y=Ls.find(l=>l.sid===sid)||{name:sid},v=pm[sid]||{};return`<div class="mi${has(sid)?' dup':''}"><span class="av">${esc(inits(y.name))}</span><div><b>${esc(y.name)}</b><span>${esc([y.sid,y.course,y.teacher].filter(Boolean).join(' · '))}${has(sid)?' · Already has an entry on this date, so it will be skipped.':''}</span></div>${has(sid)?'':mFields(sid,v,T,lists)}<button class="x sm" data-mrm="${esc(sid)}" aria-label="Remove ${esc(y.name)}">✕</button></div>`;}).join('')}</div>
+   <div class="df"><span class="note">${T?'Each learner becomes one entry with this date and batch time. The Counsellor fills in the rest.':'Each learner becomes one entry with this date. The conversation and resolution are filled in later from the List.'}</span><button class="gh" data-close>Cancel</button><button class="btn" data-msave${!ok.length||BUSY?' disabled':''}>${BUSY?'Adding…':ok.length?'Add '+ok.length+(ok.length===1?' entry':' entries'):'Add entries'}</button></div></div></div>`;
   return h;
+}
+// The batch hour, type of absence and reason for one learner on the list ("*" is the Set for everyone row). The reason is asked only for informed and uninformed absences.
+function mFields(sid,v,T,lists){
+  const k=esc(sid),needR=/^(informed|uninformed)$/i.test(v.type||'');
+  let h=`<div class="mf"><label><span class="lbl">Batch time</span>${hrSel('data-mv="'+k+'|t"',v.t||'','Hour')}</label>`;
+  if(!T){h+=`<label><span class="lbl">Type of absence</span><select class="inp" data-mv="${k}|type"><option value="">Pick one</option>${lists.types.map(t=>`<option${v.type===t?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+    h+=`<label><span class="lbl">Reason for absence</span><select class="inp" data-mv="${k}|reason"${needR||sid==='*'?'':' disabled'}><option value="">${needR||sid==='*'?'Pick one':'Not needed'}</option>${needR||sid==='*'?lists.reasons.map(r=>`<option${v.reason===r.n?' selected':''}>${esc(r.n)}</option>`).join(''):''}</select></label>`;}
+  return h+'</div>';
 }
 
 /* ── Share Summary: the learner's Class Operations history as landscape images (Part 1, Part 2 …) ── */
@@ -556,6 +574,8 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
   if(d.pr){PER[d.pr]=t.value;PER.qk='';if(PER.a&&PER.b&&PER.a>PER.b)[PER.a,PER.b]=[PER.b,PER.a];draw();return;}
   if(d.sel){t.checked?SEL.add(d.sel):SEL.delete(d.sel);draw();return;}
   if(d.selall!==undefined){SHOWN.forEach(id=>t.checked?SEL.add(id):SEL.delete(id));draw();return;}
+  if(d.mv&&DLG){const[sid,f]=d.mv.split('|'),pm=DLG.pm=DLG.pm||{},set=o=>{o[f]=t.value;if(f==='type'&&!/^(informed|uninformed)$/i.test(t.value))o.reason='';};
+    if(sid==='*'){(DLG.picks||[]).forEach(p=>set(pm[p]=pm[p]||{}));t.value='';}else set(pm[sid]=pm[sid]||{});drawDlg();return;}
   if(!DLG||DLG.kind!=='case')return;
   const X=DLG.x;
   if(d.x){X[d.x]=t.value;if(d.x==='type'&&!/^uninformed$/i.test(X.type))X.avail='';drawDlg();return;}
@@ -621,8 +641,9 @@ async function saveMany(){
   if(!M.date){M.err='Pick the date of the missed class.';drawDlg();return;}
   if(!ids.length){M.err='Add at least one learner who has no entry on this date yet.';drawDlg();return;}
   if(BUSY)return;BUSY=true;M.err='';drawDlg();
-  try{const j=await ArtiumAuth.call('coSaveMany',{centre:CEN,date:M.date,sids:ids});if(j&&j.error)throw new Error(j.error);take(j);
-    const r=j.done||{};DLG=null;drawDlg();toast((r.added===1?'1 entry added':r.added+' entries added')+(r.skipped&&r.skipped.length?'. Skipped '+r.skipped.join(', ')+'.':'. Open each one to fill in the rest.'));}
+  const pm=M.pm||{},rows=ids.map(sid=>{const v=pm[sid]||{};return{sid,time:v.t||'',type:v.type||'',reason:v.reason||''};});
+  try{const j=await ArtiumAuth.call('coSaveMany',{centre:CEN,date:M.date,rows});if(j&&j.error)throw new Error(j.error);take(j);
+    const r=j.done||{};DLG=null;drawDlg();toast((r.added===1?'1 entry added':r.added+' entries added')+(r.skipped&&r.skipped.length?'. Skipped '+r.skipped.join(', ')+'.':'.'));}
   catch(e){M.err=/not-allowed/.test(e.message)?'You don’t have access to do this.':e.message;}
   BUSY=false;draw();if(DLG)drawDlg();
 }
