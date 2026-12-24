@@ -62,7 +62,7 @@ select option{background:#fff;color:var(--ink)}
 .chip.sel{color:var(--v);box-shadow:inset 3px 3px 7px var(--lo2),inset -3px -3px 7px var(--hi)}
 .st{display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:999px;font:700 11.5px var(--f);white-space:nowrap;background:var(--bg);box-shadow:inset 2px 2px 5px var(--lo2),inset -2px -2px 5px var(--hi)}
 .t-n{color:var(--mu)}.t-v{color:var(--v)}.t-b{color:var(--v2)}.t-p{color:#B0178B}.t-e{color:#C2410C}.t-g{color:#0E7A47}
-.pr{font:800 11.5px var(--f);color:var(--mu);padding:5px 9px;border-radius:10px;box-shadow:inset 2px 2px 5px var(--lo2),inset -2px -2px 5px var(--hi)}.pr.p1{color:#C2410C}
+.pr{font:800 11.5px var(--f);color:var(--mu);padding:5px 9px;border-radius:10px;box-shadow:inset 2px 2px 5px var(--lo2),inset -2px -2px 5px var(--hi)}.pr.p1{color:#C2410C}.pr.p0{color:#fff;background:linear-gradient(145deg,#F04438,#D92D20);box-shadow:2px 2px 5px var(--lo)}
 .bar{display:block;height:12px;border-radius:99px;padding:3px;background:var(--bg);box-shadow:inset 3px 3px 6px var(--lo2),inset -3px -3px 6px var(--hi)}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--v2),var(--pk));box-shadow:0 2px 6px rgba(102,1,253,.35);min-width:0}
 .bar.full i{background:var(--ok);box-shadow:0 2px 6px rgba(23,165,94,.35)}.bar.big{height:14px}
@@ -169,7 +169,7 @@ select option{background:#fff;color:var(--ink)}
 .cgrid{min-width:900px}.cgrid .gh,.crow{grid-template-columns:minmax(200px,1.5fr) 150px 150px minmax(0,1.4fr) minmax(0,1.4fr) minmax(170px,1.2fr)}
 .crow{display:grid;align-items:center;gap:0 12px;padding:12px 16px;border-radius:16px;cursor:pointer;font:600 13.5px var(--f)}.crow+.crow{margin-top:2px}
 .crow:not(.pz):hover{box-shadow:inset 4px 4px 9px var(--lo2),inset -4px -4px 9px var(--hi)}
-.crow>b{display:flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crow>b .i{color:var(--mu)}
+.crow>b{display:flex;align-items:flex-start;gap:6px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}.crow>b svg{flex:none;margin-top:3px}.crow>b .i{color:var(--mu)}
 .crow .tx{color:var(--mu);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .exp{margin:8px 0 12px;padding:20px 22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .exp h4,.xg h4{font:700 12.5px var(--f);color:var(--mu);margin-bottom:6px}.exp p,.xg p{font:500 13.5px/1.55 var(--f);color:var(--ink2)}.exp .mt{margin-top:14px}
@@ -487,8 +487,8 @@ document.addEventListener('paste',e=>{const ed=e.target.closest&&e.target.closes
 document.addEventListener('keyup',rteState);document.addEventListener('mouseup',rteState);
 const desState=f=>f.vx?(f.vx.ds||[]).join('\n'):((f.st||{}).d||'');
 const firstLine=t=>String(t||'').split('\n').map(x=>x.trim()).filter(x=>x&&!/^#{1,2}\s/.test(x))[0]||'';
-const capC=f=>(f.cap||{}).c||firstLine(curState(f));
-const capD=f=>(f.cap||{}).d||firstLine(desState(f));
+const capC=f=>(f.cap||{}).c||'';
+const capD=f=>(f.cap||{}).d||'';
 const updatesOf=id=>D.updates.filter(u=>u.f===id).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
 const linkKind=u=>{u=String(u||'');return /figma\.com/.test(u)?'Figma':/miro\.com/.test(u)?'Miro':/loom\.com/.test(u)?'Loom':/youtu\.?be/.test(u)?'YouTube':/docs\.google\.com\/document/.test(u)?'Google Doc':/docs\.google\.com\/spreadsheets/.test(u)?'Google Sheet':
   /docs\.google\.com\/presentation/.test(u)?'Google Slides':/drive\.google\.com/.test(u)?'Drive file':/claude\.ai/.test(u)?'Claude artifact':'Link';};
@@ -606,7 +606,7 @@ function planner(){
   const owners=[...new Set(all.map(f=>f.poc).filter(Boolean))].sort();
   h+=`<section class="filt"><label class="in sch">${ic(I.search)}<input data-ch="fq" value="${esc(F.q)}" placeholder="Search features" aria-label="Search features"></label>
    <label class="chip sel2${F.owner?' sel':''}">${ic(I.users,14)}<select data-ch="fowner" aria-label="Owner"><option value="">Owner</option>${owners.map(o=>`<option ${F.owner===o?'selected':''}>${esc(o)}</option>`).join('')}</select>${ic(I.down,13)}</label>
-   <label class="chip sel2${F.pri?' sel':''}"><select data-ch="fpri" aria-label="Priority"><option value="">Priority</option>${['P1','P2','P3','P4'].map(p=>`<option ${F.pri===p?'selected':''}>${p}</option>`).join('')}</select>${ic(I.down,13)}</label>
+   <label class="chip sel2${F.pri?' sel':''}"><select data-ch="fpri" aria-label="Priority"><option value="">Priority</option>${['P0','P1','P2','P3','P4'].map(p=>`<option ${F.pri===p?'selected':''}>${p}</option>`).join('')}</select>${ic(I.down,13)}</label>
    <button class="chip${F.blk?' sel':''}" data-act="fblk" aria-pressed="${F.blk}">${ic(I.flag,13)}Blocked only</button><span class="sp"></span>
    ${VIEW==='time'?`<div class="seg">${[['owner','By owner'],['phase','By phase']].map(([k,l])=>`<button class="${GROUP===k?'on':''}" data-act="group" data-v="${k}">${l}</button>`).join('')}</div>`:''}
    <div class="seg">${[['board','Board'],['table','Table'],['time','Timeline']].map(([k,l])=>`<button class="${VIEW===k?'on':''}" data-act="view" data-v="${k}">${l}</button>`).join('')}</div></section>`;
@@ -752,7 +752,7 @@ function roadmap(){
   const q=F.q.trim().toLowerCase();
   const fs=D.features.filter(f=>(SHIPPED||!isDone(f))&&(!q||(f.t+' '+f.area+' '+f.poc).toLowerCase().includes(q))&&(!F.owner||f.poc===F.owner));
   const card=f=>{const ai=S().areas.findIndex(a=>a.n===f.area),dep=(f.deps||[]).map(d=>d.f?feat(d.f):null).filter(Boolean)[0],k=rmOf(f);
-    return `<article class="rf" id="rf-${f.id}" role="button" tabindex="0" data-act="open" data-id="${f.id}"><div class="top">${tileI(ai<0?'#A39FB6':AREA_C[ai%AREA_C.length],I.grid,13)}<span class="lt"><b>${esc(f.t)}</b><small>${esc(f.area)}</small></span>${f.pri==='P1'?prio('P1'):''}</div>
+    return `<article class="rf" id="rf-${f.id}" role="button" tabindex="0" data-act="open" data-id="${f.id}"><div class="top">${tileI(ai<0?'#A39FB6':AREA_C[ai%AREA_C.length],I.grid,13)}<span class="lt"><b>${esc(f.t)}</b><small>${esc(f.area)}</small></span>${f.pri==='P0'||f.pri==='P1'?prio(f.pri):''}</div>
     <div class="mid">${chip(f.stage)}${vTag(f)}${f.blk&&!isDone(f)?`<span class="bkc">${ic(I.flag,12)}Blocked</span>`:''}</div>${bar(f.progress)}
     <div class="bot">${who(f.poc)}${dep?`<span class="dep">${ic(I.dep,13)}Needs ${esc(dep.t)}</span>`:''}</div>
     ${W()&&k!=='now'?`<div class="mv"><button class="chip" data-act="rm" data-id="${f.id}" data-v="${k==='next'?'later':'next'}">${ic(k==='next'?I.down:I.up,13)}Move to ${k==='next'?'Later':'Next'}</button></div>`:''}</article>`;};
@@ -1029,7 +1029,7 @@ function formHtml(){
    <label>Capability area<select name="area">${opt(S().areas.map(a=>[a.n,a.n]),f.area)}</select></label>
    <label>Product Owner<select name="poc"><option value="">No owner</option>${opt(people.map(p=>[p,p]),f.poc)}</select></label>
    <label>Stage<select name="stage">${opt(S().stages.map(s=>[s.k,s.n]),f.stage)}</select></label>
-   <label>Priority<select name="pri">${opt([['P1','P1, highest'],['P2','P2'],['P3','P3'],['P4','P4, lowest']],f.pri||'P3')}</select></label>
+   <label>Priority<select name="pri">${opt([['P0','P0, most urgent'],['P1','P1'],['P2','P2'],['P3','P3'],['P4','P4, lowest']],f.pri||'P3')}</select></label>
    <label>Sprint<select name="sprint">${opt(sps,f.sprint||0)}</select></label>
    <label>Roadmap, when not in the running sprint<select name="rm">${opt([['next','Next'],['later','Later']],f.rm==='next'?'next':'later')}</select></label>
    <label>Progress<span class="ro">${hasSubs?'From the sub-tasks':lock?'From the Vision page’s centre ticks':`<input class="num" name="pct" type="number" min="0" max="100" value="${vis?f.vx.pct:(f.pct||0)}"> %`}</span></label>
@@ -1093,7 +1093,14 @@ function sugDraw(inp){const box=document.getElementById('msug'),hint=document.ge
   SUGI=Math.min(SUGI,Math.max(0,L.length-1));
   box.hidden=!L.length;box.innerHTML=L.map((p,i)=>`<button type="button" role="option" class="so${i===SUGI?' on':''}" data-act="sugPick" data-v="${esc(p.e)}" data-n="${esc(p.n)}"${have.has(p.e)?' disabled':''}><span class="av">${esc(ini(p.n))}</span><span class="lt"><b>${esc(p.n)}</b><small>${esc(p.e)}${p.t?', '+esc(p.t):''}</small></span>${have.has(p.e)?'<em>Already a member</em>':''}</button>`).join('');
   if(hint)hint.textContent=!q?'Names come from the Basic Information sheet. Pick one and the email fills itself.':L.length?'Pick a name to fill the email.':DIR?'Not in the Basic Information sheet. Type their Artium email to add them as a new member.':'Loading names…';}
-function mutate(fn,vx){const f=clone(feat(DET));fn(f);return saveF(f,vx).catch(()=>{});}
+let MSEQ=0;
+async function mutate(fn,vx){
+  const f=clone(feat(DET));fn(f);
+  const i=D.features.findIndex(x=>x.id===f.id);if(i>=0){D.features[i]=f;drawLayers();}
+  const my=++MSEQ,body={op:'saveFeature',f};if(vx&&Object.keys(vx).length)body.vx=vx;
+  try{const j=await ArtiumAuth.call('product',body);if(j&&j.error)throw new Error(j.error);if(my===MSEQ)take(j);}   // only the latest answer is drawn, so quick clicks don't flicker back
+  catch(e){toast(/not-allowed/.test(e.message)?'You can’t make this change.':'Not saved: '+e.message.replace(/\.?$/,'.'));load();}
+}
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
   const a=b.dataset.act,v=b.dataset.v;
