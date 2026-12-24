@@ -193,7 +193,7 @@ const PURP=[['upd','Update','Update cards','linear-gradient(135deg,#F6E7FF,#E4EC
 const XPURP=[['chl','Challenges','Day-to-day, with actions','linear-gradient(135deg,#22093F 55%,#FFB08A 55%)'],['inl','Initiatives','Improvements to try','linear-gradient(180deg,#22164A 0%,#9C3F6B 55%,#F8B38A 100%)']];
 const PURP2=[['exf','Exams · the flow','Check-in to registration','linear-gradient(135deg,#E2EAFF,#C9D5FF)'],['exc','Exams · by course','Registrations and fees','linear-gradient(135deg,#EEF0FF,#D9E0FF)'],
   ['soc','Social media','Followers and best posts','linear-gradient(135deg,#FEDA75,#FA7E1E 40%,#D62976 75%,#962FBF)'],['ptm','PTM class','The monthly class','linear-gradient(135deg,#FFE6D3,#F3DCFF)'],
-  ['eng','Learner Engagement','An activity, like a competition','linear-gradient(135deg,#DCE6FF,#FFE0EF)'],['adm','Admissions','Live, with insights','linear-gradient(135deg,#E2EAFF,#F3F5FF)'],['ren','Renewals','Live, with learnings','linear-gradient(135deg,#EFE6FF,#F6F1FF)']];
+  ['eng','Learner Engagement','An activity, like a competition','linear-gradient(135deg,#DCE6FF,#FFE0EF)'],['adm','Admissions','Live, with insights','linear-gradient(135deg,#E2EAFF,#F3F5FF)'],['ren','Renewals','Live, with learnings','linear-gradient(135deg,#EFE6FF,#F6F1FF)'],['prd','Product updates','From the Product page','linear-gradient(135deg,#EEE7FF,#FFE9F6)']];
 function picker(ctx){
   if(!PK)PK={pur:ctx.def||'upd',ver:'in',ps:'',q:''};
   const st=PK.pur==='ch'||PK.pur==='in',K=PK.pur==='ch'?'p':'i';
