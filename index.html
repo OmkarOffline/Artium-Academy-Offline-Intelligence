@@ -295,6 +295,7 @@
     <iframe id="frame-talent" data-src="talent.html" title="Talent Billboard" hidden></iframe>
     <iframe id="frame-ott" data-src="ott.html" title="Offline Teacher Training" hidden></iframe>
     <iframe id="frame-classops" data-src="classops.html" title="Class Operations" hidden></iframe>
+    <iframe id="frame-product" data-src="product.html" title="Product" hidden></iframe>
     <iframe id="frame-daily" data-src="daily.html" title="Daily Tracker" hidden></iframe>
     <iframe id="frame-admhub" data-src="admhub.html" title="Admissions" hidden></iframe>
     <iframe id="frame-admissions" data-src="admissions.html" title="Admissions Pipeline" hidden></iframe>
@@ -343,6 +344,7 @@
       <button class="tab" role="tab" data-tab="marketing" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v3a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/><path d="M19.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>Marketing</button>
       <button class="tab" role="tab" data-tab="ott" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M8 21h8"/></svg>Offline Teacher Training</button>
       <button class="tab" role="tab" data-tab="classops" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M9 15l2 2 4-4"/></svg>Class Operations</button>
+      <button class="tab" role="tab" data-tab="product" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Product</button>
       <button class="tab" role="tab" data-tab="exams" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13l2 2 4-4"/></svg>Examinations</button>
      </div>
      <div class="nav-g">
@@ -426,6 +428,7 @@
     if(name === "admhub" && qm){ try{ sessionStorage.setItem("artium_ad_open", qm[1]); const f = document.getElementById("frame-admhub"); if(f.contentWindow && f.contentWindow.artiumOpenSub) f.contentWindow.artiumOpenSub(qm[1]); }catch(e){} }
     if(name === "cc" && qm){ try{ sessionStorage.setItem("artium_cc_open", qm[1]); const f = document.getElementById("frame-cc"); if(f.contentWindow && f.contentWindow.artiumOpenSub) f.contentWindow.artiumOpenSub(qm[1]); }catch(e){} }
     if(name === "analytics" && qm){ try{ sessionStorage.setItem("artium_an_open", qm[1]); const f = document.getElementById("frame-analytics"); if(f.contentWindow && f.contentWindow.artiumOpenSub) f.contentWindow.artiumOpenSub(qm[1]); }catch(e){} }
+    if(name === "product"){ const fm = extra.match(/f=(P\d+)/); if(fm){ try{ sessionStorage.setItem("artium_pd_open", fm[1]); const f = document.getElementById("frame-product"); if(f.contentWindow && f.contentWindow.artiumOpenFeature) f.contentWindow.artiumOpenFeature(fm[1]); }catch(e){} } }   // a Product notice opens its feature
     if(name === "tch" && qm){ try{ sessionStorage.setItem("artium_tc_open", qm[1]); const f = document.getElementById("frame-tch"); if(f.contentWindow && f.contentWindow.artiumOpenSub) f.contentWindow.artiumOpenSub(qm[1]); }catch(e){} }
     // a link to one goal, task, problem or insight: the Control Centre opens that page, then the item
     if(name === "cc" && orig !== "cc"){ try{
@@ -672,11 +675,11 @@
   const ST = {tbp:"To be picked", inp:"In progress", cmp:"Completed"};
   const ago = s => { const m = Math.round((Date.now() - new Date(s)) / 6e4); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m/60) + " h ago" : m < 2880 ? "Yesterday" : new Date(s).toLocaleDateString("en-IN", {day:"numeric", month:"short"}); };
   /* One line per notice, in tabs by type; a tick marks one as seen (it stays, no longer new) */
-  const NT = {tmark:"lrn", rec:"lrn", visitfu:"vis", insight:"ins", loose:"lse"}, ntype = a => NT[a.kind] || "gol";
-  const NTABS = [["all","All"],["lrn","Learners"],["vis","Centre visits"],["gol","Goals and tasks"],["ins","Insights"],["lse","Loose Ends"]];
+  const NT = {tmark:"lrn", rec:"lrn", visitfu:"vis", insight:"ins", loose:"lse", pupd:"prd", plive:"prd"}, ntype = a => NT[a.kind] || "gol";
+  const NTABS = [["all","All"],["lrn","Learners"],["vis","Centre visits"],["gol","Goals and tasks"],["ins","Insights"],["lse","Loose Ends"],["prd","Product"]];
   const NIC = {lrn:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>', tal:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>', mark:'<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
     vis:'<path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M10 21v-6h4v6"/>', gol:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
-    ins:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3z"/>', lse:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>'};
+    ins:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3z"/>', lse:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>', prd:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>'};
   const RECN = {tal:"Naturally Talented", ris:"Rising Fast", sup:"Needs Support", stl:"Stalled"};
   let NJ = null, NTAB = "all";
   const nwhen = s => { const m = Math.round((Date.now() - new Date(s)) / 6e4); return m < 1 ? "now" : m < 60 ? m + " min" : m < 1440 ? Math.round(m/60) + " h" : m < 2880 ? "Yesterday" : new Date(s).toLocaleDateString("en-IN", {day:"numeric", month:"short"}); };
@@ -690,6 +693,8 @@
     if(a.kind === "visitfu") return `Follow-up information to be recorded for ${T}.`;
     if(a.kind === "rec") return `${esc(a.name || a.teacher || "A teacher")} recommended ${T} as ${RECN[a.list] || "a learner"}.`;
     if(a.kind === "completed") return `${T} is completed at every centre.`;
+    if(a.kind === "pupd") return `${who} posted a product update on ${T}.`;
+    if(a.kind === "plive") return `${who} moved ${T} to ${esc(a.text || "Live")}.`;
     return `${who} created the goal ${T}.`;
   }
   function bellRender(j){
@@ -708,7 +713,7 @@
     L.forEach(a => {
       const g = grp(a); if(g !== last){ h += `<div class="ngp">${g}</div>`; last = g; }
       const ty = ntype(a), icon = a.kind === "rec" && a.list === "tal" ? NIC.tal : a.kind === "tmark" ? NIC.mark : NIC[ty];
-      const data = a.kind === "visitfu" ? `data-vf="${esc(a.centre + "|" + a.row)}"` : a.kind === "tmark" ? `data-tm="${esc(a.mk)}" data-tn="${esc(a.title)}"` : a.kind === "rec" ? `data-rec="${esc(a.teacher || "")}"`
+      const data = a.kind === "visitfu" ? `data-vf="${esc(a.centre + "|" + a.row)}"` : a.kind === "tmark" ? `data-tm="${esc(a.mk)}" data-tn="${esc(a.title)}"` : a.kind === "rec" ? `data-rec="${esc(a.teacher || "")}"` : a.kind === "pupd" || a.kind === "plive" ? `data-pf="${esc(a.goal || "")}"`
         : `data-g="${esc(a.goal || "")}"${a.task ? ' data-t="1"' : ""}${a.insight ? ` data-i="${esc(a.insight)}"` : ""}${a.kind === "loose" ? ' data-l="1"' : ""}`;
       h += `<div class="nit T-${ty}${a.unread ? " new" : ""}" role="button" tabindex="0" ${data}><span class="nic"><svg viewBox="0 0 24 24">${icon}</svg></span><span class="ntx">${nline(a)}</span><span class="ntm">${nwhen(a.at)}</span>${a.unread ? `<button type="button" class="nck" data-nk="${esc(a.key || "")}" title="Mark as seen" aria-label="Mark as seen"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>` : '<span class="nsp"></span>'}</div>`;
     });
@@ -717,7 +722,7 @@
   async function bellLoad(){ try{ const j = await ArtiumAuth.call("notifications", {}); if(j && j.error === "not-allowed"){ bell.hidden = true; return; } bellRender(j); }catch(e){} }
   function startBell(){
     // goals, check-ins and Loose Ends; and teacher marks (the site owner, Centre Managers and the Teacher Marks page: the server decides, and the bell hides when there is nothing for this person)
-    if(!["goals", "checkins", "focus", "loose", "tmarks", "tdisc", "trec", "talent", "rsummary", "rcohort", "rce", "pipeline", "rwow", "agents", "admissions", "aboard", "asummary", "awow", "acohort"].some(p => ArtiumAuth.pages.includes(p))) return;
+    if(!["goals", "checkins", "focus", "loose", "tmarks", "tdisc", "trec", "talent", "rsummary", "rcohort", "rce", "pipeline", "rwow", "agents", "admissions", "aboard", "asummary", "awow", "acohort", "product"].some(p => ArtiumAuth.pages.includes(p))) return;
     bell.hidden = false; bellLoad(); setInterval(bellLoad, 120000);
   }
   bell.addEventListener("click", e => { e.stopPropagation(); pop.hidden = !pop.hidden; if(!pop.hidden) bellLoad(); });
@@ -734,6 +739,7 @@
       try{ const f = document.getElementById("frame-admhub"); if(f.contentWindow && f.contentWindow.artiumOpenCard) f.contentWindow.artiumOpenCard(k); }catch(err){} return; }
     if(b.dataset.tm){ const k = b.dataset.tm; if(ArtiumAuth.pages.includes("tmarks")){ try{ sessionStorage.setItem("artium_tm_find", JSON.stringify({k: k, n: b.dataset.tn || ""})); }catch(err){} show("tch&q=marks"); }
       else show(k === "d" ? "admissions" : "renewals&q=cohort"); return; }
+    if(b.dataset.pf){ show("product&f=" + b.dataset.pf); return; }
     if(b.dataset.l){ show("loose"); return; } if(b.dataset.i){ show((ArtiumAuth.pages.includes("checkins") ? "checkins" : "focus") + "&i=" + b.dataset.i); return; } show((b.dataset.t ? "goals&t=" : "goals&g=") + b.dataset.g); });
   document.addEventListener("click", e => { if(!pop.hidden && !pop.contains(e.target)) pop.hidden = true; });
   window.addEventListener("blur", () => { pop.hidden = true; });
