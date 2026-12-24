@@ -67,7 +67,7 @@
   .ib{display:none;padding:4px 18px 16px}.it.open .ib{display:block}
   .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   .col{padding:16px 18px;border-radius:14px;background:rgba(17,13,36,.5);border:1px solid var(--hl)}.col h4{font-size:13px;color:var(--li);margin-bottom:10px}
-  .col ul{padding-left:16px}.col li{font-size:13.5px;line-height:1.5;color:#DAD4EE;margin-bottom:6px}.col li::marker{color:var(--mu2)}
+  .col ul{padding-left:16px}.col li{font-size:13.5px;line-height:1.5;color:#DAD4EE;margin-bottom:6px}.col li::marker{color:var(--mu2)}.col li.mdh{list-style:none;margin-left:-16px;font-weight:800;color:#fff}.col li.mdh2{color:#C9B8FF}
   .col .none{font-size:13.5px;color:var(--mu2)}
   .gl{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:2px 9px 2px 7px;margin-left:6px;font:600 11.5px var(--f);cursor:pointer;vertical-align:1px;background:rgba(244,241,251,.1);color:var(--li)}
   .gl i{width:7px;height:7px;border-radius:50%;background:currentColor}.gl.cmp{color:var(--lv)}.gl.inp{color:#F27BD3}.gl.tbp{color:var(--mu)}
@@ -312,10 +312,13 @@ function renderGrid(){
 
 /* ── Reading view ── */
 const LINES=x=>(x.dsx||(x.ds||[]).map(t=>({t,g:''}))).map(l=>({t:l.t,g:l.g||'',goal:l.g&&GOALS[l.g]||null}));
-const list=a=>a&&a.length?`<ul>${a.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<p class="none">Nothing written yet.</p>';
+// Lines may carry light formatting from the Product page: **bold**, *italics*, __underline__, "# " heading, "## " subheading, "- " point
+const mdl=t=>esc(String(t).replace(/^\s*(#{1,2}|[-•])\s+/,'')).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'<u>$1</u>').replace(/\*([^*]+?)\*/g,'<i>$1</i>');
+const mdc=t=>/^\s*##\s/.test(t)?' class="mdh mdh2"':/^\s*#\s/.test(t)?' class="mdh"':'';
+const list=a=>a&&a.length?`<ul>${a.map(t=>`<li${mdc(t)}>${mdl(t)}</li>`).join('')}</ul>`:'<p class="none">Nothing written yet.</p>';
 function item(x,i,n){
   const p=pctOf(x),k=stOf(p),open=openIts.has(x.id),L=LINES(x);
-  const ds=L.length?`<ul>${L.map((l,j)=>`<li>${esc(l.t)}${l.goal?`<button type="button" class="gl ${l.goal.status}" data-goal="${esc(l.goal.id)}" title="Open the goal"><i></i>Goal: ${{tbp:'To be picked',inp:'In progress',cmp:'Completed'}[l.goal.status]||'Goal'}</button>`:(CAN_EDIT?`<button type="button" class="mk" data-mk="${esc(x.id)}|${j}">+ Make it a goal</button>`:'')}</li>`).join('')}</ul>`:'<p class="none">Nothing written yet.</p>';
+  const ds=L.length?`<ul>${L.map((l,j)=>`<li${mdc(l.t)}>${mdl(l.t)}${l.goal?`<button type="button" class="gl ${l.goal.status}" data-goal="${esc(l.goal.id)}" title="Open the goal"><i></i>Goal: ${{tbp:'To be picked',inp:'In progress',cmp:'Completed'}[l.goal.status]||'Goal'}</button>`:(CAN_EDIT?`<button type="button" class="mk" data-mk="${esc(x.id)}|${j}">+ Make it a goal</button>`:'')}</li>`).join('')}</ul>`:'<p class="none">Nothing written yet.</p>';
   const ord=CAN_EDIT&&x.fa?`<div class="ord"><button type="button" data-iup="${esc(x.id)}" aria-label="Move ${esc(x.n)} up"${i===0?' disabled':''}>▲</button><button type="button" data-idn="${esc(x.id)}" aria-label="Move ${esc(x.n)} down"${i===n-1?' disabled':''}>▼</button></div>`:'';
   return`<div class="it${open?' open':''}" data-id="${esc(x.id)}">
     <div class="ih">${ord}<div class="ih" style="padding:0;flex:1;min-width:0" tabindex="0" role="button" aria-expanded="${open}" data-open="${esc(x.id)}">${ring(p,44,5,11)}<div class="in"><b>${esc(x.n)}</b></div>
