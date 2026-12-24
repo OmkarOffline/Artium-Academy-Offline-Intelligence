@@ -2,8 +2,9 @@
    1. Three brand squares above the page title.  2. The title ends in an ember full stop. */
 (function(){
   function titles(){
-    document.querySelectorAll('.hero h1,h1#h1,header h1').forEach(h=>{
-      if(!h.closest('.hero,header'))return;
+    document.querySelectorAll('h1').forEach(h=>{
+      const r=h.getBoundingClientRect();
+      if(!(h.closest('.hero,header')||h.id==='h1'||(r.top+window.scrollY<260&&r.height>20)))return;   // the page title, near the top
       const box=h.parentNode;
       if(box&&!box.querySelector(':scope > .dots3')){const d=document.createElement('div');d.className='dots3';d.innerHTML='<i style="background:#DD30B1"></i><i style="background:#F5906F"></i><i style="background:#4101F7"></i>';box.insertBefore(d,box.firstChild);}
       if(h.querySelector('em.sd')||/<em>\.<\/em>\s*$/.test(h.innerHTML))return;
