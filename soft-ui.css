@@ -45,7 +45,7 @@ html,body.sui{background:var(--bg)}
 .sui .per .m:active{box-shadow:inset 2px 2px 5px var(--lo2),inset -2px -2px 5px var(--hi)}
 .sui .range input{background:var(--bg);border:0;border-radius:12px;box-shadow:inset 3px 3px 7px var(--lo2),inset -3px -3px 7px var(--hi);color:var(--ink)}
 /* sections */
-.sui .sec{background:var(--bg);border-radius:26px;box-shadow:10px 10px 24px var(--lo),-10px -10px 24px var(--hi);margin-bottom:28px}
+.sui .sec:has(> *){background:var(--bg);border-radius:26px;box-shadow:10px 10px 24px var(--lo),-10px -10px 24px var(--hi);margin-bottom:28px}
 .sui .qh .no{display:inline-grid;place-items:center;min-width:38px;height:38px;padding:0 8px;border-radius:12px;font:800 13px var(--f);letter-spacing:0;color:var(--v);background:var(--bg);box-shadow:inset 3px 3px 7px var(--lo2),inset -3px -3px 7px var(--hi)}
 .sui .qh h2{font:800 22px/1.2 var(--f);letter-spacing:-.4px;color:var(--ink)}
 .sui .ib{width:30px;height:30px;background:var(--bg);color:var(--ink3);box-shadow:3px 3px 7px var(--lo),-3px -3px 7px var(--hi)}
@@ -59,8 +59,8 @@ html,body.sui{background:var(--bg)}
 .sui .k.kh{background:var(--bg)}
 .sui .k .t{color:var(--ink3);font-weight:700}.sui .k .v{color:var(--ink)}
 .sui .k .sp{border-top-color:var(--line)}
-.sui .trk{height:12px;border-radius:99px;padding:3px;background:var(--bg);box-shadow:inset 3px 3px 6px var(--lo2),inset -3px -3px 6px var(--hi)}
-.sui .trk i{border-radius:99px;background:linear-gradient(90deg,var(--v2),var(--pk));box-shadow:0 2px 6px rgba(102,1,253,.35)}
+.sui .trk:not(:has(button)){height:12px;border-radius:99px;padding:3px;background:var(--bg);box-shadow:inset 3px 3px 6px var(--lo2),inset -3px -3px 6px var(--hi)}
+.sui .trk:not(:has(button)) i{border-radius:99px;background:linear-gradient(90deg,var(--v2),var(--pk));box-shadow:0 2px 6px rgba(102,1,253,.35)}
 /* the outreach ladder */
 .sui .calc2 .op{color:var(--mu2)}.sui .calc2 .rl{border-top:0}
 .sui .calc2 .res{background:var(--bg);box-shadow:inset 0 3px 6px -3px var(--lo2),inset 0 -3px 6px -3px var(--hi)}
@@ -105,7 +105,7 @@ body.sui.dk .per .t{background:var(--bg);box-shadow:inset 3px 3px 7px var(--lo2)
 body.sui.dk .per .t button[aria-pressed="true"]{background:var(--bg);color:var(--v);box-shadow:3px 3px 7px var(--lo),-3px -3px 7px var(--hi)}
 body.sui.dk .per .m{background:var(--bg);color:var(--ink2);box-shadow:3px 3px 7px var(--lo),-3px -3px 7px var(--hi)}body.sui.dk .per .l{color:var(--ink)}
 body.sui.dk .range input{background:var(--bg);color:var(--ink);color-scheme:light;box-shadow:inset 3px 3px 7px var(--lo2),inset -3px -3px 7px var(--hi)}
-body.sui.dk .sec{background:var(--bg);box-shadow:10px 10px 24px var(--lo),-10px -10px 24px var(--hi);border-radius:26px}
+body.sui.dk .sec:has(> *){background:var(--bg);box-shadow:10px 10px 24px var(--lo),-10px -10px 24px var(--hi);border-radius:26px}
 body.sui.dk .qh .no{color:var(--v);background:var(--bg);box-shadow:inset 3px 3px 7px var(--lo2),inset -3px -3px 7px var(--hi);border-radius:12px;padding:0 8px}
 body.sui.dk .qh h2{color:var(--ink);font-size:22px}
 body.sui.dk .ib{background:var(--bg);color:var(--ink3);box-shadow:3px 3px 7px var(--lo),-3px -3px 7px var(--hi)}body.sui.dk .ib[aria-expanded="true"]{background:var(--bg);color:var(--v);box-shadow:inset 2px 2px 5px var(--lo2),inset -2px -2px 5px var(--hi)}
@@ -234,3 +234,26 @@ body.sui.dk .vcgo{background:linear-gradient(145deg,#5A1BFF,#3A00DC);color:#fff}
 .sui .td-pcb.now{background:var(--bg);box-shadow:4px 4px 9px var(--lo),-4px -4px 9px var(--hi),0 0 0 1.5px var(--v)}
 .sui .td-cxt tr.tot td,.sui .td-save,.sui .td-old{background:var(--well)}
 .sui .td-sec,.sui .td-dl,.sui .td-save,.sui .td-old{border-top-color:var(--line)}
+/* titles: one colour, like the Product page (older pages highlighted their last word) */
+.sui h1 em:not(.sd):not(:last-child){font-style:normal;background:none;-webkit-text-fill-color:currentColor;color:inherit}
+/* Loose Ends: its toggles share the name "trk" with the progress tracks */
+.sui .trk:has(button){background:var(--bg);box-shadow:inset 4px 4px 9px var(--lo2),inset -4px -4px 9px var(--hi)}
+.sui .trk button[aria-pressed="true"]{background:var(--bg);color:var(--v);box-shadow:4px 4px 9px var(--lo),-4px -4px 9px var(--hi)}
+/* Check-ins: scorecards as raised tiles, toggles and chips like the Product page */
+.sui .sumc .sg{gap:16px}
+.sui .sumc .sg > div{background:var(--bg);border:0!important;border-radius:18px;padding:14px 16px;box-shadow:6px 6px 14px var(--lo),-6px -6px 14px var(--hi)}
+.sui .vt{background:var(--bg);border:0;box-shadow:inset 4px 4px 9px var(--lo2),inset -4px -4px 9px var(--hi)}
+.sui .vt button.on{background:var(--bg);color:var(--v);box-shadow:4px 4px 9px var(--lo),-4px -4px 9px var(--hi)}
+.sui .chp.on{background:var(--bg);color:var(--v);box-shadow:inset 3px 3px 7px var(--lo2),inset -3px -3px 7px var(--hi)}
+.sui .btn.pri,.sui .rb{border-radius:999px;background:linear-gradient(145deg,#5A1BFF,#3A00DC);box-shadow:5px 5px 12px #C6BFE6,-5px -5px 12px var(--hi)}
+/* Loose Ends: scorecards as raised tiles, the chosen chip pressed in */
+.sui .sum:has(> * > .t){background:none!important;box-shadow:none!important;gap:16px;border:0;overflow:visible;padding:4px 0}
+.sui .sum:has(> * > .t) > *{background:var(--bg);border:0!important;border-radius:18px;padding:16px 18px;box-shadow:6px 6px 14px var(--lo),-6px -6px 14px var(--hi);text-align:left}
+.sui .chips .chip.on{background:var(--bg);color:var(--v);box-shadow:inset 3px 3px 7px var(--lo2),inset -3px -3px 7px var(--hi)}
+/* pages that draw their cards with the shared shadow token get the raised shadow */
+.sui{--sh:10px 10px 24px var(--lo),-10px -10px 24px var(--hi)}
+/* Planner and other older pages: the old plum accent becomes Artium violet; main buttons and toggles like the Product page */
+.sui{--accent:#4101F7}
+.sui .btn.primary{border-radius:999px;background:linear-gradient(145deg,#5A1BFF,#3A00DC);box-shadow:5px 5px 12px #C6BFE6,-5px -5px 12px var(--hi)}
+.sui .seg:has(> button[aria-pressed]){background:var(--bg);border:0;box-shadow:inset 4px 4px 9px var(--lo2),inset -4px -4px 9px var(--hi)}
+.sui .seg > button[aria-pressed="true"]{background:var(--bg);color:var(--v);box-shadow:4px 4px 9px var(--lo),-4px -4px 9px var(--hi)}

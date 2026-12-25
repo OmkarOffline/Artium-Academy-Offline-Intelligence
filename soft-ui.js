@@ -9,7 +9,7 @@
       if(box&&!box.querySelector(':scope > .dots3')){const d=document.createElement('div');d.className='dots3';d.innerHTML='<i style="background:#DD30B1"></i><i style="background:#F5906F"></i><i style="background:#4101F7"></i>';box.insertBefore(d,box.firstChild);}
       if(h.querySelector('em.sd')||/<em>\.<\/em>\s*$/.test(h.innerHTML))return;
       const t=h.textContent.replace(/\s+$/,'');if(!t)return;
-      if(t.endsWith('.')){const last=[...h.childNodes].reverse().find(n=>n.nodeType===3&&n.nodeValue.trim());if(last){last.nodeValue=last.nodeValue.replace(/\.\s*$/,'');}else return;}
+      if(t.endsWith('.')){const w=document.createTreeWalker(h,NodeFilter.SHOW_TEXT);let n,last=null;while((n=w.nextNode()))if(n.nodeValue.trim())last=n;if(last){last.nodeValue=last.nodeValue.replace(/\.\s*$/,'');}else return;}   // the title's own full stop, even inside a highlighted word
       const em=document.createElement('em');em.className='sd';em.textContent='.';h.appendChild(em);
     });
   }
