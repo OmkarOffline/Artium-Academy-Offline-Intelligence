@@ -206,23 +206,43 @@
   /* ── Sign-in screen ── */
   const G='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
   const IUP='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.5-2h5L16 6h1.5A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>';
-  const css=`
-  .ag{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:#F6F5F2;
-    background-image:radial-gradient(1200px 600px at 50% -10%,#EFE6F7 0%,rgba(239,230,247,0) 60%);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+
+  /* Sign-in screen, Soft UI (26 December 2026): the ORBIT planet as a raised object beside a raised card */
+  const GCSS=`
+  .ag{position:fixed;inset:0;z-index:50;overflow:auto;background:#ECEBF2;font-family:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;color:#4A4560;-webkit-font-smoothing:antialiased;
+    --bg:#ECEBF2;--hi:#FFFFFF;--lo:#CDCADB;--lo2:#D1CEDE;--ink:#262238;--ink3:#6A6585;--line:#DEDBE8}
   .ag[hidden]{display:none}
-  .tab[hidden]{display:none!important}
-  .ag-card{width:100%;max-width:420px;background:#fff;border:1px solid #E4E1EA;border-radius:24px;padding:40px 36px 32px;text-align:center;
-    box-shadow:inset 0 3px 0 #A8844F,0 1px 2px rgba(31,26,36,.04),0 24px 48px -28px rgba(75,31,111,.35)}
-  .ag-eyebrow{font:700 11px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#A8844F}
-  .ag-title{font:600 30px/1.2 'Poppins',sans-serif;letter-spacing:-.015em;color:#1D1B22;margin:10px 0 8px}
-  .ag-sub{font-size:15px;line-height:1.5;color:#6B6774;margin:0 auto 28px;max-width:300px}
-  .ag-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;width:100%;height:48px;border:1px solid #DADCE0;border-radius:999px;background:#fff;
-    font:500 15px 'Poppins',sans-serif;color:#1F1F1F;cursor:pointer;transition:background .15s,box-shadow .15s}
-  .ag-btn:hover{background:#F8F7FA;box-shadow:0 2px 8px rgba(31,26,36,.08)}
+  .ag-wrap{min-height:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center;max-width:1240px;margin:0 auto;padding:40px 64px;gap:56px}
+  .ag-stage{position:relative;height:620px;display:grid;place-items:center}
+  .ag-stage>*{position:absolute;border-radius:50%}
+  .ag-ring{width:580px;height:580px;border:2px dashed rgba(65,1,247,.22)}
+  .ag-gr{width:540px;height:540px;box-shadow:inset 10px 10px 24px var(--lo2),inset -10px -10px 24px var(--hi)}
+  .ag-gr2{width:500px;height:500px;background:var(--bg);box-shadow:10px 10px 26px var(--lo),-10px -10px 26px var(--hi)}
+  .ag-pl{width:250px;height:250px;background:radial-gradient(circle at 34% 28%,#9B73FF,#4101F7 58%,#2A00A8);box-shadow:22px 26px 46px -14px rgba(65,1,247,.55),-14px -14px 34px var(--hi),inset 0 -18px 34px rgba(0,0,0,.22),inset 0 14px 22px rgba(255,255,255,.35)}
+  .ag-pl::after{content:"";position:absolute;inset:62px;border-radius:50%;background:var(--bg);box-shadow:inset 8px 8px 18px rgba(30,0,110,.35),inset -6px -6px 14px rgba(255,255,255,.6)}
+  .ag-mo{width:64px;height:64px;transform:translate(150px,-150px);background:radial-gradient(circle at 34% 28%,#FFC9B4,#F5906F 60%,#D9663F);box-shadow:10px 12px 22px -8px rgba(245,144,111,.7),-6px -6px 14px var(--hi),inset 0 -6px 10px rgba(0,0,0,.15),inset 0 5px 8px rgba(255,255,255,.45)}
+  .ag-sp{width:34px;height:34px;border-radius:0;transform:translate(-150px,160px)}
+  .ag-card{background:var(--bg);border-radius:34px;padding:48px 48px 40px;box-shadow:16px 16px 36px var(--lo),-16px -16px 36px var(--hi);max-width:470px;width:100%}
+  .ag-logo{display:block;height:46px;width:auto}
+  .ag-olg{margin-top:40px;display:flex;align-items:center;font:800 64px/1 'Onest',sans-serif;letter-spacing:.01em;color:#4101F7}
+  .ag-olg .oo{width:60px;height:60px;margin-right:4px}
+  .ag-olg .oi{position:relative;display:inline-block}
+  .ag-olg .oi svg{position:absolute;width:20px;height:20px;left:50%;top:-14px;transform:translateX(-50%)}
+  .ag-full{margin:12px 0 0;font:500 14px/1.4 'Onest',sans-serif;color:var(--ink3)}
+  .ag-btn{margin-top:36px;width:100%;height:60px;border:0;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:12px;font:700 16px 'Onest',sans-serif;color:var(--ink);background:var(--bg);box-shadow:7px 7px 16px var(--lo),-7px -7px 16px var(--hi);cursor:pointer;transition:box-shadow .15s}
+  .ag-btn svg{width:22px;height:22px}
+  .ag-btn:hover{box-shadow:9px 9px 20px var(--lo),-8px -8px 18px var(--hi)}
+  .ag-btn:active{box-shadow:inset 5px 5px 11px var(--lo2),inset -5px -5px 11px var(--hi)}
+  .ag-btn:focus-visible{outline:2px solid #4101F7;outline-offset:3px}
   .ag-btn:disabled{opacity:.6;cursor:default}
-  .ag-msg{min-height:20px;margin-top:16px;font-size:13.5px;line-height:1.45;color:#B42318}
-  .ag-foot{margin-top:18px;padding-top:18px;border-top:1px solid #EFEDF2;font-size:12.5px;color:#9A96A3}
-  .ag-foot b{color:#6B6774;font-weight:600}
+  .ag-sub{margin:16px 0 0;font:400 14px/1.5 'Onest',sans-serif;color:var(--ink3);text-align:center}
+  .ag-msg{margin-top:18px;padding:12px 16px;border-radius:16px;font:500 13.5px/1.45 'Onest',sans-serif;color:#B42318;background:var(--bg);box-shadow:inset 4px 4px 9px var(--lo2),inset -4px -4px 9px var(--hi)}
+  .ag-msg:empty{display:none}
+  .ag-foot{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);font:400 13px/1.5 'Onest',sans-serif;color:var(--ink3)}
+  .ag-foot b{color:var(--ink);font-weight:600}
+  @media (max-width:1000px){.ag-wrap{grid-template-columns:1fr;justify-items:center}.ag-stage{display:none}}`;
+  const css=`
+  .tab[hidden]{display:none!important}
   .user-menu{margin-left:auto;position:relative;flex-shrink:0}
   .um-av{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:#E8762E;color:#fff;font:600 14px 'Poppins',sans-serif;cursor:pointer;overflow:hidden;
     box-shadow:0 0 0 2px rgba(255,255,255,.14);transition:box-shadow .2s}
@@ -241,7 +261,6 @@
   .um-pop hr{border:0;border-top:1px solid #EFEDF2;margin:14px 0}
   .um-out{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:40px;border-radius:11px;border:1px solid #E4E1EA;background:#FAF9F7;
     font:600 13px 'Poppins',sans-serif;color:#B42318;cursor:pointer;transition:background .15s,border-color .15s}
-  .ag-logo{display:block;height:52px;width:auto;margin:0 auto 14px}
   .um-out:hover{background:#FDECEB;border-color:#F5C6C2}
   .um-ph{display:flex;gap:8px;margin-top:14px}
   .um-ph button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:36px;border-radius:10px;border:1px solid #E4E1EA;background:#fff;font:600 12.5px 'Poppins',sans-serif;color:#3B3742;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
@@ -280,16 +299,19 @@
   let gate;
   function showGate(reason){
     if(!gate){
-      if(!document.querySelector('link[href*="Poppins"]'))document.head.appendChild(el('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&display=swap">'));
-      gate=el(`<div class="ag" role="dialog" aria-labelledby="ag-title">
+      if(!document.querySelector('link[href*="Onest"]'))document.head.appendChild(el('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">'));
+      if(!document.getElementById('ag-css')){const st=document.createElement('style');st.id='ag-css';st.dataset.dk='1';st.textContent=GCSS;document.head.appendChild(st);}
+      gate=el(`<div class="ag" role="dialog" aria-label="Sign in to ORBIT"><div class="ag-wrap">
+        <div class="ag-stage" aria-hidden="true"><i class="ag-ring"></i><i class="ag-gr"></i><i class="ag-gr2"></i><i class="ag-pl"></i><i class="ag-mo"></i><span class="ag-sp"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 0C18.5 12 22 15.5 34 17 22 18.5 18.5 22 17 34 15.5 22 12 18.5 0 17 12 15.5 15.5 12 17 0Z" fill="#F5906F"/></svg></span></div>
         <div class="ag-card">
-          <img class="ag-logo" src="brand/lockup-violet.png" alt="Artium Academy" width="147" height="52">
-          <h1 class="ag-title" id="ag-title">Offline Intelligence</h1>
-          <p class="ag-sub">Sign in to view the centre dashboards.</p>
+          <img class="ag-logo" src="brand/lockup-violet.png" alt="Artium Academy" width="130" height="46">
+          <div class="ag-olg" role="img" aria-label="ORBIT"><svg class="oo" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="none" stroke="#4101F7" stroke-width="2.2" stroke-dasharray="3 5" opacity=".45"/><circle cx="48" cy="48" r="27" fill="none" stroke="#4101F7" stroke-width="16"/><circle cx="79" cy="17" r="8" fill="#F5906F"/></svg><span>RB</span><span class="oi"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 0C18.5 12 22 15.5 34 17 22 18.5 18.5 22 17 34 15.5 22 12 18.5 0 17 12 15.5 15.5 12 17 0Z" fill="#F5906F"/></svg>I</span><span>T</span></div>
+          <p class="ag-full">Offline Review and Business Intelligence Tool.</p>
           <button class="ag-btn" id="ag-btn">${G}<span>Sign in with Google</span></button>
+          <p class="ag-sub">Sign in to view the centre dashboards.</p>
           <div class="ag-msg" id="ag-msg" role="alert"></div>
           <div class="ag-foot">Access is limited to approved <b>@${DOMAIN}</b> accounts.</div>
-        </div></div>`);
+        </div></div></div>`);
       document.body.appendChild(gate);
       const btn=gate.querySelector('#ag-btn'),msg=gate.querySelector('#ag-msg');
       initClient().catch(e=>{msg.textContent=e.message;});
