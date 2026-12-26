@@ -178,9 +178,9 @@ const ord=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd
 const ICON='<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
 /* ── Sub-pages ── */
-const SUBS=[['pay','ptrends'],['churn','churn'],['cohort','cohort']];
-const EMB={churn:'churn.html',cohort:'cohort.html'};   // existing pages, shown inside Analytics as they are
-const HEAD={'':['Analytics','The patterns behind the numbers, in one place.'],pay:['Payment Trends','When, why and from whom learners pay.'],churn:['Churn Analysis',''],cohort:['Cohort Analysis','']};
+const SUBS=[['pay','ptrends'],['churn','churn'],['cohort','cohort'],['ltv','ltv']];
+const EMB={churn:'churn.html',cohort:'cohort.html',ltv:'ltv.html'};   // existing pages, shown inside Analytics as they are
+const HEAD={'':['Analytics','The patterns behind the numbers, in one place.'],pay:['Payment Trends','When, why and from whom learners pay.'],churn:['Churn Analysis',''],cohort:['Cohort Analysis',''],ltv:['Lifetime Value','']};
 const canSub=q=>{const s=SUBS.find(x=>x[0]===q);try{return!!s&&(window.ArtiumAuth.pages||[]).includes(s[1]);}catch(e){return false;}};
 let Q=(()=>{let v=null;try{v=sessionStorage.getItem('artium_an_open');sessionStorage.removeItem('artium_an_open');}catch(e){}v=v||store('artium_an_q');return canSub(v)?v:'';})();
 
@@ -196,6 +196,7 @@ function landing(){
   if(has('ptrends'))C.push(row('pay','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 15h2M14 15h2"/>','Payment Trends','When and why learners pay, and what is due in the months ahead.'));
   if(has('churn'))L.push(row('churn','<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M17 8h5M19.5 5.5L22 8l-2.5 2.5"/>','Churn Analysis','Which teachers are losing the most learners, and why.'));
   if(has('cohort'))L.push(row('cohort','<rect x="3" y="4" width="5" height="5" rx="1.2"/><rect x="10" y="4" width="5" height="5" rx="1.2"/><rect x="17" y="4" width="4" height="5" rx="1.2"/><rect x="3" y="11" width="5" height="5" rx="1.2"/><rect x="10" y="11" width="5" height="5" rx="1.2"/><rect x="3" y="18" width="5" height="3" rx="1"/>','Cohort Analysis','How each month’s admissions are doing as the months go by.'));
+  if(has('ltv'))L.push(row('ltv','<path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-6"/><circle cx="18" cy="8" r="1.6"/>','Lifetime Value','What each learner has brought in, and how long they have stayed.'));
   if(!C.length&&!L.length)return '<div class="empty">You don’t have access to any Analytics pages yet.</div>';
   return grp('Collections',C)+grp('Learners',L);
 }

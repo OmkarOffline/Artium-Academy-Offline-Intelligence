@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="dark.js?v=20261222a"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lifetime Value</title>
+<link rel="icon" type="image/png" sizes="32x32" href="brand/emblem-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="brand/emblem-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="auth.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#ECEBF2;--well:#E5E3ED;--hi:#FFF;--lo:#CDCADB;--lo2:#D1CEDE;--ink:#262238;--ink2:#4A4560;--ink3:#6A6585;--ink4:#7D7894;--v:#4101F7;--v2:#6601FD;--line:#DEDBE8;
+  --f:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --up:8px 8px 18px var(--lo),-8px -8px 18px var(--hi);--up2:4px 4px 10px var(--lo),-4px -4px 10px var(--hi);--in:inset 4px 4px 9px var(--lo2),inset -4px -4px 9px var(--hi);
+  --c1:#C9B8FD;--c2:#8F68FB;--c3:#6601FD;--c4:#3A01B8;--c5:#22007A}
+html,body{background:var(--bg);overflow-x:clip}
+body{font-family:var(--f);color:var(--ink2);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,[role=button]:focus-visible{outline:2px solid var(--v);outline-offset:2px}
+[hidden]{display:none!important}
+.hero{max-width:1600px;margin:0 auto;padding:40px 48px 18px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+h1{font:700 44px/1.06 var(--f);color:var(--ink)}
+.sub{font:400 17px var(--f);color:var(--ink3);margin-top:8px}
+.upd{font-size:13px;color:var(--ink3);display:flex;align-items:center;gap:8px;white-space:nowrap;padding:10px 16px;border-radius:999px;box-shadow:var(--up2)}
+.upd button{color:var(--v);font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;background:#3DDC97}.dot.loading{background:#F5906F;animation:pulse 1s infinite}.dot.error{background:#B0204F}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.dot.loading{animation:none}}
+.page{max-width:1600px;margin:0 auto;padding:0 48px 96px}
+
+/* centre toggle */
+.ctog{display:inline-flex;gap:6px;padding:6px;border-radius:18px;box-shadow:var(--in);margin-top:6px}
+.ct{padding:9px 18px;border-radius:13px;font-size:14px;font-weight:500;color:var(--ink3);text-align:left}
+.ct small{display:block;font-size:11px;font-weight:400;color:var(--ink4)}
+.ct.on{box-shadow:var(--up2);color:var(--v);background:var(--bg)}
+
+.card{border-radius:22px;box-shadow:var(--up);padding:24px 26px;margin-top:26px}
+.h2{display:flex;align-items:center;gap:10px;font:600 20px var(--f);color:var(--ink)}
+.i{width:20px;height:20px;border-radius:50%;box-shadow:var(--up2);font:600 11px var(--f);color:var(--ink3);display:inline-grid;place-items:center;flex:none}
+.i:hover,.i.on{color:var(--v)}
+
+/* filters */
+.frow{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.lbl{font-size:12px;color:var(--ink3);margin-bottom:6px}
+.seg{display:inline-flex;padding:5px;border-radius:14px;box-shadow:var(--in);gap:4px}
+.seg button{padding:8px 16px;border-radius:10px;font-size:14px;font-weight:500;color:var(--ink3)}
+.seg button.on{background:var(--bg);box-shadow:var(--up2);color:var(--v)}
+.dd{position:relative}
+.ddb{min-width:170px;max-width:230px;padding:11px 14px;border-radius:12px;box-shadow:var(--in);font-size:14px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
+.ddb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ddb svg{width:14px;height:14px;flex:none;stroke:var(--ink4);fill:none;stroke-width:2}
+.ddb.set{color:var(--v);font-weight:500}
+.ddm{position:absolute;top:calc(100% + 8px);left:0;z-index:30;min-width:220px;max-height:340px;overflow:auto;background:var(--bg);border-radius:16px;box-shadow:var(--up);padding:8px}
+.ddm button{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:10px;font-size:14px;color:var(--ink2)}
+.ddm button:hover{background:var(--well)}
+.ddm button.on{color:var(--v);font-weight:600}
+.ddm small{color:var(--ink4);font-size:12px;margin-left:6px}
+.ddm .dh{font-size:11.5px;color:var(--ink4);padding:10px 12px 4px}
+.clr{font-size:13px;color:var(--v);margin-left:auto;padding-bottom:12px}
+
+/* focus groups */
+.fg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:16px}
+.fgt{cursor:pointer;padding:18px 20px;border-radius:18px;box-shadow:var(--up2);display:flex;gap:14px;align-items:center;text-align:left;width:100%}
+.fgt .ic{width:40px;height:40px;border-radius:12px;box-shadow:var(--in);display:grid;place-items:center;color:var(--v);flex:none}
+.fgt .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fgt b{display:block;font-size:15px;color:var(--ink);font-weight:600}
+.fgt small{font-size:12.5px;color:var(--ink3)}
+.fgt.on{box-shadow:var(--in)}.fgt.on b{color:var(--v)}
+.mini{display:inline-flex;margin-top:8px;padding:3px;border-radius:9px;box-shadow:var(--in);font-size:11.5px}
+.mini button{padding:3px 9px;border-radius:7px;color:var(--ink3)}
+.mini button.on{background:var(--bg);box-shadow:var(--up2);color:var(--v)}
+
+/* summary */
+.coll{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left}
+.chev{width:34px;height:34px;border-radius:50%;box-shadow:var(--up2);display:grid;place-items:center;color:var(--ink3);flex:none}
+.chev svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .2s}
+.open .chev svg{transform:rotate(180deg)}
+.kgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:16px;margin-top:20px}
+.k{padding:16px;border-radius:16px;box-shadow:var(--up2)}
+.k small{font-size:12px;color:var(--ink3);display:flex;align-items:center;gap:6px}
+.k small .i{width:16px;height:16px;font-size:10px}
+.k div{font:600 26px var(--f);color:var(--ink);margin-top:6px}
+.k div em{font-style:normal;font-size:14px;font-weight:500;color:var(--ink3);margin-left:3px}
+.dist3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.d3{padding:16px;border-radius:16px;box-shadow:var(--in)}
+.d3 small{font-size:12px;color:var(--ink3)}
+.sb{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:10px 0}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink2)}
+.lg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+
+/* distribution */
+.dhead{display:flex;align-items:center;gap:12px}
+.dhead .dd{margin-left:auto}
+.share{display:flex;height:18px;border-radius:9px;overflow:hidden;box-shadow:var(--in);margin-top:18px}
+.share span{display:block;height:100%}
+.bk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:18px}
+.b{padding:20px;border-radius:18px;box-shadow:var(--up2);text-align:left;width:100%}
+.b:hover .rg{color:var(--v)}
+.b.on{box-shadow:var(--in);outline:2px solid var(--c1);outline-offset:-2px}
+.b .rg{font-size:14px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px}
+.b .rg i{width:10px;height:10px;border-radius:3px;flex:none}
+.b .n{font:600 34px var(--f);color:var(--ink);margin-top:10px}
+.b .n em{font-style:normal;font-size:15px;color:var(--ink3);font-weight:500;margin-left:6px}
+.b.on .n{color:var(--v)}
+.b dl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin-top:12px;font-size:13px}
+.b dt{color:var(--ink3)}.b dd{color:var(--ink);font-weight:500;text-align:right}
+.hint{font-size:12.5px;color:var(--ink4);margin-top:14px}
+
+/* learner table */
+.thead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tag{font-size:13px;color:var(--v);font-weight:500;padding:7px 12px;border-radius:10px;box-shadow:var(--up2);display:inline-flex;gap:8px;align-items:center}
+.tag b{font-weight:500}
+.tcap{font-size:13px;color:var(--ink3)}
+.srch{margin-left:auto;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;box-shadow:var(--in);width:280px}
+.srch svg{width:15px;height:15px;stroke:var(--ink4);fill:none;stroke-width:2;flex:none}
+.srch input{flex:1;font-size:14px;outline:0;color:var(--ink)}
+.srch input::placeholder{color:var(--ink4)}
+.tw{margin-top:18px;border-radius:16px;box-shadow:var(--in);padding:6px;overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+.sui table th,.sui table td{background:transparent}
+th,td{padding:10px 8px;text-align:left;white-space:nowrap}
+thead tr.grp th{font:600 12px var(--f);color:var(--v);padding:10px 9px 4px;border-bottom:0}
+thead tr.grp th span{display:block;border-bottom:2px solid var(--c1);padding-bottom:6px}
+thead tr.col th{font:500 11.5px var(--f);color:var(--ink3);border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+thead tr.col th:hover{color:var(--ink)}
+thead tr.col th.s{color:var(--v)}
+td{color:var(--ink);border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+td.nm b{font-weight:600}
+td.nm small{display:block;color:var(--ink4);font-size:11px}
+.r{text-align:right}.mut{color:var(--ink3)}
+.more{display:block;margin:14px auto 0;font-size:13px;color:var(--v);font-weight:500}
+.empty{padding:36px;text-align:center;color:var(--ink3);font-size:14px}
+
+/* info card */
+.tip{position:fixed;z-index:50;max-width:320px;background:var(--bg);border-radius:14px;box-shadow:var(--up);padding:14px 16px;font-size:13px;line-height:1.5;color:var(--ink2)}
+.tip b{display:block;color:var(--ink);margin-bottom:4px}
+
+.skel{height:140px;border-radius:18px;box-shadow:var(--in);margin-top:18px}
+@media(max-width:1200px){.kgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.fg,.bk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<link rel="stylesheet" href="soft-ui.css?v=20261226b">
+<script src="soft-ui.js?v=20261226b"></script>
+</head>
+<body class="sui">
+<div class="hero"><div><h1>Lifetime Value</h1><div class="sub">What each learner has brought in, and how long they have stayed.</div></div>
+  <div class="upd"><span class="dot loading" id="dot"></span><span id="updated">Loading.</span><button type="button" id="refresh" hidden>Refresh.</button></div></div>
+<div class="page">
+  <div class="ctog" id="ctog" role="group" aria-label="Centre"></div>
+
+  <div class="card"><div class="frow" id="filters"></div></div>
+
+  <div class="card"><div class="h2">Focus group <button type="button" class="i" data-tip="focus">i</button></div><div class="fg" id="fg"></div></div>
+
+  <div class="card" id="sumc"><button type="button" class="coll" id="sumh"></button><div id="sumb" hidden></div></div>
+
+  <div class="card"><div class="dhead"><div class="h2">Distribution <button type="button" class="i" data-tip="dist">i</button></div><div class="dd" id="distdd"></div></div>
+    <div id="dist"><div class="skel"></div></div></div>
+
+  <div class="card"><div class="thead" id="thead"></div><div class="tw"><table id="tbl"></table></div><button type="button" class="more" id="more" hidden></button></div>
+</div>
+<div class="tip" id="tip" hidden></div>
+<script>
+/* ══ Analytics → Lifetime Value ══
+   One row per Learner ID from the data service (action "ltv", worked out in Code.gs from every centre's Fresh Sales and Renewals):
+   0 Learner ID · 1 name · 2 centre · 3 course · 4 latest level · 5 first level · 6 teacher · 7 age group · 8 gender · 9 admitted (yyyymmdd) ·
+   10 membership ends · 11 status · 12 renewals · 13 lifetime collection · 14 latest renewal date · 15 its months · 16 its amount ·
+   17 packages · 18 months bought · 19 renewal collection · 20 tenure counted to.
+   Lifetime collection: the fresh sale plus every renewal. Active: active or renewal due, as on the Student List page.
+   Tenure: admission to today while active, otherwise to the day the last membership ended.
+   Focus groups and distributions are lists below: add one entry to add a new one. */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls=(k,v)=>{try{if(v===undefined){const x=localStorage.getItem(k);return x==null?null:JSON.parse(x);}localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ymdD=n=>n?new Date(Math.floor(n/1e4),Math.floor(n/100)%100-1,n%100):null;
+const fd=n=>{const d=ymdD(n);return d?String(d.getDate()).padStart(2,'0')+' '+MON[d.getMonth()]+' '+d.getFullYear():'';};
+const inr=v=>'₹'+Math.round(v||0).toLocaleString('en-IN');
+const lakh=v=>v>=1e7?'₹'+(v/1e7).toFixed(2)+' crore':v>=1e5?'₹'+(v/1e5).toFixed(1)+' lakh':inr(v);
+const one=v=>(Math.round(v*10)/10).toLocaleString('en-IN',{minimumFractionDigits:1,maximumFractionDigits:1});
+const avg=(L,f)=>{let s=0,n=0;L.forEach(r=>{const v=f(r);if(v!=null&&!isNaN(v)){s+=v;n++;}});return n?s/n:null;};
+const sum=(L,f)=>L.reduce((s,r)=>s+(f(r)||0),0);
+const DAYM=30.44*864e5;
+const LIVE={active:1,due:1};
+const PAGE=50;
+const RAMP=['#C9B8FD','#8F68FB','#6601FD','#3A01B8','#22007A','#B3AFC6'];
+
+/* ── definitions shown by the "i" buttons ── */
+const TIPS={
+  focus:['Focus group','Picks how the learners below are sorted, or which ones are shown. Upcoming renewals shows learners whose membership ends in the next 30 or 60 days. The status, centre and filters still apply.'],
+  sum:['Summary','Averages for the learners chosen by the centre, status, filters and focus group. It does not change when a range below is selected.'],
+  ltv:['Average lifetime value','The fresh sale plus every renewal a learner has paid, averaged over the learners.'],
+  ten:['Average tenure','Months from admission to today for active learners, and to the day the last membership ended for the others.'],
+  age:['Average age','Worked out from each learner’s age group, using the middle of the group. It is an estimate, as the sheets record age groups, not exact ages.'],
+  ren:['Average renewals','The number of renewal payments per learner. The first admission payment is not counted as a renewal.'],
+  rpr:['Average per renewal','The renewal collection divided by the number of renewals.'],
+  mem:['Average membership','The average length of each package bought, admission included.'],
+  dist:['Distribution','How the chosen learners spread across ranges. Select a range to list its learners below, and select it again to clear it.']
+};
+
+/* ── focus groups: add an entry to add one ── */
+const FOCUS=[
+  {k:'ltv',t:'Highest lifetime value',s:'Sorted by total collection.',sort:['ltv',-1],ic:'<path d="M12 3v18M17 7H9.5a3 3 0 000 6h5a3 3 0 010 6H6"/>'},
+  {k:'ten',t:'Longest serving',s:'Sorted by tenure since admission.',sort:['ten',-1],ic:'<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>'},
+  {k:'ren',t:'Most renewals',s:'Sorted by renewal count.',sort:['ren',-1],ic:'<path d="M4 12a8 8 0 0114-5.3L20 9M20 4v5h-5M20 12a8 8 0 01-14 5.3L4 15M4 20v-5h5"/>'},
+  {k:'up',t:'Upcoming renewals',s:'',sort:['exp',1],ic:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    keep:r=>r.exp&&r.exp>=D.today&&r.exp<=addDays(D.today,UPD)}
+];
+/* ── distributions: add an entry to add one ── */
+const DISTS=[
+  {k:'ltv',t:'By lifetime value',v:r=>r.ltv,b:[[0,10000],[10001,25000],[25001,50000],[50001,null]],lab:(a,z)=>z==null?inr(a)+' and above':inr(a)+' – '+inr(z)},
+  {k:'ten',t:'By tenure',v:r=>r.ten,b:[[0,6],[6,12],[12,24],[24,null]],half:1,lab:(a,z)=>z==null?'More than '+a+' months':a===0?'Up to '+z+' months':a+' to '+z+' months'},
+  {k:'ren',t:'By renewals',v:r=>r.ren,b:[[0,0],[1,2],[3,5],[6,null]],lab:(a,z)=>z==null?a+' or more renewals':a===z?(a===0?'No renewals':a+' renewal'+(a===1?'':'s')):a+' to '+z+' renewals'}
+];
+
+/* ── state ── */
+let D=null,ROWS=[];
+let CEN=ls('artium_ltv_c')||'All',ST=ls('artium_ltv_st')||'active',F=ls('artium_ltv_f')||{},FOC=ls('artium_ltv_foc')||'ltv',UPD=ls('artium_ltv_up')||30,
+    DK=ls('artium_ltv_d')||'ltv',BK=null,SUMO=false,SORT=null,Q='',SHOWN=PAGE,OPEN='';
+const FILT=[['course','Course','All courses'],['teacher','Teacher','All teachers'],['age','Age group','All ages'],['g','Gender','All'],['lv','Course level','All levels']];
+function addDays(n,k){const d=ymdD(n);d.setDate(d.getDate()+k);return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate();}
+function ageMid(s){const t=String(s||'');const m=t.match(/(\d+)\s*(?:-|–|to)\s*(\d+)/);if(m)return(+m[1]+ +m[2])/2;const p=t.match(/(\d+)\s*\+|above\s*(\d+)/i);if(p)return(+(p[1]||p[2]))+5;const u=t.match(/(?:under|below|<)\s*(\d+)/i);if(u)return +u[1]-2;const n=t.match(/^(\d+)$/);return n?+n[1]:null;}
+
+/* ── data ── */
+function load(fresh){
+  $('dot').className='dot loading';$('updated').textContent='Loading.';$('refresh').hidden=true;
+  return ArtiumAuth.call('ltv',fresh?{fresh:1}:{}).then(j=>{
+    if(!j||j.error)throw new Error(j&&j.error||'No reply');
+    D=j;const td=ymdD(j.today);
+    ROWS=j.rows.map(r=>{const to=ymdD(r[20])||td,ad=ymdD(r[9]);
+      return{id:r[0],nm:r[1]||'',c:r[2],course:r[3]||'',lv:r[4]||'',lv0:r[5]||'',teacher:r[6]||'',age:r[7]||'',g:r[8]||'',adm:r[9],exp:r[10],s:r[11],act:!!LIVE[r[11]],
+        ren:r[12]||0,ltv:r[13]||0,lr:r[14],lrm:r[15],lra:r[16],pk:r[17]||0,mo:r[18]||0,rnA:r[19]||0,ten:ad?Math.max(0,(to-ad)/DAYM):null,am:ageMid(r[7]),
+        q:(String(r[1]||'')+' '+r[0]).toLowerCase()};});
+    if(CEN!=='All'&&!j.centres.some(c=>c.name===CEN))CEN='All';
+    $('dot').className='dot';$('updated').textContent='Updated just now.';$('refresh').hidden=false;
+    draw();
+  }).catch(e=>{
+    $('dot').className='dot error';$('updated').textContent=/not-allowed/.test(e.message)?'No access.':'Could not load.';$('refresh').hidden=false;
+    $('dist').innerHTML='<div class="empty">The learners could not be loaded. Please press refresh to try again.</div>';
+  });
+}
+$('refresh').onclick=()=>load(true);
+window.artiumRefresh=()=>load(true);
+
+/* ── the learners chosen by everything except the range ── */
+function base(skip){return ROWS.filter(r=>(CEN==='All'||r.c===CEN)&&(ST==='all'||(ST==='active')===r.act)&&FILT.every(([k])=>k===skip||!F[k]||val(r,k)===F[k]));}
+function val(r,k){return k==='lv'?r.lv:r[k];}
+function chosen(){const f=FOCUS.find(x=>x.k===FOC)||FOCUS[0];const L=base();return f.keep?L.filter(f.keep):L;}
+function bucketOf(d,r){const v=d.v(r);if(v==null)return -1;return d.b.findIndex(([a,z])=>d.half?(v>=a&&(z==null||v<z)):(v>=a&&(z==null||v<=z)));}
+
+/* ── drawing ── */
+function draw(){drawCentres();drawFilters();drawFocus();const L=chosen();drawSummary(L);drawDist(L);drawTable(L);}
+
+function drawCentres(){
+  $('ctog').innerHTML='<button type="button" class="ct'+(CEN==='All'?' on':'')+'" data-c="All"><small>Everywhere</small>All centres</button>'+
+    D.centres.map(c=>'<button type="button" class="ct'+(CEN===c.name?' on':'')+'" data-c="'+esc(c.name)+'"><small>'+esc(c.city||'Centre')+'</small>'+esc(c.name)+'</button>').join('');
+}
+$('ctog').onclick=e=>{const b=e.target.closest('.ct');if(!b)return;CEN=b.dataset.c;ls('artium_ltv_c',CEN);if(F.teacher&&!optsOf('teacher').some(o=>o[0]===F.teacher)){F.teacher='';ls('artium_ltv_f',F);}BK=null;SHOWN=PAGE;draw();};
+
+function optsOf(k){const m=new Map();base(k).forEach(r=>{const v=val(r,k);if(v)m.set(v,(m.get(v)||0)+1);});
+  return [...m.entries()].sort((a,b)=>k==='age'?(ageMid(a[0])||0)-(ageMid(b[0])||0):a[0].localeCompare(b[0]));}
+const CHEV='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+function drawFilters(){
+  let h='<div><div class="lbl">Learner status</div><div class="seg" id="st">'+[['active','Active'],['inactive','Inactive'],['all','All']].map(([k,t])=>'<button type="button" data-v="'+k+'"'+(ST===k?' class="on"':'')+'>'+t+'</button>').join('')+'</div></div>';
+  FILT.forEach(([k,t,all])=>{h+='<div class="dd" data-k="'+k+'"><div class="lbl">'+t+'</div><button type="button" class="ddb'+(F[k]?' set':'')+'" aria-haspopup="listbox"><span>'+esc(F[k]||all)+'</span>'+CHEV+'</button>'+(OPEN===k?ddMenu(k,all):'')+'</div>';});
+  if(FILT.some(([k])=>F[k]))h+='<button type="button" class="clr" id="clr">Clear filters</button>';
+  $('filters').innerHTML=h;
+}
+function ddMenu(k,all){const O=optsOf(k);
+  return '<div class="ddm" role="listbox"><button type="button" data-v=""'+(!F[k]?' class="on"':'')+'>'+all+'</button>'+
+    (O.length?O.map(([v,n])=>'<button type="button" data-v="'+esc(v)+'"'+(F[k]===v?' class="on"':'')+'>'+esc(v)+'<small>'+n+'</small></button>').join(''):'<div class="dh">Nothing to choose here.</div>')+'</div>';}
+$('filters').onclick=e=>{
+  const s=e.target.closest('#st button');if(s){ST=s.dataset.v;ls('artium_ltv_st',ST);BK=null;SHOWN=PAGE;draw();return;}
+  if(e.target.closest('#clr')){F={};ls('artium_ltv_f',F);BK=null;SHOWN=PAGE;draw();return;}
+  const dd=e.target.closest('.dd');if(!dd)return;const k=dd.dataset.k;
+  const o=e.target.closest('.ddm button');
+  if(o){F[k]=o.dataset.v;ls('artium_ltv_f',F);OPEN='';BK=null;SHOWN=PAGE;draw();return;}
+  if(e.target.closest('.ddb')){OPEN=OPEN===k?'':k;drawFilters();}
+};
+document.addEventListener('click',e=>{if(OPEN&&!e.target.closest('.dd')){OPEN='';drawFilters();drawDistDD();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(OPEN){OPEN='';drawFilters();drawDistDD();}hideTip();}});
+
+function drawFocus(){
+  $('fg').innerHTML=FOCUS.map(f=>'<div class="fgt'+(FOC===f.k?' on':'')+'" data-k="'+f.k+'" role="button" tabindex="0" aria-pressed="'+(FOC===f.k)+'"><span class="ic"><svg viewBox="0 0 24 24">'+f.ic+'</svg></span><span><b>'+f.t+'</b>'+
+    (f.k==='up'?'<span class="mini">'+[30,60].map(n=>'<button type="button" data-n="'+n+'"'+(UPD===n?' class="on"':'')+'>Next '+n+' days</button>').join('')+'</span>':'<small>'+f.s+'</small>')+'</span></div>').join('');
+}
+$('fg').onclick=e=>{const n=e.target.closest('.mini button');const b=e.target.closest('.fgt');if(!b)return;
+  if(n){UPD=+n.dataset.n;ls('artium_ltv_up',UPD);}
+  FOC=b.dataset.k;ls('artium_ltv_foc',FOC);SORT=null;BK=null;SHOWN=PAGE;draw();};
+$('fg').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('fgt')){e.preventDefault();e.target.click();}};
+
+function mixBar(t,L,f){const m=new Map();L.forEach(r=>{const v=f(r)||'Not recorded';m.set(v,(m.get(v)||0)+1);});
+  let E=[...m.entries()].sort((a,b)=>t==='Age group'?(ageMid(a[0])??999)-(ageMid(b[0])??999):b[1]-a[1]);
+  if(E.length>5){const rest=E.slice(4).reduce((s,x)=>s+x[1],0);E=E.slice(0,4).concat([['Other',rest]]);}
+  const n=L.length||1;
+  return '<div class="d3"><small>'+t+'</small><div class="sb">'+E.map((x,i)=>'<span style="width:'+(x[1]/n*100)+'%;background:'+RAMP[i]+'"></span>').join('')+'</div><div class="lg">'+
+    E.map((x,i)=>'<span><i style="background:'+RAMP[i]+'"></i>'+esc(x[0])+' '+Math.round(x[1]/n*100)+'%</span>').join('')+'</div></div>';}
+function drawSummary(L){
+  $('sumc').classList.toggle('open',SUMO);
+  $('sumh').setAttribute('aria-expanded',SUMO);
+  $('sumh').innerHTML='<span class="h2">Summary of '+L.length.toLocaleString('en-IN')+' learner'+(L.length===1?'':'s')+' <span class="i" role="button" tabindex="0" data-tip="sum">i</span></span><span class="chev">'+CHEV+'</span>';
+  $('sumb').hidden=!SUMO;if(!SUMO)return;
+  if(!L.length){$('sumb').innerHTML='<div class="empty">No learners match these choices.</div>';return;}
+  const rn=sum(L,r=>r.ren),pk=sum(L,r=>r.pk),A=avg(L,r=>r.am),T=avg(L,r=>r.ten);
+  const k=(t,v,tip)=>'<div class="k"><small>'+t+(tip?' <span class="i" role="button" tabindex="0" data-tip="'+tip+'">i</span>':'')+'</small><div>'+v+'</div></div>';
+  $('sumb').innerHTML='<div class="kgrid">'+k('Learners',L.length.toLocaleString('en-IN'))+k('Average lifetime value',inr(avg(L,r=>r.ltv)),'ltv')+
+    k('Average tenure',T==null?'–':one(T)+'<em>months</em>','ten')+k('Average age',A==null?'–':one(A)+'<em>years</em>','age')+
+    k('Average renewals',one(rn/L.length),'ren')+k('Average per renewal',rn?inr(sum(L,r=>r.rnA)/rn):'–','rpr')+k('Average membership',pk?one(sum(L,r=>r.mo)/pk)+'<em>months</em>':'–','mem')+'</div>'+
+    '<div class="dist3">'+mixBar('Course level',L,r=>r.lv)+mixBar('Gender',L,r=>r.g)+mixBar('Age group',L,r=>r.age)+'</div>';
+}
+$('sumh').onclick=e=>{if(e.target.closest('.i'))return;SUMO=!SUMO;drawSummary(chosen());};
+
+function drawDistDD(){const d=DISTS.find(x=>x.k===DK)||DISTS[0];
+  $('distdd').innerHTML='<button type="button" class="ddb"><span>'+d.t+'</span>'+CHEV+'</button>'+(OPEN==='dist'?'<div class="ddm" style="left:auto;right:0">'+DISTS.map(x=>'<button type="button" data-v="'+x.k+'"'+(x.k===DK?' class="on"':'')+'>'+x.t+'</button>').join('')+'</div>':'');}
+$('distdd').onclick=e=>{const o=e.target.closest('.ddm button');if(o){DK=o.dataset.v;ls('artium_ltv_d',DK);OPEN='';BK=null;SHOWN=PAGE;draw();return;}
+  if(e.target.closest('.ddb')){OPEN=OPEN==='dist'?'':'dist';drawDistDD();}};
+function drawDist(L){
+  drawDistDD();
+  const d=DISTS.find(x=>x.k===DK)||DISTS[0],n=L.length;
+  if(!n){$('dist').innerHTML='<div class="empty">No learners match these choices.</div>';return;}
+  const G=d.b.map(()=>[]);L.forEach(r=>{const i=bucketOf(d,r);if(i>=0)G[i].push(r);});
+  const col=i=>RAMP[Math.min(i,4)];
+  $('dist').innerHTML='<div class="share">'+G.map((g,i)=>'<span style="width:'+(g.length/n*100)+'%;background:'+col(i)+'"></span>').join('')+'</div><div class="bk">'+
+    G.map((g,i)=>{const T=avg(g,r=>r.ten);return '<button type="button" class="b'+(BK===i?' on':'')+'" data-i="'+i+'" aria-pressed="'+(BK===i)+'"><span class="rg"><i style="background:'+col(i)+'"></i>'+esc(d.lab(d.b[i][0],d.b[i][1]))+'</span>'+
+      '<div class="n">'+g.length.toLocaleString('en-IN')+'<em>'+Math.round(g.length/n*100)+'% of learners</em></div><dl>'+
+      '<dt>Revenue</dt><dd>'+lakh(sum(g,r=>r.ltv))+'</dd><dt>Average LTV</dt><dd>'+(g.length?inr(avg(g,r=>r.ltv)):'–')+'</dd>'+
+      '<dt>Average tenure</dt><dd>'+(T==null?'–':one(T)+' months')+'</dd><dt>Average renewals</dt><dd>'+(g.length?one(avg(g,r=>r.ren)):'–')+'</dd></dl></button>';}).join('')+'</div>'+
+    (BK==null?'<div class="hint">Select a range to list its learners below.</div>':'');
+}
+$('dist').onclick=e=>{const b=e.target.closest('.b');if(!b)return;const i=+b.dataset.i;BK=BK===i?null:i;SHOWN=PAGE;const L=chosen();drawDist(L);drawTable(L);};
+
+/* ── the table ── */
+const COLS=[
+  ['Admission',[['nm','Learner',r=>'<b>'+esc(r.nm)+'</b><small>'+esc(r.id)+'</small>','nm'],['adm','Admitted',r=>fd(r.adm)]]],
+  ['Current',[['teacher','Teacher',r=>esc(r.teacher)],['course','Course',r=>esc(r.course)],['lv','Level',r=>esc(r.lv)],['age','Age group',r=>esc(r.age)],['g','Gender',r=>esc(r.g)],['exp','Expires',r=>fd(r.exp)]]],
+  ['Journey',[['lv0','First level',r=>esc(r.lv0),'mut'],['lv','Latest level',r=>esc(r.lv)],['ren','Renewals',r=>r.ren,'r'],['ten','Tenure',r=>r.ten==null?'':one(r.ten)+' months','r']]],
+  ['Revenue',[['ltv','Lifetime collection',r=>'<b>'+inr(r.ltv)+'</b>','r'],['lr','Last renewal',r=>fd(r.lr)],['lrm','Package',r=>r.lrm?r.lrm+' month'+(r.lrm===1?'':'s'):''],['lra','Amount',r=>r.lra?inr(r.lra):'','r']]]
+];
+function sortKey(){if(SORT)return SORT;const f=FOCUS.find(x=>x.k===FOC)||FOCUS[0];return f.sort;}
+function drawTable(L0){
+  const d=DISTS.find(x=>x.k===DK)||DISTS[0],f=FOCUS.find(x=>x.k===FOC)||FOCUS[0];
+  let L=BK==null?L0:L0.filter(r=>bucketOf(d,r)===BK);
+  const q=Q.trim().toLowerCase();if(q)L=L.filter(r=>r.q.includes(q));
+  const[sk,dir]=sortKey();
+  L=L.slice().sort((a,b)=>{const x=a[sk],y=b[sk];if(typeof x==='string'||typeof y==='string')return dir*String(x||'').localeCompare(String(y||''));return dir*((x||0)-(y||0))||a.nm.localeCompare(b.nm);});
+  const sorted={ltv:'total lifetime collection',ten:'tenure',ren:'renewals',exp:'expiry date',adm:'admission date',nm:'name'}[sk]||'the chosen column';
+  $('thead').innerHTML='<div class="h2">Learners</div>'+(BK!=null?'<button type="button" class="tag" id="bkx"><b>'+esc(d.lab(d.b[BK][0],d.b[BK][1]))+'</b>✕</button>':'')+
+    '<span class="tag" style="cursor:default">'+esc(f.k==='up'?'Renewals in the next '+UPD+' days':f.t)+'</span>'+
+    '<span class="tcap">'+L.length.toLocaleString('en-IN')+' learner'+(L.length===1?'':'s')+', sorted by '+sorted+'.</span>'+
+    '<label class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search name or Learner ID" value="'+esc(Q)+'"></label>';
+  let h='<thead><tr class="grp">'+COLS.map(g=>'<th colspan="'+g[1].length+'"><span>'+g[0]+'</span></th>').join('')+'</tr><tr class="col">'+
+    COLS.map(g=>g[1].map(c=>'<th data-s="'+c[0]+'" class="'+(c[3]==='r'?'r ':'')+(sk===c[0]?'s':'')+'">'+c[1]+(sk===c[0]?(dir<0?' ↓':' ↑'):'')+'</th>').join('')).join('')+'</tr></thead><tbody>';
+  if(!L.length)h+='<tr><td colspan="16" class="empty">No learners match these choices.</td></tr>';
+  L.slice(0,SHOWN).forEach(r=>{h+='<tr>'+COLS.map(g=>g[1].map(c=>'<td class="'+(c[3]||'')+'">'+c[2](r)+'</td>').join('')).join('')+'</tr>';});
+  $('tbl').innerHTML=h+'</tbody>';
+  const left=L.length-SHOWN;$('more').hidden=left<=0;$('more').textContent='Show the next '+Math.min(PAGE,left)+'.';
+  const qi=$('q');qi.oninput=()=>{Q=qi.value;SHOWN=PAGE;const p=qi.selectionStart;drawTable(chosen());const n=$('q');n.focus();n.setSelectionRange(p,p);};
+}
+$('thead').onclick=e=>{if(e.target.closest('#bkx')){BK=null;SHOWN=PAGE;const L=chosen();drawDist(L);drawTable(L);}};
+$('tbl').onclick=e=>{const th=e.target.closest('th[data-s]');if(!th)return;const k=th.dataset.s,[sk,dir]=sortKey();
+  SORT=[k,sk===k?-dir:(['nm','teacher','course','lv','lv0','age','g'].includes(k)?1:-1)];drawTable(chosen());};
+$('more').onclick=()=>{SHOWN+=PAGE;drawTable(chosen());};
+
+/* ── "i" cards ── */
+function showTip(el){const t=TIPS[el.dataset.tip];if(!t)return;const p=$('tip');p.innerHTML='<b>'+t[0]+'</b>'+t[1]+'.'.slice(t[1].endsWith('.')?1:0);p.hidden=false;
+  const r=el.getBoundingClientRect(),w=p.offsetWidth;p.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left-12))+'px';p.style.top=(r.bottom+10)+'px';el.classList.add('on');}
+function hideTip(){$('tip').hidden=true;document.querySelectorAll('.i.on').forEach(x=>x.classList.remove('on'));}
+document.addEventListener('mouseover',e=>{const i=e.target.closest('[data-tip]');if(i)showTip(i);});
+document.addEventListener('mouseout',e=>{const i=e.target.closest('[data-tip]');if(i&&!i.contains(e.relatedTarget))hideTip();});
+document.addEventListener('focusin',e=>{const i=e.target.closest('[data-tip]');if(i)showTip(i);});
+document.addEventListener('focusout',e=>{if(e.target.closest('[data-tip]'))hideTip();});
+window.addEventListener('scroll',hideTip,true);
+
+load();
+</script>
+</body>
+</html>
