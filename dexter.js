@@ -3,11 +3,16 @@
    Shown to people with the "Dexter" column of the Pages Sign-in sheet (page key "dexter").
    Greets once a day. Inside working hours (Tuesday to Saturday 12 pm to 9 pm, Sunday 8 am to 4 pm) he offers Today's plan;
    outside them, and on Mondays, he only says hello. A small Dexter button bottom right brings him back at any time.
-   Images: dexter/*.webp, one pose each, all in the same Orbit outfit. Motion: anticipation, squash and stretch, overshoot and settle,
+   Images: dexter/*.webp, all in the same Orbit outfit: single poses, 6-frame clips (c_*: walk, run, jump for joy) and close-ups (b_*). Motion: anticipation, squash and stretch, overshoot and settle,
    and a moving hold, all switched off for people who ask for reduced motion. */
 (function(){
   if(window.Dexter)return;
-  const POSES=['walk','stroll','jog','run','jump','shh','greet','tip','relief','shy','nervous','m_rest','m_aa','m_l','m_n','m_r','m_q','m_f','m_e'];
+  const POSES=['shh','greet','tip','relief','shy','nervous','m_rest','m_aa','m_l','m_n','m_r','m_q','m_f','m_e'];
+  /* moving: frame-by-frame clips (6 frames each, in one strip), played with CSS steps; the speed of each clip matches how fast he travels, so his feet don't slide */
+  const CLIP={walk:{w:268,h:481,hc:472},run:{w:323,h:480,hc:468.5},jumpjoy:{w:308,h:487,hc:445}};
+  const ALIAS={walk:['walk',120],stroll:['walk',165],jog:['run',70],run:['run',85],jump:['jumpjoy',120]};
+  /* close-ups beside his name on the card: a smile at rest, and a laugh, a cheer, a clap or a sad face when something happens */
+  const BUST={smile:[180,'infinite alternate'],laugh:[120,'3 alternate'],celebrate:[140,'infinite'],clap:[140,'3'],sad:[220,'1 forwards']};
   /* talking: one presenting pose with eight mouth shapes (m_*), the same picture apart from the mouth, swapped in time with the text */
   const VIS=c=>/[mbp]/.test(c)?'m_rest':/[aih]/.test(c)?'m_aa':c==='l'?'m_l':/[ouwq]/.test(c)?'m_q':c==='r'?'m_r':/[fv]/.test(c)?'m_f':/[eszx]/.test(c)?'m_e':'m_n';
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -29,6 +34,13 @@
   .dx-lift,.dx-sway,.dx-sq,.dx-fl{position:absolute;bottom:0;left:0;transform-origin:50% 100%}
   .dx-fl img{position:absolute;bottom:0;left:50%;height:330px;transform:translateX(-50%);opacity:0;filter:drop-shadow(0 14px 16px rgba(58,42,106,.22))}
   .dx-fl img.on{opacity:1}
+  .dx-clip{position:absolute;bottom:0;left:50%;transform:translateX(-50%);opacity:0;background-repeat:no-repeat;background-size:600% 100%;background-position:0 0;filter:drop-shadow(0 14px 16px rgba(58,42,106,.22))}
+  .dx-clip.on{opacity:1}
+  @keyframes dxcyc{from{background-position-x:0}to{background-position-x:100%}}
+  .dx-me{display:flex;align-items:center;gap:12px}
+  .dx-bust,.dx-fb,.dx-avc{display:block;background:url(dexter/b_smile.webp) 0 0/600% 100% no-repeat,#E4E1F0}
+  .dx-bust{width:46px;height:46px;border-radius:15px;flex:none;box-shadow:inset 3px 3px 7px #CDCADB,inset -3px -3px 7px #fff}
+  .dx-fb,.dx-avc{width:100%;height:100%;animation:dxcyc 2160ms steps(6,jump-none) infinite alternate}
   .dx-shadow{position:absolute;bottom:-8px;left:-70px;width:140px;height:18px;border-radius:50%;background:radial-gradient(rgba(58,42,106,.28),transparent 70%)}
   .dx-card{position:absolute;right:250px;bottom:60px;width:420px;max-width:calc(100vw - 290px);background:var(--bg,#ECEBF2);border-radius:24px;box-shadow:14px 14px 32px rgba(160,154,190,.6),-10px -10px 26px #fff;padding:20px;opacity:0;transform:translateX(14px) scale(.96);transform-origin:100% 60%;transition:opacity .22s ease,transform .42s cubic-bezier(.3,1.5,.5,1);pointer-events:none;font-family:Onest,system-ui,sans-serif}
   .dx-card.on{opacity:1;transform:none;pointer-events:auto}
@@ -51,7 +63,7 @@
   .dx-note{position:absolute;font-size:26px;color:#4101F7;opacity:0}
   .dx-fab{position:fixed;right:22px;bottom:22px;z-index:59;width:64px;height:64px;border-radius:22px;border:0;cursor:pointer;background:var(--bg,#ECEBF2);box-shadow:8px 8px 18px #CDCADB,-8px -8px 18px #fff;overflow:hidden;padding:0;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
   .dx-fab:hover{transform:translateY(-3px)}
-  .dx-fab img{width:100%;height:100%;object-fit:cover;display:block}
+  .dx-fab img{width:100%;height:100%;object-fit:cover;display:block}.dx-fab .dx-fb{background-color:transparent}
   .dx-fab[hidden]{display:none}
   .dx-scrim{position:fixed;inset:0;z-index:70;background:rgba(38,34,56,.28);display:grid;place-items:center;padding:24px;overflow:auto;font-family:Onest,system-ui,sans-serif}
   .dx-plan{width:min(1180px,100%);background:var(--bg,#ECEBF2);border-radius:30px;box-shadow:0 30px 80px rgba(38,34,56,.3);padding:30px 34px 32px;color:#4A4560;font-variant-numeric:tabular-nums}
@@ -108,7 +120,7 @@
   .dx-ps em{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;margin-bottom:4px;animation:dxring 1.4s ease-out infinite}
   .dx-ps em svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   @keyframes dxring{0%{box-shadow:0 0 0 0 rgba(255,255,255,.45)}100%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
-  .dx-watch{position:absolute;left:-92px;top:-96px;width:104px;aspect-ratio:784/1053;opacity:0;transform:scale(.7) rotate(-14deg);transition:opacity .25s ease,transform .5s cubic-bezier(.3,1.5,.5,1);pointer-events:none;filter:drop-shadow(0 10px 14px rgba(58,42,106,.25))}
+  .dx-watch{position:absolute;left:-132px;top:-70px;width:104px;aspect-ratio:784/1053;opacity:0;transform:scale(.7) rotate(-14deg);transition:opacity .25s ease,transform .5s cubic-bezier(.3,1.5,.5,1);pointer-events:none;filter:drop-shadow(0 10px 14px rgba(58,42,106,.25))}
   .dx-watch.on{opacity:1;transform:rotate(-8deg)}
   .dx-watch img{width:100%;display:block}
   .dx-wf{position:absolute;left:34.8%;top:42.9%;width:60.8%;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;color:#fff;font-family:Onest,system-ui,sans-serif;text-align:center}
@@ -124,7 +136,7 @@
   .dx-ib button:not(.on) img{filter:grayscale(1);opacity:.45}
   @media (max-width:1250px){.dx-phone{display:none}}
   @media (prefers-reduced-motion:reduce){.dx-ps em,.dx-lap div i{animation:none}.dx-phone,.dx-watch{transition:none}}
-  @media (prefers-reduced-motion:reduce){.dx-caret{animation:none}.dx-card{transition:none}}
+  @media (prefers-reduced-motion:reduce){.dx-caret{animation:none}.dx-card{transition:none}.dx-fb,.dx-avc{animation:none}}
   @media (max-width:1000px){.dx-tg,.dx-wl{grid-template-columns:repeat(2,minmax(0,1fr))}}`;
 
   /* ── the rig: dex moves along the floor, lift goes up and down, sway shifts weight and nods, sq squashes and leans, fl faces left or right ── */
@@ -135,7 +147,7 @@
     const st=document.createElement('style');st.dataset.dk='1';st.textContent=css;document.head.appendChild(st);
     stage=document.createElement('div');stage.className='dx-stage';stage.setAttribute('aria-live','polite');
     stage.innerHTML=`<div class="dx-dex"><div class="dx-shadow"></div><div class="dx-lift"><div class="dx-sway"><div class="dx-sq"><div class="dx-fl"></div></div></div></div></div>
-      <div class="dx-card" role="dialog" aria-label="Dexter"><div class="dx-who"><div><b>Dexter</b><small class="dx-sub">Your sales assistant.</small></div><div class="dx-ib">
+      <div class="dx-card" role="dialog" aria-label="Dexter"><div class="dx-who"><div class="dx-me"><i class="dx-bust" aria-hidden="true"></i><div><b>Dexter</b><small class="dx-sub">Your sales assistant.</small></div></div><div class="dx-ib">
       <button type="button" data-dx="sound" aria-label="Sound" title="Sound"><img src="dexter/g_earbuds.webp" alt=""></button>
       <button type="button" data-dx="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
       <div class="dx-bub"></div><div class="dx-bts"></div><div class="dx-watch" aria-hidden="true"><img src="dexter/g_watch.webp" alt=""><div class="dx-wf"></div></div></div>
@@ -144,8 +156,11 @@
     dex=stage.querySelector('.dx-dex');lift=stage.querySelector('.dx-lift');sway=stage.querySelector('.dx-sway');sq=stage.querySelector('.dx-sq');fl=stage.querySelector('.dx-fl');
     shadow=stage.querySelector('.dx-shadow');card=stage.querySelector('.dx-card');bub=stage.querySelector('.dx-bub');bts=stage.querySelector('.dx-bts');
     POSES.forEach(k=>{const i=new Image();i.src='dexter/'+k+'.webp';i.alt='';i.dataset.k=k;fl.appendChild(i);});
+    Object.keys(CLIP).forEach(k=>{const c=CLIP[k],h=330*c.h/c.hc,d=document.createElement('div');d.className='dx-clip';d.dataset.k='c:'+k;
+      d.style.cssText=`height:${h.toFixed(1)}px;width:${(h*c.w/c.h).toFixed(1)}px;background-image:url(dexter/c_${k}.webp)`;fl.appendChild(d);});
+    Object.keys(BUST).forEach(k=>{const i=new Image();i.src='dexter/b_'+k+'.webp';});
     fab=document.createElement('button');fab.type='button';fab.className='dx-fab';fab.hidden=true;fab.setAttribute('aria-label','Talk to Dexter');fab.title='Dexter';
-    fab.innerHTML='<img src="dexter/face.webp" alt="">';document.body.appendChild(fab);
+    fab.innerHTML='<i class="dx-fb"></i>';document.body.appendChild(fab);
     fab.onclick=()=>{fab.hidden=true;play(hello);};
     soundBtn();
     stage.addEventListener('click',e=>{const b=e.target.closest('[data-dx]');if(!b)return;const a=b.dataset.dx;
@@ -155,8 +170,13 @@
       if(ACT[a])play(ACT[a]);});
   }
   function soundBtn(){const b=stage.querySelector('[data-dx="sound"]');b.classList.toggle('on',SOUND);b.setAttribute('aria-pressed',SOUND);}
-  let CURP='';function pose(k){if(k==='talk')k='m_rest';CURP=k;fl.querySelectorAll('img').forEach(i=>i.classList.toggle('on',i.dataset.k===k));}
+  let CURP='';function pose(k){if(k==='talk')k='m_rest';CURP=k;const a=ALIAS[k],key=a?'c:'+a[0]:k;
+    fl.querySelectorAll('[data-k]').forEach(i=>{const on=i.dataset.k===key;i.classList.toggle('on',on);if(i.tagName!=='DIV')return;
+      i.style.animation='none';i.style.backgroundPositionX='0';if(on&&!RM){void i.offsetWidth;i.style.animation=`dxcyc ${6*a[1]}ms steps(6,jump-none) ${k==='jump'?'1 forwards':'infinite'}`;}});}
   function mouth(k){fl.querySelectorAll('img').forEach(i=>i.classList.toggle('on',i.dataset.k===k));}
+  function bust(c){const b=stage&&stage.querySelector('.dx-bust');if(!b||!BUST[c])return;b.style.backgroundImage=`url(dexter/b_${c}.webp)`;b.onanimationend=null;b.style.animation='none';
+    if(RM){b.style.backgroundPositionX=c==='sad'?'100%':'0';return;}void b.offsetWidth;const[ms,it]=BUST[c];b.style.animation=`dxcyc ${6*ms}ms steps(6,jump-none) ${it}`;
+    b.onanimationend=()=>{if(c==='sad')setTimeout(()=>{if(b.style.backgroundImage.includes('b_sad'))bust('smile');},700);else bust('smile');};}
   function face(left){fl.style.transform=left?'scaleX(-1)':'';}
   function stop(el){el.getAnimations().forEach(a=>a.cancel());}
   function reset(){[lift,sway,sq,shadow].forEach(stop);}
@@ -166,7 +186,7 @@
   function idle(){if(RM)return;stop(sq);stop(sway);stop(lift);stop(shadow);
     sq.animate([{transform:'scale(1,1)'},{transform:'scale(1.006,1.016)'}],{duration:1700,iterations:Infinity,direction:'alternate',easing:EIO});
     sway.animate([{transform:'translateX(-2px) rotate(-.5deg)'},{transform:'translateX(2px) rotate(.5deg)'}],{duration:2900,iterations:Infinity,direction:'alternate',easing:EIO});}
-  const GAIT={walk:{p:520,h:8,lean:2.2,sq:.016},jog:{p:380,h:10,lean:4,sq:.024},stroll:{p:680,h:5,lean:-1,sq:.01},tiptoe:{p:420,h:4,lean:3,sq:.008}};
+  const GAIT={walk:{p:360,h:2,lean:.8,sq:.005},jog:{p:210,h:3,lean:1.5,sq:.006},stroll:{p:495,h:1.5,lean:0,sq:.004},tiptoe:{p:420,h:4,lean:3,sq:.008}};   // the clips carry the bob; this only adds weight
   function gait(name,left){if(RM)return;const g=GAIT[name],d=left?-1:1;stop(sq);stop(sway);stop(lift);stop(shadow);
     lift.animate([{transform:'translateY(0)',easing:'cubic-bezier(.25,.6,.4,1)'},{transform:'translateY(-'+g.h+'px)',offset:.5,easing:'cubic-bezier(.6,0,.75,.4)'},{transform:'translateY(0)'}],{duration:g.p,iterations:Infinity});
     sq.animate([{transform:`rotate(${g.lean*d}deg) scale(${1+g.sq},${1-g.sq})`},{transform:`rotate(${g.lean*d}deg) scale(${1-g.sq/2},${1+g.sq/2})`,offset:.5},{transform:`rotate(${g.lean*d}deg) scale(${1+g.sq},${1-g.sq})`}],{duration:g.p,iterations:Infinity});
@@ -182,12 +202,10 @@
   function talk(on){if(RM)return;if(talk.a){talk.a.cancel();talk.a=null;}
     if(on)talk.a=sway.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY(-2px) rotate(.8deg)',offset:.4},{transform:'translateY(0) rotate(0)'}],{duration:300,iterations:Infinity,composite:'add',easing:EIO});}
   async function jump(id,h){if(RM){pose('jump');return;}stop(sq);stop(sway);stop(lift);stop(shadow);
-    await sq.animate([{transform:'scale(1,1)'},{transform:'scale(1.07,.88)'}],{duration:200,easing:EO,fill:'forwards'}).finished.catch(()=>{});if(id!==RUN)return;
-    pose('jump');const up=380,down=320;
-    sq.animate([{transform:'scale(1.07,.88)'},{transform:'scale(.95,1.08)',offset:.25},{transform:'scale(1,1)',offset:.6},{transform:'scale(.97,1.04)',offset:.85},{transform:'scale(1.09,.9)'}],{duration:up+down,fill:'forwards'});
-    shadow.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.55)',opacity:.45,offset:up/(up+down)},{transform:'scale(1)',opacity:1}],{duration:up+down});
-    await lift.animate([{transform:'translateY(0)',easing:'cubic-bezier(.15,.7,.35,1)'},{transform:`translateY(-${h}px)`,offset:up/(up+down),easing:'cubic-bezier(.65,0,.85,.35)'},{transform:'translateY(0)'}],{duration:up+down}).finished.catch(()=>{});
-    if(id!==RUN)return;await sq.animate([{transform:'scale(1.09,.9)'},{transform:'scale(.97,1.04)',offset:.5},{transform:'scale(1,1)'}],{duration:340,easing:EIO,fill:'forwards'}).finished.catch(()=>{});stop(sq);}
+    pose('jump');const D=720;   // the clip: stand, crouch, take off, in the air, land, settle (120 ms each)
+    shadow.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1)',opacity:1,offset:.33},{transform:'scale(.6)',opacity:.45,offset:.6},{transform:'scale(1)',opacity:1,offset:.83},{transform:'scale(1)',opacity:1}],{duration:D});
+    await lift.animate([{transform:'translateY(0)'},{transform:'translateY(0)',offset:.33,easing:'cubic-bezier(.15,.7,.35,1)'},{transform:`translateY(-${h}px)`,offset:.6,easing:'cubic-bezier(.65,0,.85,.35)'},{transform:'translateY(0)',offset:.83},{transform:'translateY(0)'}],{duration:D}).finished.catch(()=>{});
+    if(id!==RUN)return;await sq.animate([{transform:'scale(1,1)'},{transform:'scale(1.04,.95)',offset:.4},{transform:'scale(1,1)'}],{duration:260,easing:EIO}).finished.catch(()=>{});}
   function confetti(){if(RM)return;const C=['#4101F7','#6601FD','#DD30B1','#F5906F','#C9B8FD'];
     for(let i=0;i<46;i++){const d=document.createElement('div');d.className='dx-cf';d.style.background=C[i%5];d.style.left=X+'px';d.style.top='170px';stage.appendChild(d);
       const a=-Math.PI/2+(Math.random()-.5)*2.3,v=220+Math.random()*240,dx=Math.cos(a)*v,dy=Math.sin(a)*v;
@@ -255,29 +273,29 @@
     return{T,P,C,rnl,coll,tRen,tCol,tAtv,atv,ry,G,sum,rce:C.length?rnl.length/C.length:null};
   }
   /* ── moments ── */
-  async function enter(id,k){ACTIVE=true;if(card.classList.contains('on')&&X===HOME()){await swap(k||'talk');idle();return true;}hide();reset();face(true);place(W()+220);pose('walk');gait('walk',true);
-    await move(HOME()+12,2000,'cubic-bezier(.35,.15,.45,1)');if(id!==RUN)return false;await arrive(HOME(),true);if(id!==RUN)return false;await swap(k||'talk',true);idle();return true;}
+  async function enter(id,k){ACTIVE=true;if(card.classList.contains('on')&&X===HOME()){await swap(k||'talk');idle();return true;}hide();reset();face(true);place(W()+220);pose('walk');gait('walk',true);bust('smile');
+    await move(HOME()+12,1400,'cubic-bezier(.3,.1,.6,1)');if(id!==RUN)return false;await arrive(HOME(),true);if(id!==RUN)return false;await swap(k||'talk',true);idle();return true;}
   async function hello(id){
     const H=hours(new Date()),nm=first(),who=nm?', <b>'+E(nm)+'</b>':'';
     if(!(await enter(id)))return;chime();
     if(!H.open){const why=H.why==='mon'?'The centres are closed on Mondays, so enjoy the quiet.':H.why==='early'?'The centres open a little later today. I’ll have your plan ready.':'The centres are closed for the day. Lovely work today.';
       return say(hi()+who+'. '+why,[['See you soon','bye']],id);}
     let line='Ready for today’s renewals?';
-    if(ready()){const c=PCEN||defaultCentre(),p=plan(c);setTimeout(()=>{if(id===RUN)watch(p);},350);if(p.ry>1)line=p.ry+' renewals came in yesterday. Fantastic work. Ready for today?';else if(p.ry===1)line='One renewal came in yesterday. Lovely. Ready for today?';}
+    if(ready()){const c=PCEN||defaultCentre(),p=plan(c);setTimeout(()=>{if(id===RUN)watch(p);},350);if(p.ry>1)line=p.ry+' renewals came in yesterday. Fantastic work. Ready for today?';else if(p.ry===1)line='One renewal came in yesterday. Lovely. Ready for today?';if(p.ry)bust('laugh');}
     await say(hi()+who+'. '+line,[['I’m Ready','ready'],['Need More Time','later']],id);}
 
-  async function later(id){noWatch();await swap('relief');idle();await say('No worries. I’ll be here whenever you’re ready.',null,id);await wait(1200);if(id!==RUN)return;exitStroll(id);}
+  async function later(id){noWatch();bust('smile');await swap('relief');idle();await say('No worries. I’ll be here whenever you’re ready.',null,id);await wait(1200);if(id!==RUN)return;exitStroll(id);}
   async function exitStroll(id){hide();await anticipate(false);if(id!==RUN)return;face(false);pose('stroll');gait('stroll');note();const t=setInterval(()=>{if(id===RUN)note();else clearInterval(t);},800);
-    await move(W()+220,2600,EI);clearInterval(t);if(id===RUN){fab.hidden=!has();ACTIVE=false;sub('Your sales assistant.');}}
+    await move(W()+220,1950,'cubic-bezier(.4,0,.9,.9)');clearInterval(t);if(id===RUN){fab.hidden=!has();ACTIVE=false;sub('Your sales assistant.');}}
   async function bye(id){await say('See you soon.',null,id);await wait(700);if(id!==RUN)return;exitStroll(id);}
-  async function byeQuiet(id){hide();await anticipate(false);if(id!==RUN)return;face(false);pose('stroll');gait('stroll');await move(W()+220,1800,EI);if(id===RUN){fab.hidden=!has();ACTIVE=false;sub('Your sales assistant.');}}
+  async function byeQuiet(id){hide();await anticipate(false);if(id!==RUN)return;face(false);pose('walk');gait('walk');await move(W()+220,1400,'cubic-bezier(.4,0,.9,.9)');if(id===RUN){fab.hidden=!has();ACTIVE=false;sub('Your sales assistant.');}}
   async function goReady(id){
     if(!ready()){await swap('talk');idle();await say('Give me a moment. I’m still reading the sheets.',null,id);if(id===RUN)bub.insertAdjacentHTML('beforeend','<div class="dx-lap"><img src="dexter/g_laptop.webp" alt=""><div><i></i></div></div>');
       for(let i=0;i<60&&!ready();i++){await wait(500);if(id!==RUN)return;}if(!ready())return;}
     await say('Brilliant. Here’s your plan for today.',null,id);await wait(600);if(id!==RUN)return;hide();
     noWatch();const tb=tablet();await anticipate(true);if(id!==RUN)return;face(true);pose('jog');gait('jog',true);move(-260,1300,EI).then(()=>{if(id===RUN){fab.hidden=!has();ACTIVE=false;}});await tb;openPlan(true);}
   const ACT={ready:goReady,later,bye,done:cDone,natc:cNatc,callLater:cLater,upd:cUpd,next:cNext,brk:cBreak,showlead:id=>showLead(id,CUR),fixdate:cFix};
-  async function celebrate(id,html){if(!(await enter(id,'greet')))return;const j=jump(id,90);setTimeout(()=>{if(id===RUN){confetti();fanfare();}},420);await j;if(id!==RUN)return;
+  async function celebrate(id,html){if(!(await enter(id,'greet')))return;bust('celebrate');const j=jump(id,70);setTimeout(()=>{if(id===RUN){confetti();fanfare();}},420);await j;if(id!==RUN)return;
     await swap('talk');idle();await say(html,[['Thanks, Dexter','bye']],id);}
 
   /* ── Phase 2: the call log, the call queue, reminders and suggestions ── */
@@ -335,11 +353,11 @@
       return say(`<b>${E(fn(it.x))}’s</b> note mentions <b>${fd(nd)}</b>, but the expected payment date is empty. Shall I add it?`,[['Add '+fd(nd),'fixdate'],['Not now','showlead']],id);}
     return showLead(id,it);}
   async function startCalling(id){if(!ready())return;if(!(await enter(id,'talk')))return;nextCall(id,true);}
-  async function cDone(id){const it=CUR;if(!it)return;const r=await logCall(it.x,'done');if(id!==RUN)return;if(r!==true)return showLead(id,it,'The call could not be saved: '+r+'.');
+  async function cDone(id){const it=CUR;if(!it)return;const r=await logCall(it.x,'done');if(id!==RUN)return;if(r!==true)return showLead(id,it,'The call could not be saved: '+r+'.');bust('clap');
     await swap('talk');idle();
     if(canEd(it.x))return say(`Nice work. Would you like to update <b>${E(fn(it.x))}’s</b> details?`,[['Yes, update','upd'],['No, next call','next']],id);
     advance();return nextCall(id);}
-  async function cNatc(id){const it=CUR;if(!it)return;const r=await logCall(it.x,'natc');if(id!==RUN)return;if(r!==true)return showLead(id,it,'The call could not be saved: '+r+'.');advance();nextCall(id);}
+  async function cNatc(id){const it=CUR;if(!it)return;const r=await logCall(it.x,'natc');if(id!==RUN)return;if(r!==true)return showLead(id,it,'The call could not be saved: '+r+'.');bust('sad');advance();nextCall(id);}
   async function cLater(id){const it=CUR;if(!it)return;const now=Date.now();let at=Math.min(now+3*3600e3,closeAt(new Date())-30*60e3);if(at<now+20*60e3)at=now+20*60e3;
     const r=await logCall(it.x,'later',at);if(id!==RUN)return;if(r!==true)return showLead(id,it,'The call could not be saved: '+r+'.');
     advance();await swap('relief');idle();await say(`Got it. I’ll remind you about <b>${E(fn(it.x))}</b> once, around <b>${hm(at)}</b>.`,[['Show next call','next'],['Take a break','brk']],id);}
@@ -347,7 +365,7 @@
       if(m){const b=document.createElement('button');b.type='button';b.hidden=true;b.dataset.re=m[1];document.body.appendChild(b);b.click();b.remove();}}
     await say('When you’re done, the next call is ready.',[['Next call','next'],['Take a break','brk']],id);}
   async function cNext(id){advance();nextCall(id);}
-  async function cBreak(id){advance();sub('Focus time.');await say('Sure. Focus time. I’ll be right here when you’re ready.',null,id);if(id===RUN)bub.insertAdjacentHTML('beforeend','<img class="dx-hp" src="dexter/g_headphones.webp" alt="">');await wait(1400);if(id!==RUN)return;exitStroll(id);}
+  async function cBreak(id){advance();sub('Focus time.');bust('smile');await say('Sure. Focus time. I’ll be right here when you’re ready.',null,id);if(id===RUN)bub.insertAdjacentHTML('beforeend','<img class="dx-hp" src="dexter/g_headphones.webp" alt="">');await wait(1400);if(id!==RUN)return;exitStroll(id);}
   async function cFix(id){const it=CUR;if(!it||!it.nd)return showLead(id,it);bts.innerHTML='';
     try{await RowEdit.quickSave(it.x,{pay:iso(it.nd)});try{build();render();}catch(e){}if(id!==RUN)return;await say(`Done. <b>${fd(it.nd)}</b> is now ${E(fn(it.x))}’s expected payment date.`,null,id);await wait(1100);}
     catch(e){if(id!==RUN)return;await say(E(String(e&&e.message||e)),null,id);await wait(1600);}
@@ -401,7 +419,7 @@
       const ac=window.RowEdit&&RowEdit.actions?RowEdit.actions(x):'';const desc=String(x.desc||'').split('\n')[0];
       return`<tr><td><b>${E(x.name)}</b><small>${E(x.id)}${c==='All'?' · '+E(x.centre):''}</small>${ac}</td><td>${E(x.teacher)}<small>${E(x.course)}</small></td><td>${fd(endNow(x))}</td><td>${x.ncd?fd(x.ncd)+(x.exp?'<small>'+rupee(x.exp)+'</small>':''):'<small>Not set</small>'}</td><td style="max-width:300px">${E(desc.slice(0,160))||'<small>No note yet.</small>'}</td><td>${x.phone?`<a href="tel:+91${E(x.phone)}">${E(x.phone)}</a>`:''}</td></tr>`;}).join('')}</tbody></table>`:'<div class="dx-empty">No one here today.</div>'}</div>`;}
     s.innerHTML=`<div class="dx-plan" role="dialog" aria-modal="true" aria-label="Today’s plan">
-      <div class="dx-ph"><div class="dx-av"><img src="dexter/face.webp" alt=""></div><div><h2>Today’s plan<b>.</b></h2><p>${DAYS[T.getDay()]}, ${T.getDate()} ${MONF[T.getMonth()]} ${T.getFullYear()}. ${openTxt}</p></div><div class="dx-pr">${pick}<button type="button" class="dx-x" data-dxp="x" aria-label="Close">✕</button></div></div>
+      <div class="dx-ph"><div class="dx-av"><i class="dx-avc"></i></div><div><h2>Today’s plan<b>.</b></h2><p>${DAYS[T.getDay()]}, ${T.getDate()} ${MONF[T.getMonth()]} ${T.getFullYear()}. ${openTxt}</p></div><div class="dx-pr">${pick}<button type="button" class="dx-x" data-dxp="x" aria-label="Close">✕</button></div></div>
       <div class="dx-say">${adv.join(' ')}</div>
       <div class="dx-sec">This month <small>1 to ${T.getDate()} ${MONF[T.getMonth()]}${c==='All'?', all centres':', '+E(c)}.</small></div>
       <div class="dx-tg">${card('Renewal target',p.rnl.length,p.tRen!=null?p.tRen:'',p.tRen?p.rnl.length/p.tRen:null,p.tRen==null?'No target set for this month.':left?left+' more to reach it.':'Target reached.')}
