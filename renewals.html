@@ -13,6 +13,7 @@
 <script src="rowedit.js?v=20261217a"></script>
 <script src="boardkit.js?v=20261217a"></script>
 <script src="wheel.js?v=20261211a"></script>
+<script src="dexter.js?v=20261227a"></script>
 <style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--v:#4101f7;--ink:#01073C;--ink2:#4A4466;--ink3:#6A6488;--ink4:#8A84A3;--line:#DEDBE8;--f:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif}
 body{font-family:var(--f);background:var(--bg);color:var(--ink2);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;position:relative;min-height:100vh}
@@ -629,6 +630,56 @@ body.sui.dk .vcgo{background:linear-gradient(145deg,#5A1BFF,#3A00DC);color:#fff}
 .sui thead > tr:only-child > th{background:var(--bg);border-bottom:0;box-shadow:none}
 .sui thead > tr:only-child > th:first-child{border-radius:14px 0 0 14px}
 .sui thead > tr:only-child > th:last-child{border-radius:0 14px 14px 0}
+/* ── Smart Lists ── */
+.sl{position:relative}
+.sl-h{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.sl-hl{display:flex;gap:16px;align-items:center}.sl-hr{display:flex;gap:14px;align-items:center}
+.sl-t{display:flex;align-items:center;gap:10px;font:600 20px var(--f,'Onest'),sans-serif;color:#262238}
+.sl-h p{font-size:14px;color:#6A6585;margin-top:4px}
+.sl-lb,.sl-al{position:relative;width:44px;height:44px;border-radius:14px;border:0;cursor:pointer;background:#ECEBF2;box-shadow:4px 4px 10px #CDCADB,-4px -4px 10px #fff;display:grid;place-items:center;color:#4101F7;flex:none}
+.sl-lb svg,.sl-al svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sl-al{color:#C2410C}.sl-al b{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#C2410C;color:#fff;font:600 11px/20px var(--f,'Onest'),sans-serif}
+.sl-i{width:20px;height:20px;border-radius:50%;border:0;cursor:pointer;background:#ECEBF2;box-shadow:4px 4px 10px #CDCADB,-4px -4px 10px #fff;font:600 11px var(--f,'Onest'),sans-serif;color:#6A6585;display:inline-grid;place-items:center}
+.sl-i.on{color:#4101F7}
+.sl-pop{position:absolute;top:56px;left:60px;z-index:20;width:min(400px,90%);background:#ECEBF2;border-radius:16px;box-shadow:8px 8px 18px #CDCADB,-8px -8px 18px #fff;padding:16px 18px;font-size:13px;line-height:1.5;color:#4A4560}
+.sl-pop b{display:block;color:#262238;margin-bottom:4px}.sl-pop p+p{margin-top:8px}
+.sl-ks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px}
+.sl-k{padding:14px 16px;border-radius:16px;background:#ECEBF2;box-shadow:4px 4px 10px #CDCADB,-4px -4px 10px #fff}
+.sl-k small{font-size:12px;color:#6A6585}.sl-k b{display:block;font:600 24px var(--f,'Onest'),sans-serif;color:#262238;margin-top:4px}
+.sl-tw{margin-top:18px;border-radius:16px;box-shadow:inset 4px 4px 9px #D1CEDE,inset -4px -4px 9px #fff;padding:6px;overflow-x:auto}
+.sl-tb{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+.sl-tb th,.sl-tb td{padding:11px 8px;text-align:left;vertical-align:top;background:transparent}
+.sl-tb th{font-size:11.5px;font-weight:500;color:#6A6585;border-bottom:1px solid #DEDBE8;white-space:nowrap;box-shadow:none}
+.sl-tb td{color:#262238;border-bottom:1px solid #DEDBE8}.sl-tb tbody tr:last-child td{border-bottom:0}
+.sl-tb td small{display:block;color:#7D7894;font-size:11.5px;margin-top:1px}
+.sl-nm{white-space:nowrap}.sl-nm b{font-weight:600}
+.sl-st{display:inline-block;font-size:11.5px;font-weight:500;padding:4px 9px;border-radius:8px;box-shadow:4px 4px 10px #CDCADB,-4px -4px 10px #fff;white-space:nowrap;color:#4A4560}
+.sl-note{min-width:220px;max-width:300px;color:#4A4560;line-height:1.45}
+.sl-fl{display:block;margin-top:5px;font-size:11.5px;color:#C2410C;font-weight:500}
+.sl-act{display:flex;gap:6px}
+.sl-ib{width:32px;height:32px;border-radius:10px;border:0;cursor:pointer;background:#ECEBF2;box-shadow:4px 4px 10px #CDCADB,-4px -4px 10px #fff;display:grid;place-items:center;color:#4101F7;flex:none}
+.sl-ib svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sl-more{display:block;margin:14px auto 0;border:0;background:none;cursor:pointer;font:500 13px var(--f,'Onest'),sans-serif;color:#4101F7}
+.sl-scrim{position:fixed;inset:0;z-index:80;background:rgba(38,34,56,.18)}
+.sl-drawer{position:fixed;top:0;left:0;bottom:0;z-index:81;width:360px;max-width:90vw;overflow:auto;background:#ECEBF2;box-shadow:16px 0 40px rgba(38,34,56,.18);padding:26px 22px;border-radius:0 28px 28px 0}
+.sl-dh,.sl-dlh{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.sl-dh b{font:600 18px var(--f,'Onest'),sans-serif;color:#262238}
+.sl-x{width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;background:#ECEBF2;box-shadow:4px 4px 10px #CDCADB,-4px -4px 10px #fff;color:#6A6585;font-size:14px;flex:none}
+.sl-li{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:15px 16px;margin-bottom:12px;border:0;cursor:pointer;border-radius:18px;background:#ECEBF2;box-shadow:4px 4px 10px #CDCADB,-4px -4px 10px #fff;font:inherit;color:inherit}
+.sl-li.on{box-shadow:inset 4px 4px 9px #D1CEDE,inset -4px -4px 9px #fff}
+.sl-ic{width:38px;height:38px;border-radius:12px;box-shadow:inset 4px 4px 9px #D1CEDE,inset -4px -4px 9px #fff;display:grid;place-items:center;color:#4101F7;flex:none}
+.sl-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sl-li b{display:block;font-size:14px;font-weight:600;color:#262238}.sl-li small{display:block;font-size:12px;color:#6A6585;margin-top:2px;line-height:1.35}
+.sl-li.on b,.sl-li.on .sl-n{color:#4101F7}.sl-n{margin-left:auto;font:600 20px var(--f,'Onest'),sans-serif;color:#262238;padding-left:8px}
+.sl-add{font-size:12.5px;color:#7D7894;padding:4px 6px}
+.sl-dlg{position:fixed;z-index:81;top:50%;left:50%;transform:translate(-50%,-50%);width:min(520px,92vw);max-height:84vh;overflow:auto;background:#ECEBF2;border-radius:24px;box-shadow:0 30px 70px rgba(38,34,56,.3);padding:22px}
+.sl-dlh{gap:12px;justify-content:flex-start}.sl-dlh b{display:block;font:600 17px var(--f,'Onest'),sans-serif;color:#262238}.sl-dlh small{font-size:12.5px;color:#6A6585}.sl-dlh .sl-x{margin-left:auto}
+.sl-dlav{width:48px;height:48px;border-radius:14px;box-shadow:4px 4px 10px #CDCADB,-4px -4px 10px #fff;overflow:hidden;position:relative;flex:none}
+.sl-dlav img{width:100%;height:100%;object-fit:cover;display:block}
+.sl-it{padding:14px 16px;border-radius:16px;box-shadow:inset 4px 4px 9px #D1CEDE,inset -4px -4px 9px #fff;margin-top:12px}
+.sl-it>b{display:block;font-size:13.5px;color:#262238;margin-bottom:6px}
+.sl-ir{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #DEDBE8}.sl-ir:first-of-type{border-top:0}
+.sl-ir span{font-size:13.5px;font-weight:600;color:#262238}.sl-ir small{display:block;font-size:12px;color:#6A6585;margin-top:2px}
+@media (max-width:1000px){.sl-ks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body class="sui">
@@ -708,7 +759,7 @@ function build(){
 /* ── State ── */
 let selCentre=(()=>{const v=store('artium_rn_centre');return CENTRES.some(c=>c.name===v)?v:'All';})();
 let mode='month',viewY=NOW.getFullYear(),viewM=NOW.getMonth(),rFrom=null,rTo=null;
-const SUBS=[['summary','rsummary'],['pipeline','pipeline'],['wow','rwow'],['agents','agents'],['cohort','rcohort'],['rce','rce'],['tpc','pipeline'],['ext','pipeline'],['board','pipeline'],['pc','rpc']];
+const SUBS=[['smart','smart'],['summary','rsummary'],['pipeline','pipeline'],['wow','rwow'],['agents','agents'],['cohort','rcohort'],['rce','rce'],['tpc','pipeline'],['ext','pipeline'],['board','pipeline'],['pc','rpc']];
 const canSub=q=>{const s=SUBS.find(x=>x[0]===q);try{return!!s&&q!=='pc'&&(window.ArtiumAuth.pages||[]).includes(s[1]);}catch(e){return false;}};
 let Q=(()=>{let v=null;try{v=sessionStorage.getItem('artium_rn_open');sessionStorage.removeItem('artium_rn_open');}catch(e){}v=v||store('artium_rn_q');return canSub(v)?v:'';})();
 let LIST='due',LQ='',SHOW=50,INFO={};
@@ -834,7 +885,7 @@ function renderSummary(){
     <div class="sc4">${rd('rd1','Yet to commit in '+prevLabel,K.r4)}${rd('rd4','Other reasons stated in '+prevLabel,K.r5)}${rd('rd2','Rolled over to '+inW,K.r1)}${rd('rd3','In pipeline in '+prevLabel+', did not renew',K.r3)}</div></section>
   ${listView(K)}`;
 }
-const HEAD={'':['Renewals','Everything about renewals, in one place.'],board:['Renewal Board','Every learner due, by their renewal status.'],summary:['Renewal Summary','How are this month’s renewals going?'],pipeline:['Renewal Pipeline','Projected renewal performance.'],wow:['W-o-W Renewal Performance Analysis','Renewal performance week by week.'],cohort:['Monthly Cohort Analysis','How each month’s renewal cohort is doing.'],rce:['Renewal Collection Efficiency','Collected against due, month by month.'],agents:['Agent Performance Analysis','How each agent’s leads are turning into renewals.'],tpc:['Teacher Probability & Conversion','How well each teacher’s marks match what happened, and who to follow up.'],ext:['Extension Management','Are extensions helping learners finish and renew?']};
+const HEAD={smart:['Smart Lists',''],'':['Renewals','Everything about renewals, in one place.'],board:['Renewal Board','Every learner due, by their renewal status.'],summary:['Renewal Summary','How are this month’s renewals going?'],pipeline:['Renewal Pipeline','Projected renewal performance.'],wow:['W-o-W Renewal Performance Analysis','Renewal performance week by week.'],cohort:['Monthly Cohort Analysis','How each month’s renewal cohort is doing.'],rce:['Renewal Collection Efficiency','Collected against due, month by month.'],agents:['Agent Performance Analysis','How each agent’s leads are turning into renewals.'],tpc:['Teacher Probability & Conversion','How well each teacher’s marks match what happened, and who to follow up.'],ext:['Extension Management','Are extensions helping learners finish and renew?']};
 function render(){
   const land=document.getElementById('land'),sum=document.getElementById('sum'),back=document.getElementById('back');
   if(Q&&!canSub(Q))Q='';
@@ -853,7 +904,7 @@ function render(){
   document.getElementById('mlabel').textContent=MONTH_FULL[viewM]+' '+viewY;
   if(mode==='range'){const P=period();document.getElementById('from').value=iso(P.a);document.getElementById('to').value=iso(P.b);}
   const keep=document.activeElement&&document.activeElement.id==='lq'?document.activeElement.selectionStart:null;
-  if(Q==='pipeline')renderPipe();else if(Q==='board'){renderRBoard();if(RBCARD&&!RBMV)drawRCard();}else if(Q==='wow')renderWow();else if(Q==='agents')renderAgents();else if(Q==='tpc')renderTpc();else if(Q==='ext')renderExt();else if(Q==='cohort')renderCohort();else if(Q==='rce'){if(EV==='summary')renderRceSum();else renderCohort();}else renderSummary();
+  if(Q==='pipeline')renderPipe();else if(Q==='board'){renderRBoard();if(RBCARD&&!RBMV)drawRCard();}else if(Q==='wow')renderWow();else if(Q==='agents')renderAgents();else if(Q==='tpc')renderTpc();else if(Q==='ext')renderExt();else if(Q==='cohort')renderCohort();else if(Q==='rce'){if(EV==='summary')renderRceSum();else renderCohort();}else if(Q==='smart')renderSmart();else renderSummary();
   drawBar();
   if(window.ArtiumWheel&&(Q==='pipeline'||Q==='wow'))ArtiumWheel.refresh();
   if(keep!=null){const e=document.getElementById('lq');if(e){e.focus();e.setSelectionRange(keep,keep);}}
@@ -863,13 +914,13 @@ function landing(){
   const P={sum:'<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>',pipe:'<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',board:'<rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="12" rx="1.5"/><rect x="17" y="3" width="4" height="8" rx="1.5"/>',
     wow:'<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>',coh:'<rect x="3" y="4" width="5" height="5" rx="1.2"/><rect x="10" y="4" width="5" height="5" rx="1.2"/><rect x="17" y="4" width="4" height="5" rx="1.2"/><rect x="3" y="11" width="5" height="5" rx="1.2"/><rect x="10" y="11" width="5" height="5" rx="1.2"/><rect x="3" y="18" width="5" height="3" rx="1"/>',
     rce:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',agent:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 20a6 6 0 0 0-3-5.2"/>',
-    tpc:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>',ext:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M9 15h6M13 13l2 2-2 2"/>',pkg:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>'};
+    tpc:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>',smart:'<path d="M4 6h16M4 12h16M4 18h10"/><path d="M17 15l2 2 3-4"/>',ext:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M9 15h6M13 13l2 2-2 2"/>',pkg:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>'};
   const arrow='<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   // one colour per group: violet tracks this month, pink analyses the trend, ember is about people, light violet manages
   const ink=c=>c==='#F5906F'||c==='#8A6BFF'||c==='#A39FB6'?'color-mix(in srgb,'+c+' 42%,#1A0B2E)':'#fff';
   const tile=(c,p)=>`<span class="ico" style="--c:${c};--k:${ink(c)}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg></span>`;
   const card=(q,c,p,t,d)=>`<button type="button" class="hcard" data-q="${q}">${tile(c,p)}<span><b>${t}</b><p>${d}</p></span><span class="go">${arrow}</span></button>`;
-  const G=[['Track this month','#4101F7',[['rsummary','summary','sum','Renewal Summary','How this month’s renewals are going.'],['pipeline','pipeline','pipe','Renewal Pipeline','Projected renewal performance.'],['pipeline','board','board','Renewal Board','Every learner due, by their renewal status.']]],
+  const G=[['Track this month','#4101F7',[['rsummary','summary','sum','Renewal Summary','How this month’s renewals are going.'],['pipeline','pipeline','pipe','Renewal Pipeline','Projected renewal performance.'],['pipeline','board','board','Renewal Board','Every learner due, by their renewal status.'],['smart','smart','smart','Smart Lists','Learners worth a call this month, grouped by why.']]],
     ['Analyse the trend','#DD30B1',[['rwow','wow','wow','W-o-W Renewal Performance Analysis','Renewal performance week by week.'],['rcohort','cohort','coh','Monthly Cohort Analysis','How each month’s renewal cohort is doing.'],['rce','rce','rce','Renewal Collection Efficiency','Collected against due, month by month.']]],
     ['People','#F5906F',[['agents','agents','agent','Agent Performance Analysis','How each renewal agent is converting.'],['pipeline','tpc','tpc','Teacher Probability & Conversion','How often each teacher’s renewal call comes true.']]],
     ['Manage','#8A6BFF',[['pipeline','ext','ext','Extension Management','Learners whose package was extended, and why.']]]];
@@ -1986,6 +2037,90 @@ document.addEventListener('change',e=>{const t=e.target;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(DD||OPEN_F||MENU)){DD=null;OPEN_F=null;MENU=null;render();}});
 addEventListener('scroll',()=>{if(MENU){MENU=null;render();}},{passive:true});
 window.artiumOpenSub=q=>{try{sessionStorage.removeItem('artium_rn_open');}catch(e){}if(canSub(q)){Q=q;store('artium_rn_q',Q);render();window.scrollTo(0,0);}};
+
+/* ══ Smart Lists sub-page ══
+   Learners worth a call, grouped by why. The month is the one picked above (lists about "last month" use the month before it).
+   Each list reads the same memberships as the rest of this page (DUE, with st = paid, lost, late or due). Open = not renewed and not lost.
+   Regular Monthly Payers   due this month, the package ending is 1 month, and two or more 1-month payments in all.
+   Long Tenure Renewals     due this month, more than six months since admission.
+   Extended Memberships     due this month, extended, and the new expiry still falls this month.
+   Previous Month Pending   due last month and still open, leaving out Will Not Renew, transfers, Course Completed, Refund, Inactive and Dormant,
+                            and anyone whose extension runs past last month (they sit in Previous Month Extension).
+   Previous Month Extension due last month, with the extension ending this month.
+   Resume Later             May Resume Later last month, with the expected payment date this month.
+   A new list is one more entry in SL_LISTS. */
+const SL_EXCL=/transfer|course complet|refund|inactive|dormant|will not renew|won'?t renew|discontinu/i;
+const SL_LISTS=[
+  {k:'rmp',t:'Regular Monthly Payers',s:'Two or more 1-month payments, and the last one is also 1 month.',ic:'<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/>',
+   f:(x,M)=>inP(x.end,M.m)&&Math.round(x.m)===1&&(BYID.get(x.id)||[]).filter(r=>Math.round(r.m)===1).length>=2},
+  {k:'ltr',t:'Long Tenure Renewals',s:'Due this month, with more than six months since admission.',ic:'<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
+   f:(x,M)=>inP(x.end,M.m)&&x.first&&(TODAY-x.first)/864e5>182.5},
+  {k:'ext',t:'Extended Memberships',s:'Due this month, extended, and the new expiry still falls this month.',ic:'<path d="M4 12h12M12 6l6 6-6 6"/><path d="M20 5v14"/>',
+   f:(x,M)=>inP(x.end,M.m)&&isExt(x)&&inP(endNow(x),M.m)},
+  {k:'pmp',t:'Previous Month Pending',s:'Due last month and still not renewed.',ic:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15h6"/>',
+   left:'Left out: Will Not Renew, Transfer to Online, Transfer to Other Centre, Course Completed, Refund, Inactive and Dormant, and anyone whose extension runs past last month. Paused and Will Join Later learners stay in, as they were due last month.',
+   f:(x,M)=>inP(x.end,M.p)&&!SL_EXCL.test(x.status||'')&&!(isExt(x)&&endNow(x)>M.p.b)},
+  {k:'pme',t:'Previous Month Extension',s:'Due last month, with the extension ending this month.',ic:'<path d="M5 12a7 7 0 1 0 2-5"/><path d="M5 4v4h4"/>',
+   f:(x,M)=>inP(x.end,M.p)&&isExt(x)&&inP(endNow(x),M.m)},
+  {k:'rl',t:'Resume Later',s:'May Resume Later last month, with the expected payment date this month.',ic:'<path d="M8 5v14M16 5v14"/>',
+   f:(x,M)=>inP(x.end,M.p)&&/resume later/i.test(x.status||'')&&x.ncd&&inP(x.ncd,M.m)}];
+let SLK=(()=>{const v=store('artium_rn_sl');return SL_LISTS.some(l=>l.k===v)?v:'pmp';})(),SLD=false,SLI=false,SLA=false,SLSHOW=100;
+const SL_MON='jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec';
+const SL_DATE_RE=new RegExp('\\b\\d{1,2}(?:st|nd|rd|th)?\\s*(?:of\\s+)?(?:'+SL_MON+')[a-z]*\\b|\\b(?:'+SL_MON+')[a-z]*\\s+\\d{1,2}(?:st|nd|rd|th)?\\b|\\b\\d{1,2}[\\/\\-]\\d{1,2}(?:[\\/\\-]\\d{2,4})?\\b','i');
+function slMonths(){const P=period(),a=P.a;return{m:{a:new Date(a.getFullYear(),a.getMonth(),1),b:new Date(a.getFullYear(),a.getMonth()+1,0)},p:{a:new Date(a.getFullYear(),a.getMonth()-1,1),b:new Date(a.getFullYear(),a.getMonth(),0)},label:MONTH_FULL[a.getMonth()]+' '+a.getFullYear(),plabel:MONTH_FULL[(a.getMonth()+11)%12]};}
+function slFlag(x){const note=String(x.desc||'').split('\n')[0];
+  if(!x.ncd&&SL_DATE_RE.test(note))return{k:'note',t:'The note has a date. Add it as the expected payment date?'};
+  if(x.ncd&&x.ncd<TODAY)return{k:'passed',t:'Expected payment date passed.'};
+  if(!x.ncd)return{k:'missing',t:'Expected payment date missing.'};
+  return null;}
+function slData(){const M=slMonths(),sel=selCentre==='All'?null:selCentre,base=DUE.filter(x=>(!sel||x.centre===sel)&&x.st!=='paid'&&x.st!=='lost');
+  const out={};SL_LISTS.forEach(l=>{out[l.k]=base.filter(x=>l.f(x,M)).sort((a,b)=>(a.end||0)-(b.end||0)||String(a.name).localeCompare(b.name));});return{M,lists:out};}
+const SL_ICON={call:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+  edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4"/></svg>',menu:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+  alert:'<svg viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5h.01"/></svg>'};
+function slEditKey(x){if(!window.RowEdit||!RowEdit.actions)return'';const m=String(RowEdit.actions(x)).match(/data-re="([^"]+)"/);return m?m[1]:'';}
+function slActs(x){const k=slEditKey(x);return`<div class="sl-act">${x.phone?`<a class="sl-ib" href="tel:+91${esc(x.phone)}" title="Call ${esc(x.phone)}" aria-label="Call ${esc(x.name)}">${SL_ICON.call}</a>`:''}${k?`<button type="button" class="sl-ib" data-re="${esc(k)}" title="Update" aria-label="Update ${esc(x.name)}">${SL_ICON.edit}</button>`:''}</div>`;}
+function slStatus(x){const s=String(x.status||'').trim();return s||(x.st==='late'?'Due':'Not Yet Due');}
+function renderSmart(){
+  const out=document.getElementById('out');
+  if(!loaded){out.innerHTML='<div class="sec"><div class="empty">Loading…</div></div>';return;}
+  const D=slData(),L=SL_LISTS.find(l=>l.k===SLK),rows=D.lists[SLK],M=D.M;
+  const withDate=rows.filter(x=>x.ncd&&inP(x.ncd,M.m)),expc=withDate.reduce((s,x)=>s+(x.exp||0),0),passed=rows.filter(x=>x.ncd&&x.ncd<TODAY);
+  const flagged=rows.map(x=>({x,f:slFlag(x)})).filter(r=>r.f);
+  const sub=L.s.replace('this month','in '+M.label).replace('last month','in '+M.plabel);
+  const k=(t,v)=>`<div class="sl-k"><small>${t}</small><b>${v}</b></div>`;
+  let h=`<section class="sec sl"><div class="sl-h"><div class="sl-hl"><button type="button" class="sl-lb" data-sl="menu" aria-label="All Smart Lists" aria-expanded="${SLD}" title="All Smart Lists">${SL_ICON.menu}</button>
+    <div><div class="sl-t">${esc(L.t)} <button type="button" class="sl-i${SLI?' on':''}" data-sl="info" aria-label="About this list" aria-expanded="${SLI}">i</button></div><p>${esc(sub)}</p></div></div>
+    <div class="sl-hr">${flagged.length?`<button type="button" class="sl-al" data-sl="alert" aria-label="${flagged.length} things to check" title="Things to check">${SL_ICON.alert}<b>${flagged.length}</b></button>`:''}</div></div>
+    ${SLI?`<div class="sl-pop"><b>About this list</b><p>${esc(L.s)}</p>${L.left?`<p>${esc(L.left)}</p>`:''}<p>The month is the one picked above. Learners already renewed, and those marked Will Not Renew, are never shown.</p></div>`:''}
+    <div class="sl-ks">${k('Learners',n(rows.length))}${k('With a payment date in '+MONTH_FULL[M.m.a.getMonth()],n(withDate.length))}${k('Expected collections',inr(expc))}${k('Payment dates passed',n(passed.length))}</div>`;
+  if(!rows.length)h+='<div class="sl-tw"><div class="empty">No learners in this list for this month.</div></div>';
+  else{const fl=new Map(flagged.map(r=>[r.x,r.f]));
+    h+=`<div class="sl-tw"><table class="sl-tb"><thead><tr><th>Learner</th><th>Teacher and course</th><th>Was due</th><th>Status</th><th>Expected payment</th><th>Amount</th><th>Latest discussion</th><th></th></tr></thead><tbody>`+
+    rows.slice(0,SLSHOW).map(x=>{const f=fl.get(x),note=String(x.desc||'').split('\n')[0],e=endNow(x),ex=isExt(x)&&e&&x.end&&e>x.end;
+      return`<tr><td class="sl-nm"><b>${esc(x.name)}</b><small>${esc(x.id)}${selCentre==='All'?' · '+esc(x.centre):''}</small></td><td>${esc(x.teacher)}<small>${esc(x.course)}</small></td>
+      <td class="nw">${fmtD(x.end)}${ex?`<small>Extended to ${fmtD(e)}</small>`:''}</td><td><span class="sl-st">${esc(slStatus(x))}</span></td>
+      <td class="nw">${x.ncd?fmtD(x.ncd):'<span class="mut">Not set</span>'}</td><td class="nw">${x.exp?inr(x.exp):'<span class="mut">Not set</span>'}</td>
+      <td class="sl-note">${note?esc(note.slice(0,180)):'<span class="mut">No note yet.</span>'}${f?`<span class="sl-fl">${esc(f.t)}</span>`:''}</td><td>${slActs(x)}</td></tr>`;}).join('')+`</tbody></table></div>`+
+    (rows.length>SLSHOW?`<button type="button" class="sl-more" data-sl="more">Show the next ${Math.min(100,rows.length-SLSHOW)}.</button>`:'');}
+  h+='</section>';
+  if(SLD)h+=`<div class="sl-scrim" data-sl="close"></div><aside class="sl-drawer" aria-label="Smart Lists"><div class="sl-dh"><b>Smart Lists</b><button type="button" class="sl-x" data-sl="close" aria-label="Close">✕</button></div>`+
+    SL_LISTS.map(l=>`<button type="button" class="sl-li${l.k===SLK?' on':''}" data-slk="${l.k}"><span class="sl-ic"><svg viewBox="0 0 24 24">${l.ic}</svg></span><span><b>${esc(l.t)}</b><small>${esc(l.s)}</small></span><span class="sl-n">${n(D.lists[l.k].length)}</span></button>`).join('')+
+    '<div class="sl-add">More lists can be added here later.</div></aside>';
+  if(SLA&&flagged.length){const grp=[['note','The note has a date, but the expected payment date is empty.'],['passed','The expected payment date has passed without a payment.'],['missing','No expected payment date yet. Ask for one on the next call.']];
+    h+=`<div class="sl-scrim" data-sl="close"></div><div class="sl-dlg" role="dialog" aria-modal="true" aria-label="Things to check"><div class="sl-dlh"><span class="sl-dlav"><img src="dexter/face.webp" alt=""></span><div><b>${flagged.length===1?'One thing':flagged.length+' things'} to check</b><small>Found in ${esc(L.t)}.</small></div><button type="button" class="sl-x" data-sl="close" aria-label="Close">✕</button></div><div class="sl-dlb">`+
+      grp.map(([g,t])=>{const G=flagged.filter(r=>r.f.k===g);return G.length?`<div class="sl-it"><b>${t}</b>${G.slice(0,40).map(r=>{const x=r.x,note=String(x.desc||'').split('\n')[0];
+        return`<div class="sl-ir"><div><span>${esc(x.name)}</span><small>${g==='passed'?'Promised for '+fmtD(x.ncd)+(x.exp?', '+inr(x.exp):''):esc(note.slice(0,110))||'No note yet.'}</small></div>${slActs(x)}</div>`;}).join('')}${G.length>40?`<small class="mut">And ${G.length-40} more in the list.</small>`:''}</div>`:'';}).join('')+'</div></div>';}
+  out.innerHTML=h;
+}
+document.addEventListener('click',e=>{if(Q!=='smart')return;const t=e.target;
+  const s=t.closest('[data-sl]');if(s){const a=s.dataset.sl;
+    if(a==='menu'){SLD=!SLD;SLA=false;SLI=false;}else if(a==='info'){SLI=!SLI;}else if(a==='alert'){SLA=true;SLD=false;SLI=false;}
+    else if(a==='close'){SLD=false;SLA=false;}else if(a==='more'){SLSHOW+=100;}
+    render();if(a==='close'){const b=document.querySelector('[data-sl="menu"]');if(b)b.focus();}return;}
+  const k=t.closest('[data-slk]');if(k){SLK=k.dataset.slk;store('artium_rn_sl',SLK);SLD=false;SLI=false;SLSHOW=100;render();window.scrollTo(0,0);return;}
+  if(t.closest('[data-re]')&&(SLA||SLD)){SLA=false;SLD=false;setTimeout(render,0);}});
+document.addEventListener('keydown',e=>{if(Q==='smart'&&e.key==='Escape'&&(SLD||SLA||SLI)){SLD=false;SLA=false;SLI=false;render();}});
 
 async function load(){
   render();
