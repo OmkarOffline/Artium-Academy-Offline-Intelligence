@@ -15,6 +15,8 @@
   const BUST={smile:[180,'infinite alternate'],laugh:[120,'3 alternate'],celebrate:[140,'infinite'],clap:[140,'3'],sad:[220,'1 forwards']};
   /* talking: one presenting pose with eight mouth shapes (m_*), the same picture apart from the mouth, swapped in time with the text */
   const VIS=c=>/[mbp]/.test(c)?'m_rest':/[aih]/.test(c)?'m_aa':c==='l'?'m_l':/[ouwq]/.test(c)?'m_q':c==='r'?'m_r':/[fv]/.test(c)?'m_f':/[eszx]/.test(c)?'m_e':'m_n';
+  /* inside the site, Dexter's face in the corner (studentsearch.js) is his button; opened on its own, the page keeps its own button */
+  const DOCK=(()=>{try{return window.parent!==window&&window.parent.ArtiumDock||null;}catch(e){return null;}})();
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const has=()=>{try{return(window.ArtiumAuth.pages||[]).includes('dexter');}catch(e){return false;}};
   const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
@@ -148,7 +150,7 @@
     stage=document.createElement('div');stage.className='dx-stage';stage.setAttribute('aria-live','polite');
     stage.innerHTML=`<div class="dx-dex"><div class="dx-shadow"></div><div class="dx-lift"><div class="dx-sway"><div class="dx-sq"><div class="dx-fl"></div></div></div></div></div>
       <div class="dx-card" role="dialog" aria-label="Dexter"><div class="dx-who"><div class="dx-me"><i class="dx-bust" aria-hidden="true"></i><div><b>Dexter</b><small class="dx-sub">Your sales assistant.</small></div></div><div class="dx-ib">
-      <button type="button" data-dx="sound" aria-label="Sound" title="Sound"><img src="dexter/g_earbuds.webp" alt=""></button>
+      ${DOCK?'<button type="button" data-dx="qa" aria-label="Quick actions" title="Quick actions"><svg viewBox="0 0 24 24"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg></button>':''}<button type="button" data-dx="sound" aria-label="Sound" title="Sound"><img src="dexter/g_earbuds.webp" alt=""></button>
       <button type="button" data-dx="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
       <div class="dx-bub"></div><div class="dx-bts"></div><div class="dx-watch" aria-hidden="true"><img src="dexter/g_watch.webp" alt=""><div class="dx-wf"></div></div></div>
       <div class="dx-phone" aria-hidden="true"><img src="dexter/g_phone.webp" alt=""><div class="dx-ps"></div></div>`;
@@ -159,12 +161,15 @@
     Object.keys(CLIP).forEach(k=>{const c=CLIP[k],h=330*c.h/c.hc,d=document.createElement('div');d.className='dx-clip';d.dataset.k='c:'+k;
       d.style.cssText=`height:${h.toFixed(1)}px;width:${(h*c.w/c.h).toFixed(1)}px;background-image:url(dexter/c_${k}.webp)`;fl.appendChild(d);});
     Object.keys(BUST).forEach(k=>{const i=new Image();i.src='dexter/b_'+k+'.webp';});
-    fab=document.createElement('button');fab.type='button';fab.className='dx-fab';fab.hidden=true;fab.setAttribute('aria-label','Talk to Dexter');fab.title='Dexter';
+    if(DOCK){let hid=true;fab={get hidden(){return hid;},set hidden(v){hid=!!v;DOCK.away(window,hid&&has());}};
+      if(has())DOCK.register(window,()=>{fab.hidden=true;play(hello);});DOCK.away(window,true);}
+    else{fab=document.createElement('button');fab.type='button';fab.className='dx-fab';fab.hidden=true;fab.setAttribute('aria-label','Talk to Dexter');fab.title='Dexter';
     fab.innerHTML='<i class="dx-fb"></i>';document.body.appendChild(fab);
-    fab.onclick=()=>{fab.hidden=true;play(hello);};
+    fab.onclick=()=>{fab.hidden=true;play(hello);};}
     soundBtn();
     stage.addEventListener('click',e=>{const b=e.target.closest('[data-dx]');if(!b)return;const a=b.dataset.dx;
       if(a==='sound'){SOUND=!SOUND;ls('artium_dx_sound',SOUND?'1':'0');soundBtn();if(SOUND)ding();return;}
+      if(a==='qa'){DOCK.menu();return;}
       if(a==='close'){ls('artium_dx_quiet',new Date().toISOString().slice(0,10));play(byeQuiet);return;}
       if(a==='copy'){const t=b.dataset.tel;try{navigator.clipboard.writeText(t);b.textContent='Copied';}catch(e){}return;}
       if(ACT[a])play(ACT[a]);});

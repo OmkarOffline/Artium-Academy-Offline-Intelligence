@@ -1,12 +1,22 @@
-/* ── Student search: a round button in the bottom-right corner of every page ──
+/* ── Dexter's face in the bottom-right corner of every page: the quick actions button ──
+   Hover: he waves. Click: the quick actions menu. On a page where Dexter works (Renewals), a click calls Dexter himself,
+   and his card carries a quick actions button. While Dexter is standing on that page, the face steps aside so the two never overlap.
+   Pages talk to it through window.ArtiumDock (same site, so the pages in the frames can reach it).
+   ── Student search: opened from the quick actions ──
    Opens a search box in the middle of the screen. Type a name, mobile number or Student ID: up to five students
    show as you type. Click one (or press Enter) for a dialog with their details, membership and fees.
    Teachers never receive mobile numbers or fees from the data service, so they can search by name and Student ID only. */
 (function(){
   if(window.parent!==window) return;   // only on the site's landing page, which holds the other pages
   const css=`
-.ssfab{position:fixed;right:24px;bottom:24px;z-index:60;display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;cursor:pointer;color:#fff;
-  background:#4101F7;box-shadow:0 12px 24px -10px rgba(65,1,247,.7),inset 0 0 0 1px rgba(255,255,255,.12);transition:transform .2s}
+.ssfab{position:fixed;right:22px;bottom:22px;z-index:60;display:block;width:60px;height:60px;border:0;border-radius:20px;cursor:pointer;padding:0;overflow:visible;
+  background:#ECEBF2;box-shadow:8px 8px 18px #CDCADB,-8px -8px 18px #fff;transition:transform .25s cubic-bezier(.3,1.5,.5,1),opacity .2s}
+.ssfab .dxf{position:absolute;inset:0;border-radius:20px;background:url(dexter/b_smile.webp) 0 0/600% 100% no-repeat,#E4E1F0;animation:ssdx 2160ms steps(6,jump-none) infinite alternate}
+@keyframes ssdx{from{background-position-x:0}to{background-position-x:100%}}
+.ssfab:focus-visible{outline:2px solid #4101F7;outline-offset:3px}
+body.qaopen .ssfab{box-shadow:inset 4px 4px 10px #CDCADB,inset -4px -4px 10px #fff}
+.ssfab.away{opacity:0;transform:scale(.6);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.ssfab .dxf{animation:none}.ssfab{transition:none}}
 .ssfab:hover{transform:scale(1.06)}
 .ssfab svg{width:24px;height:24px}
 .ssfab svg.orb{width:40px;height:40px}
@@ -14,11 +24,11 @@
 .ssfab:hover .mn,body.qaopen .ssfab .mn{transform:rotate(120deg)}
 @media (prefers-reduced-motion:reduce){.ssfab .mn{transition:none}}
 .ssfab[hidden],body.ssopen .ssfab{display:none}
-.ssfab::before{content:"Quick actions.";position:absolute;right:60px;top:50%;transform:translateY(-50%);background:#01073C;color:#fff;font:600 13px Onest,system-ui,sans-serif;
+.ssfab::before{content:attr(data-tip);position:absolute;right:72px;top:50%;transform:translateY(-50%);background:#01073C;color:#fff;font:600 13px Onest,system-ui,sans-serif;
   padding:7px 12px;border-radius:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
 .ssfab:hover::before{opacity:1}
 body.qaopen .ssfab::before{opacity:0}
-.qam{position:fixed;right:24px;bottom:84px;z-index:61;width:340px;background:#fff;border-radius:22px;border:1.5px solid #EEE9FB;box-shadow:0 30px 70px -22px rgba(1,7,60,.5);padding:10px;font-family:Onest,system-ui,sans-serif}
+.qam{position:fixed;right:22px;bottom:96px;z-index:61;width:340px;background:#fff;border-radius:22px;border:1.5px solid #EEE9FB;box-shadow:0 30px 70px -22px rgba(1,7,60,.5);padding:10px;font-family:Onest,system-ui,sans-serif}
 .qam[hidden]{display:none}
 .qam *{box-sizing:border-box;margin:0;padding:0}
 .qam h6{font:800 10.5px Onest,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8a83a6;padding:8px 12px 6px}
@@ -145,7 +155,7 @@ body.ssopen .qam{display:none}
 .jev .jb .jx{margin-top:6px;font:600 13px var(--f);color:#6A4BB5}
 .jtoast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:140;background:#01073C;color:#fff;border-radius:14px;padding:12px 18px;font:600 14px Onest,system-ui,sans-serif}
 @media (max-width:640px){
-  .ssfab{right:16px;bottom:16px;width:44px;height:44px}
+  .ssfab{right:16px;bottom:16px;width:52px;height:52px}
   .qam{right:16px;bottom:72px;width:min(340px,calc(100vw - 32px))}
   .ssov{padding:12px}
   .sssin{height:64px;padding:0 14px 0 18px}.sssin input{font-size:18px}
@@ -188,7 +198,7 @@ body.ssopen .qam{display:none}
   const phone=p=>{ const d=digits(p); return d.length===10?d.slice(0,5)+' '+d.slice(5):String(p||''); };
   
   // ── the button and the two layers ──
-  const fab=document.createElement('button');fab.className='ssfab';fab.hidden=true;fab.setAttribute('aria-label','Quick actions');fab.setAttribute('aria-haspopup','menu');fab.setAttribute('aria-expanded','false');ICON.orbit='<svg class="orb" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="2 3.5" opacity=".5"/><circle cx="24" cy="24" r="9.5" fill="none" stroke="#fff" stroke-width="5.5"/><g class="mn"><circle cx="37.4" cy="10.6" r="3.6" fill="#F5906F"/></g></svg>';fab.innerHTML=ICON.orbit;
+  const fab=document.createElement('button');fab.className='ssfab';fab.hidden=true;fab.setAttribute('aria-label','Quick actions');fab.setAttribute('aria-haspopup','menu');fab.setAttribute('aria-expanded','false');ICON.orbit='<svg class="orb" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="2 3.5" opacity=".5"/><circle cx="24" cy="24" r="9.5" fill="none" stroke="#fff" stroke-width="5.5"/><g class="mn"><circle cx="37.4" cy="10.6" r="3.6" fill="#F5906F"/></g></svg>';fab.dataset.tip='Quick actions.';fab.innerHTML='<i class="dxf"></i>';
   const qa=document.createElement('div');qa.className='qam';qa.hidden=true;qa.setAttribute('role','menu');
   qa.innerHTML='<h6>Quick actions</h6><button class="qai" type="button" role="menuitem" data-qa="find"><span class="ic">'+ICON.search+'</span>Find a learner.</button><button class="qai" type="button" role="menuitem" data-qa="visit"><span class="ic">'+ICON.pin2+'</span>Register a Centre Visit.</button><div class="qasep"></div><button class="qai" type="button" role="menuitem" disabled><span class="ic">'+ICON.cart+'</span>Register a Fresh Sale.<small>Coming soon.</small></button><button class="qai" type="button" role="menuitem" disabled><span class="ic">'+ICON.again+'</span>Register a Renewal.<small>Coming soon.</small></button>';
   const ov=document.createElement('div');ov.className='ssov';ov.hidden=true;
@@ -224,7 +234,7 @@ body.ssopen .qam{display:none}
   }
   function closeAll(){ ov.hidden=true; dv.hidden=true; document.body.classList.remove('ssopen'); }
   // ── the quick actions menu ──
-  function setMenu(on){ qa.hidden=!on; document.body.classList.toggle('qaopen',on); fab.setAttribute('aria-expanded',String(on)); fab.innerHTML=on?ICON.x:ICON.orbit; }
+  function setMenu(on){ qa.hidden=!on; document.body.classList.toggle('qaopen',on); fab.setAttribute('aria-expanded',String(on)); }
   // The form is the Register Centre Visit form of the Admissions page: it opens in a see-through layer over the current page and closes itself when done.
   let RVF=null;
   function rvNote(t){ let el=document.getElementById('qa-t'); if(!el){ el=document.createElement('div'); el.id='qa-t'; el.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:120;background:#01073C;color:#fff;font:600 14px Onest,system-ui,sans-serif;padding:11px 18px;border-radius:14px;box-shadow:0 14px 30px -12px rgba(1,7,60,.6)'; document.body.appendChild(el); }
@@ -236,7 +246,22 @@ body.ssopen .qam{display:none}
     RVF.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:95;color-scheme:normal'; document.body.appendChild(RVF);
   }
   window.addEventListener('message',e=>{ if(e.origin!==location.origin||!RVF||e.source!==RVF.contentWindow||!e.data||e.data.qa!=='rv') return; if(e.data.msg) rvNote(e.data.msg); closeRegister(); });
-  fab.addEventListener('click',()=>setMenu(qa.hidden));
+  // ── the dock: a page where Dexter works registers here, so a click calls him there ──
+  let REG=null;
+  const live=()=>REG&&[...document.querySelectorAll('iframe')].some(f=>f.contentWindow===REG.win&&!f.hidden)?REG:null;
+  function dockDraw(){ const r=live(); fab.classList.toggle('away',!!(r&&r.away)); fab.dataset.tip=r?'Talk to Dexter.':'Quick actions.'; fab.setAttribute('aria-label',r?'Talk to Dexter':'Quick actions'); }
+  setInterval(dockDraw,500);
+  window.ArtiumDock={
+    register(win,open){ REG={win,open,away:false}; dockDraw(); },
+    away(win,on){ if(REG&&REG.win===win){ REG.away=!!on; dockDraw(); } },
+    menu(){ setMenu(true); dockDraw(); qa.querySelector('.qai').focus({preventScroll:true}); }
+  };
+  // hover: a quick wave (dexter/b_wave.webp when there is one; a happy laugh until then)
+  let WAVE='laugh'; { const t=new Image(); t.onload=()=>{WAVE='wave';}; t.src='dexter/b_wave.webp'; }
+  fab.addEventListener('mouseenter',()=>{ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; const f=fab.querySelector('.dxf');
+    f.style.backgroundImage=`url(dexter/b_${WAVE}.webp)`; f.style.animation='none'; void f.offsetWidth; f.style.animation=`ssdx 600ms steps(6,jump-none) 2 alternate`;
+    f.onanimationend=()=>{ f.style.backgroundImage=''; f.style.animation=''; }; });
+  fab.addEventListener('click',()=>{ const r=live(); if(r&&qa.hidden){ try{ r.open(); return; }catch(e){ REG=null; } } setMenu(qa.hidden); dockDraw(); });
   qa.addEventListener('click',e=>{ const b=e.target.closest('[data-qa]'); if(!b) return; setMenu(false); if(b.dataset.qa==='find') openSearch(); else openRegister(); });
   document.addEventListener('mousedown',e=>{ if(!qa.hidden&&!qa.contains(e.target)&&!fab.contains(e.target)) setMenu(false); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!qa.hidden){ setMenu(false); fab.focus(); } });
