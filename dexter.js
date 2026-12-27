@@ -7,7 +7,9 @@
    and a moving hold, all switched off for people who ask for reduced motion. */
 (function(){
   if(window.Dexter)return;
-  const POSES=['walk','stroll','jog','run','jump','shh','greet','tip','relief','shy','nervous'];
+  const POSES=['walk','stroll','jog','run','jump','shh','greet','tip','relief','shy','nervous','m_rest','m_aa','m_l','m_n','m_r','m_q','m_f','m_e'];
+  /* talking: one presenting pose with eight mouth shapes (m_*), the same picture apart from the mouth, swapped in time with the text */
+  const VIS=c=>/[mbp]/.test(c)?'m_rest':/[aih]/.test(c)?'m_aa':c==='l'?'m_l':/[ouwq]/.test(c)?'m_q':c==='r'?'m_r':/[fv]/.test(c)?'m_f':/[eszx]/.test(c)?'m_e':'m_n';
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const has=()=>{try{return(window.ArtiumAuth.pages||[]).includes('dexter');}catch(e){return false;}};
   const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
@@ -98,6 +100,30 @@
   .dx-nt{margin-top:10px;font-size:13px;color:#4A4560;line-height:1.45}.dx-nt small{display:block;font-size:11px;color:#6A6585;margin-bottom:2px}
   .dx-ep{margin-top:8px;font-size:13px;color:#262238}.dx-ep small{font-size:11px;color:#6A6585;margin-right:6px}
   .dx-err{margin-top:10px;font-size:12.5px;color:#B4441B}
+  .dx-phone{position:absolute;right:690px;bottom:66px;height:250px;aspect-ratio:806/1053;opacity:0;transform:translateY(30px) rotate(-8deg);transition:opacity .25s ease,transform .5s cubic-bezier(.3,1.4,.5,1);pointer-events:none;filter:drop-shadow(0 14px 18px rgba(58,42,106,.25))}
+  .dx-phone.on{opacity:1;transform:rotate(-4deg)}
+  .dx-phone img{width:100%;height:100%;display:block}
+  .dx-ps{position:absolute;left:46.4%;top:1.9%;width:47.6%;height:94.2%;border-radius:14px;background:linear-gradient(165deg,#6601FD,#3A01B8 60%,#22007A);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;padding:10px 6px;font-family:Onest,system-ui,sans-serif;overflow:hidden}
+  .dx-ps small{font-size:9px;letter-spacing:.02em;opacity:.8}.dx-ps b{font:600 12px Onest,sans-serif;line-height:1.2}.dx-ps span{font-size:10px;opacity:.9}.dx-ps i{font-style:normal;font:600 11px Onest,sans-serif;margin-top:6px;font-variant-numeric:tabular-nums}
+  .dx-ps em{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;margin-bottom:4px;animation:dxring 1.4s ease-out infinite}
+  .dx-ps em svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  @keyframes dxring{0%{box-shadow:0 0 0 0 rgba(255,255,255,.45)}100%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+  .dx-watch{position:absolute;left:-92px;top:-96px;width:104px;aspect-ratio:784/1053;opacity:0;transform:scale(.7) rotate(-14deg);transition:opacity .25s ease,transform .5s cubic-bezier(.3,1.5,.5,1);pointer-events:none;filter:drop-shadow(0 10px 14px rgba(58,42,106,.25))}
+  .dx-watch.on{opacity:1;transform:rotate(-8deg)}
+  .dx-watch img{width:100%;display:block}
+  .dx-wf{position:absolute;left:34.8%;top:42.9%;width:60.8%;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;color:#fff;font-family:Onest,system-ui,sans-serif;text-align:center}
+  .dx-wf svg{position:absolute;inset:4%;width:92%;height:92%;transform:rotate(-90deg)}
+  .dx-wf b{font:700 13px Onest,sans-serif;line-height:1}.dx-wf small{display:block;font-size:6.5px;opacity:.75;margin-top:2px}
+  .dx-tab{position:fixed;z-index:71;height:190px;pointer-events:none;filter:drop-shadow(0 14px 18px rgba(58,42,106,.25))}
+  .dx-lap{display:flex;align-items:center;gap:12px;margin-top:12px}.dx-lap img{width:92px;flex:none}
+  .dx-lap div{flex:1;height:8px;border-radius:4px;box-shadow:inset 3px 3px 7px #D1CEDE,inset -3px -3px 7px #fff;overflow:hidden;position:relative}
+  .dx-lap div i{position:absolute;top:0;bottom:0;width:40%;border-radius:4px;background:linear-gradient(90deg,#8F68FB,#4101F7);animation:dxload 1.2s ease-in-out infinite}
+  @keyframes dxload{0%{left:-40%}100%{left:100%}}
+  .dx-hp{display:block;width:86px;margin:10px auto 0}
+  .dx-ib button img{width:24px;height:24px;object-fit:contain;transition:filter .2s,opacity .2s}
+  .dx-ib button:not(.on) img{filter:grayscale(1);opacity:.45}
+  @media (max-width:1250px){.dx-phone{display:none}}
+  @media (prefers-reduced-motion:reduce){.dx-ps em,.dx-lap div i{animation:none}.dx-phone,.dx-watch{transition:none}}
   @media (prefers-reduced-motion:reduce){.dx-caret{animation:none}.dx-card{transition:none}}
   @media (max-width:1000px){.dx-tg,.dx-wl{grid-template-columns:repeat(2,minmax(0,1fr))}}`;
 
@@ -110,9 +136,10 @@
     stage=document.createElement('div');stage.className='dx-stage';stage.setAttribute('aria-live','polite');
     stage.innerHTML=`<div class="dx-dex"><div class="dx-shadow"></div><div class="dx-lift"><div class="dx-sway"><div class="dx-sq"><div class="dx-fl"></div></div></div></div></div>
       <div class="dx-card" role="dialog" aria-label="Dexter"><div class="dx-who"><div><b>Dexter</b><small class="dx-sub">Your sales assistant.</small></div><div class="dx-ib">
-      <button type="button" data-dx="sound" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
+      <button type="button" data-dx="sound" aria-label="Sound" title="Sound"><img src="dexter/g_earbuds.webp" alt=""></button>
       <button type="button" data-dx="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
-      <div class="dx-bub"></div><div class="dx-bts"></div></div>`;
+      <div class="dx-bub"></div><div class="dx-bts"></div><div class="dx-watch" aria-hidden="true"><img src="dexter/g_watch.webp" alt=""><div class="dx-wf"></div></div></div>
+      <div class="dx-phone" aria-hidden="true"><img src="dexter/g_phone.webp" alt=""><div class="dx-ps"></div></div>`;
     document.body.appendChild(stage);
     dex=stage.querySelector('.dx-dex');lift=stage.querySelector('.dx-lift');sway=stage.querySelector('.dx-sway');sq=stage.querySelector('.dx-sq');fl=stage.querySelector('.dx-fl');
     shadow=stage.querySelector('.dx-shadow');card=stage.querySelector('.dx-card');bub=stage.querySelector('.dx-bub');bts=stage.querySelector('.dx-bts');
@@ -128,7 +155,8 @@
       if(ACT[a])play(ACT[a]);});
   }
   function soundBtn(){const b=stage.querySelector('[data-dx="sound"]');b.classList.toggle('on',SOUND);b.setAttribute('aria-pressed',SOUND);}
-  function pose(k){fl.querySelectorAll('img').forEach(i=>i.classList.toggle('on',i.dataset.k===k));}
+  let CURP='';function pose(k){if(k==='talk')k='m_rest';CURP=k;fl.querySelectorAll('img').forEach(i=>i.classList.toggle('on',i.dataset.k===k));}
+  function mouth(k){fl.querySelectorAll('img').forEach(i=>i.classList.toggle('on',i.dataset.k===k));}
   function face(left){fl.style.transform=left?'scaleX(-1)':'';}
   function stop(el){el.getAnimations().forEach(a=>a.cancel());}
   function reset(){[lift,sway,sq,shadow].forEach(stop);}
@@ -169,13 +197,32 @@
   /* sound: soft tones, off until switched on */
   let AC=null;function tone(f,d,t){if(!SOUND)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(.07,AC.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.02);}catch(e){}}
   const chime=()=>{tone(660,.25);setTimeout(()=>tone(880,.35),120);},ding=()=>tone(990,.3),fanfare=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.4,'triangle'),i*110));
-  async function say(html,buttons,id){
+  async function say(html,buttons,id){if(stage)phone(null);
     await wait(card.classList.contains('on')?0:140);if(id!==RUN)return;card.classList.add('on');bts.innerHTML='';
     const tmp=document.createElement('div');tmp.innerHTML=html;const plain=tmp.textContent;
-    if(RM){bub.innerHTML=html;}else{talk(true);for(let i=1;i<=plain.length;i++){if(id!==RUN){talk(false);return;}bub.innerHTML=E(plain.slice(0,i))+'<span class="dx-caret"></span>';await wait(/[,.]/.test(plain[i-1])?110:18);}talk(false);bub.innerHTML=html;}
+    const lips=/^m_/.test(CURP);let lastM=0;
+    if(RM){bub.innerHTML=html;}else{talk(true);for(let i=1;i<=plain.length;i++){if(id!==RUN){talk(false);if(lips)mouth('m_rest');return;}bub.innerHTML=E(plain.slice(0,i))+'<span class="dx-caret"></span>';
+      const ch=plain[i-1].toLowerCase();if(lips){const now=performance.now();if(/[,.?!]/.test(ch)){mouth('m_rest');lastM=now;}else if(/[a-z]/.test(ch)&&now-lastM>=75){mouth(VIS(ch));lastM=now;}}
+      await wait(/[,.?!]/.test(plain[i-1])?140:26);}talk(false);if(lips)mouth('m_rest');bub.innerHTML=html;}
     if(buttons&&id===RUN){bts.innerHTML=buttons.map((b,i)=>`<button type="button" class="${i?'dx-b2':'dx-b1'}" data-dx="${b[1]}">${b[0]}</button>`).join('');const f=bts.querySelector('button');if(f)f.focus({preventScroll:true});}
   }
-  function hide(){card.classList.remove('on');}
+  function hide(){card.classList.remove('on');noWatch();if(stage)phone(null);}
+  /* gadgets: the phone during a call, the watch with this month's renewals, the tablet into Today's plan, the laptop while reading, the headphones for a break */
+  let PT=null;
+  function phone(x){const p=stage.querySelector('.dx-phone'),s=p.querySelector('.dx-ps');clearInterval(PT);if(!x){p.classList.remove('on');return;}
+    const ph=x.phone||'',pp=ph.length===10?ph.slice(0,5)+' '+ph.slice(5):ph,t0=Date.now();
+    s.innerHTML=`<em><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></em><small>Calling</small><b>${E(x.name)}</b><span>${E(pp)}</span><i>00:00</i>`;
+    const tm=s.querySelector('i');PT=setInterval(()=>{const k=Math.floor((Date.now()-t0)/1000);tm.textContent=String(Math.floor(k/60)).padStart(2,'0')+':'+String(k%60).padStart(2,'0');},1000);p.classList.add('on');}
+  function watch(p){const w=stage.querySelector('.dx-watch');if(!p||p.tRen==null){w.classList.remove('on');return;}
+    const f=Math.max(0,Math.min(1,p.rnl.length/p.tRen)),C=2*Math.PI*44;
+    w.querySelector('.dx-wf').innerHTML=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7"/><circle cx="50" cy="50" r="44" fill="none" stroke="#8F68FB" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*f} ${C}"/></svg><div><b>${p.rnl.length}/${p.tRen}</b><small>renewals</small></div>`;
+    w.classList.add('on');}
+  function noWatch(){const w=stage&&stage.querySelector('.dx-watch');if(w)w.classList.remove('on');}
+  function tablet(){if(RM)return Promise.resolve();const r=dex.getBoundingClientRect(),t=document.createElement('img');t.src='dexter/g_tablet.webp';t.alt='';t.className='dx-tab';
+    t.style.left=(r.left-150)+'px';t.style.top=(r.top-260)+'px';document.body.appendChild(t);
+    const dx=innerWidth/2-(r.left-150+75),dy=innerHeight/2-(r.top-260+95);
+    const a=t.animate([{transform:'translate(0,40px) scale(.6) rotate(-10deg)',opacity:0},{transform:'translate(0,0) scale(1) rotate(-6deg)',opacity:1,offset:.35},{transform:`translate(${dx}px,${dy}px) scale(3.2) rotate(0deg)`,opacity:0}],{duration:900,easing:'cubic-bezier(.4,0,.2,1)'});
+    return new Promise(res=>{setTimeout(res,520);a.onfinish=()=>t.remove();});}
   function sub(t){const e=stage&&stage.querySelector('.dx-sub');if(e)e.textContent=t;}
   function play(fn){const id=++RUN;talk(false);fn(id);}
 
@@ -208,29 +255,30 @@
     return{T,P,C,rnl,coll,tRen,tCol,tAtv,atv,ry,G,sum,rce:C.length?rnl.length/C.length:null};
   }
   /* ── moments ── */
-  async function enter(id,k){ACTIVE=true;if(card.classList.contains('on')&&X===HOME()){await swap(k||'greet');idle();return true;}hide();reset();face(true);place(W()+220);pose('walk');gait('walk',true);
-    await move(HOME()+12,2000,'cubic-bezier(.35,.15,.45,1)');if(id!==RUN)return false;await arrive(HOME(),true);if(id!==RUN)return false;await swap(k||'greet',true);idle();return true;}
+  async function enter(id,k){ACTIVE=true;if(card.classList.contains('on')&&X===HOME()){await swap(k||'talk');idle();return true;}hide();reset();face(true);place(W()+220);pose('walk');gait('walk',true);
+    await move(HOME()+12,2000,'cubic-bezier(.35,.15,.45,1)');if(id!==RUN)return false;await arrive(HOME(),true);if(id!==RUN)return false;await swap(k||'talk',true);idle();return true;}
   async function hello(id){
     const H=hours(new Date()),nm=first(),who=nm?', <b>'+E(nm)+'</b>':'';
     if(!(await enter(id)))return;chime();
     if(!H.open){const why=H.why==='mon'?'The centres are closed on Mondays, so enjoy the quiet.':H.why==='early'?'The centres open a little later today. I’ll have your plan ready.':'The centres are closed for the day. Lovely work today.';
       return say(hi()+who+'. '+why,[['See you soon','bye']],id);}
     let line='Ready for today’s renewals?';
-    if(ready()){const c=PCEN||defaultCentre(),p=plan(c);if(p.ry>1)line=p.ry+' renewals came in yesterday. Fantastic work. Ready for today?';else if(p.ry===1)line='One renewal came in yesterday. Lovely. Ready for today?';}
+    if(ready()){const c=PCEN||defaultCentre(),p=plan(c);setTimeout(()=>{if(id===RUN)watch(p);},350);if(p.ry>1)line=p.ry+' renewals came in yesterday. Fantastic work. Ready for today?';else if(p.ry===1)line='One renewal came in yesterday. Lovely. Ready for today?';}
     await say(hi()+who+'. '+line,[['I’m Ready','ready'],['Need More Time','later']],id);}
-  async function later(id){await swap('relief');idle();await say('No worries. I’ll be here whenever you’re ready.',null,id);await wait(1200);if(id!==RUN)return;exitStroll(id);}
+
+  async function later(id){noWatch();await swap('relief');idle();await say('No worries. I’ll be here whenever you’re ready.',null,id);await wait(1200);if(id!==RUN)return;exitStroll(id);}
   async function exitStroll(id){hide();await anticipate(false);if(id!==RUN)return;face(false);pose('stroll');gait('stroll');note();const t=setInterval(()=>{if(id===RUN)note();else clearInterval(t);},800);
     await move(W()+220,2600,EI);clearInterval(t);if(id===RUN){fab.hidden=!has();ACTIVE=false;sub('Your sales assistant.');}}
   async function bye(id){await say('See you soon.',null,id);await wait(700);if(id!==RUN)return;exitStroll(id);}
   async function byeQuiet(id){hide();await anticipate(false);if(id!==RUN)return;face(false);pose('stroll');gait('stroll');await move(W()+220,1800,EI);if(id===RUN){fab.hidden=!has();ACTIVE=false;sub('Your sales assistant.');}}
   async function goReady(id){
-    if(!ready()){await swap('tip');idle();await say('Give me a moment. I’m still reading the sheets.',null,id);
+    if(!ready()){await swap('talk');idle();await say('Give me a moment. I’m still reading the sheets.',null,id);if(id===RUN)bub.insertAdjacentHTML('beforeend','<div class="dx-lap"><img src="dexter/g_laptop.webp" alt=""><div><i></i></div></div>');
       for(let i=0;i<60&&!ready();i++){await wait(500);if(id!==RUN)return;}if(!ready())return;}
     await say('Brilliant. Here’s your plan for today.',null,id);await wait(600);if(id!==RUN)return;hide();
-    await anticipate(true);if(id!==RUN)return;face(true);pose('jog');gait('jog',true);move(-260,1300,EI).then(()=>{if(id===RUN){fab.hidden=!has();ACTIVE=false;}});await wait(350);openPlan();}
+    noWatch();const tb=tablet();await anticipate(true);if(id!==RUN)return;face(true);pose('jog');gait('jog',true);move(-260,1300,EI).then(()=>{if(id===RUN){fab.hidden=!has();ACTIVE=false;}});await tb;openPlan(true);}
   const ACT={ready:goReady,later,bye,done:cDone,natc:cNatc,callLater:cLater,upd:cUpd,next:cNext,brk:cBreak,showlead:id=>showLead(id,CUR),fixdate:cFix};
   async function celebrate(id,html){if(!(await enter(id,'greet')))return;const j=jump(id,90);setTimeout(()=>{if(id===RUN){confetti();fanfare();}},420);await j;if(id!==RUN)return;
-    await swap('greet');idle();await say(html,[['Thanks, Dexter','bye']],id);}
+    await swap('talk');idle();await say(html,[['Thanks, Dexter','bye']],id);}
 
   /* ── Phase 2: the call log, the call queue, reminders and suggestions ── */
   const hasSmart=()=>{try{return(window.ArtiumAuth.pages||[]).includes('smart');}catch(e){return false;}};
@@ -274,8 +322,8 @@
       <div class="dx-nt"><small>Latest discussion</small>${note?E(note.slice(0,200)):'No note yet.'}</div>
       <div class="dx-ep"><small>Expected payment</small>${x.ncd?fd(x.ncd)+' '+x.ncd.getFullYear()+(x.exp?', '+rupee(x.exp):''):'Not set'}</div>${err?`<div class="dx-err">${E(err)}</div>`:''}</div>`;}
   async function showLead(id,it,err){if(!it)return cNext(id);CUR=it;card.classList.add('on');sub('Next call, '+(QI+1)+' of '+Q2.length+' today.');
-    if(!err){await swap(it.why==='Payment date missed'||it.why==='Call back, as planned'?'nervous':'tip');idle();}if(id!==RUN)return;
-    bub.innerHTML=leadHtml(it,err);bts.innerHTML=[['Call Completed','done'],['NATC','natc'],['Call Later','callLater']].map((b,i)=>`<button type="button" class="${i?'dx-b2':'dx-b1'}" data-dx="${b[1]}">${b[0]}</button>`).join('');
+    if(!err){await swap(it.why==='Payment date missed'||it.why==='Call back, as planned'?'nervous':'talk');idle();}if(id!==RUN)return;
+    bub.innerHTML=leadHtml(it,err);phone(it.x);bts.innerHTML=[['Call Completed','done'],['NATC','natc'],['Call Later','callLater']].map((b,i)=>`<button type="button" class="${i?'dx-b2':'dx-b1'}" data-dx="${b[1]}">${b[0]}</button>`).join('');
     const f=bts.querySelector('button');if(f)f.focus({preventScroll:true});}
   function advance(){if(CUR&&Q2[QI]===CUR)QI++;CUR=null;}
   async function nextCall(id,fresh){
@@ -283,12 +331,12 @@
     while(QI<Q2.length&&!okNow(Q2[QI].x))QI++;
     if(QI>=Q2.length){CUR=null;sub('All done.');await swap('relief');idle();return say(Q2.length?'That’s everyone for now. Lovely work.':'No calls are waiting right now. A good time to look through the Smart Lists.',[['Thanks, Dexter','bye']],id);}
     const it=Q2[QI],nd=!it.x.ncd&&window.slNoteDate?slNoteDate(it.x):null;
-    if(nd&&canEd(it.x)&&!SUGG.has(it.x.id)){SUGG.add(it.x.id);CUR=it;it.nd=nd;sub('A quick fix.');await swap('tip');idle();
+    if(nd&&canEd(it.x)&&!SUGG.has(it.x.id)){SUGG.add(it.x.id);CUR=it;it.nd=nd;sub('A quick fix.');await swap('talk');idle();
       return say(`<b>${E(fn(it.x))}’s</b> note mentions <b>${fd(nd)}</b>, but the expected payment date is empty. Shall I add it?`,[['Add '+fd(nd),'fixdate'],['Not now','showlead']],id);}
     return showLead(id,it);}
-  async function startCalling(id){if(!ready())return;if(!(await enter(id,'tip')))return;nextCall(id,true);}
+  async function startCalling(id){if(!ready())return;if(!(await enter(id,'talk')))return;nextCall(id,true);}
   async function cDone(id){const it=CUR;if(!it)return;const r=await logCall(it.x,'done');if(id!==RUN)return;if(r!==true)return showLead(id,it,'The call could not be saved: '+r+'.');
-    await swap('greet');idle();
+    await swap('talk');idle();
     if(canEd(it.x))return say(`Nice work. Would you like to update <b>${E(fn(it.x))}’s</b> details?`,[['Yes, update','upd'],['No, next call','next']],id);
     advance();return nextCall(id);}
   async function cNatc(id){const it=CUR;if(!it)return;const r=await logCall(it.x,'natc');if(id!==RUN)return;if(r!==true)return showLead(id,it,'The call could not be saved: '+r+'.');advance();nextCall(id);}
@@ -299,7 +347,7 @@
       if(m){const b=document.createElement('button');b.type='button';b.hidden=true;b.dataset.re=m[1];document.body.appendChild(b);b.click();b.remove();}}
     await say('When you’re done, the next call is ready.',[['Next call','next'],['Take a break','brk']],id);}
   async function cNext(id){advance();nextCall(id);}
-  async function cBreak(id){advance();await say('Sure. I’ll be right here when you’re ready.',null,id);await wait(900);if(id!==RUN)return;exitStroll(id);}
+  async function cBreak(id){advance();sub('Focus time.');await say('Sure. Focus time. I’ll be right here when you’re ready.',null,id);if(id===RUN)bub.insertAdjacentHTML('beforeend','<img class="dx-hp" src="dexter/g_headphones.webp" alt="">');await wait(1400);if(id!==RUN)return;exitStroll(id);}
   async function cFix(id){const it=CUR;if(!it||!it.nd)return showLead(id,it);bts.innerHTML='';
     try{await RowEdit.quickSave(it.x,{pay:iso(it.nd)});try{build();render();}catch(e){}if(id!==RUN)return;await say(`Done. <b>${fd(it.nd)}</b> is now ${E(fn(it.x))}’s expected payment date.`,null,id);await wait(1100);}
     catch(e){if(id!==RUN)return;await say(E(String(e&&e.message||e)),null,id);await wait(1600);}
@@ -322,7 +370,7 @@
   let OPENG=null;
   const ring=(p)=>{const f=Math.max(0,Math.min(1,p||0))*264;return`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#DEDBE8" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="url(#dxg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${f} 264"/><defs><linearGradient id="dxg"><stop offset="0" stop-color="#8F68FB"/><stop offset="1" stop-color="#4101F7"/></linearGradient></defs></svg>`;};
   const pct=(a,b)=>b?Math.round(a/b*100):null;
-  function openPlan(){
+  function openPlan(grow){
     const c=PCEN||defaultCentre();PCEN=c;OPENG=null;
     let s=document.getElementById('dx-scrim');if(!s){s=document.createElement('div');s.id='dx-scrim';s.className='dx-scrim';document.body.appendChild(s);
       s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-dxp="x"]')){closePlan();return;}
@@ -332,6 +380,7 @@
       s.addEventListener('change',e=>{if(e.target.id==='dx-cen'){PCEN=e.target.value;OPENG=null;drawPlan();}});
       document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('dx-scrim'))closePlan();});}
     drawPlan();const x=s.querySelector('.dx-x');if(x)x.focus({preventScroll:true});
+    if(grow&&!RM){const pl=s.querySelector('.dx-plan');if(pl)pl.animate([{transform:'scale(.55)',opacity:0},{transform:'scale(1.02)',opacity:1,offset:.7},{transform:'scale(1)',opacity:1}],{duration:520,easing:'cubic-bezier(.2,.8,.3,1)'});s.animate([{opacity:0},{opacity:1}],{duration:300});}
   }
   function closePlan(){const s=document.getElementById('dx-scrim');if(s)s.remove();fab.hidden=!has();}
   function drawPlan(){
