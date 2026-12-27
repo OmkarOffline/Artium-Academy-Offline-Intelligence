@@ -13,7 +13,7 @@
 <script src="rowedit.js?v=20261217a"></script>
 <script src="boardkit.js?v=20261217a"></script>
 <script src="wheel.js?v=20261211a"></script>
-<script src="dexter.js?v=20261227a"></script>
+<script src="dexter.js?v=20261227b"></script>
 <style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--v:#4101f7;--ink:#01073C;--ink2:#4A4466;--ink3:#6A6488;--ink4:#8A84A3;--line:#DEDBE8;--f:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif}
 body{font-family:var(--f);background:var(--bg);color:var(--ink2);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;position:relative;min-height:100vh}
@@ -650,7 +650,7 @@ body.sui.dk .vcgo{background:linear-gradient(145deg,#5A1BFF,#3A00DC);color:#fff}
 .sl-tb{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
 .sl-tb th,.sl-tb td{padding:11px 8px;text-align:left;vertical-align:top;background:transparent}
 .sl-tb th{font-size:11.5px;font-weight:500;color:#6A6585;border-bottom:1px solid #DEDBE8;white-space:nowrap;box-shadow:none}
-.sl-tb td{color:#262238;border-bottom:1px solid #DEDBE8}.sl-tb tbody tr:last-child td{border-bottom:0}
+.sl-tb td{color:#262238;border-bottom:1px solid #DEDBE8;white-space:normal}.sl-tb td.nw,.sl-tb td.sl-nm{white-space:nowrap}.sl-tb tbody tr:last-child td{border-bottom:0}
 .sl-tb td small{display:block;color:#7D7894;font-size:11.5px;margin-top:1px}
 .sl-nm{white-space:nowrap}.sl-nm b{font-weight:600}
 .sl-st{display:inline-block;font-size:11.5px;font-weight:500;padding:4px 9px;border-radius:8px;box-shadow:4px 4px 10px #CDCADB,-4px -4px 10px #fff;white-space:nowrap;color:#4A4560}
@@ -680,6 +680,12 @@ body.sui.dk .vcgo{background:linear-gradient(145deg,#5A1BFF,#3A00DC);color:#fff}
 .sl-ir{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #DEDBE8}.sl-ir:first-of-type{border-top:0}
 .sl-ir span{font-size:13.5px;font-weight:600;color:#262238}.sl-ir small{display:block;font-size:12px;color:#6A6585;margin-top:2px}
 @media (max-width:1000px){.sl-ks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sl-oc{display:inline-block;font-size:11.5px;font-weight:500;padding:3px 8px;border-radius:7px;box-shadow:4px 4px 10px #CDCADB,-4px -4px 10px #fff;white-space:nowrap}
+.sl-oc.sl-done{color:#4101F7}.sl-oc.sl-natc{color:#4A4560}.sl-oc.sl-later{color:#B4441B}
+.sl-lc{min-width:120px}
+.sl-fix{border:0;cursor:pointer;font:600 12.5px var(--f,'Onest'),sans-serif;color:#fff;background:linear-gradient(135deg,#6601FD,#4101F7);border-radius:10px;padding:0 12px;height:32px;white-space:nowrap}
+.sl-fix:disabled{opacity:.6;cursor:default}
+.sl-msg{margin-top:12px;padding:10px 14px;border-radius:12px;box-shadow:4px 4px 10px #CDCADB,-4px -4px 10px #fff;font-size:13px;color:#4101F7}
 </style>
 </head>
 <body class="sui">
@@ -2064,12 +2070,17 @@ const SL_LISTS=[
    f:(x,M)=>inP(x.end,M.p)&&isExt(x)&&inP(endNow(x),M.m)},
   {k:'rl',t:'Resume Later',s:'May Resume Later last month, with the expected payment date this month.',ic:'<path d="M8 5v14M16 5v14"/>',
    f:(x,M)=>inP(x.end,M.p)&&/resume later/i.test(x.status||'')&&x.ncd&&inP(x.ncd,M.m)}];
+let SLFIX=[],SLMSG='';
 let SLK=(()=>{const v=store('artium_rn_sl');return SL_LISTS.some(l=>l.k===v)?v:'pmp';})(),SLD=false,SLI=false,SLA=false,SLSHOW=100;
 const SL_MON='jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec';
-const SL_DATE_RE=new RegExp('\\b\\d{1,2}(?:st|nd|rd|th)?\\s*(?:of\\s+)?(?:'+SL_MON+')[a-z]*\\b|\\b(?:'+SL_MON+')[a-z]*\\s+\\d{1,2}(?:st|nd|rd|th)?\\b|\\b\\d{1,2}[\\/\\-]\\d{1,2}(?:[\\/\\-]\\d{2,4})?\\b','i');
+/* A date written in a note: "18 December", "18th Dec", "December 18". The "26/12/2026:" stamp that starts every saved note and the "(updated by …)" tail are ignored. */
+const SL_DATE_RE=new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s*(?:of\\s+)?('+SL_MON+')[a-z]*\\b|\\b('+SL_MON+')[a-z]*\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b','i');
+function slNote(x){return String(x.desc||'').split('\n')[0].replace(/^\s*\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\s*:\s*/,'').replace(/\s*\(updated by [^)]*\)\s*$/i,'').trim();}
+function slNoteDate(x){const m=slNote(x).match(SL_DATE_RE);if(!m)return null;const d=+(m[1]||m[4]),mo=SL_MON.split('|').indexOf((m[2]||m[3]).slice(0,3).toLowerCase());if(!(d>=1&&d<=31)||mo<0)return null;
+  let y=TODAY.getFullYear(),dt=new Date(y,mo,d);if(dt<addDays(TODAY,-45))dt=new Date(y+1,mo,d);else if(dt>addDays(TODAY,320))dt=new Date(y-1,mo,d);return dt.getMonth()===mo?dt:null;}
 function slMonths(){const P=period(),a=P.a;return{m:{a:new Date(a.getFullYear(),a.getMonth(),1),b:new Date(a.getFullYear(),a.getMonth()+1,0)},p:{a:new Date(a.getFullYear(),a.getMonth()-1,1),b:new Date(a.getFullYear(),a.getMonth(),0)},label:MONTH_FULL[a.getMonth()]+' '+a.getFullYear(),plabel:MONTH_FULL[(a.getMonth()+11)%12]};}
-function slFlag(x){const note=String(x.desc||'').split('\n')[0];
-  if(!x.ncd&&SL_DATE_RE.test(note))return{k:'note',t:'The note has a date. Add it as the expected payment date?'};
+function slFlag(x){const nd=!x.ncd&&slNoteDate(x);
+  if(nd)return{k:'note',t:'The note mentions '+fmtD(nd)+'. Add it as the expected payment date?',d:nd};
   if(x.ncd&&x.ncd<TODAY)return{k:'passed',t:'Expected payment date passed.'};
   if(!x.ncd)return{k:'missing',t:'Expected payment date missing.'};
   return null;}
@@ -2080,12 +2091,18 @@ const SL_ICON={call:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 
   alert:'<svg viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5h.01"/></svg>'};
 function slEditKey(x){if(!window.RowEdit||!RowEdit.actions)return'';const m=String(RowEdit.actions(x)).match(/data-re="([^"]+)"/);return m?m[1]:'';}
 function slActs(x){const k=slEditKey(x);return`<div class="sl-act">${x.phone?`<a class="sl-ib" href="tel:+91${esc(x.phone)}" title="Call ${esc(x.phone)}" aria-label="Call ${esc(x.name)}">${SL_ICON.call}</a>`:''}${k?`<button type="button" class="sl-ib" data-re="${esc(k)}" title="Update" aria-label="Update ${esc(x.name)}">${SL_ICON.edit}</button>`:''}</div>`;}
+const SL_OUT={done:'Call completed',natc:'NATC',later:'Call later'};
+function slLast(x){try{return window.Dexter&&Dexter.lastCall?Dexter.lastCall(x.id):null;}catch(e){return null;}}
+function slWhen(t){const d=new Date(t),dd=new Date(d.getFullYear(),d.getMonth(),d.getDate()),h=d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}).replace(/\s?([ap])\.?m\.?/i,' $1m');
+  return (+dd===+TODAY?'Today':+dd===+addDays(TODAY,-1)?'Yesterday':fmtD(dd).slice(0,6))+', '+h;}
+function slLastCell(x){const c=slLast(x);if(!c)return'<span class="mut">No calls yet.</span>';return`<span class="sl-oc sl-${c.out}">${SL_OUT[c.out]||c.out}</span><small>${esc(slWhen(c.at))}${c.by?', by '+esc(String(c.by).split(/\s+/)[0]):''}</small>`;}
 function slStatus(x){const s=String(x.status||'').trim();return s||(x.st==='late'?'Due':'Not Yet Due');}
 function renderSmart(){
   const out=document.getElementById('out');
   if(!loaded){out.innerHTML='<div class="sec"><div class="empty">Loading…</div></div>';return;}
   const D=slData(),L=SL_LISTS.find(l=>l.k===SLK),rows=D.lists[SLK],M=D.M;
   const withDate=rows.filter(x=>x.ncd&&inP(x.ncd,M.m)),expc=withDate.reduce((s,x)=>s+(x.exp||0),0),passed=rows.filter(x=>x.ncd&&x.ncd<TODAY);
+  const logOn=!!(window.Dexter&&Dexter.callsReady&&Dexter.callsReady()),wk=addDays(TODAY,-6).getTime(),notWk=rows.filter(x=>{const c=slLast(x);return!c||c.at<wk;});
   const flagged=rows.map(x=>({x,f:slFlag(x)})).filter(r=>r.f);
   const sub=L.s.replace('this month','in '+M.label).replace('last month','in '+M.plabel);
   const k=(t,v)=>`<div class="sl-k"><small>${t}</small><b>${v}</b></div>`;
@@ -2093,31 +2110,34 @@ function renderSmart(){
     <div><div class="sl-t">${esc(L.t)} <button type="button" class="sl-i${SLI?' on':''}" data-sl="info" aria-label="About this list" aria-expanded="${SLI}">i</button></div><p>${esc(sub)}</p></div></div>
     <div class="sl-hr">${flagged.length?`<button type="button" class="sl-al" data-sl="alert" aria-label="${flagged.length} things to check" title="Things to check">${SL_ICON.alert}<b>${flagged.length}</b></button>`:''}</div></div>
     ${SLI?`<div class="sl-pop"><b>About this list</b><p>${esc(L.s)}</p>${L.left?`<p>${esc(L.left)}</p>`:''}<p>The month is the one picked above. Learners already renewed, and those marked Will Not Renew, are never shown.</p></div>`:''}
-    <div class="sl-ks">${k('Learners',n(rows.length))}${k('With a payment date in '+MONTH_FULL[M.m.a.getMonth()],n(withDate.length))}${k('Expected collections',inr(expc))}${k('Payment dates passed',n(passed.length))}</div>`;
+    <div class="sl-ks">${k('Learners',n(rows.length))}${k('With a payment date in '+MONTH_FULL[M.m.a.getMonth()],n(withDate.length))}${k('Expected collections',inr(expc))}${logOn?k('Not called this week',n(notWk.length)):k('Payment dates passed',n(passed.length))}</div>`;
   if(!rows.length)h+='<div class="sl-tw"><div class="empty">No learners in this list for this month.</div></div>';
   else{const fl=new Map(flagged.map(r=>[r.x,r.f]));
-    h+=`<div class="sl-tw"><table class="sl-tb"><thead><tr><th>Learner</th><th>Teacher and course</th><th>Was due</th><th>Status</th><th>Expected payment</th><th>Amount</th><th>Latest discussion</th><th></th></tr></thead><tbody>`+
-    rows.slice(0,SLSHOW).map(x=>{const f=fl.get(x),note=String(x.desc||'').split('\n')[0],e=endNow(x),ex=isExt(x)&&e&&x.end&&e>x.end;
+    h+=`<div class="sl-tw"><table class="sl-tb"><thead><tr><th>Learner</th><th>Teacher and course</th><th>Was due</th><th>Status</th><th>Expected payment</th><th>Amount</th><th>Latest discussion</th>${logOn?'<th>Last call</th>':''}<th></th></tr></thead><tbody>`+
+    rows.slice(0,SLSHOW).map(x=>{const f=fl.get(x),note=slNote(x),e=endNow(x),ex=isExt(x)&&e&&x.end&&e>x.end;
       return`<tr><td class="sl-nm"><b>${esc(x.name)}</b><small>${esc(x.id)}${selCentre==='All'?' · '+esc(x.centre):''}</small></td><td>${esc(x.teacher)}<small>${esc(x.course)}</small></td>
       <td class="nw">${fmtD(x.end)}${ex?`<small>Extended to ${fmtD(e)}</small>`:''}</td><td><span class="sl-st">${esc(slStatus(x))}</span></td>
       <td class="nw">${x.ncd?fmtD(x.ncd):'<span class="mut">Not set</span>'}</td><td class="nw">${x.exp?inr(x.exp):'<span class="mut">Not set</span>'}</td>
-      <td class="sl-note">${note?esc(note.slice(0,180)):'<span class="mut">No note yet.</span>'}${f?`<span class="sl-fl">${esc(f.t)}</span>`:''}</td><td>${slActs(x)}</td></tr>`;}).join('')+`</tbody></table></div>`+
+      <td class="sl-note">${note?esc(note.slice(0,180)):'<span class="mut">No note yet.</span>'}${f?`<span class="sl-fl">${esc(f.t)}</span>`:''}</td>${logOn?`<td class="sl-lc">${slLastCell(x)}</td>`:''}<td>${slActs(x)}</td></tr>`;}).join('')+`</tbody></table></div>`+
     (rows.length>SLSHOW?`<button type="button" class="sl-more" data-sl="more">Show the next ${Math.min(100,rows.length-SLSHOW)}.</button>`:'');}
   h+='</section>';
   if(SLD)h+=`<div class="sl-scrim" data-sl="close"></div><aside class="sl-drawer" aria-label="Smart Lists"><div class="sl-dh"><b>Smart Lists</b><button type="button" class="sl-x" data-sl="close" aria-label="Close">✕</button></div>`+
     SL_LISTS.map(l=>`<button type="button" class="sl-li${l.k===SLK?' on':''}" data-slk="${l.k}"><span class="sl-ic"><svg viewBox="0 0 24 24">${l.ic}</svg></span><span><b>${esc(l.t)}</b><small>${esc(l.s)}</small></span><span class="sl-n">${n(D.lists[l.k].length)}</span></button>`).join('')+
     '<div class="sl-add">More lists can be added here later.</div></aside>';
   if(SLA&&flagged.length){const grp=[['note','The note has a date, but the expected payment date is empty.'],['passed','The expected payment date has passed without a payment.'],['missing','No expected payment date yet. Ask for one on the next call.']];
-    h+=`<div class="sl-scrim" data-sl="close"></div><div class="sl-dlg" role="dialog" aria-modal="true" aria-label="Things to check"><div class="sl-dlh"><span class="sl-dlav"><img src="dexter/face.webp" alt=""></span><div><b>${flagged.length===1?'One thing':flagged.length+' things'} to check</b><small>Found in ${esc(L.t)}.</small></div><button type="button" class="sl-x" data-sl="close" aria-label="Close">✕</button></div><div class="sl-dlb">`+
-      grp.map(([g,t])=>{const G=flagged.filter(r=>r.f.k===g);return G.length?`<div class="sl-it"><b>${t}</b>${G.slice(0,40).map(r=>{const x=r.x,note=String(x.desc||'').split('\n')[0];
-        return`<div class="sl-ir"><div><span>${esc(x.name)}</span><small>${g==='passed'?'Promised for '+fmtD(x.ncd)+(x.exp?', '+inr(x.exp):''):esc(note.slice(0,110))||'No note yet.'}</small></div>${slActs(x)}</div>`;}).join('')}${G.length>40?`<small class="mut">And ${G.length-40} more in the list.</small>`:''}</div>`:'';}).join('')+'</div></div>';}
+    SLFIX=[];h+=`${SLMSG?'':''}<div class="sl-scrim" data-sl="close"></div><div class="sl-dlg" role="dialog" aria-modal="true" aria-label="Things to check"><div class="sl-dlh"><span class="sl-dlav"><img src="dexter/face.webp" alt=""></span><div><b>${flagged.length===1?'One thing':flagged.length+' things'} to check</b><small>Found in ${esc(L.t)}.</small></div><button type="button" class="sl-x" data-sl="close" aria-label="Close">✕</button></div><div class="sl-dlb">${SLMSG?`<div class="sl-msg">${esc(SLMSG)}</div>`:''}`+
+      grp.map(([g,t])=>{const G=flagged.filter(r=>r.f.k===g);return G.length?`<div class="sl-it"><b>${t}</b>${G.slice(0,40).map(r=>{const x=r.x,note=slNote(x);
+        const fix=g==='note'&&window.RowEdit&&RowEdit.canEdit(x.centre)&&x.r&&x.r[40]?`<button type="button" class="sl-fix" data-slfix="${SLFIX.push({x,d:r.f.d})-1}">Add ${fmtD(r.f.d).slice(0,6)}</button>`:'';
+        return`<div class="sl-ir"><div><span>${esc(x.name)}</span><small>${g==='passed'?'Promised for '+fmtD(x.ncd)+(x.exp?', '+inr(x.exp):''):esc(note.slice(0,110))||'No note yet.'}</small></div><div class="sl-act">${fix}${slActs(x).replace(/^<div class="sl-act">|<\/div>$/g,'')}</div></div>`;}).join('')}${G.length>40?`<small class="mut">And ${G.length-40} more in the list.</small>`:''}</div>`:'';}).join('')+'</div></div>';}
   out.innerHTML=h;
 }
 document.addEventListener('click',e=>{if(Q!=='smart')return;const t=e.target;
   const s=t.closest('[data-sl]');if(s){const a=s.dataset.sl;
     if(a==='menu'){SLD=!SLD;SLA=false;SLI=false;}else if(a==='info'){SLI=!SLI;}else if(a==='alert'){SLA=true;SLD=false;SLI=false;}
-    else if(a==='close'){SLD=false;SLA=false;}else if(a==='more'){SLSHOW+=100;}
+    else if(a==='close'){SLD=false;SLA=false;SLMSG='';}else if(a==='more'){SLSHOW+=100;}
     render();if(a==='close'){const b=document.querySelector('[data-sl="menu"]');if(b)b.focus();}return;}
+  const fx=t.closest('[data-slfix]');if(fx){const it=SLFIX[+fx.dataset.slfix];if(!it)return;fx.disabled=true;fx.textContent='Saving…';
+    RowEdit.quickSave(it.x,{pay:iso(it.d)}).then(()=>{SLMSG='Saved '+fmtD(it.d)+' as '+it.x.name+'’s expected payment date.';build();render();}).catch(err=>{SLMSG=String(err&&err.message||err);render();});return;}
   const k=t.closest('[data-slk]');if(k){SLK=k.dataset.slk;store('artium_rn_sl',SLK);SLD=false;SLI=false;SLSHOW=100;render();window.scrollTo(0,0);return;}
   if(t.closest('[data-re]')&&(SLA||SLD)){SLA=false;SLD=false;setTimeout(render,0);}});
 document.addEventListener('keydown',e=>{if(Q==='smart'&&e.key==='Escape'&&(SLD||SLA||SLI)){SLD=false;SLA=false;SLI=false;render();}});

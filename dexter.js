@@ -22,7 +22,7 @@
 
   /* ── styles ── */
   const css=`
-  .dx-stage{position:fixed;left:0;right:0;bottom:0;height:470px;pointer-events:none;z-index:60;overflow:hidden}
+  .dx-stage{position:fixed;left:0;right:0;bottom:0;height:660px;pointer-events:none;z-index:60;overflow:hidden}
   .dx-dex{position:absolute;bottom:18px;left:0;width:0;height:0}
   .dx-lift,.dx-sway,.dx-sq,.dx-fl{position:absolute;bottom:0;left:0;transform-origin:50% 100%}
   .dx-fl img{position:absolute;bottom:0;left:50%;height:330px;transform:translateX(-50%);opacity:0;filter:drop-shadow(0 14px 16px rgba(58,42,106,.22))}
@@ -88,18 +88,28 @@
   .dx-list .re-ac{margin-top:6px}
   .dx-empty{padding:22px;text-align:center;color:#6A6585;font-size:13.5px}
   .dx-ft{display:flex;gap:14px;justify-content:flex-end;margin-top:24px}
+  .dx-lead{border-radius:18px;box-shadow:4px 4px 10px #CDCADB,-4px -4px 10px #fff;padding:14px 16px}
+  .dx-lt{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.dx-lt b{font:600 17px Onest,sans-serif;color:#262238}.dx-lt small{display:block;font-size:12px;color:#6A6585;margin-top:2px}
+  .dx-why{font-size:11.5px;font-weight:500;color:#4101F7;padding:5px 9px;border-radius:9px;box-shadow:inset 3px 3px 7px #D1CEDE,inset -3px -3px 7px #fff;white-space:nowrap}
+  .dx-tel{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 12px;border-radius:13px;box-shadow:inset 4px 4px 9px #D1CEDE,inset -4px -4px 9px #fff}
+  .dx-tel svg{width:17px;height:17px;fill:none;stroke:#4101F7;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.dx-tel a{font:600 16px Onest,sans-serif;color:#262238;text-decoration:none;letter-spacing:.02em}
+  .dx-tel button{margin-left:auto;border:0;background:none;cursor:pointer;font:500 12.5px Onest,sans-serif;color:#4101F7}
+  .dx-kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.dx-kv small{display:block;font-size:11px;color:#6A6585}.dx-kv b{font-size:13px;font-weight:500;color:#262238}
+  .dx-nt{margin-top:10px;font-size:13px;color:#4A4560;line-height:1.45}.dx-nt small{display:block;font-size:11px;color:#6A6585;margin-bottom:2px}
+  .dx-ep{margin-top:8px;font-size:13px;color:#262238}.dx-ep small{font-size:11px;color:#6A6585;margin-right:6px}
+  .dx-err{margin-top:10px;font-size:12.5px;color:#B4441B}
   @media (prefers-reduced-motion:reduce){.dx-caret{animation:none}.dx-card{transition:none}}
   @media (max-width:1000px){.dx-tg,.dx-wl{grid-template-columns:repeat(2,minmax(0,1fr))}}`;
 
   /* ── the rig: dex moves along the floor, lift goes up and down, sway shifts weight and nods, sq squashes and leans, fl faces left or right ── */
-  let stage,dex,lift,sway,sq,fl,shadow,card,bub,bts,fab,RUN=0,X=0,SOUND=ls('artium_dx_sound')==='1';
+  let stage,dex,lift,sway,sq,fl,shadow,card,bub,bts,fab,RUN=0,X=0,ACTIVE=false,SOUND=ls('artium_dx_sound')==='1';
   const EO='cubic-bezier(.2,.8,.3,1)',EI='cubic-bezier(.6,0,.85,.4)',EIO='cubic-bezier(.45,0,.25,1)';
   const W=()=>stage.clientWidth,HOME=()=>W()-130;
   function mount(){
     const st=document.createElement('style');st.dataset.dk='1';st.textContent=css;document.head.appendChild(st);
     stage=document.createElement('div');stage.className='dx-stage';stage.setAttribute('aria-live','polite');
     stage.innerHTML=`<div class="dx-dex"><div class="dx-shadow"></div><div class="dx-lift"><div class="dx-sway"><div class="dx-sq"><div class="dx-fl"></div></div></div></div></div>
-      <div class="dx-card" role="dialog" aria-label="Dexter"><div class="dx-who"><div><b>Dexter</b><small>Your sales assistant.</small></div><div class="dx-ib">
+      <div class="dx-card" role="dialog" aria-label="Dexter"><div class="dx-who"><div><b>Dexter</b><small class="dx-sub">Your sales assistant.</small></div><div class="dx-ib">
       <button type="button" data-dx="sound" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
       <button type="button" data-dx="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
       <div class="dx-bub"></div><div class="dx-bts"></div></div>`;
@@ -113,7 +123,8 @@
     soundBtn();
     stage.addEventListener('click',e=>{const b=e.target.closest('[data-dx]');if(!b)return;const a=b.dataset.dx;
       if(a==='sound'){SOUND=!SOUND;ls('artium_dx_sound',SOUND?'1':'0');soundBtn();if(SOUND)ding();return;}
-      if(a==='close'){play(byeQuiet);return;}
+      if(a==='close'){ls('artium_dx_quiet',new Date().toISOString().slice(0,10));play(byeQuiet);return;}
+      if(a==='copy'){const t=b.dataset.tel;try{navigator.clipboard.writeText(t);b.textContent='Copied';}catch(e){}return;}
       if(ACT[a])play(ACT[a]);});
   }
   function soundBtn(){const b=stage.querySelector('[data-dx="sound"]');b.classList.toggle('on',SOUND);b.setAttribute('aria-pressed',SOUND);}
@@ -165,6 +176,7 @@
     if(buttons&&id===RUN){bts.innerHTML=buttons.map((b,i)=>`<button type="button" class="${i?'dx-b2':'dx-b1'}" data-dx="${b[1]}">${b[0]}</button>`).join('');const f=bts.querySelector('button');if(f)f.focus({preventScroll:true});}
   }
   function hide(){card.classList.remove('on');}
+  function sub(t){const e=stage&&stage.querySelector('.dx-sub');if(e)e.textContent=t;}
   function play(fn){const id=++RUN;talk(false);fn(id);}
 
   /* ── working hours and the greeting ── */
@@ -196,7 +208,7 @@
     return{T,P,C,rnl,coll,tRen,tCol,tAtv,atv,ry,G,sum,rce:C.length?rnl.length/C.length:null};
   }
   /* ── moments ── */
-  async function enter(id,k){hide();reset();face(true);place(W()+220);pose('walk');gait('walk',true);
+  async function enter(id,k){ACTIVE=true;if(card.classList.contains('on')&&X===HOME()){await swap(k||'greet');idle();return true;}hide();reset();face(true);place(W()+220);pose('walk');gait('walk',true);
     await move(HOME()+12,2000,'cubic-bezier(.35,.15,.45,1)');if(id!==RUN)return false;await arrive(HOME(),true);if(id!==RUN)return false;await swap(k||'greet',true);idle();return true;}
   async function hello(id){
     const H=hours(new Date()),nm=first(),who=nm?', <b>'+E(nm)+'</b>':'';
@@ -208,17 +220,102 @@
     await say(hi()+who+'. '+line,[['I’m Ready','ready'],['Need More Time','later']],id);}
   async function later(id){await swap('relief');idle();await say('No worries. I’ll be here whenever you’re ready.',null,id);await wait(1200);if(id!==RUN)return;exitStroll(id);}
   async function exitStroll(id){hide();await anticipate(false);if(id!==RUN)return;face(false);pose('stroll');gait('stroll');note();const t=setInterval(()=>{if(id===RUN)note();else clearInterval(t);},800);
-    await move(W()+220,2600,EI);clearInterval(t);if(id===RUN)fab.hidden=!has();}
+    await move(W()+220,2600,EI);clearInterval(t);if(id===RUN){fab.hidden=!has();ACTIVE=false;sub('Your sales assistant.');}}
   async function bye(id){await say('See you soon.',null,id);await wait(700);if(id!==RUN)return;exitStroll(id);}
-  async function byeQuiet(id){hide();await anticipate(false);if(id!==RUN)return;face(false);pose('stroll');gait('stroll');await move(W()+220,1800,EI);if(id===RUN)fab.hidden=!has();}
+  async function byeQuiet(id){hide();await anticipate(false);if(id!==RUN)return;face(false);pose('stroll');gait('stroll');await move(W()+220,1800,EI);if(id===RUN){fab.hidden=!has();ACTIVE=false;sub('Your sales assistant.');}}
   async function goReady(id){
     if(!ready()){await swap('tip');idle();await say('Give me a moment. I’m still reading the sheets.',null,id);
       for(let i=0;i<60&&!ready();i++){await wait(500);if(id!==RUN)return;}if(!ready())return;}
     await say('Brilliant. Here’s your plan for today.',null,id);await wait(600);if(id!==RUN)return;hide();
-    await anticipate(true);if(id!==RUN)return;face(true);pose('jog');gait('jog',true);move(-260,1300,EI).then(()=>{if(id===RUN)fab.hidden=!has();});await wait(350);openPlan();}
-  const ACT={ready:goReady,later,bye};
+    await anticipate(true);if(id!==RUN)return;face(true);pose('jog');gait('jog',true);move(-260,1300,EI).then(()=>{if(id===RUN){fab.hidden=!has();ACTIVE=false;}});await wait(350);openPlan();}
+  const ACT={ready:goReady,later,bye,done:cDone,natc:cNatc,callLater:cLater,upd:cUpd,next:cNext,brk:cBreak,showlead:id=>showLead(id,CUR),fixdate:cFix};
   async function celebrate(id,html){if(!(await enter(id,'greet')))return;const j=jump(id,90);setTimeout(()=>{if(id===RUN){confetti();fanfare();}},420);await j;if(id!==RUN)return;
     await swap('greet');idle();await say(html,[['Thanks, Dexter','bye']],id);}
+
+  /* ── Phase 2: the call log, the call queue, reminders and suggestions ── */
+  const hasSmart=()=>{try{return(window.ArtiumAuth.pages||[]).includes('smart');}catch(e){return false;}};
+  let CALLS=[],CREADY=false,ME='',Q2=[],QI=0,CUR=null,SUGG=new Set();
+  function loadCalls(){if(!(has()||hasSmart()))return;try{ArtiumAuth.call('dxCalls',{}).then(j=>{
+    CALLS=(j.calls||[]).map(r=>({at:r[0],email:r[1],by:r[2],centre:r[3],tab:r[4],row:r[5],id:r[6],name:r[7],out:r[8],remind:r[9]}));ME=j.me||'';CREADY=true;reSmart();}).catch(()=>{});}catch(e){}}
+  function reSmart(){try{if(Q==='smart')render();}catch(e){}}
+  function lastCall(id){let b=null;CALLS.forEach(c=>{if(c.id===id&&(!b||c.at>b.at))b=c;});return b;}
+  function todays(id){const t0=day0(new Date()).getTime();return CALLS.filter(c=>c.id===id&&c.at>=t0);}
+  function okNow(x){if(!x||!x.id)return false;const L=todays(x.id);if(!L.length)return true;
+    return L.length===1&&L[0].out==='natc'&&Date.now()-L[0].at>=3*3600e3;}   // a first NATC comes back once, three hours later
+  async function logCall(x,out,remind){const tab=x.tab==='rn'?'Renewals':'Fresh Sales',row=x.r&&x.r[40];
+    const rec={at:Date.now(),email:ME,by:(window.ArtiumAuth.user||{}).name||'',centre:x.centre,tab,row,id:x.id,name:x.name,out,remind:remind||0};CALLS.push(rec);reSmart();
+    try{const j=await ArtiumAuth.call('dxLog',{out,centre:x.centre,tab,row,id:x.id,name:x.name,remind:remind||0});if(j&&j.by)rec.by=j.by;if(j&&j.remind)rec.remind=j.remind;return true;}
+    catch(e){CALLS.splice(CALLS.indexOf(rec),1);reSmart();return String(e&&e.message||e);}}
+  const closeAt=d=>{const c=new Date(d);c.setHours(d.getDay()===0?16:21,0,0,0);return c.getTime();};
+  const hm=t=>new Date(t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}).replace(/\s?([ap])\.?m\.?/i,' $1m');
+  const fn=x=>String(x.name||'').trim().split(/\s+/)[0];
+  const openX=x=>x.st!=='paid'&&x.st!=='lost';
+  /* visits: the latest note says the parent will visit on a weekday (or tomorrow), and that day is today, within a week of the note */
+  const WD=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+  function stamp(line){const m=line.match(/^\s*(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);if(!m)return null;const y=m[3].length===2?2000+ +m[3]:+m[3];return new Date(y,+m[2]-1,+m[1]);}
+  function visitToday(x,T){const line=String(x.desc||'').split('\n')[0];if(!/\bvisit|come to the centre|come by the centre|drop by|walk in/i.test(line))return false;
+    const s=stamp(line),gap=s?(T-s)/864e5:null;
+    if(/\btomorrow\b/i.test(line))return gap===1;
+    const w=WD.findIndex(d=>new RegExp('\\b'+d+'\\b','i').test(line));if(w<0||T.getDay()!==w)return false;
+    return s?gap>=0&&gap<=7:false;}
+  function queue(centre){if(!ready())return[];const p=plan(centre),T=p.T,mine=x=>centre==='All'||x.centre===centre,seen=new Set(),out=[];
+    const add=(L,why)=>L.forEach(x=>{if(okNow(x)&&!seen.has(x.id)){seen.add(x.id);out.push({x,why});}});
+    add(DUE.filter(x=>mine(x)&&openX(x)&&visitToday(x,T)),'Visit planned for today');
+    add(p.G.pay,'Payment promised for today');add(p.G.miss.slice().sort((a,b)=>b.ncd-a.ncd),'Payment date missed');add(p.G.end,'Membership ends today');add(p.G.ext,'Extension ends today');
+    try{const M={m:p.P,p:{a:new Date(T.getFullYear(),T.getMonth()-1,1),b:new Date(T.getFullYear(),T.getMonth(),0)}};
+      [['pmp','Due last month'],['rl','Resume Later']].forEach(([k,why])=>{const l=SL_LISTS.find(z=>z.k===k);if(l)add(DUE.filter(x=>mine(x)&&openX(x)&&l.f(x,M)).sort((a,b)=>(b.end||0)-(a.end||0)),why);});}catch(e){}
+    return out;}
+  const canEd=x=>!!(window.RowEdit&&RowEdit.canEdit&&RowEdit.canEdit(x.centre)&&x.r&&x.r[40]);
+  const TEL='<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
+  function leadHtml(it,err){const x=it.x,ph=x.phone||'',pp=ph.length===10?ph.slice(0,5)+' '+ph.slice(5):ph,note=(window.slNote?slNote(x):String(x.desc||'').split('\n')[0]);
+    return`<div class="dx-lead"><div class="dx-lt"><div><b>${E(x.name)}</b><small>${E(x.id)} · ${E(x.centre)}</small></div><span class="dx-why">${E(it.why)}</span></div>
+      ${ph?`<div class="dx-tel">${TEL}<a href="tel:+91${E(ph)}">${E(pp)}</a><button type="button" data-dx="copy" data-tel="${E(ph)}">Copy</button></div>`:''}
+      <div class="dx-kv"><div><small>Teacher</small><b>${E(x.teacher)||'–'}</b></div><div><small>Course</small><b>${E(x.course)||'–'}</b></div><div><small>Age group</small><b>${E(x.age)||'–'}</b></div></div>
+      <div class="dx-nt"><small>Latest discussion</small>${note?E(note.slice(0,200)):'No note yet.'}</div>
+      <div class="dx-ep"><small>Expected payment</small>${x.ncd?fd(x.ncd)+' '+x.ncd.getFullYear()+(x.exp?', '+rupee(x.exp):''):'Not set'}</div>${err?`<div class="dx-err">${E(err)}</div>`:''}</div>`;}
+  async function showLead(id,it,err){if(!it)return cNext(id);CUR=it;card.classList.add('on');sub('Next call, '+(QI+1)+' of '+Q2.length+' today.');
+    if(!err){await swap(it.why==='Payment date missed'||it.why==='Call back, as planned'?'nervous':'tip');idle();}if(id!==RUN)return;
+    bub.innerHTML=leadHtml(it,err);bts.innerHTML=[['Call Completed','done'],['NATC','natc'],['Call Later','callLater']].map((b,i)=>`<button type="button" class="${i?'dx-b2':'dx-b1'}" data-dx="${b[1]}">${b[0]}</button>`).join('');
+    const f=bts.querySelector('button');if(f)f.focus({preventScroll:true});}
+  function advance(){if(CUR&&Q2[QI]===CUR)QI++;CUR=null;}
+  async function nextCall(id,fresh){
+    if(fresh||!Q2.length){Q2=queue(PCEN||defaultCentre());QI=0;}
+    while(QI<Q2.length&&!okNow(Q2[QI].x))QI++;
+    if(QI>=Q2.length){CUR=null;sub('All done.');await swap('relief');idle();return say(Q2.length?'That’s everyone for now. Lovely work.':'No calls are waiting right now. A good time to look through the Smart Lists.',[['Thanks, Dexter','bye']],id);}
+    const it=Q2[QI],nd=!it.x.ncd&&window.slNoteDate?slNoteDate(it.x):null;
+    if(nd&&canEd(it.x)&&!SUGG.has(it.x.id)){SUGG.add(it.x.id);CUR=it;it.nd=nd;sub('A quick fix.');await swap('tip');idle();
+      return say(`<b>${E(fn(it.x))}’s</b> note mentions <b>${fd(nd)}</b>, but the expected payment date is empty. Shall I add it?`,[['Add '+fd(nd),'fixdate'],['Not now','showlead']],id);}
+    return showLead(id,it);}
+  async function startCalling(id){if(!ready())return;if(!(await enter(id,'tip')))return;nextCall(id,true);}
+  async function cDone(id){const it=CUR;if(!it)return;const r=await logCall(it.x,'done');if(id!==RUN)return;if(r!==true)return showLead(id,it,'The call could not be saved: '+r+'.');
+    await swap('greet');idle();
+    if(canEd(it.x))return say(`Nice work. Would you like to update <b>${E(fn(it.x))}’s</b> details?`,[['Yes, update','upd'],['No, next call','next']],id);
+    advance();return nextCall(id);}
+  async function cNatc(id){const it=CUR;if(!it)return;const r=await logCall(it.x,'natc');if(id!==RUN)return;if(r!==true)return showLead(id,it,'The call could not be saved: '+r+'.');advance();nextCall(id);}
+  async function cLater(id){const it=CUR;if(!it)return;const now=Date.now();let at=Math.min(now+3*3600e3,closeAt(new Date())-30*60e3);if(at<now+20*60e3)at=now+20*60e3;
+    const r=await logCall(it.x,'later',at);if(id!==RUN)return;if(r!==true)return showLead(id,it,'The call could not be saved: '+r+'.');
+    advance();await swap('relief');idle();await say(`Got it. I’ll remind you about <b>${E(fn(it.x))}</b> once, around <b>${hm(at)}</b>.`,[['Show next call','next'],['Take a break','brk']],id);}
+  async function cUpd(id){const it=CUR;advance();if(it){const m=String(window.RowEdit&&RowEdit.actions?RowEdit.actions(it.x):'').match(/data-re="([^"]+)"/);
+      if(m){const b=document.createElement('button');b.type='button';b.hidden=true;b.dataset.re=m[1];document.body.appendChild(b);b.click();b.remove();}}
+    await say('When you’re done, the next call is ready.',[['Next call','next'],['Take a break','brk']],id);}
+  async function cNext(id){advance();nextCall(id);}
+  async function cBreak(id){advance();await say('Sure. I’ll be right here when you’re ready.',null,id);await wait(900);if(id!==RUN)return;exitStroll(id);}
+  async function cFix(id){const it=CUR;if(!it||!it.nd)return showLead(id,it);bts.innerHTML='';
+    try{await RowEdit.quickSave(it.x,{pay:iso(it.nd)});try{build();render();}catch(e){}if(id!==RUN)return;await say(`Done. <b>${fd(it.nd)}</b> is now ${E(fn(it.x))}’s expected payment date.`,null,id);await wait(1100);}
+    catch(e){if(id!==RUN)return;await say(E(String(e&&e.message||e)),null,id);await wait(1600);}
+    if(id===RUN)showLead(id,it);}
+  /* once a minute: a promised call-back that is due (always), or, at most every 30 minutes inside working hours, the next call */
+  function dueBack(){const t0=day0(new Date()).getTime(),now=Date.now(),done=JSON.parse(ls('artium_dx_rem')||'{}');
+    return CALLS.filter(c=>c.out==='later'&&c.remind&&c.remind<=now&&c.at>=t0&&(!ME||c.email===ME)&&!done[c.id+'|'+c.at]&&!CALLS.some(d=>d.id===c.id&&d.at>c.at));}
+  function tick(){if(!stage||ACTIVE||document.getElementById('dx-scrim')||document.visibilityState!=='visible'||!ready()||!CREADY)return;
+    const b=dueBack()[0];
+    if(b){const done=JSON.parse(ls('artium_dx_rem')||'{}');done[b.id+'|'+b.at]=1;ls('artium_dx_rem',JSON.stringify(done));
+      const x=DUE.filter(d=>d.id===b.id).sort((p,q)=>(q.end||0)-(p.end||0))[0];if(!x)return;fab.hidden=true;
+      play(async id=>{if(!(await enter(id,'nervous')))return;Q2=[{x,why:'Call back, as planned'}].concat(queue(PCEN||defaultCentre()).filter(i=>i.x.id!==x.id));QI=0;CUR=null;
+        await say(`Time to call <b>${E(fn(x))}</b> back, as you planned.`,null,id);await wait(900);if(id===RUN)showLead(id,Q2[0]);});return;}
+    const today=new Date().toISOString().slice(0,10);if(!hours(new Date()).open||ls('artium_dx_quiet')===today)return;
+    const last=+(ls('artium_dx_pop')||0);if(Date.now()-last<30*60e3)return;
+    const q=queue(PCEN||defaultCentre());if(!q.length)return;ls('artium_dx_pop',String(Date.now()));fab.hidden=true;play(id=>startCalling(id));}
 
   /* ── Today's plan ── */
   function defaultCentre(){const m=myCentres();if(m.length===1)return m[0];try{return selCentre&&selCentre!=='All'?selCentre:'All';}catch(e){return'All';}}
@@ -230,7 +327,7 @@
     let s=document.getElementById('dx-scrim');if(!s){s=document.createElement('div');s.id='dx-scrim';s.className='dx-scrim';document.body.appendChild(s);
       s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-dxp="x"]')){closePlan();return;}
         const g=e.target.closest('[data-dxg]');if(g){OPENG=OPENG===g.dataset.dxg?null:g.dataset.dxg;drawPlan();return;}
-        if(e.target.closest('[data-dxp="start"]')){const p=plan(PCEN);OPENG=['pay','end','ext','miss'].find(k=>p.G[k].length)||'pay';drawPlan();const l=s.querySelector('.dx-list');if(l)l.scrollIntoView({behavior:'smooth',block:'nearest'});return;}
+        if(e.target.closest('[data-dxp="start"]')){closePlan();fab.hidden=true;play(id=>startCalling(id));return;}
         if(e.target.closest('[data-dxp="smart"]')){closePlan();try{if(canSub('smart')){Q='smart';store('artium_rn_q',Q);render();window.scrollTo(0,0);}}catch(err){}}});
       s.addEventListener('change',e=>{if(e.target.id==='dx-cen'){PCEN=e.target.value;OPENG=null;drawPlan();}});
       document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('dx-scrim'))closePlan();});}
@@ -270,11 +367,11 @@
   }
 
   /* ── start: greet once a day, after the page has its data ── */
-  function start(){if(!has())return;mount();
+  function start(){loadCalls();if(!has())return;mount();setInterval(tick,60e3);ls('artium_dx_pop',String(Math.max(+(ls('artium_dx_pop')||0),Date.now()-20*60e3)));
     const today=new Date().toISOString().slice(0,10),k='artium_dx_greet';
     if(ls(k)===today){fab.hidden=false;return;}
     ls(k,today);setTimeout(()=>play(hello),RM?200:900);}
-  window.Dexter={onData(){},open:()=>{if(stage){fab.hidden=true;play(hello);}},plan:()=>stage&&openPlan(),
+  window.Dexter={lastCall,callsReady:()=>CREADY,onData(){},open:()=>{if(stage){fab.hidden=true;play(hello);}},plan:()=>stage&&openPlan(),
     celebrate:html=>{if(stage)play(id=>celebrate(id,html));}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
