@@ -142,7 +142,7 @@
   @media (max-width:1000px){.dx-tg,.dx-wl{grid-template-columns:repeat(2,minmax(0,1fr))}}`;
 
   /* ── the rig: dex moves along the floor, lift goes up and down, sway shifts weight and nods, sq squashes and leans, fl faces left or right ── */
-  let stage,dex,lift,sway,sq,fl,shadow,card,bub,bts,fab,RUN=0,X=0,ACTIVE=false,SOUND=ls('artium_dx_sound')==='1';
+  let LOADED=Promise.resolve(),stage,dex,lift,sway,sq,fl,shadow,card,bub,bts,fab,RUN=0,X=0,ACTIVE=false,SOUND=ls('artium_dx_sound')==='1';
   const EO='cubic-bezier(.2,.8,.3,1)',EI='cubic-bezier(.6,0,.85,.4)',EIO='cubic-bezier(.45,0,.25,1)';
   const W=()=>stage.clientWidth,HOME=()=>W()-130;
   function mount(){
@@ -150,7 +150,7 @@
     stage=document.createElement('div');stage.className='dx-stage';stage.setAttribute('aria-live','polite');
     stage.innerHTML=`<div class="dx-dex"><div class="dx-shadow"></div><div class="dx-lift"><div class="dx-sway"><div class="dx-sq"><div class="dx-fl"></div></div></div></div></div>
       <div class="dx-card" role="dialog" aria-label="Dexter"><div class="dx-who"><div class="dx-me"><i class="dx-bust" aria-hidden="true"></i><div><b>Dexter</b><small class="dx-sub">Your sales assistant.</small></div></div><div class="dx-ib">
-      ${DOCK?'<button type="button" data-dx="qa" aria-label="Quick actions" title="Quick actions"><svg viewBox="0 0 24 24"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg></button>':''}<button type="button" data-dx="sound" aria-label="Sound" title="Sound"><img src="dexter/g_earbuds.webp" alt=""></button>
+      ${DOCK?'<button type="button" data-dx="qa" aria-label="Quick actions" title="Quick actions"><svg viewBox="0 0 24 24"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg></button>':''}<button type="button" data-dx="sound" aria-label="Dexter\u2019s voice" title="Dexter\u2019s voice: on or off"><img src="dexter/g_earbuds.webp" alt=""></button>
       <button type="button" data-dx="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
       <div class="dx-bub"></div><div class="dx-bts"></div><div class="dx-watch" aria-hidden="true"><img src="dexter/g_watch.webp" alt=""><div class="dx-wf"></div></div></div>
       <div class="dx-phone" aria-hidden="true"><img src="dexter/g_phone.webp" alt=""><div class="dx-ps"></div></div>`;
@@ -161,6 +161,8 @@
     Object.keys(CLIP).forEach(k=>{const c=CLIP[k],h=330*c.h/c.hc,d=document.createElement('div');d.className='dx-clip';d.dataset.k='c:'+k;
       d.style.cssText=`height:${h.toFixed(1)}px;width:${(h*c.w/c.h).toFixed(1)}px;background-image:url(dexter/c_${k}.webp)`;fl.appendChild(d);});
     Object.keys(BUST).forEach(k=>{const i=new Image();i.src='dexter/b_'+k+'.webp';});
+    /* he only walks on once his walk and his talking picture have arrived, so he never walks in invisible */
+    LOADED=Promise.all(['c_walk','m_rest'].map(k=>{const i=new Image();i.src='dexter/'+k+'.webp';return(i.decode?i.decode():Promise.resolve()).catch(()=>{});}));
     if(DOCK){let hid=true;fab={get hidden(){return hid;},set hidden(v){hid=!!v;DOCK.away(window,hid&&has());}};
       if(has())DOCK.register(window,()=>{fab.hidden=true;play(hello);});DOCK.away(window,true);}
     else{fab=document.createElement('button');fab.type='button';fab.className='dx-fab';fab.hidden=true;fab.setAttribute('aria-label','Talk to Dexter');fab.title='Dexter';
@@ -168,13 +170,13 @@
     fab.onclick=()=>{fab.hidden=true;play(hello);};}
     soundBtn();
     stage.addEventListener('click',e=>{const b=e.target.closest('[data-dx]');if(!b)return;const a=b.dataset.dx;
-      if(a==='sound'){SOUND=!SOUND;ls('artium_dx_sound',SOUND?'1':'0');soundBtn();if(SOUND)ding();return;}
+      if(a==='sound'){SOUND=!SOUND;ls('artium_dx_sound',SOUND?'1':'0');soundBtn();if(SOUND){ding();setTimeout(()=>speak('Hi. You will hear me now.'),250);}else hush();return;}
       if(a==='qa'){DOCK.menu();return;}
       if(a==='close'){ls('artium_dx_quiet',new Date().toISOString().slice(0,10));play(byeQuiet);return;}
       if(a==='copy'){const t=b.dataset.tel;try{navigator.clipboard.writeText(t);b.textContent='Copied';}catch(e){}return;}
       if(ACT[a])play(ACT[a]);});
   }
-  function soundBtn(){const b=stage.querySelector('[data-dx="sound"]');b.classList.toggle('on',SOUND);b.setAttribute('aria-pressed',SOUND);}
+  function soundBtn(){const b=stage.querySelector('[data-dx="sound"]');b.classList.toggle('on',SOUND);b.setAttribute('aria-pressed',SOUND);b.title=SOUND?'Dexter\u2019s voice is on. Click to mute him.':'Dexter\u2019s voice is off. Click to hear him.';}
   let CURP='';function pose(k){if(k==='talk')k='m_rest';CURP=k;const a=ALIAS[k],key=a?'c:'+a[0]:k;
     fl.querySelectorAll('[data-k]').forEach(i=>{const on=i.dataset.k===key;i.classList.toggle('on',on);if(i.tagName!=='DIV')return;
       i.style.animation='none';i.style.backgroundPositionX='0';if(on&&!RM){void i.offsetWidth;i.style.animation=`dxcyc ${6*a[1]}ms steps(6,jump-none) ${k==='jump'?'1 forwards':'infinite'}`;}});}
@@ -218,18 +220,25 @@
   function note(){if(RM)return;const n=document.createElement('div');n.className='dx-note';n.textContent='♪';n.style.left=(X+20)+'px';n.style.bottom='330px';stage.appendChild(n);
     n.animate([{transform:'translate(0,0)',opacity:0},{transform:'translate(12px,-26px)',opacity:1,offset:.3},{transform:'translate(30px,-90px)',opacity:0}],{duration:1600,easing:'ease-out'}).onfinish=()=>n.remove();}
   /* sound: soft tones, off until switched on */
-  let AC=null;function tone(f,d,t){if(!SOUND)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(.07,AC.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.02);}catch(e){}}
+  let AC=null;function tone(f,d,t){if(!SOUND)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(.16,AC.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.02);}catch(e){}}
   const chime=()=>{tone(660,.25);setTimeout(()=>tone(880,.35),120);},ding=()=>tone(990,.3),fanfare=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.4,'triangle'),i*110));
+  /* his voice: the computer's own speech voice (an Indian English one where the computer has it), only while the earbuds button is on */
+  const SY=window.speechSynthesis||null;let VOICE=null;
+  function pickVoice(){if(!SY)return;const v=SY.getVoices();if(!v.length)return;const en=v.filter(x=>/^en/i.test(x.lang));
+    VOICE=en.find(x=>/en[-_]IN/i.test(x.lang)&&/rishi|male|ravi|prabhat/i.test(x.name))||en.find(x=>/en[-_]IN/i.test(x.lang))||en.find(x=>/daniel|alex|aaron|google uk english male|male/i.test(x.name))||en[0]||null;}
+  if(SY){pickVoice();try{SY.addEventListener('voiceschanged',pickVoice);}catch(e){}}
+  function hush(){try{if(SY)SY.cancel();}catch(e){}}
+  function speak(t){if(!SOUND||!SY)return false;hush();try{const u=new SpeechSynthesisUtterance(t.replace(/₹/g,'rupees ').replace(/\bNATC\b/g,'not answering'));if(VOICE){u.voice=VOICE;u.lang=VOICE.lang;}u.rate=1.04;u.pitch=1.3;SY.speak(u);return true;}catch(e){return false;}}
   async function say(html,buttons,id){if(stage)phone(null);
     await wait(card.classList.contains('on')?0:140);if(id!==RUN)return;card.classList.add('on');bts.innerHTML='';
     const tmp=document.createElement('div');tmp.innerHTML=html;const plain=tmp.textContent;
-    const lips=/^m_/.test(CURP);let lastM=0;
+    const lips=/^m_/.test(CURP);let lastM=0;const voiced=speak(plain);   // with his voice on, the text types at about his speaking pace, so his mouth keeps time with it
     if(RM){bub.innerHTML=html;}else{talk(true);for(let i=1;i<=plain.length;i++){if(id!==RUN){talk(false);if(lips)mouth('m_rest');return;}bub.innerHTML=E(plain.slice(0,i))+'<span class="dx-caret"></span>';
       const ch=plain[i-1].toLowerCase();if(lips){const now=performance.now();if(/[,.?!]/.test(ch)){mouth('m_rest');lastM=now;}else if(/[a-z]/.test(ch)&&now-lastM>=75){mouth(VIS(ch));lastM=now;}}
-      await wait(/[,.?!]/.test(plain[i-1])?140:26);}talk(false);if(lips)mouth('m_rest');bub.innerHTML=html;}
+      await wait(/[,.?!]/.test(plain[i-1])?(voiced?300:140):(voiced?58:26));}talk(false);if(lips)mouth('m_rest');bub.innerHTML=html;}
     if(buttons&&id===RUN){bts.innerHTML=buttons.map((b,i)=>`<button type="button" class="${i?'dx-b2':'dx-b1'}" data-dx="${b[1]}">${b[0]}</button>`).join('');const f=bts.querySelector('button');if(f)f.focus({preventScroll:true});}
   }
-  function hide(){card.classList.remove('on');noWatch();if(stage)phone(null);}
+  function hide(){hush();card.classList.remove('on');noWatch();if(stage)phone(null);}
   /* gadgets: the phone during a call, the watch with this month's renewals, the tablet into Today's plan, the laptop while reading, the headphones for a break */
   let PT=null;
   function phone(x){const p=stage.querySelector('.dx-phone'),s=p.querySelector('.dx-ps');clearInterval(PT);if(!x){p.classList.remove('on');return;}
@@ -247,7 +256,7 @@
     const a=t.animate([{transform:'translate(0,40px) scale(.6) rotate(-10deg)',opacity:0},{transform:'translate(0,0) scale(1) rotate(-6deg)',opacity:1,offset:.35},{transform:`translate(${dx}px,${dy}px) scale(3.2) rotate(0deg)`,opacity:0}],{duration:900,easing:'cubic-bezier(.4,0,.2,1)'});
     return new Promise(res=>{setTimeout(res,520);a.onfinish=()=>t.remove();});}
   function sub(t){const e=stage&&stage.querySelector('.dx-sub');if(e)e.textContent=t;}
-  function play(fn){const id=++RUN;talk(false);fn(id);}
+  function play(fn){const id=++RUN;talk(false);hush();fn(id);}
 
   /* ── working hours and the greeting ── */
   function hours(now){const d=now.getDay(),h=now.getHours()+now.getMinutes()/60;
@@ -278,7 +287,7 @@
     return{T,P,C,rnl,coll,tRen,tCol,tAtv,atv,ry,G,sum,rce:C.length?rnl.length/C.length:null};
   }
   /* ── moments ── */
-  async function enter(id,k){ACTIVE=true;if(card.classList.contains('on')&&X===HOME()){await swap(k||'talk');idle();return true;}hide();reset();face(true);place(W()+220);pose('walk');gait('walk',true);bust('smile');
+  async function enter(id,k){ACTIVE=true;if(card.classList.contains('on')&&X===HOME()){await swap(k||'talk');idle();return true;}hide();reset();await Promise.race([LOADED,wait(4000)]);if(id!==RUN)return false;face(true);place(W()+220);pose('walk');gait('walk',true);bust('smile');
     await move(HOME()+12,1400,'cubic-bezier(.3,.1,.6,1)');if(id!==RUN)return false;await arrive(HOME(),true);if(id!==RUN)return false;await swap(k||'talk',true);idle();return true;}
   async function hello(id){
     const H=hours(new Date()),nm=first(),who=nm?', <b>'+E(nm)+'</b>':'';
@@ -378,7 +387,7 @@
   /* once a minute: a promised call-back that is due (always), or, at most every 30 minutes inside working hours, the next call */
   function dueBack(){const t0=day0(new Date()).getTime(),now=Date.now(),done=JSON.parse(ls('artium_dx_rem')||'{}');
     return CALLS.filter(c=>c.out==='later'&&c.remind&&c.remind<=now&&c.at>=t0&&(!ME||c.email===ME)&&!done[c.id+'|'+c.at]&&!CALLS.some(d=>d.id===c.id&&d.at>c.at));}
-  function tick(){if(!stage||ACTIVE||document.getElementById('dx-scrim')||document.visibilityState!=='visible'||!ready()||!CREADY)return;
+  function tick(){if(!stage||ACTIVE||document.getElementById('dx-scrim')||!seen()||!ready()||!CREADY)return;
     const b=dueBack()[0];
     if(b){const done=JSON.parse(ls('artium_dx_rem')||'{}');done[b.id+'|'+b.at]=1;ls('artium_dx_rem',JSON.stringify(done));
       const x=DUE.filter(d=>d.id===b.id).sort((p,q)=>(q.end||0)-(p.end||0))[0];if(!x)return;fab.hidden=true;
@@ -439,10 +448,13 @@
   }
 
   /* ── start: greet once a day, after the page has its data ── */
+  /* the site loads pages ahead in hidden frames: Dexter waits until his page is actually on screen */
+  function seen(){if(document.visibilityState!=='visible')return false;try{const f=window.frameElement;if(!f)return true;return !f.hidden&&getComputedStyle(f).visibility!=='hidden'&&f.offsetWidth>0;}catch(e){return true;}}
+  function whenSeen(fn){if(seen())return fn();const t=setInterval(()=>{if(seen()){clearInterval(t);fn();}},400);}
   function start(){loadCalls();if(!has())return;mount();setInterval(tick,60e3);ls('artium_dx_pop',String(Math.max(+(ls('artium_dx_pop')||0),Date.now()-20*60e3)));
     const today=new Date().toISOString().slice(0,10),k='artium_dx_greet';
     if(ls(k)===today){fab.hidden=false;return;}
-    ls(k,today);setTimeout(()=>play(hello),RM?200:900);}
+    whenSeen(()=>{ls(k,today);setTimeout(()=>{if(seen())play(hello);else whenSeen(()=>play(hello));},RM?200:900);});}
   window.Dexter={lastCall,callsReady:()=>CREADY,onData(){},open:()=>{if(stage){fab.hidden=true;play(hello);}},plan:()=>stage&&openPlan(),
     celebrate:html=>{if(stage)play(id=>celebrate(id,html));}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();

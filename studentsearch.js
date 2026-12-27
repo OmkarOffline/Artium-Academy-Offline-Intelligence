@@ -1,5 +1,5 @@
 /* ── Dexter's face in the bottom-right corner of every page: the quick actions button ──
-   Hover: he waves. Click: the quick actions menu. On a page where Dexter works (Renewals), a click calls Dexter himself,
+   Hover: he waves. Click: the quick actions menu, everywhere. On a page where Dexter works (Renewals), the menu also offers "Talk to Dexter.",
    and his card carries a quick actions button. While Dexter is standing on that page, the face steps aside so the two never overlap.
    Pages talk to it through window.ArtiumDock (same site, so the pages in the frames can reach it).
    ── Student search: opened from the quick actions ──
@@ -37,6 +37,8 @@ body.qaopen .ssfab::before{opacity:0}
 .qai .ic{width:34px;height:34px;border-radius:11px;background:#F1ECFF;color:#4101F7;display:grid;place-items:center;flex:none}
 .qai .ic svg{width:18px;height:18px}
 .qai[disabled]{cursor:default;color:#8a83a6}.qai[disabled]:hover{background:none}
+.qai[hidden]{display:none}
+.qai .ic.dxi{background:url(dexter/face.webp) center/cover,#E4E1F0}
 .qai[disabled] .ic{background:#F4F1FB;color:#B3ACCB}
 .qai small{margin-left:auto;font:700 10.5px Onest,system-ui,sans-serif;letter-spacing:.04em;color:#6a6488;background:#EFEBFA;padding:4px 9px;border-radius:99px;white-space:nowrap}
 .qasep{height:1.5px;background:#F1ECFB;margin:6px 8px}
@@ -200,7 +202,7 @@ body.ssopen .qam{display:none}
   // ── the button and the two layers ──
   const fab=document.createElement('button');fab.className='ssfab';fab.hidden=true;fab.setAttribute('aria-label','Quick actions');fab.setAttribute('aria-haspopup','menu');fab.setAttribute('aria-expanded','false');ICON.orbit='<svg class="orb" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="2 3.5" opacity=".5"/><circle cx="24" cy="24" r="9.5" fill="none" stroke="#fff" stroke-width="5.5"/><g class="mn"><circle cx="37.4" cy="10.6" r="3.6" fill="#F5906F"/></g></svg>';fab.dataset.tip='Quick actions.';fab.innerHTML='<i class="dxf"></i>';
   const qa=document.createElement('div');qa.className='qam';qa.hidden=true;qa.setAttribute('role','menu');
-  qa.innerHTML='<h6>Quick actions</h6><button class="qai" type="button" role="menuitem" data-qa="find"><span class="ic">'+ICON.search+'</span>Find a learner.</button><button class="qai" type="button" role="menuitem" data-qa="visit"><span class="ic">'+ICON.pin2+'</span>Register a Centre Visit.</button><div class="qasep"></div><button class="qai" type="button" role="menuitem" disabled><span class="ic">'+ICON.cart+'</span>Register a Fresh Sale.<small>Coming soon.</small></button><button class="qai" type="button" role="menuitem" disabled><span class="ic">'+ICON.again+'</span>Register a Renewal.<small>Coming soon.</small></button>';
+  qa.innerHTML='<h6>Quick actions</h6><button class="qai qadx" type="button" role="menuitem" data-qa="dexter" hidden><span class="ic dxi"></span>Talk to Dexter.</button><button class="qai" type="button" role="menuitem" data-qa="find"><span class="ic">'+ICON.search+'</span>Find a learner.</button><button class="qai" type="button" role="menuitem" data-qa="visit"><span class="ic">'+ICON.pin2+'</span>Register a Centre Visit.</button><div class="qasep"></div><button class="qai" type="button" role="menuitem" disabled><span class="ic">'+ICON.cart+'</span>Register a Fresh Sale.<small>Coming soon.</small></button><button class="qai" type="button" role="menuitem" disabled><span class="ic">'+ICON.again+'</span>Register a Renewal.<small>Coming soon.</small></button>';
   const ov=document.createElement('div');ov.className='ssov';ov.hidden=true;
   ov.innerHTML='<div class="ssbox" role="dialog" aria-label="Find a student"><div class="sssin">'+ICON.search+'<input autocomplete="off" spellcheck="false"><button class="ssesc" type="button">ESC</button></div><div class="sscap"></div><div class="sslist"></div><div class="ssfoot"><span><b>↑</b><b>↓</b>to move.</span><span><b>Enter</b>to open.</span><span><b>Esc</b>to close.</span></div></div>';
   const dv=document.createElement('div');dv.className='ssov dl';dv.hidden=true;
@@ -234,7 +236,7 @@ body.ssopen .qam{display:none}
   }
   function closeAll(){ ov.hidden=true; dv.hidden=true; document.body.classList.remove('ssopen'); }
   // ── the quick actions menu ──
-  function setMenu(on){ qa.hidden=!on; document.body.classList.toggle('qaopen',on); fab.setAttribute('aria-expanded',String(on)); }
+  function setMenu(on){ if(on){ const d=qa.querySelector('.qadx'); if(d) d.hidden=!(window.ArtiumDock&&ArtiumDock.live()); } qa.hidden=!on; document.body.classList.toggle('qaopen',on); fab.setAttribute('aria-expanded',String(on)); }
   // The form is the Register Centre Visit form of the Admissions page: it opens in a see-through layer over the current page and closes itself when done.
   let RVF=null;
   function rvNote(t){ let el=document.getElementById('qa-t'); if(!el){ el=document.createElement('div'); el.id='qa-t'; el.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:120;background:#01073C;color:#fff;font:600 14px Onest,system-ui,sans-serif;padding:11px 18px;border-radius:14px;box-shadow:0 14px 30px -12px rgba(1,7,60,.6)'; document.body.appendChild(el); }
@@ -249,11 +251,12 @@ body.ssopen .qam{display:none}
   // ── the dock: a page where Dexter works registers here, so a click calls him there ──
   let REG=null;
   const live=()=>REG&&[...document.querySelectorAll('iframe')].some(f=>f.contentWindow===REG.win&&!f.hidden)?REG:null;
-  function dockDraw(){ const r=live(); fab.classList.toggle('away',!!(r&&r.away)); fab.dataset.tip=r?'Talk to Dexter.':'Quick actions.'; fab.setAttribute('aria-label',r?'Talk to Dexter':'Quick actions'); }
+  function dockDraw(){ const r=live(); fab.classList.toggle('away',!!(r&&r.away)); fab.dataset.tip='Quick actions.'; fab.setAttribute('aria-label','Quick actions'); }
   setInterval(dockDraw,500);
   window.ArtiumDock={
     register(win,open){ REG={win,open,away:false}; dockDraw(); },
     away(win,on){ if(REG&&REG.win===win){ REG.away=!!on; dockDraw(); } },
+    live(){ return !!live(); },
     menu(){ setMenu(true); dockDraw(); qa.querySelector('.qai').focus({preventScroll:true}); }
   };
   // hover: a quick wave (dexter/b_wave.webp when there is one; a happy laugh until then)
@@ -261,8 +264,8 @@ body.ssopen .qam{display:none}
   fab.addEventListener('mouseenter',()=>{ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; const f=fab.querySelector('.dxf');
     f.style.backgroundImage=`url(dexter/b_${WAVE}.webp)`; f.style.animation='none'; void f.offsetWidth; f.style.animation=`ssdx 600ms steps(6,jump-none) 2 alternate`;
     f.onanimationend=()=>{ f.style.backgroundImage=''; f.style.animation=''; }; });
-  fab.addEventListener('click',()=>{ const r=live(); if(r&&qa.hidden){ try{ r.open(); return; }catch(e){ REG=null; } } setMenu(qa.hidden); dockDraw(); });
-  qa.addEventListener('click',e=>{ const b=e.target.closest('[data-qa]'); if(!b) return; setMenu(false); if(b.dataset.qa==='find') openSearch(); else openRegister(); });
+  fab.addEventListener('click',()=>{ setMenu(qa.hidden); dockDraw(); });
+  qa.addEventListener('click',e=>{ const b=e.target.closest('[data-qa]'); if(!b) return; setMenu(false); if(b.dataset.qa==='dexter'){ const r=live(); if(r){ try{ r.open(); }catch(e){ REG=null; } } dockDraw(); return; } if(b.dataset.qa==='find') openSearch(); else openRegister(); });
   document.addEventListener('mousedown',e=>{ if(!qa.hidden&&!qa.contains(e.target)&&!fab.contains(e.target)) setMenu(false); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!qa.hidden){ setMenu(false); fab.focus(); } });
   ov.querySelector('.ssesc').addEventListener('click',closeAll);
