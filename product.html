@@ -652,8 +652,12 @@ const loomId=u=>{const m=String(u).match(/loom\.com\/(?:share|embed)\/([\w]+)/);
 /* ── server ── */
 async function call(op,body){
   BUSY=true;
-  try{const j=await ArtiumAuth.call('product',Object.assign({op},body||{}));if(j&&j.error)throw new Error(j.error);take(j);return j;}
-  catch(e){toast(/not-allowed/.test(e.message)?'You can’t make this change.':e.message.replace(/\.?$/,'.'));throw e;}
+  const busy=m=>/^busy:|lock timeout|another process was holding the lock/i.test(m);
+  try{let j,tries=0;
+    for(;;){try{j=await ArtiumAuth.call('product',Object.assign({op},body||{}));if(j&&j.error)throw new Error(j.error);break;}
+      catch(e){if(busy(e.message)&&tries++<1){toast('Orbit is busy. Trying again…');await new Promise(r=>setTimeout(r,2500));continue;}throw e;}}
+    take(j);return j;}
+  catch(e){toast(/not-allowed/.test(e.message)?'You can’t make this change.':busy(e.message)?'Not saved: Orbit is busy saving something else. Please try again in a moment.':e.message.replace(/\.?$/,'.'));throw e;}
   finally{BUSY=false;}
 }
 function toast(t){TOAST=t;const el=document.getElementById('toast');if(el){el.textContent=t;el.hidden=!t;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true;TOAST='';},4200);}}
